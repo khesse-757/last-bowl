@@ -6,12 +6,13 @@ import { GameView } from '../render/gameView';
 import { HERO, PHASE } from '../sim/state';
 import { defaultTuning, type Tuning } from '../sim/tuning';
 import { ROOMS } from '../sim/rooms';
-import { World } from '../sim/world';
+import type { World } from '../sim/world';
 import { debugPanel, savedTuning } from '../ui/debugPanel';
 import { button, el } from '../ui/dom';
 import { Hud } from '../ui/hud';
 import { pauseScreen, roomScreen, settingsScreen, titleScreen, type Choices } from '../ui/menus';
 import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } from './settings';
+import { debugTools, guardPage, safeArea, safeAreaProbe, titleWorld } from './page';
 import { Session } from './session';
 
 const STEP_MS = 1000 / 60;
@@ -27,7 +28,7 @@ export class App {
   private readonly keyboard = new Keyboard(() => this.togglePause());
   private readonly choices: Choices = { hero: HERO.jarl, room: 0, friend: false };
   private readonly pauseButton = button('II', () => this.togglePause(), 'pause');
-  private readonly probe = el('div');
+  private readonly probe = safeAreaProbe();
   private readonly debug: ReturnType<typeof debugPanel> | null;
   private session: Session | null = null;
   private title: World;
@@ -52,45 +53,25 @@ export class App {
     this.tune = wantsDebug ? savedTuning() : defaultTuning();
     this.hud = new Hud(view);
     this.touch = new TouchControls(root);
-    this.title = this.titleWorld();
+    this.title = titleWorld();
     this.pauseButton.setAttribute('aria-label', 'Pause');
-    this.probe.style.cssText =
-      'position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
     root.replaceChildren(view.canvas, this.hud.canvas, this.touch.root, this.pauseButton, this.probe);
     root.append(el('div', 'turn', 'Turn your phone sideways. The street is wide.'));
-    this.debug = wantsDebug ? debugPanel(this.tune, { tools: this.debugTools() }) : null;
+    this.debug = wantsDebug ? debugPanel(this.tune, { tools: debugTools(() => this.session?.world) }) : null;
     if (this.debug) {
       root.append(this.debug.root);
       Object.assign(window, { bowl: this });
     }
-    this.listen();
+    guardPage(root, {
+      resize: () => this.resize(),
+      tapped: () => this.synth.unlock(),
+      hidden: () => {
+        this.synth.sleep();
+        if (this.session && !this.screen) this.togglePause();
+      },
+    });
     this.applySettings();
     this.resize();
-  }
-
-  private listen(): void {
-    addEventListener('resize', () => this.resize());
-    addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
-    // sound may only start inside a real tap. iPhones count the end of a touch, not its start.
-    for (const type of ['touchend', 'click', 'keydown', 'pointerup'] as const)
-      addEventListener(type, () => this.synth.unlock(), { capture: true });
-    // no pinch, no double tap zoom, no long press menu
-    for (const type of ['gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'selectstart'] as const)
-      this.root.addEventListener(type, (e) => {
-        if (!(e.target as Element).closest?.('input, textarea')) e.preventDefault();
-      });
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) return;
-      this.synth.sleep();
-      if (this.session && !this.screen) this.togglePause();
-    });
-  }
-
-  /** The crew standing on the fall street, behind the title. */
-  private titleWorld(): World {
-    const w = new World(3, 2, [HERO.jarl, HERO.spider, HERO.ink, HERO.coach], defaultTuning());
-    w.heroes.forEach((h, i) => Object.assign(h, { x: 370 + i * 74, safe: 0 }));
-    return w;
   }
 
   private show(screen: HTMLElement | null): void {
@@ -169,14 +150,8 @@ export class App {
     this.placeTouch();
   }
 
-  private inset(): { top: number; right: number; bottom: number; left: number } {
-    const s = getComputedStyle(this.probe);
-    const px = (v: string) => parseFloat(v) || 0;
-    return { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) };
-  }
-
   private placeTouch(): void {
-    this.touch.place(this.root.clientWidth, this.root.clientHeight, this.inset(), this.settings);
+    this.touch.place(this.root.clientWidth, this.root.clientHeight, safeArea(this.probe), this.settings);
   }
 
   private resize(): void {
@@ -188,7 +163,7 @@ export class App {
     this.view.fogReach = this.session ? 1 : 0.42;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
-    const inset = this.inset();
+    const inset = safeArea(this.probe);
     const world = (css: number, bar: number) => Math.max(0, Math.ceil((css * resolution - bar) / scale));
     this.hud.inset = { left: world(inset.left, x), right: world(inset.right, x), top: world(inset.top, y) };
     this.placeTouch();
@@ -234,14 +209,5 @@ export class App {
     const me = world.heroes[0];
     if (me) this.touch.meter(me.gas, this.tune.gas.specialCost, this.tune.gas.boostCost);
     if (world.run.phase === PHASE.over && world.run.t === 1) saveBestWave(world.run.bestWave);
-  }
-
-  private debugTools(): [string, () => void][] {
-    const world = () => this.session?.world;
-    return [
-      ['Fill gas', () => world()?.heroes.forEach((h) => (h.gas = 100))],
-      ['No damage', () => ((w) => w && (w.safeMode = !w.safeMode))(world())],
-      ['Next wave', () => ((w) => w && !w.room.practice && ((w.foes = []), (w.run.spawned = 99)))(world())],
-    ];
   }
 }

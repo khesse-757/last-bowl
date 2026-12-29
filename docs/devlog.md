@@ -46,3 +46,41 @@ The owner picked Route B and sent seven notes. Before and after: `docs/art/gate-
 - **Gas** was rebuilt. Lighting a noise pattern gave marble, then crystal. Now the smoke is a heap of round balls, and a
   ball only exists where there is gas under its middle, so every edge is round.
 - **The lane** went from orange brick to plum. Boots and warm outlines stand out without touching the heroes.
+
+## Gate 2: the feel
+
+**Order of work.** One hero, one room and one dummy first, pushed the same day so the owner could try it. Everything else
+came after.
+
+**What makes a hit feel heavy** is mostly waiting. Both sides stop for 60 to 100 ms, the screen kicks in the direction of
+the swing, and only then does the foe fly. All three grow with the hit.
+
+**Bug that looked like balance: the button that did nothing.** Robots stood still for 19 seconds with a full meter,
+holding Special. The press had come in the middle of a swing, its buffer ran out, and holding was never checked again. A
+person would have hit the same wall and blamed the phone.
+
+**Bug that looked like a stalemate.** Too Much Cologne sprayed a wall that outlasted the wait before his next one. COACH
+stood outside throwing cards into perfume forever. The robots found it in the first run.
+
+**Tuning with robots.** The robot sees everything a quarter of a second late and aims badly. At first it won every run
+in one minute without being touched. The robot's skill stayed fixed and the game moved. After five rounds the first try
+rate on the boss landed between 40 and 60 percent for all four crews.
+
+| Crew, 120 runs each | Before | After |
+| ------------------- | ------ | ----- |
+| JARL alone          | 100%   | 49%   |
+| COACH alone         | 100%   | 55%   |
+| Two players         | 100%   | 60%   |
+| Four players        | 100%   | 49%   |
+
+A robot is not a friend with a phone. These numbers say the crews are even. They do not say the game is fun.
+
+**The camera lost everybody.** It followed the middle of the crew. Two heroes at opposite ends of the street meant a lovely
+view of an empty road.
+
+**Drawing COACH.** His standing drawing was approved, so his jacket is cut from it and laid down row by row, each row pushed
+by whole pixels. He leans without a single blurred pixel.
+
+![Boost](art/gate-2/boost.png)
+![The cheese warns](art/gate-2/cheese-warning.png)
+![The rooftop](art/gate-2/rooftop.png)

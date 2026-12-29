@@ -178,6 +178,18 @@ button.main {
   line-height: 1.35;
   text-align: center;
 }
+.settings {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 24px;
+}
+.settings .field {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.settings .field .row {
+  justify-content: flex-start;
+}
 .field {
   display: grid;
   grid-template-columns: 1fr 1.4fr;

@@ -64,14 +64,15 @@ export function settingsScreen(s: Settings, changed: (key: keyof Settings) => vo
     changed(key);
   };
   const panel = el('div', 'panel', '', el('h2', '', 'Settings'));
-  panel.append(
+  const grid = el('div', 'settings');
+  grid.append(
     slider('Fart volume', s.farts, [0, 1, 0.05], (v) => set('farts', v)),
     slider('Effects volume', s.effects, [0, 1, 0.05], (v) => set('effects', v)),
     slider('Screen shake', s.shake, [0, 1.5, 0.1], (v) => set('shake', v)),
     slider('Button size', s.buttonSize, [0.8, 1.25, 0.05], (v) => set('buttonSize', v)),
     el('div', 'field', 'Stick side', choice('Stick side', [[false, 'Left'], [true, 'Right']] as const, s.leftHanded, (v) => set('leftHanded', v))), // prettier-ignore
     el('div', 'field', 'Flashes', choice('Flashes', [[false, 'Full'], [true, 'Less']] as const, s.reduceFlash, (v) => set('reduceFlash', v))), // prettier-ignore
-    el('div', 'row', '', button('Done', done, 'main')),
   );
+  panel.append(grid, el('div', 'row', '', button('Done', done, 'main')));
   return el('section', 'screen shade', '', panel);
 }

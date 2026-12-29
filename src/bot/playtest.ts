@@ -30,7 +30,7 @@ export function playWaves(seed: number, heroes: readonly number[], tune: Tuning 
   const w = new World(seed, 2, heroes, tune);
   const bots = heroes.map((_, i) => new Bot(i, seed + i * 101));
   const out: Result = {
-    waves: [], cleared: false, bossFirstTry: false, reachedBoss: false, minutes: 0, downs: {}, revives: 0, gasUsed: 0, counts: {}, quietest: 0,
+    waves: [0], cleared: false, bossFirstTry: false, reachedBoss: false, minutes: 0, downs: {}, revives: 0, gasUsed: 0, counts: {}, quietest: 0,
     stuck: false, bytes: 0,
   }; // prettier-ignore
   let quiet = 0;

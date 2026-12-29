@@ -107,6 +107,8 @@ function fall(w: World, i: number, h: Hero, s: HeroStats, bits: number): void {
   h.vy = Math.min(pps(c.maxFall), h.vy + gravityOf(s) * (near ? c.apexPull : h.vy > 0 ? c.fallPull : 1));
   const was = h.grounded;
   const hit = moveBody(w, h, (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).half, h.drop > 0);
+  // a little room at both ends of the street, so nobody stands half off the screen
+  h.x = Math.max(24, Math.min(w.room.width - 24, h.x));
   if (hit > 1) {
     h.landT = 0;
     w.emit('land', h.x, h.y, i, hit);

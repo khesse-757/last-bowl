@@ -24,7 +24,7 @@ export function waveList(wave: number, crew: number): number[] {
     case 3:
       return [cologne, ...socks(4), cologne, ...socks(3), cologne, ...(loop || crew > 2 ? [cologne] : [])];
     default:
-      return [cheese, ...Array.from({ length: loop + crew + 1 }, () => FOE.sock as number)];
+      return [cheese, ...Array.from({ length: loop + 2 + Math.floor(crew / 2) }, () => FOE.sock as number)];
   }
 }
 

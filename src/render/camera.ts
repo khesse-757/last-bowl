@@ -8,6 +8,8 @@ export class Camera {
   lift = 0;
   shakeX = 0;
   shakeY = 0;
+  /** The player this screen belongs to. */
+  seat = 0;
   private ahead = 0;
 
   snap(w: World, width: number, lift: number): void {
@@ -16,7 +18,10 @@ export class Camera {
     this.ahead = this.shakeX = this.shakeY = 0;
   }
 
+  /** Centers the crew, but your own hero never gets closer than a third of the screen to an edge. */
   private limit(x: number, w: World, width: number): number {
+    const me = w.heroes[this.seat];
+    if (me?.on) x = Math.max(me.x - width * 0.68, Math.min(me.x - width * 0.32, x));
     return Math.max(0, Math.min(w.room.width - width, x));
   }
 

@@ -23,6 +23,11 @@ const rows = CREWS.map(({ name, heroes }) => {
     'reached boss': share(all, (r) => r.reachedBoss),
     'boss first try': share(boss, (r) => r.bossFirstTry),
     cleared: share(all, (r) => r.cleared),
+    'seconds per wave': [0, 1, 2, 3, 4]
+      .map((n) =>
+        Math.round(mean(all.filter((r) => r.waves.length > n).map((r) => (r.waves[n + 1] ?? r.minutes * 3600) - r.waves[n])) / 60),
+      )
+      .join(' '),
     minutes: mean(all.map((r) => r.minutes)).toFixed(1),
     'gas per min each': Math.round(all.reduce((n, r) => n + r.gasUsed, 0) / minutes / heroes.length),
     'downs per run': (Object.values(downs).reduce((a, b) => a + b, 0) / runs).toFixed(1),

@@ -38,6 +38,20 @@
 
 ## Claude decided
 
+- 2026-12-29, Gate 2: one attack button. Melee when a foe is close, shots when not. Fewer buttons for thumbs. Ranges are `closeRange` in the tuning file.
+- 2026-12-29, Gate 2: gas trickles in slowly, four times faster in practice rooms. The design only fills it from hits and food. An empty meter in a practice room is no fun. Set `gas.trickle` to 0 to undo.
+- 2026-12-29, Gate 2: a full shotgun blast pays about as much gas as one card. Paying per brick filled JARL's meter in seconds. See `gas.perBrick`.
+- 2026-12-29, Gate 2: Special can be held from before the meter is full. Otherwise a press in the middle of a swing was lost and holding did nothing. In `specials.ts`.
+- 2026-12-29, Gate 2: cologne always leaves a gap between sprays. The wall used to outlast the wait, and COACH's cards never got through. See `cologne.restMs`.
+- 2026-12-29, Gate 2: toppings are picked by jumping into a floating bowl. No menu, and every player picks at once.
+- 2026-12-29, Gate 2: hits hurt more and bosses last longer with friends. Friends can revive each other, so groups were too safe. See `hurtPerFriend` and `bossPerFriend`.
+- 2026-12-29, Gate 2: the picture moves up on phones. Thumbs sit under the lane and never cover it. See `TOUCH_RAISE` in `app.ts`.
+- 2026-12-29, Gate 2: the camera belongs to your own hero. It leans toward the crew, but you never leave your own screen. Friends off screen show at the edge.
+- 2026-12-29, Gate 2: a robot friend can take the second seat. It is the playtest robot. Remove the choice in `menus.ts` to undo.
+- 2026-12-29, Gate 2: no music yet. Gate 4 has the budget for loops. Sound effects are all made in code.
+- 2026-12-29, Gate 2: the `?look` viewer is gone. The real game shows the same things now. It is in git history.
+- 2026-12-29, Gate 2: a landing press never spends gas. A jump pressed just before landing jumps again instead of boosting.
+
 Newest first: date, choice, reason, how to undo it.
 
 - 2026-12-29: Route A's JARL sheets leave the site and the viewer now picks Crew or JARL. The Blender scripts stay in

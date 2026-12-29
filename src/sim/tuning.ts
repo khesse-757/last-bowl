@@ -176,7 +176,7 @@ export const defaultTuning = () => ({
     speedPerLoop: 0.08,
     healthPerFriend: 0.45,
     bossPerFriend: 1.3,
-    hurtPerFriend: 0.28,
+    hurtPerFriend: 0.25,
     spawnMs: 850,
     foodChance: 0.16,
     foodHeals: 22,
