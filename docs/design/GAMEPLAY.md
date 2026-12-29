@@ -35,7 +35,7 @@ too strong, tune the wall or the enemies, never his health. `tests/balance.test.
 ## Learning the moves
 
 - **Meet the Crew**, from the title and the pause menu: a page per hero with the role ratings and a looping card for every
-  move, with its button, one sentence and its cost. Try it opens the Back Room as that hero.
+  move, with its button, one sentence and its cost. Whole cards only, a page at a time: arrows, dots, a swipe or arrow keys. Try it opens the Back Room as that hero.
 - **The Back Room** names every move as you do it and has a short checklist.
 - The first gas boost anywhere gets its name on screen, once.
 

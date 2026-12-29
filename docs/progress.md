@@ -1,22 +1,28 @@
 # Progress
 
-**Now:** Gate 2, the feel, is built and in review on `gate-2/feel`. It waits for the owner to play it.
+**Now:** Gate 2, the feel, is approved and released as 0.2.0. Next is `prompts/gate-2.5.md`.
 
-| Gate                            | State    |
-| ------------------------------- | -------- |
-| 1. The look                     | Approved |
-| 2. The feel                     | Review   |
-| 3. The crew online              |          |
-| 4. Spring                       |          |
-| 5. Summer, fall, winter, finale |          |
-| 6. Late Night and release       |          |
+## Roadmap
+
+| Gate                  | What it adds                                                                  | Status    |
+| --------------------- | ----------------------------------------------------------------------------- | --------- |
+| 1 The look            | One street, the crew, gas and fog                                             | Approved  |
+| 2 The feel            | Moving, hitting, shooting, Meet the Crew                                      | Approved  |
+| 2.5 The full crew     | SPIDER and INK, unique movement, signature moves, links, crowds               | Next      |
+| 2.6 A reason to fight | Enemies that suit each hero, items, lives, secrets, the story page, the climb | After 2.5 |
+| 3 Online              | Room codes and four devices. Nothing else                                     |           |
+| 4 Spring              | The first complete stage                                                      |           |
+| 4.5 Arcade            | Two bonus games                                                               |           |
+| 5 and 6               | The other stages, the finale, Late Night, release                             |           |
+
+The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design files are updated to match when each gate starts.
 
 ## What exists
 
 - JARL and COACH with full moves, a crouch, an emote each and shared ramen, two enemies, one mini boss, three toppings, three rooms
 - The sim in `src/sim/`: four players, seeded, snapshots, no renderer. Every feel number is in `src/sim/tuning.ts`.
 - Separate Smash and Shoot, two keyboard layouts, 16 bit input with room for the Special
-- Meet the Crew: every move as a looping card. The Back Room names moves and has a checklist.
+- Meet the Crew: every move as a looping card. It turns pages with arrows, a swipe or the arrow keys. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - `?debug` adds a Tune drawer: change any number live, then copy the changes
 - `npm run playtest` runs robots through the waves room and prints a table
@@ -30,7 +36,5 @@
 
 ## Next actions
 
-1. The owner plays Gate 2 and sends feel notes or approves the merge
-2. After a yes: merge, bump `VERSION`, check the live site
-3. Then `prompts/gate-3.md`, plus a crouch and emotes for SPIDER and INK. The rules and the ramen table already work for
-   all four, only `crouch`, `crouched`, `rise`, `crouchhit`, `crouchshoot`, `sit`, `emote` and `eat` drawings are missing.
+1. Settle the open questions about the three new briefs
+2. Start Gate 2.5 on its own branch, and update the design files to match it first

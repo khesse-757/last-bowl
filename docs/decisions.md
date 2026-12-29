@@ -43,6 +43,13 @@
   - JARL is mighty and unstoppable. No text calls him slow, heavy or huge.
   - Walls crack, camps show a ring and plus signs, moves have names, and Meet the Crew shows them all.
   - Waves 1 to 4 a little harder.
+- 2026-12-29: Gate 2 is approved. PR #2 may merge when CI is green, with `VERSION` 0.2.0.
+- 2026-12-29: socks may leap over JARL's wall.
+- 2026-12-29: the Big One stays on held Support until the Special meter replaces it in Gate 2.5.
+- 2026-12-29: the new roadmap is 2.5 The full crew, 2.6 A reason to fight, 3 Online, 4 Spring, 4.5 Arcade, then 5 and 6. SPIDER and
+  INK move from Gate 3 to Gate 2.5, with their crouch and emotes. The three new briefs win over anything older. The table is
+  in `docs/progress.md`.
+- 2026-12-29: Meet the Crew shows whole cards only, a page at a time. No scrolling.
 
 ## Defaults the owner can still change
 
@@ -54,6 +61,8 @@
 
 ## Claude decided
 
+- 2026-12-29, Gate 2: Spider Run with friends aboard and ball passes left the Gate 3 brief with SPIDER. The Gate 2.5 brief does not
+  mention them, so they wait for the owner.
 - 2026-12-29, Gate 2: Jump and Support pressed in the middle of a swing wait for the hit to land. They used to get lost.
 - 2026-12-29, Gate 2: too much cologne has to push through a wall. Socks may still leap over it, that is what they do.
 - 2026-12-29, Gate 2: enemies arrive faster and socks hop faster. More enemies alone never touched COACH.

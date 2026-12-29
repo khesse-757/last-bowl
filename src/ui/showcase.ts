@@ -5,6 +5,7 @@ import type { Sheet } from '../render/sheet';
 import type { Tuning } from '../sim/tuning';
 import { button, el } from './dom';
 import { keycaps } from './keycaps';
+import { pager } from './pager';
 import { isReady, PAGES, ROLE_NAMES, type MoveCard, type Page } from './roster';
 import { act, drawScene, type Scene } from './scenes';
 
@@ -44,8 +45,15 @@ export function showcaseScreen(parts: ShowcaseParts): HTMLElement {
   };
   const moveCard = (m: MoveCard): HTMLElement => {
     const cost = el('span', m.cost === 'Free' ? 'cost' : 'cost paid', m.cost);
-    const head = el('header', '', '', el('h3', '', m.name), cost);
-    return el('article', 'move', '', canvas(m.scene, CARD, m.name), head, keycaps(guide, m.keys), el('p', '', m.text));
+    return el(
+      'article',
+      'move',
+      '',
+      el('div', 'shot', '', canvas(m.scene, CARD, m.name), cost),
+      el('h3', '', m.name),
+      keycaps(guide, m.keys),
+      el('p', '', m.text),
+    );
   };
   const body = el('div', 'crew-body');
   const tabs = el('nav', 'crew-tabs');
@@ -73,9 +81,8 @@ export function showcaseScreen(parts: ShowcaseParts): HTMLElement {
       }, 'main'); // prettier-ignore
       about.append(go);
     }
-    const moves = el('div', 'moves');
-    if (ready) moves.append(...page.moves(tune).map(moveCard));
-    else moves.append(el('div', 'soon', '', el('h2', '', 'Coming soon'), el('p', '', `${page.name} joins in the next update.`)));
+    const soon = () => el('div', 'soon', '', el('h2', '', 'Coming soon'), el('p', '', `${page.name} joins in the next update.`));
+    const moves = ready ? pager(page.moves(tune).map(moveCard)) : soon();
     body.replaceChildren(about, moves);
     draw(0);
   };

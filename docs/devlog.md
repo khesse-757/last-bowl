@@ -134,3 +134,6 @@ once. All ten are fixed and the rules among them have tests.
 ![Meet the Crew](art/gate-2/meet-jarl.png)
 ![Natural 20](art/gate-2/natural-20.png)
 ![The Back Room list](art/gate-2/back-room.png)
+
+**Half a card is not a hint.** Meet the Crew scrolled, and cut cards were meant to show it. The owner saw broken cards. It has pages
+now, and each page picks the largest pictures that still fit.

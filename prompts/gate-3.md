@@ -4,12 +4,11 @@ Four friends, four devices, one room.
 
 ## Build
 
-1. SPIDER and INK, all moves and final art.
-2. Rooms by code, link and QR. Lobby with hero select. The code box from `src/game/codes.ts` with every secret word.
-3. Host run sim, inputs, snapshots, prediction, interpolation, rejoin, version check, clear error messages.
-4. Same couch play with gamepads.
-5. Revives, four player The Big One, Spider Run with friends aboard, one-touch ball passes.
-6. A `?net` overlay with delay, loss, correction size and packet size, and switches to fake a bad network.
+1. Rooms by code, link and QR. Lobby with hero select. The code box from `src/game/codes.ts` with every secret word.
+2. Host run sim, inputs, snapshots, prediction, interpolation, rejoin, version check, clear error messages.
+3. Same couch play with gamepads.
+4. Revives and the four player Big One, working online.
+5. A `?net` overlay with delay, loss, correction size and packet size, and switches to fake a bad network.
 
 ## Done when
 

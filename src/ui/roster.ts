@@ -33,13 +33,13 @@ const shared = (t: Tuning, who: string, emote: MoveCard): MoveCard[] => [
   card(
     'Crouch',
     '{down}',
-    'Ducks under perfume, and drops you through a platform if you keep holding.',
+    'Ducks under perfume, or hold it to drop through a platform.',
     FREE,
     act(who, ['crouch', 'crouched', 'crouched', 'rise']),
   ),
-  card('The Big One', 'Everyone holds {support}', 'When every meter is full, the whole crew clears the street together.', 'All your gas', act(who, ['charge', 'charge', 'charge', 'charge', 'charge'], [{ sheet: 'burst', clips: ['bang'], y: -24, from: 50 }])), // prettier-ignore
+  card('The Big One', 'Everyone holds {support}', 'With every meter full, the crew clears the street.', 'All your gas', act(who, ['charge', 'charge', 'charge', 'charge', 'charge'], [{ sheet: 'burst', clips: ['bang'], y: -24, from: 50 }])), // prettier-ignore
   emote,
-  card('Ramen for Everyone', 'Everyone: {emote}', 'When the whole crew emotes close together, you all sit down and eat.', FREE, {
+  card('Ramen for Everyone', 'Everyone: {emote}', 'Emote close together and you all sit down to eat.', FREE, {
     layers: [{ sheet: 'jarl', clips: ['eat', 'eat'], x: -4 }, { sheet: 'coach', clips: ['eat', 'eat'], x: 32, face: -1, stay: true }, { sheet: 'table', clips: ['seats2'], x: 14, stay: true }],
   }), // prettier-ignore
 ];
@@ -73,7 +73,7 @@ const jarl = (t: Tuning): MoveCard[] => [
   card(
     'Brick Wall',
     'Hold {down}',
-    'Builds cover that stops perfume and a rolling cheese until it cracks and falls.',
+    'Stops perfume and rolling cheese until it cracks and falls.',
     FREE,
     act('jarl', ['crouch', 'place'], beside('wall', ['print', 'loop', 'loop', 'loop'], 34, 10)),
   ),
@@ -86,13 +86,7 @@ const jarl = (t: Tuning): MoveCard[] => [
 ];
 
 const coach = (t: Tuning): MoveCard[] => [
-  card(
-    'Card Throw',
-    '{shoot}',
-    'Fast cards that find their target, the best damage from afar.',
-    FREE,
-    act('coach', ['shoot', 'shoot'], flying('card', 5)),
-  ),
+  card('Card Throw', '{shoot}', 'Fast cards that find their target from afar.', FREE, act('coach', ['shoot', 'shoot'], flying('card', 5))),
   card('Natural 20', 'One card in twenty', 'Every card rolls a die, and a 20 hits four times as hard.', FREE, act('coach', ['shoot', 'shoot'], [{ sheet: 'fx', clips: ['gold20'], x: 46, y: -40, from: 12, stay: true }, { sheet: 'burst', clips: ['bang'], x: 46, y: -24, from: 12 }])), // prettier-ignore
   card('High Throw', '{shoot} + {up}', 'Throws at whatever is above you.', FREE, act('coach', ['shootup', 'shootup'])),
   card(
