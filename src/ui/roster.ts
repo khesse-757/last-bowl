@@ -61,6 +61,7 @@ const jarl = (t: Tuning): MoveCard[] => [
     FREE,
     act('jarl', ['shoot', 'shoot'], flying('brick0', 3.4)),
   ),
+  card('High Blast', '{shoot} + {up}', 'Bricks for whatever is above you.', FREE, act('jarl', ['shootup', 'shootup'])),
   card(
     'Low Blast',
     '{down} + {shoot}',
@@ -72,7 +73,7 @@ const jarl = (t: Tuning): MoveCard[] => [
   card(
     'Brick Wall',
     'Hold {down}',
-    'Builds a wall that stops enemies until it cracks and falls.',
+    'Builds cover that stops perfume and a rolling cheese until it cracks and falls.',
     FREE,
     act('jarl', ['crouch', 'place'], beside('wall', ['print', 'loop', 'loop', 'loop'], 34, 10)),
   ),
@@ -93,7 +94,7 @@ const coach = (t: Tuning): MoveCard[] => [
     act('coach', ['shoot', 'shoot'], flying('card', 5)),
   ),
   card('Natural 20', 'One card in twenty', 'Every card rolls a die, and a 20 hits four times as hard.', FREE, act('coach', ['shoot', 'shoot'], [{ sheet: 'fx', clips: ['gold20'], x: 46, y: -40, from: 12, stay: true }, { sheet: 'burst', clips: ['bang'], x: 46, y: -24, from: 12 }])), // prettier-ignore
-  card('Aim Up', '{shoot} + {up}', 'Throws at whatever is above you.', FREE, act('coach', ['shootup', 'shootup'])),
+  card('High Throw', '{shoot} + {up}', 'Throws at whatever is above you.', FREE, act('coach', ['shootup', 'shootup'])),
   card(
     'Low Throw',
     '{down} + {shoot}',
@@ -111,7 +112,7 @@ const coach = (t: Tuning): MoveCard[] => [
   card('Air Stab', '{smash} in the air', 'A quick zap for whoever is below.', FREE, air('coach', 'jabair', 18)),
   card('Ankle Zap', '{down} + {smash}', 'A small zap from down low.', FREE, act('coach', ['crouch', 'crouchhit', 'rise'])),
   card('Cozy Camp', '{support}', 'Inside the ring friends heal and enemies slow down.', `${t.gas.supportCost} gas`, { layers: [{ sheet: 'ring', clips: ['loop'], x: 6, stay: true, from: 14 }, ...beside('camp', ['loop'], 6, 14, true), { sheet: 'coach', clips: ['support', 'crouch', 'sit', 'sit'], x: -26 }, { sheet: 'fx', clips: ['plus'], x: -8, y: -44, from: 50, stay: true }] }), // prettier-ignore
-  card('Whistle', 'By itself', 'Marks the toughest enemy nearby, and everyone hits it harder.', FREE, act('coach', ['idle'], [{ sheet: 'fx', clips: ['note'], x: 14, y: -50, from: 10, stay: true }, { sheet: 'sock', clips: ['idle', 'idle'], x: 48, face: -1 }, { sheet: 'fx', clips: ['mark'], x: 48, y: -16, from: 20, stay: true }])), // prettier-ignore
+  card('Whistle', 'By itself', 'Marks the toughest enemy nearby, and everyone hits it harder.', FREE, act('coach', ['idle'], [{ sheet: 'fx', clips: ['note'], x: 14, y: -50, from: 10, stay: true }, { sheet: 'sock', clips: ['idle', 'idle'], x: 48, face: -1, stay: true }, { sheet: 'fx', clips: ['mark'], x: 48, y: -16, from: 20, stay: true }])), // prettier-ignore
   ...shared(
     t,
     'coach',

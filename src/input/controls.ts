@@ -15,13 +15,20 @@ export class Controls {
   constructor(
     root: HTMLElement,
     private readonly pause: () => void,
+    /** Called when the player picks up something else. */
+    private readonly changed: () => void,
   ) {
     this.keyboard = new Keyboard(pause);
     this.touch = new TouchControls(root);
-    const use = (device: Device) => () => (this.guide.device = device);
-    addEventListener('touchstart', use('touch'), { capture: true, passive: true });
-    addEventListener('keydown', use('keys'), { capture: true });
-    addEventListener('mousedown', () => canTouch() || use('keys')(), { capture: true });
+    addEventListener('touchstart', () => this.use('touch'), { capture: true, passive: true });
+    addEventListener('keydown', () => this.use('keys'), { capture: true });
+    // a mouse says nothing about what plays the game, so clicking a menu changes no names
+  }
+
+  private use(device: Device): void {
+    if (this.guide.device === device) return;
+    this.guide.device = device;
+    this.changed();
   }
 
   set layout(n: number) {
@@ -37,7 +44,7 @@ export class Controls {
 
   read(): number {
     const pads = readPads();
-    if (pads.some((p) => p.bits || p.start)) this.guide.device = 'pad';
+    if (pads.some((p) => p.bits || p.start)) this.use('pad');
     const start = pads.some((p) => p.start);
     if (start && !this.startHeld) this.pause();
     this.startHeld = start;

@@ -47,8 +47,7 @@ export class KeyState {
   private bitsOf(code: string): number {
     const { keys, up } = layoutOf(this.layout);
     if (code !== up) return keys[code] ?? 0;
-    if (this.aiming) return BTN.up;
-    return BTN.jump | (this.shooting ? BTN.up : 0);
+    return this.aiming ? BTN.up : BTN.jump;
   }
 }
 

@@ -1,7 +1,7 @@
 import type { Sheet } from '../render/sheet';
 import type { SimEvent } from '../sim/state';
 import type { Painter } from './painter';
-import { drawText } from './text';
+import { drawText, textWidth } from './text';
 
 interface Pop {
   x: number;
@@ -21,8 +21,10 @@ export class Dice {
   }
 
   add(e: SimEvent): void {
+    // nothing covers a natural 20
+    if (e.n !== 20 && this.pops.some((p) => p.roll === 20 && Math.abs(p.x - e.x) < 70)) return;
     // one die per spot, so a fast hand of cards stays readable
-    this.pops = this.pops.filter((p) => p.roll === 20 || Math.abs(p.x - e.x) > 16);
+    this.pops = this.pops.filter((p) => (p.roll === 20 && e.n !== 20) || Math.abs(p.x - e.x) > (e.n === 20 ? 70 : 16));
     this.pops.push({ x: e.x, y: e.y - 8, t: 0, roll: e.n });
   }
 
@@ -36,7 +38,8 @@ export class Dice {
     for (const p of this.pops) {
       const gold = p.roll === 20;
       const scale = gold ? 2 : 1;
-      const x = p.x - cx;
+      const edge = gold ? textWidth('NATURAL 20!', 2) / 2 + 6 : 0;
+      const x = Math.max(edge, Math.min(g.canvas.width - edge, p.x - cx));
       const y = Math.max(gold ? 86 : 20, p.y - cy - Math.min(1, p.t / 8) * (gold ? 22 : 12));
       const { w, h, footX, footY, clips } = sheet.info;
       if (gold) {

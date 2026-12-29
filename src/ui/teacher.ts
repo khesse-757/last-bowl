@@ -2,19 +2,24 @@ import { loadSave, saveKnowsBoost } from '../game/settings';
 import { keyText, type Guide } from '../input/layouts';
 import { HERO, SWING, type SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
-import { drawText } from './text';
+import { drawText, textWidth } from './text';
 
 const SWINGS = {
-  jarl: ['Side Swing', 'Upswing', 'Launcher', 'Sky Hammer', 'Low Sweep'],
-  coach: ['Gadget Jab', 'Card Slap', 'Full Charge', 'Air Stab', 'Ankle Zap'],
+  jarl: ['Side Swing', 'Upswing', 'Hammer Combo', 'Sky Hammer', 'Low Sweep'],
+  coach: ['Gadget Jab', 'Card Slap', 'Gadget Combo', 'Air Stab', 'Ankle Zap'],
+} as const;
+
+const SHOTS = {
+  jarl: { straight: 'Brick Blaster', up: 'High Blast', low: 'Low Blast' },
+  coach: { straight: 'Card Throw', up: 'High Throw', low: 'Low Throw' },
 } as const;
 
 /** The name of the move behind an event, or nothing if it is not a move. */
-export function moveName(e: SimEvent, kind: number, low: boolean): string {
+export function moveName(e: SimEvent, kind: number, aim: 'low' | 'up' | ''): string {
   const jarl = kind === HERO.jarl;
   switch (e.type) {
     case 'swing': return SWINGS[jarl ? 'jarl' : 'coach'][e.n - 1] ?? '';
-    case 'shoot': return low ? (jarl ? 'Low Blast' : 'Low Throw') : jarl ? 'Brick Blaster' : 'Card Throw';
+    case 'shoot': return SHOTS[jarl ? 'jarl' : 'coach'][aim || 'straight'];
     case 'jump': return 'Jump';
     case 'boost': return 'Gas Boost';
     case 'laugh': return e.n ? '' : 'Belly Laugh';
@@ -34,7 +39,7 @@ export function moveName(e: SimEvent, kind: number, low: boolean): string {
 export function checklist(kind: number): { name: string; keys: string }[] {
   const jarl = kind === HERO.jarl;
   return [
-    { name: jarl ? 'Launcher' : 'Full Charge', keys: '{smash} x3' },
+    { name: jarl ? 'Hammer Combo' : 'Gadget Combo', keys: '{smash} x3' },
     { name: SWINGS[jarl ? 'jarl' : 'coach'][SWING.air - 1] ?? '', keys: '{jump}, {smash}' },
     { name: jarl ? 'Brick Blaster' : 'Card Throw', keys: '{shoot}' },
     { name: 'Gas Boost', keys: '{jump}, {jump}' },
@@ -74,7 +79,7 @@ export class Teacher {
       this.say('GAS BOOST!', 'Jump again in the air. It costs a little gas.', 2.6, '#ff9a4a');
     }
     if (w.room.name !== 'kitchen') return;
-    const name = e.type === 'feast' ? 'Ramen for Everyone' : moveName(e, me.kind, me.crouch > 0);
+    const name = e.type === 'feast' ? 'Ramen for Everyone' : moveName(e, me.kind, me.crouch ? 'low' : me.aimY < 0 ? 'up' : '');
     if (!name) return;
     // a crouch is the start of other moves, so it never hides their names
     if (name === 'Crouch' && this.t > 30) this.done.add(name);
@@ -93,14 +98,16 @@ export class Teacher {
     const me = w.heroes[0];
     if (!me || w.room.name !== 'kitchen') return;
     if (this.t > 0) {
-      const x = Math.max(60, Math.min(g.canvas.width - 60, me.x - camX));
+      const half = textWidth(this.name, 2) / 2 + 4;
+      const x = Math.max(half, Math.min(g.canvas.width - half, me.x - camX));
       const high = me.kind === HERO.jarl ? 84 : 76;
       drawText(g, this.name, x, Math.max(62, me.y - camY - high - Math.max(0, this.t - 64)), '#ffd34d', 2, 'center');
     }
     const list = checklist(me.kind);
-    const left = right - 146;
+    const wide = Math.max(...list.map((m) => textWidth(m.name) + textWidth(keyText(this.guide, m.keys)))) + 30;
+    const left = right - wide;
     g.fillStyle = 'rgba(18,10,32,0.62)';
-    g.fillRect(left, 38, 146, list.length * 11 + 17);
+    g.fillRect(left, 38, wide, list.length * 11 + 17);
     drawText(g, 'Try these', left + 6, 42, '#ffd34d');
     list.forEach((m, i) => {
       const y = 54 + i * 11;

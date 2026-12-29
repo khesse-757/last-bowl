@@ -10,6 +10,7 @@ import { debugPanel, savedTuning } from '../ui/debugPanel';
 import { button, el } from '../ui/dom';
 import { Hud } from '../ui/hud';
 import { pauseScreen, roomScreen, settingsScreen, titleScreen, type Choices } from '../ui/menus';
+import { relabel } from '../ui/keycaps';
 import { showcaseScreen } from '../ui/showcase';
 import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } from './settings';
 import { runLoop } from './loop';
@@ -51,7 +52,7 @@ export class App {
   ) {
     const wantsDebug = new URLSearchParams(location.search).has('debug');
     this.tune = wantsDebug ? savedTuning() : defaultTuning();
-    this.controls = new Controls(root, () => this.togglePause());
+    this.controls = new Controls(root, () => this.togglePause(), relabel);
     this.hud = new Hud(view, this.controls.guide);
     this.title = titleWorld();
     this.pauseButton.setAttribute('aria-label', 'Pause');
@@ -105,7 +106,17 @@ export class App {
       void this.play();
     };
     const hero = this.session?.world.heroes[0]?.kind ?? this.choices.hero;
-    this.show(showcaseScreen({ sheets: this.view.sheets, tune: this.tune, guide: this.controls.guide, hero, tryIt, back }));
+    this.show(
+      showcaseScreen({
+        sheets: this.view.sheets,
+        tune: this.tune,
+        guide: this.controls.guide,
+        hero,
+        tryIt,
+        back,
+        midRun: !!this.session && !this.session.world.room.practice,
+      }),
+    );
   }
 
   private showSettings(back: () => void): void {

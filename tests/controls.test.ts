@@ -42,12 +42,12 @@ describe('keyboard', () => {
     expect(k.read()).toBe(BTN.jump);
   }); // prettier-ignore
 
-  it('a jump already under way keeps its height when Shoot joins in', () => {
+  it('a jump already under way stays a jump and shoots forward when Shoot joins in', () => {
     const k = new KeyState();
     k.down('ArrowUp');
     k.read();
     k.down('KeyS');
-    expect(k.read()).toBe(BTN.jump | BTN.up | BTN.shoot);
+    expect(k.read()).toBe(BTN.jump | BTN.shoot);
   });
 
   it('a tap shorter than a step still counts once', () => {

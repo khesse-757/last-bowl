@@ -33,10 +33,12 @@ export function stepHero(w: World, i: number, bits: number): void {
   const buffer = steps(w.tune.control.bufferMs) + 1;
   const frozen = h.freeze > 0;
   // a press during a hit freeze waits for the freeze to end
-  h.jumpBuf = pressed & BTN.jump ? buffer : frozen ? h.jumpBuf : less(h.jumpBuf);
+  // Jump and Support pressed in the middle of a swing wait for the hit to land
+  const busy = frozen || h.act === ACT.melee;
+  h.jumpBuf = pressed & BTN.jump ? buffer : busy ? h.jumpBuf : less(h.jumpBuf);
   h.smashBuf = pressed & BTN.smash ? buffer : frozen ? h.smashBuf : less(h.smashBuf);
   h.shootBuf = pressed & BTN.shoot ? buffer : frozen ? h.shootBuf : less(h.shootBuf);
-  h.supportBuf = pressed & BTN.support ? buffer : frozen ? h.supportBuf : less(h.supportBuf);
+  h.supportBuf = pressed & BTN.support ? buffer : busy ? h.supportBuf : less(h.supportBuf);
   h.hurtT = less(h.hurtT);
   if (frozen) {
     h.freeze--;

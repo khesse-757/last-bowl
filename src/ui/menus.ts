@@ -2,6 +2,7 @@ import type { Settings } from '../game/settings';
 import { ROOMS } from '../sim/rooms';
 import { HERO } from '../sim/state';
 import { keyText, LAYOUTS, type Guide } from '../input/layouts';
+import { named } from './keycaps';
 import { button, choice, el } from './dom';
 
 export interface Choices {
@@ -58,7 +59,15 @@ export function pauseScreen(guide: Guide, resume: () => void, crew: () => void, 
       button('Leave', leave),
     ),
   );
-  panel.append(el('p', '', keyText(guide, '{jump} jump, {smash} smash, {shoot} shoot, {support} support, {down} crouch, {emote} emote')));
+  const hint = el('p');
+  panel.append(
+    named(hint, () => {
+      hint.textContent =
+        guide.device === 'touch'
+          ? 'Stick down crouches. Tap your portrait to emote.'
+          : keyText(guide, '{jump} jump, {smash} smash, {shoot} shoot, {support} support, {down} crouch, {emote} emote');
+    }),
+  );
   return el('section', 'screen shade', '', panel);
 }
 

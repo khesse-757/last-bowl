@@ -6,8 +6,16 @@ import { drawText, textWidth } from './text';
 
 const NAMES = ['JARL', 'SPIDER', 'INK', 'COACH'];
 
-/** Face, health, gas, lives and toppings of one player. */
-export function playerCard(p: Painter, w: World, h: Hero, i: number, slot: number, inset: { left: number; top: number }): void {
+/** `holdHint` shows when the meter is full. Face, health, gas, lives and toppings of one player. */
+export function playerCard(
+  p: Painter,
+  w: World,
+  h: Hero,
+  i: number,
+  slot: number,
+  inset: { left: number; top: number },
+  holdHint: string,
+): void {
   const { g } = p;
   const x = inset.left + 6 + slot * 122;
   const y = 6 + inset.top;
@@ -27,9 +35,9 @@ export function playerCard(p: Painter, w: World, h: Hero, i: number, slot: numbe
   p.bar(bx, y + 11, 82, 6, h.gas / 100, full && w.run.tick % 16 < 8 ? '#ffffff' : color, ready ? '#fff3b8' : '#5a3a6a');
   g.fillStyle = '#120a20';
   for (const cost of [g0.boostCost, g0.supportCost]) g.fillRect(bx + 1 + Math.round(0.8 * cost), y + 12, 1, 4);
-  if (full) drawText(g, 'Hold Support!', bx, y + 21, '#fff3b8');
+  if (full) drawText(g, holdHint, bx, y + 21, '#fff3b8');
   else if (w.crew > 1) drawText(g, `${i + 1} ${NAMES[h.kind]}`, bx, y + 21, color);
-  let tx = bx + (full ? textWidth('Hold Support!') + 5 : w.crew > 1 ? 50 : 0);
+  let tx = bx + (full ? textWidth(holdHint) + 5 : w.crew > 1 ? 50 : 0);
   if (w.crew === 1 && !w.room.practice) {
     for (let n = 0; n < w.run.lives; n++) {
       g.fillStyle = '#120a20';

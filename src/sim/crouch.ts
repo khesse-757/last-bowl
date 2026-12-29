@@ -30,6 +30,18 @@ export function stepCrouch(w: World, i: number, bits: number): boolean {
   return true;
 }
 
+/** A swing or shot looks at Down first, so holding Smash never keeps a hero from ducking or standing up. */
+export function duckFirst(w: World, i: number, bits: number): void {
+  const h = w.heroes[i] as Hero;
+  if (!h.grounded) return;
+  const low = !!(bits & BTN.down) && (h.crouch > 0 || !dirX(bits));
+  if (low && !h.crouch) {
+    h.crouch = 1;
+    h.riseT = 255;
+    w.emit('crouch', h.x, h.y, i);
+  } else if (!low) standTall(h);
+}
+
 export function standTall(h: Hero): void {
   if (h.crouch) h.riseT = 0;
   h.crouch = 0;

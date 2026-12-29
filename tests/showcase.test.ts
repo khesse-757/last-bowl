@@ -49,6 +49,6 @@ it.each([HERO.jarl, HERO.coach])('every line of the checklist can be ticked off,
     ev('crouch'),
     ev('emote'),
   ];
-  const names = all.flatMap((e) => [moveName(e, kind, false), moveName(e, kind, true)]);
+  const names = all.flatMap((e) => [moveName(e, kind, ''), moveName(e, kind, 'low')]);
   for (const item of checklist(kind)) expect(names).toContain(item.name);
 });

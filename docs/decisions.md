@@ -54,7 +54,12 @@
 
 ## Claude decided
 
+- 2026-12-29, Gate 2: Jump and Support pressed in the middle of a swing wait for the hit to land. They used to get lost.
+- 2026-12-29, Gate 2: too much cologne has to push through a wall. Socks may still leap over it, that is what they do.
+- 2026-12-29, Gate 2: enemies arrive faster and socks hop faster. More enemies alone never touched COACH.
+- 2026-12-29, Gate 2: Try it in the middle of a run asks once before it ends the run.
 - 2026-12-29, Gate 2: the up key keeps the job it started with. A jump stays a jump, an aim stays an aim, until you let go.
+  To aim up in the air, hold Shoot first.
 - 2026-12-29, Gate 2: socks that hop into a wall chip it, and a half cheese cracks it. Before, only the whole cheese and
   perfume hurt walls, so cracks would hardly ever have shown.
 - 2026-12-29, Gate 2: JARL shrugs off hits of up to 16 damage in the middle of a swing: socks and perfume, but not cheese.

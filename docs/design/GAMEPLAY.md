@@ -19,7 +19,8 @@ platforms, like Metal Slug. A stage takes six to eight minutes, boss included.
 **Smash and Shoot are separate, always.** The game never picks for you. Smash swings on the ground, crouched and in the
 air, with or without anybody near, held or mashed. Shoot always shoots.
 
-Holding Shoot and pressing up aims up instead of jumping. A jump that already began keeps its height.
+Holding Shoot and pressing up aims up instead of jumping. A jump that already began stays a jump and
+shoots forward.
 Down crouches on the ground. On a platform a tap of down only ducks, and holding it a moment drops you through. Down plus
 jump drops at once. Portrait shows a friendly "turn your phone" screen.
 Every screen names the buttons of the device and layout in use.

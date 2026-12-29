@@ -79,11 +79,15 @@ function physics(w: World, f: Foe): void {
     f.grounded = 0;
     w.emit('land', f.x, f.y, -1, speed);
   }
-  // a sock that hops into a wall bounces off and chips it
-  const wall = f.kind === FOE.sock && f.mode !== MODE.thrown ? wallAhead(w, f.x, f.y, size.half, f.vx) : undefined;
-  if (wall && Math.abs(f.vx) > 0.4) {
+  // a sock that hops into a wall bounces off, a cologne has to push its way through
+  const wall = !isBoss(f) && f.mode !== MODE.thrown ? wallAhead(w, f.x, f.y, size.half, f.vx) : undefined;
+  if (wall && f.kind === FOE.sock && Math.abs(f.vx) > 0.4) {
     hitWall(w, wall, w.tune.wall.bump);
     f.vx *= -0.5;
+  } else if (wall && f.kind === FOE.cologne) {
+    f.x -= f.vx;
+    f.vx = 0;
+    if (f.t % 30 === 0) hitWall(w, wall, w.tune.wall.bump);
   }
   // nobody stands inside anybody
   for (const o of w.foes) {

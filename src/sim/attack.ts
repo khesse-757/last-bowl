@@ -1,9 +1,11 @@
 import { FOE_SIZE, toward } from './body';
 import { alive, hitFoe } from './combat';
+import { duckFirst } from './crouch';
 import { statsOf, walk } from './hero';
 import { BTN, dirX } from './input';
 import { tryJump } from './jump';
 import { shoot } from './shots';
+import { trySupport } from './supports';
 import { ACT, HERO, SWING, type Hero } from './state';
 import { pps, steps, type Move } from './tuning';
 import type { World } from './world';
@@ -21,6 +23,8 @@ export function moveOf(w: World, h: Hero): Move {
 /** Smash always swings and Shoot always shoots. The game never picks. Returns true if a swing began. */
 export function tryAttack(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
+  const wants = h.smashBuf || h.shootBuf || bits & (BTN.smash | BTN.shoot);
+  if (wants) duckFirst(w, i, bits);
   if (h.smashBuf || bits & BTN.smash) {
     const dir = dirX(bits);
     if (dir) h.face = dir;
@@ -64,13 +68,15 @@ export function stepAttack(w: World, i: number, bits: number): void {
   if (h.t >= start && h.t < start + hit) sweep(w, i, m);
   if (h.t === start && h.combo === 3 && h.kind === HERO.jarl && h.grounded) w.emit('slam', h.x + h.face * 43, h.y, i, 1);
   if (h.t < start + hit) return;
-  // the hit is out, so a jump or the next swing may cut the rest short
+  // the hit is out, so Support, a jump or the next swing may cut the rest short
+  if (trySupport(w, i, bits)) return;
   if (tryJump(w, i, bits)) {
     h.act = ACT.free;
     h.comboT = steps(w.tune.melee.chainMs);
     return;
   }
   const again = h.smashBuf > 0 || bits & BTN.smash;
+  if (again) duckFirst(w, i, bits);
   if (again && h.combo < 3 && h.grounded && h.t >= start + hit + end * 0.4) {
     const dir = dirX(bits);
     if (dir) h.face = dir;

@@ -1,6 +1,6 @@
 import type { Settings } from '../game/settings';
 import { BTN } from '../sim/input';
-import { TouchReader, type Pad } from './touchReader';
+import { TouchReader, type Pad, type TouchLayout } from './touchReader';
 
 const BUTTONS = [
   { name: 'jump', bit: BTN.jump, label: 'Jump', size: 78 },
@@ -8,6 +8,28 @@ const BUTTONS = [
   { name: 'shoot', bit: BTN.shoot, label: 'Shoot', size: 78 },
   { name: 'support', bit: BTN.support, label: 'Support', size: 66 },
 ] as const;
+
+interface Inset {
+  left: number;
+  right: number;
+  bottom: number;
+}
+
+/** One row of buttons along the bottom. The stick gets its half of the screen, or what the buttons leave of it. */
+export function arrange(width: number, height: number, inset: Inset, s: Settings): Omit<TouchLayout, 'spots'> {
+  const gap = 10;
+  let edge = (s.leftHanded ? inset.left : inset.right) + 12;
+  const pads: Pad[] = BUTTONS.map((b) => {
+    const size = b.size * s.buttonSize;
+    const x = s.leftHanded ? edge + size / 2 : width - edge - size / 2;
+    edge += size + gap;
+    return { bit: b.bit, x, y: height - Math.max(8, inset.bottom * 0.6) - size / 2, r: size / 2 };
+  });
+  const half = width / 2;
+  return s.leftHanded
+    ? { pads, stickFrom: Math.max(half, edge), stickTo: width }
+    : { pads, stickFrom: 0, stickTo: Math.min(half, width - edge) };
+}
 
 /** Buttons, panels and the tuning drawer handle their own touches. */
 const onMenu = (target: EventTarget | null): boolean => !!(target as Element | null)?.closest?.('button, input, .panel, .debug');
@@ -67,32 +89,13 @@ export class TouchControls {
   }
 
   /** Buttons in one row along the bottom, below the lane. Tapping your own portrait emotes. */
-  place(
-    width: number,
-    height: number,
-    inset: { left: number; right: number; bottom: number },
-    s: Settings,
-    portrait: { x: number; y: number },
-  ): void {
-    const pads: Pad[] = [];
-    const gap = 10;
-    let edge = (s.leftHanded ? inset.left : inset.right) + 12;
-    for (const b of BUTTONS) {
-      const size = b.size * s.buttonSize;
-      const x = s.leftHanded ? edge + size / 2 : width - edge - size / 2;
-      const y = height - Math.max(8, inset.bottom * 0.6) - size / 2;
-      edge += size + gap;
-      pads.push({ bit: b.bit, x, y, r: size / 2 });
-      const el = this.buttons.get(b.bit);
-      if (el) el.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px`;
+  place(width: number, height: number, inset: Inset, s: Settings, portrait: { x: number; y: number }): void {
+    const { pads, stickFrom, stickTo } = arrange(width, height, inset, s);
+    for (const p of pads) {
+      const el = this.buttons.get(p.bit);
+      if (el) el.style.cssText = `width:${p.r * 2}px;height:${p.r * 2}px;left:${p.x - p.r}px;top:${p.y - p.r}px`;
     }
-    const split = width * 0.5;
-    this.reader.layout = {
-      stickFrom: s.leftHanded ? split : 0,
-      stickTo: s.leftHanded ? width : split,
-      pads,
-      spots: [{ bit: BTN.emote, ...portrait, r: 30 }],
-    };
+    this.reader.layout = { stickFrom, stickTo, pads, spots: [{ bit: BTN.emote, ...portrait, r: 30 }] };
     const x = s.leftHanded ? width - inset.right - 92 : inset.left + 92;
     this.base.style.setProperty('--rest-x', `${x}px`);
     this.base.style.setProperty('--rest-y', `${height - Math.max(8, inset.bottom * 0.6) - 46}px`);

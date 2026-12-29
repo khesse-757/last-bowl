@@ -1,4 +1,4 @@
-import type { Guide } from '../input/layouts';
+import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
 import { isBoss } from '../sim/combat';
 import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
@@ -26,7 +26,7 @@ export class Hud {
 
   constructor(
     private readonly view: GameView,
-    guide: Guide,
+    private readonly guide: Guide,
   ) {
     this.teacher = new Teacher(guide, (...words) => this.say(...words, true));
     this.canvas.className = 'hud';
@@ -91,7 +91,7 @@ export class Hud {
     // the cards step aside for anyone flying behind them
     g.globalAlpha = w.heroes.some((h) => h.on && h.y - camY < 100 && h.x - camX < cards + 16) ? 0.35 : 1;
     w.heroes.forEach((h, i) => {
-      if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset);
+      if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, `Hold ${keyFor(this.guide, 'support')}!`);
     });
     g.globalAlpha = 1;
     this.world(w);
@@ -137,8 +137,8 @@ export class Hud {
       } else if (w.crew > 1) drawText(g, String(i + 1), x, y - (h.kind === 0 ? 68 : 62), COLORS[h.kind] ?? '#fff', 1, 'center');
       if (h.act === ACT.charge) this.paint.bar(x - 16, y - 64, 32, 5, h.t / steps(w.tune.bigOne.holdMs), '#fff3b8', '#ffc145');
     });
-    this.dice.draw(g, this.paint, this.view.sheets.fx, cx, cy);
     this.teacher.draw(g, w, cx, cy, this.canvas.width - this.inset.right - 6);
+    this.dice.draw(g, this.paint, this.view.sheets.fx, cx, cy);
   }
 
   /** Whoever is about to do something nasty off screen gets a sign at the edge. */

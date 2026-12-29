@@ -1,9 +1,10 @@
-import { keyParts, type Guide } from '../input/layouts';
+import type { Guide } from '../input/layouts';
 import { HERO_SHEETS } from '../render/cast';
 import { CLOUDS } from '../render/gasView';
 import type { Sheet } from '../render/sheet';
 import type { Tuning } from '../sim/tuning';
 import { button, el } from './dom';
+import { keycaps } from './keycaps';
 import { isReady, PAGES, ROLE_NAMES, type MoveCard, type Page } from './roster';
 import { act, drawScene, type Scene } from './scenes';
 
@@ -15,6 +16,8 @@ export interface ShowcaseParts {
   hero: number;
   tryIt: (hero: number) => void;
   back: () => void;
+  /** A run is waiting behind this screen, so leaving it takes a second tap. */
+  midRun: boolean;
 }
 
 interface Moving {
@@ -26,13 +29,6 @@ interface Moving {
 
 const CARD = { w: 144, h: 78, x: 58, y: 70 } as const;
 const HERO_VIEW = { w: 84, h: 62, x: 44, y: 58 } as const;
-
-/** Button names as little keycaps, for whatever the player is holding. */
-export function keycaps(guide: Guide, pattern: string): HTMLElement {
-  const line = el('p', 'keys');
-  for (const p of keyParts(guide, pattern)) line.append(p.key ? el('kbd', '', p.text) : p.text);
-  return line;
-}
 
 /** Meet the Crew: one page per hero, and a looping card for every move. */
 export function showcaseScreen(parts: ShowcaseParts): HTMLElement {
@@ -68,7 +64,15 @@ export function showcaseScreen(parts: ShowcaseParts): HTMLElement {
     });
     const about = el('aside', 'about', '', canvas(act(HERO_SHEETS[page.kind] ?? 'jarl', ['idle']), HERO_VIEW, page.name));
     about.append(el('h2', '', page.title), el('p', '', page.line), roles);
-    if (ready) about.append(button('Try it', () => parts.tryIt(page.kind), 'main'));
+    if (ready) {
+      let sure = !parts.midRun;
+      const go = button('Try it', () => {
+        if (sure) return parts.tryIt(page.kind);
+        sure = true;
+        go.textContent = 'End this run?';
+      }, 'main'); // prettier-ignore
+      about.append(go);
+    }
     const moves = el('div', 'moves');
     if (ready) moves.append(...page.moves(tune).map(moveCard));
     else moves.append(el('div', 'soon', '', el('h2', '', 'Coming soon'), el('p', '', `${page.name} joins in the next update.`)));

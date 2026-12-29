@@ -66,12 +66,12 @@ stood outside throwing cards into perfume forever. The robots found it in the fi
 in one minute without being touched. The robot's skill stayed fixed and the game moved. After five rounds the first try
 rate on the boss landed between 40 and 60 percent for all four crews.
 
-| Crew, first try on the boss | Before | After, 200 runs each |
+| Crew, first try on the boss | Before | After, 240 runs each |
 | --------------------------- | ------ | -------------------- |
-| JARL alone                  | 100%   | 59%                  |
-| COACH alone                 | 100%   | 53%                  |
-| Two players                 | 100%   | 57%                  |
-| Four players                | 100%   | 49%                  |
+| JARL alone                  | 100%   | 50%                  |
+| COACH alone                 | 100%   | 56%                  |
+| Two players                 | 100%   | 53%                  |
+| Four players                | 100%   | 56%                  |
 
 The playtester found the robot reacting one step too fast, so these numbers were measured again after that fix and
 after crouching came in. It also
@@ -97,7 +97,8 @@ once. All ten are fixed and the rules among them have tests.
 ### Crouch and emotes
 
 - **JARL got too good by sitting down.** His wall used to appear whenever he stood still. Once robots laid it on purpose his
-  first try rate jumped from 52 to 65 percent, so he lost some health.
+  first try rate jumped from 52 to 65 percent. He lost some health at first, then got it back: the wall and the cheese
+  took the change instead.
 - **Perfume had to leave the floor.** Ducking under a cloud that touches the ground looks like a bug.
 - **Dead end:** the tests all passed while the game did not start. Portrait taps asked for the screen size before there was
   one. Only opening the real build showed it.
@@ -117,12 +118,17 @@ once. All ten are fixed and the rules among them have tests.
 - **One lost picture stopped the game.** A tiny test server dropped a request and the page gave up. It now survives losing
   every picture twice.
 
+- **A hidden bug was doing the balancing.** Holding Smash swallowed most Support presses, so robots hardly ever laughed.
+  With that fixed, JARL's crews won 71 to 77 percent. His health stayed. The cheese slams harder, gets dizzy for less
+  time, and walls take longer to come back.
+- **More enemies is not harder.** Two extra socks a wave never reached COACH. Arriving faster did it.
+
 | Damage per second            | Before | After |
 | ---------------------------- | ------ | ----- |
 | JARL, hammer                 | 42     | 53    |
 | JARL, bricks up close        | 48     | 17    |
 | COACH, gadget                | 31     | 19    |
-| COACH, cards up close        | 28     | 33    |
+| COACH, cards up close        | 31     | 34    |
 | COACH, cards from 160 pixels | 31     | 36    |
 
 ![Meet the Crew](art/gate-2/meet-jarl.png)
