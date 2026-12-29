@@ -141,3 +141,13 @@ def swing(draw=body):
         (draw(dy=0, lean=0, ham=(-12, -25, -100), far=(15, -18), face="smile", hair=-1), 1),
     ]
     return out
+
+
+# The drawing where each swing connects. The game stretches the drawings before and after it to fit the tuning.
+HITS = {"hammer1": 2, "hammer2": 2, "hammer3": 4}
+
+
+def clips():
+    s = swing()
+    quick = [s[1], s[2], s[3], s[8], s[9]]
+    return {"idle": idle(), "run": run(), "hammer1": quick, "hammer2": quick, "hammer3": s}

@@ -1,0 +1,136 @@
+import { FLOOR } from '../sim/rooms';
+import { Rng } from '../sim/rng';
+import { FOE, type SimEvent } from '../sim/state';
+import { frameAt } from './clips';
+import type { Sheet, Stage } from './sheet';
+
+interface Bit {
+  sheet: string;
+  clip: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  pull: number;
+  t: number;
+  life: number;
+  loop: boolean;
+  /** Shows in front of gas. */
+  solid: boolean;
+}
+
+/** Sparks, dust and stars. Looks only: started by sim events, never read by the sim. */
+export class Effects {
+  private bits: Bit[] = [];
+  private readonly rng = new Rng(4);
+  /** Fewer bits on slow devices. */
+  share = 1;
+
+  constructor(private readonly sheets: Record<string, Sheet>) {}
+
+  clear(): void {
+    this.bits = [];
+  }
+
+  private add(sheet: string, clip: string, x: number, y: number, more: Partial<Bit> = {}): void {
+    if (this.bits.length > 90) this.bits.shift();
+    const holds = this.sheets[sheet]?.info.clips[clip]?.holds ?? [1];
+    const life = holds.reduce((a, b) => a + b, 0) * 5;
+    this.bits.push({ sheet, clip, x, y, vx: 0, vy: 0, pull: 0, t: 0, life, loop: false, solid: true, ...more });
+  }
+
+  private dust(x: number, y: number, count: number, speed: number): void {
+    const n = Math.max(2, Math.round(count * this.share));
+    for (let i = 0; i < n; i++) {
+      const side = i % 2 ? 1 : -1;
+      const v = speed * (0.4 + this.rng.next() * 0.6);
+      this.add('fx', 'dust', x + side * 6, y - 2, { vx: side * v, vy: -0.2 - this.rng.next() * 0.3, solid: false, t: this.rng.int(0, 5) });
+    }
+  }
+
+  private chips(clip: string, x: number, y: number, count: number, speed: number, dir = 0): void {
+    for (let i = 0; i < count * this.share; i++) {
+      const vx = dir * speed * 0.7 + (this.rng.next() - 0.5) * speed * 2;
+      const name = clip === 'brick' ? `brick${i % 4}` : clip;
+      this.add('fx', name, x, y, { vx, vy: -speed * (0.6 + this.rng.next()), pull: 0.18, life: 34, loop: true });
+    }
+  }
+
+  on(e: SimEvent): void {
+    const { x, y, n, dir } = e;
+    switch (e.type) {
+      case 'jump':
+        return this.dust(x, y, 4, 0.8);
+      case 'land':
+        return this.dust(x, y, n > 5 ? 8 : 5, n > 5 ? 1.8 : 1.1);
+      case 'boost':
+        this.add('burst', 'pop', x, y + 8);
+        return this.dust(x, Math.min(FLOOR, y + 24), 6, 1.6);
+      case 'toot':
+        return this.dust(x, y + 8, 2, 0.4);
+      case 'hit':
+        if (n >= 20) this.add('burst', 'bang', x, y);
+        else this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
+        if (n >= 10) this.chips('dizzy', x, y, n >= 20 ? 5 : 2, 2.2, dir);
+        return;
+      case 'slam':
+        this.dust(x, y, 6 + n * 2, 1.4 + n * 0.5);
+        return this.add('burst', 'bang', x, y - 6);
+      case 'poof':
+        this.add('burst', 'poof', x, y);
+        return n === FOE.cheese ? this.chips('dizzy', x, y, 10, 3) : undefined;
+      case 'split':
+        this.add('burst', 'bang', x, y);
+        return this.add('burst', 'poof', x, y);
+      case 'laugh':
+        if (!n) return;
+        for (const s of [-1, 1]) this.add('ha', 'ha', x + s * 26, y - 14, { vx: s * 1.6, vy: -0.7, life: 26 });
+        return this.add('burst', 'pop', x, y + 20);
+      case 'bigone':
+        return this.add('burst', 'bang', x, y);
+      case 'blocked':
+        return this.add('fx', 'spark', x, y);
+      case 'wallbreak':
+        return this.chips('brick', x, y, 9, 2.4);
+      case 'print':
+        return this.dust(x, y, 3, 0.6);
+      case 'whistle':
+        return this.add('fx', 'note', x, y - 8, { vy: -0.5, life: 30, loop: true });
+      case 'shield':
+        this.add('burst', 'bubble', x, y, { life: 14, loop: true });
+        return this.chips('dizzy', x, y, 4, 2);
+      case 'food':
+      case 'topping':
+      case 'revived':
+        return this.chips('dizzy', x, y, 6, 2);
+      case 'hurt':
+        return this.add('fx', 'spark', x, y);
+    }
+  }
+
+  step(): void {
+    this.bits = this.bits.filter((b) => {
+      b.t++;
+      b.x += b.vx;
+      b.y += b.vy;
+      b.vy += b.pull;
+      if (!b.pull) b.vx *= 0.92;
+      if (b.pull && b.y > FLOOR - 2 && b.vy > 0) {
+        b.y = FLOOR - 2;
+        b.vy *= -0.4;
+        b.vx *= 0.6;
+      }
+      return b.t < b.life;
+    });
+  }
+
+  draw(stage: Stage, camera: number, lift: number): void {
+    for (const b of this.bits) {
+      const sheet = this.sheets[b.sheet];
+      const clip = sheet?.info.clips[b.clip];
+      if (!sheet || !clip) continue;
+      const frame = b.sheet === 'ha' ? (clip.frames[Math.min(2, Math.floor(b.t / 5))] ?? 0) : frameAt(clip, b.t, b.loop);
+      stage.draw({ sheet, frame, x: b.x - camera, y: b.y - lift }, b.solid);
+    }
+  }
+}

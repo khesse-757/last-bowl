@@ -1,0 +1,47 @@
+export interface Settings {
+  buttonSize: number;
+  leftHanded: boolean;
+  shake: number;
+  reduceFlash: boolean;
+  effects: number;
+  farts: number;
+}
+
+export const DEFAULTS: Settings = { buttonSize: 1, leftHanded: false, shake: 1, reduceFlash: false, effects: 0.8, farts: 1 };
+const KEY = 'lastbowl.save.v1';
+
+interface Save {
+  settings?: Partial<Settings>;
+  bestWave?: number;
+}
+
+/** Private windows and full disks can refuse storage, so every touch of it is guarded. */
+export function loadSave(): Save {
+  try {
+    const save: unknown = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    return save && typeof save === 'object' ? (save as Save) : {};
+  } catch {
+    return {};
+  }
+}
+
+function store(change: Save): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...loadSave(), ...change }));
+  } catch {
+    // playing on without a save is fine
+  }
+}
+
+export function loadSettings(): Settings {
+  const out = { ...DEFAULTS };
+  const saved = loadSave().settings ?? {};
+  for (const key of Object.keys(out) as (keyof Settings)[])
+    if (typeof saved[key] === typeof out[key]) Object.assign(out, { [key]: saved[key] });
+  return out;
+}
+
+export const saveSettings = (settings: Settings): void => store({ settings });
+export const saveBestWave = (bestWave: number): void => {
+  if (bestWave > (loadSave().bestWave ?? 0)) store({ bestWave });
+};

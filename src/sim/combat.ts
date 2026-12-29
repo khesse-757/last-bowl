@@ -1,0 +1,149 @@
+import { FOE_SIZE, HERO_SIZE } from './body';
+import { splitCheese } from './enemies/cheese';
+import { ACT, FOE, HERO, MODE, PICKUP, type Foe, type Hero } from './state';
+import { pps, steps, type Tuning } from './tuning';
+import type { World } from './world';
+
+export interface Hit {
+  damage: number;
+  dir: number;
+  push: number;
+  lift: number;
+  stunMs: number;
+  who: number;
+  from: 'melee' | 'shot' | 'gas' | 'special' | 'burn';
+  freezeMs?: number;
+  shake?: number;
+}
+
+export const FOE_KEYS = ['sock', 'sock', 'cologne', 'cheese', 'halfCheese'] as const;
+export const weightOf = (t: Tuning, f: Foe): number => (f.kind === FOE.dummy ? 3 : t[FOE_KEYS[f.kind] ?? 'sock'].weight);
+export const isBoss = (f: Foe): boolean => f.kind === FOE.cheese || f.kind === FOE.halfCheese;
+export const alive = (f: Foe): boolean => f.mode !== MODE.dying;
+
+/** One place where foes get hurt, so every hit freezes, shakes and throws by the same rules. */
+export function hitFoe(w: World, f: Foe, hit: Hit): void {
+  if (!alive(f)) return;
+  const hero = w.heroes[hit.who];
+  const t = w.tune;
+  let damage = hit.damage;
+  if (f.mark > 0) damage *= t.whistle.times;
+  if (f.mode === MODE.dazed) damage *= 1.5;
+  f.hp -= damage;
+  f.flash = hit.from === 'gas' || hit.from === 'burn' ? 1 : 3;
+  const freeze = steps(hit.freezeMs ?? 0);
+  f.freeze = Math.max(f.freeze, freeze);
+  if (hero && hit.from === 'melee') hero.freeze = Math.max(hero.freeze, freeze);
+  if (hero && hit.from !== 'gas' && hit.from !== 'burn') {
+    const share = hit.from === 'melee' ? 1 : hit.from === 'shot' ? 0.35 : 0;
+    hero.gas = Math.min(100, hero.gas + t.gas.perHit * share);
+    if (hero.chili) {
+      f.burn = steps(t.toppings.burnMs);
+      f.burnBy = hit.who;
+    }
+  }
+  if (hit.shake) w.emit('shake', f.x, f.y, hit.who, hit.shake, hit.dir);
+  const high = (FOE_SIZE[f.kind] ?? FOE_SIZE[1]).high;
+  if (hit.from !== 'burn') w.emit(hit.from === 'gas' ? 'gasbite' : 'hit', f.x - hit.dir * 4, f.y - high * 0.55, hit.who, damage, hit.dir);
+  throwFoe(t, f, hit);
+  if (f.hp <= 0) kill(w, f, hit);
+}
+
+function throwFoe(t: Tuning, f: Foe, hit: Hit): void {
+  const weight = weightOf(t, f);
+  if (f.kind === FOE.dummy) {
+    f.vx = 0;
+    f.stun = 30;
+    f.face = hit.dir;
+    return;
+  }
+  // bosses do not flinch, but they do rock a little when nothing else is going on
+  if (isBoss(f)) {
+    if (f.mode === MODE.calm || f.mode === MODE.dazed) f.vx += (hit.dir * pps(hit.push)) / weight;
+    return;
+  }
+  if (!hit.push && !hit.lift) return;
+  f.cling = 0;
+  f.vx = (hit.dir * pps(hit.push)) / weight;
+  if (hit.lift) f.vy = -pps(hit.lift) / weight;
+  f.stun = Math.max(f.stun, steps(hit.stunMs));
+  f.mode = hit.lift > 100 ? MODE.thrown : MODE.stunned;
+  f.bounces = hit.lift > 200 ? 1 : 0;
+  f.grounded = hit.lift ? 0 : f.grounded;
+}
+
+function kill(w: World, f: Foe, hit: Hit): void {
+  if (f.kind === FOE.dummy) {
+    f.hp = f.max;
+    return;
+  }
+  const hero = w.heroes[hit.who];
+  if (hero) hero.gas = Math.min(100, hero.gas + w.tune.gas.perKill);
+  w.run.kills++;
+  w.emit('kill', f.x, f.y - 12, hit.who, f.kind, hit.dir);
+  w.fog.punch(f.x, f.y - 14, isBoss(f) ? 110 : 62, 0.95);
+  if (f.kind === FOE.cheese) splitCheese(w, f);
+  else if (!w.room.practice && w.rng.next() < w.tune.waves.foodChance) dropFood(w, f.x, f.y - 20);
+  f.mode = MODE.dying;
+  f.t = 0;
+  f.cling = 0;
+  f.vx = hit.dir * Math.max(Math.abs(f.vx), 1.6);
+  f.vy = Math.min(f.vy, -2.4);
+}
+
+export function dropFood(w: World, x: number, y: number): void {
+  w.pickups.push({ id: w.id(), kind: PICKUP.food, sub: w.rng.int(0, 3), x, y, vy: -2.6, t: 0, life: 900 });
+}
+
+/** Knocks a hero about. `soft` damage nibbles without a stagger. Returns true if it landed. */
+export function hurtHero(w: World, i: number, damage: number, dir: number, soft = false): boolean {
+  const h = w.heroes[i] as Hero;
+  const t = w.tune.hurt;
+  if (h.act === ACT.down || h.act === ACT.special || h.act === ACT.getUp || w.safeMode) return false;
+  if (!soft && h.safe > 0) return false;
+  if (!soft && (h.shieldT > 0 || h.eggReady)) {
+    if (h.shieldT > 0) h.shieldT = 0;
+    else {
+      h.eggReady = 0;
+      h.eggT = steps(w.tune.toppings.eggRestMs) / h.egg;
+    }
+    h.safe = steps(t.safeMs);
+    w.emit('shield', h.x, h.y - 26, i);
+    return false;
+  }
+  h.hp -= damage;
+  h.hurtT = soft ? 6 : 14;
+  if (!soft) {
+    h.safe = steps(t.safeMs);
+    h.freeze = steps(t.freezeMs);
+    w.emit('hurt', h.x, h.y - (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).high / 2, i, damage, dir);
+    w.emit('shake', h.x, h.y, i, t.shake, dir);
+    // JARL's big swing does not stop for anyone
+    const armored = h.kind === HERO.jarl && h.act === ACT.melee && h.combo === 3;
+    if (!armored && h.hp > 0) {
+      h.act = ACT.hurt;
+      h.t = h.combo = h.comboT = 0;
+      h.vx = dir * pps(t.push);
+      h.vy = -pps(t.lift);
+      h.grounded = h.canCut = 0;
+    }
+  }
+  if (h.hp <= 0) goDown(w, i, dir);
+  return true;
+}
+
+function goDown(w: World, i: number, dir: number): void {
+  const h = w.heroes[i] as Hero;
+  h.hp = h.t = h.revive = h.combo = h.shootT = 0;
+  h.act = ACT.down;
+  h.vx = dir * 1.4;
+  h.vy = -2.2;
+  h.grounded = 0;
+  for (const f of w.foes) {
+    if (f.cling !== i + 1) continue;
+    f.cling = 0;
+    f.mode = MODE.calm;
+    f.rest = 40;
+  }
+  w.emit('down', h.x, h.y - 20, i);
+}

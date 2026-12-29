@@ -6,7 +6,7 @@ from pathlib import Path
 
 from cottage import cottage
 from paint import Paint
-from street import lane
+from street import deep, lane
 
 W = 960
 RUST = ["5a2340", "8a2f3a", "b8432f", "e2642c"]
@@ -146,9 +146,10 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     houses, lights = cottages()
     street, lamps = lane(W)
-    for name, p in (("sky", sky()), ("hills", hills()), ("grove", grove()), ("cottages", houses), ("lane", street), ("front", front()), ("bits", bits())):
+    ground, ground_y = deep(W)
+    for name, p in (("sky", sky()), ("hills", hills()), ("grove", grove()), ("cottages", houses), ("lane", street), ("ground", ground), ("front", front()), ("bits", bits())):
         p.save(out / f"fall-{name}.png")
-    (out / "fall.json").write_text(json.dumps({"windows": lights, "lamps": lamps}))
+    (out / "fall.json").write_text(json.dumps({"windows": lights, "lamps": lamps, "groundY": ground_y}))
 
 
 main()

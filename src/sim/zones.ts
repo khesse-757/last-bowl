@@ -1,0 +1,58 @@
+import { HERO_SIZE } from './body';
+import { hurtHero } from './combat';
+import { statsOf } from './hero';
+import { ACT, ZONE, type Zone } from './state';
+import { pps } from './tuning';
+import type { World } from './world';
+
+/** Things that sit in the lane for a while: scent, camps and printed walls. */
+export function stepZones(w: World): void {
+  for (const z of w.zones) {
+    z.t++;
+    if (z.kind === ZONE.scent) scent(w, z);
+    else if (z.kind === ZONE.camp) camp(w, z);
+  }
+  w.zones = w.zones.filter((z) => {
+    if (z.kind === ZONE.wall && (z.hp <= 0 || z.t >= z.life)) {
+      w.emit('wallbreak', z.x, z.y - z.h / 2, z.owner, z.hp <= 0 ? 1 : 0);
+      return false;
+    }
+    return z.t < z.life;
+  });
+}
+
+function scent(w: World, z: Zone): void {
+  if (z.t < 6) return;
+  w.heroes.forEach((h, i) => {
+    if (!h.on || h.act === ACT.down) return;
+    const { half, high } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
+    if (Math.abs(h.x - z.x) > z.w / 2 + half - 4 || h.y < z.y - z.h || h.y - high > z.y) return;
+    const damage = w.tune.cologne.sprayDamage;
+    // the first puff out of the bottle stings, after that it is just unpleasant
+    if (z.t < 14) hurtHero(w, i, damage, Math.sign(h.x - z.x) || 1);
+    else if (z.t % 36 === 0 && hurtHero(w, i, damage * 0.6, 1, true) && !h.coughT) {
+      h.coughT = 70;
+      w.emit('cough', h.x, h.y - 34, i);
+    }
+  });
+}
+
+function camp(w: World, z: Zone): void {
+  for (const h of w.heroes) {
+    if (!h.on || h.act === ACT.down || Math.abs(h.x - z.x) > z.w / 2 || h.y < z.y - z.h) continue;
+    h.hp = Math.min(statsOf(w.tune, h.kind).health, h.hp + pps(w.tune.camp.healPerSecond));
+  }
+}
+
+/** Foes wade through a camp slowly. */
+export function calmAt(w: World, x: number, y: number): number {
+  const inside = w.zones.some((z) => z.kind === ZONE.camp && Math.abs(x - z.x) < z.w / 2 && y > z.y - z.h);
+  return inside ? w.tune.camp.slow : 1;
+}
+
+/** The printed wall standing in the way of something moving along the ground, if any. */
+export function wallAhead(w: World, x: number, y: number, half: number, vx: number): Zone | undefined {
+  return w.zones.find(
+    (z) => z.kind === ZONE.wall && z.t > 6 && y > z.y - z.h + 4 && y <= z.y + 4 && Math.abs(z.x - x) < z.w / 2 + half && (z.x - x) * vx > 0,
+  );
+}

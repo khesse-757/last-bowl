@@ -8,6 +8,8 @@ uniform vec2 uClearSize;
 uniform float uCamera;
 uniform float uTime;
 uniform float uFog;
+uniform float uThick;
+uniform float uLift;
 uniform float uQuality;
 uniform vec3 uAmbient;
 uniform vec4 uLights[12];
@@ -21,13 +23,19 @@ out vec4 finalColor;
 void main() {
   ivec2 cell = ivec2(vUv * uSize);
   vec2 p = vec2(cell) + 0.5;
-  vec2 world = vec2(p.x + uCamera, p.y);
+  vec2 world = vec2(p.x + uCamera, p.y + uLift);
   float dither = bayer(cell);
   vec3 color = texture(uScene, vUv).rgb;
   vec4 normal = texture(uNormals, vUv);
   if (normal.a < 0.5) normal = vec4(0.5, 0.5, 1.0, 0.0);
 
-  vec3 light = lighting(p, normal, dither);
+  // a black normal means this sprite was just hit
+  if (normal.a > 0.5 && normal.r + normal.g + normal.b < 0.02) {
+    finalColor = vec4(1.0, 0.98, 0.9, 1.0);
+    return;
+  }
+
+  vec3 light = lighting(p, world.y, normal, dither);
   if (uQuality > 0.5) light += gasGlow(p, dither) * mix(0.34, 0.5, normal.a);
   color *= light;
   if (uQuality > 1.5) {
@@ -41,7 +49,8 @@ void main() {
   }
   float density;
   color = stinkFog(color, p, world, normal.a, dither, density);
-  color = gasCloud(color, p, world, dither);
+  // gas drifts behind whoever is fighting, so nobody is ever lost in a cloud
+  if (normal.a < 0.5) color = gasCloud(color, p, world, dither);
   // dusk grade: a little warmth on top, violet in the shadows, more saturation
   float luma = dot(color, vec3(0.3, 0.59, 0.11));
   color = mix(vec3(luma), color, 1.1);

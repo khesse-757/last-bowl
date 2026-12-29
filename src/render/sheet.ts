@@ -1,0 +1,98 @@
+import { Assets, Container, Rectangle, Sprite, Texture } from 'pixi.js';
+import heroBook from '../assets/heroes/book.json';
+import thingBook from '../assets/things/book.json';
+import type { SheetInfo } from './clips';
+
+const files = import.meta.glob<string>('../assets/{heroes,things}/*.png', { eager: true, query: '?url', import: 'default' });
+const books: Record<string, Record<string, SheetInfo>> = { heroes: heroBook, things: thingBook };
+
+export async function loadNearest(url: string): Promise<Texture> {
+  const t = await Assets.load<Texture>(url);
+  t.source.scaleMode = 'nearest';
+  return t;
+}
+
+/** A sprite sheet: color drawings and a matching set that tells the lights which way each pixel faces. */
+export class Sheet {
+  private constructor(
+    readonly info: SheetInfo,
+    readonly color: Texture[],
+    readonly normal: Texture[],
+  ) {}
+
+  static async load(folder: 'heroes' | 'things', name: string): Promise<Sheet> {
+    const info = books[folder]?.[name];
+    if (!info) throw new Error(`No sheet called ${name}`);
+    const count = 1 + Math.max(...Object.values(info.clips).flatMap((c) => c.frames));
+    const cut = async (suffix: string) => {
+      const { source } = await loadNearest(files[`../assets/${folder}/${name}${suffix}.png`] as string);
+      return Array.from({ length: count }, (_, i) => {
+        const frame = new Rectangle((i % info.cols) * info.w, Math.floor(i / info.cols) * info.h, info.w, info.h);
+        return new Texture({ source, frame });
+      });
+    };
+    const [color, normal] = await Promise.all([cut(''), cut('-n')]);
+    return new Sheet(info, color, normal);
+  }
+
+  static async loadAll(): Promise<Record<string, Sheet>> {
+    const jobs = Object.entries(books).flatMap(([folder, book]) =>
+      Object.keys(book).map(async (name) => [name, await Sheet.load(folder as 'heroes' | 'things', name)] as const),
+    );
+    return Object.fromEntries(await Promise.all(jobs));
+  }
+}
+
+export interface Look {
+  sheet: Sheet;
+  frame: number;
+  x: number;
+  y: number;
+  /** -1 mirrors the drawing. */
+  face?: number;
+  /** Solid white, for the moment of a hit. */
+  flash?: boolean;
+  alpha?: number;
+  tint?: number;
+}
+
+/** Hands out sprites each frame in drawing order, and hides the ones nobody asked for. */
+export class Stage {
+  readonly color = new Container();
+  readonly normal = new Container();
+  private readonly pairs: [Sprite, Sprite][] = [];
+  private used = 0;
+
+  begin(): void {
+    this.used = 0;
+  }
+
+  /** `solid` things show in front of gas and catch the light. */
+  draw(look: Look, solid = true): void {
+    let pair = this.pairs[this.used];
+    if (!pair) {
+      pair = [new Sprite(), new Sprite()];
+      this.pairs.push(pair);
+      this.color.addChild(pair[0]);
+      this.normal.addChild(pair[1]);
+    }
+    this.used++;
+    const { info } = look.sheet;
+    const left = look.face === -1;
+    const x = Math.round(look.x) + (left ? info.footX + 1 : -info.footX);
+    const y = Math.round(look.y) - info.footY;
+    pair.forEach((s, i) => {
+      s.visible = i === 0 || solid;
+      s.texture = (i ? look.sheet.normal : look.sheet.color)[look.frame] ?? Texture.EMPTY;
+      s.position.set(x, y);
+      s.scale.x = left ? -1 : 1;
+      s.alpha = i ? 1 : (look.alpha ?? 1);
+      // the shader reads a black normal as "draw this pixel white"
+      s.tint = i ? (look.flash ? 0x000000 : 0xffffff) : (look.tint ?? 0xffffff);
+    });
+  }
+
+  end(): void {
+    for (let i = this.used; i < this.pairs.length; i++) for (const s of this.pairs[i] ?? []) s.visible = false;
+  }
+}

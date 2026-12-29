@@ -127,3 +127,26 @@ def lane(w):
     for x in (24, 212, 486, 676, 936):
         lamps.append(lamp(p, x))
     return p, lamps
+
+
+def deep(w, height=64):
+    """More of the lane, below the normal picture. Phones show it under the thumbs."""
+    p = Paint(w, height, 22)
+    y, h, r = 216, 3, 0
+    while y + h <= 270:
+        y, h, r = y + h, h + (r % 2), r + 1
+    top_y = y
+    while y - top_y < height:
+        bw = 11 + r * 2
+        for x in range(-(r % 2) * bw // 2, w, bw):
+            base, top, joint = PAVE[2][p.r.choice((0, 0, 1, 1, 2))]
+            p.rect(x, y - top_y, bw, h, joint)
+            p.rect(x, y - top_y, bw - 1, h - 1, base)
+            if p.r.random() < 0.5:
+                p.rect(x + 1, y - top_y, bw - 3, 1, top)
+        y, h, r = y + h, h + (r % 2), r + 1
+    for _ in range(90):
+        x, yy = p.r.randrange(w), p.r.random() * height
+        p.leaf(x + 1, yy + 1, "42223c")
+        p.leaf(x, yy, p.r.choice(LEAF))
+    return p, top_y

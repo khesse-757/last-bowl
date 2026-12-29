@@ -1,6 +1,7 @@
 /** Small seeded random generator (mulberry32). Same seed, same run, on every device. */
 export class Rng {
-  private state: number;
+  /** Public so a snapshot can carry it. */
+  state: number;
 
   constructor(seed: number) {
     this.state = seed >>> 0;
@@ -18,5 +19,10 @@ export class Rng {
   /** A whole number from min to max, both included. */
   int(min: number, max: number): number {
     return min + Math.floor(this.next() * (max - min + 1));
+  }
+
+  /** A float between min and max. */
+  range(min: number, max: number): number {
+    return min + this.next() * (max - min);
   }
 }

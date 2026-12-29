@@ -11,8 +11,12 @@ export interface Puff {
   radius: number;
   age: number;
   life: number;
-  /** Index of the player color. */
+  /** Index of the hero color. */
   color: number;
+  /** Player slot that made it. */
+  owner: number;
+  /** Damage multiplier. */
+  bite: number;
 }
 
 export const GAS = {
@@ -27,15 +31,15 @@ export const GAS = {
 /** Clouds as plain data. The renderer reads `puffs`, the fog reads `strength`. */
 export class GasField {
   readonly puffs: Puff[] = [];
-  private made = 0;
+  made = 0;
 
   constructor(private readonly rng: Rng) {}
 
-  emit(x: number, y: number, vx: number, vy: number, color: number, size = 1): void {
+  emit(x: number, y: number, vx: number, vy: number, color: number, size = 1, owner = 0, bite = 1): void {
     if (this.puffs.length >= GAS.maxPuffs) this.puffs.shift();
     const { radius, life } = GAS;
     this.puffs.push({
-      id: this.made++,
+      id: this.made++ & 0xffff,
       x: x + (this.rng.next() - 0.5) * 8,
       y: y + (this.rng.next() - 0.5) * 8,
       vx: vx + (this.rng.next() - 0.5) * 0.5,
@@ -44,10 +48,12 @@ export class GasField {
       age: 0,
       life: this.rng.int(life.min, life.max),
       color,
+      owner,
+      bite,
     });
   }
 
-  step(): void {
+  step(floor = Infinity): void {
     for (let i = this.puffs.length - 1; i >= 0; i--) {
       const p = this.puffs[i];
       if (!p) continue;
@@ -60,6 +66,12 @@ export class GasField {
       p.vy = p.vy * GAS.drag + GAS.rise;
       p.x += p.vx;
       p.y += p.vy;
+      // gas rolls along the ground instead of sinking into it
+      if (p.y > floor - p.radius * 0.45 && p.vy > 0) {
+        p.y = floor - p.radius * 0.45;
+        p.vx += Math.sign(p.vx || 1) * p.vy * 0.5;
+        p.vy = 0;
+      }
       p.radius += GAS.growth;
     }
   }

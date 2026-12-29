@@ -17,11 +17,16 @@ export interface Light {
 export interface FrameInfo {
   camera: number;
   time: number;
+  /** How much of the picture the stink covers, from the left, 0 to 1. */
   fog: number;
+  /** How thick it is where it is, 0 to 1. */
+  thick: number;
+  /** World pixels the picture is raised by. */
+  lift: number;
   /** 0 low, 1 medium, 2 high. */
   quality: number;
   lights: readonly Light[];
-  shake: number;
+  shake: readonly [number, number];
 }
 
 /** Draws the world small, finishes it in one shader pass, then shows it at a whole number scale. */
@@ -84,6 +89,8 @@ export class Pipeline {
           uCamera: { value: 0, type: 'f32' },
           uTime: { value: 0, type: 'f32' },
           uFog: { value: 0.5, type: 'f32' },
+          uThick: { value: 1, type: 'f32' },
+          uLift: { value: 0, type: 'f32' },
           uQuality: { value: 1, type: 'f32' },
           uAmbient: { value: new Float32Array([0.8, 0.75, 0.93]), type: 'vec3<f32>' },
           uLights: { value: new Float32Array(MAX_LIGHTS * 4), type: 'vec4<f32>', size: MAX_LIGHTS },
@@ -110,7 +117,7 @@ export class Pipeline {
     renderer.render({ container: this.normals, target: targets.normals, clear: true, clearColor: [0, 0, 0, 0] });
     renderer.render({ container: this.gas, target: targets.gas, clear: true, clearColor: [0, 0, 0, 0] });
     renderer.render({ container: this.quad, target: targets.out, clear: true });
-    this.screen.y = frame.shake * this.picture.scale.y;
+    this.screen.position.set(frame.shake[0] * this.picture.scale.x, frame.shake[1] * this.picture.scale.y);
     renderer.render({ container: this.screen });
   }
 
@@ -121,6 +128,8 @@ export class Pipeline {
     u.uCamera = frame.camera;
     u.uTime = frame.time;
     u.uFog = frame.fog;
+    u.uThick = frame.thick;
+    u.uLift = frame.lift;
     u.uQuality = frame.quality;
     const lights = frame.lights.slice(0, MAX_LIGHTS);
     u.uLightCount = lights.length;

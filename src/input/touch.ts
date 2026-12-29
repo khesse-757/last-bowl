@@ -1,0 +1,104 @@
+import type { Settings } from '../game/settings';
+import { BTN } from '../sim/input';
+import { TouchReader, type Pad } from './touchReader';
+
+const BUTTONS = [
+  { name: 'jump', bit: BTN.jump, label: 'Jump', size: 78 },
+  { name: 'attack', bit: BTN.attack, label: 'Hit', size: 78 },
+  { name: 'special', bit: BTN.special, label: 'Big', size: 66 },
+] as const;
+
+/** On screen controls: a stick that appears under the left thumb and three buttons under the right one. */
+export class TouchControls {
+  readonly root = document.createElement('div');
+  private readonly reader = new TouchReader();
+  private readonly base = document.createElement('div');
+  private readonly knob = document.createElement('div');
+  private readonly buttons = new Map<number, HTMLElement>();
+  private tapped = 0;
+  private last = 0;
+  enabled = false;
+
+  constructor(surface: HTMLElement) {
+    this.root.className = 'touch';
+    this.root.setAttribute('aria-hidden', 'true');
+    this.base.className = 'stick';
+    this.knob.className = 'knob';
+    this.base.append(this.knob);
+    this.root.append(this.base);
+    for (const b of BUTTONS) {
+      const el = document.createElement('div');
+      el.className = `pad pad-${b.name}`;
+      el.innerHTML = `<i></i><span>${b.label}</span>`;
+      this.buttons.set(b.bit, el);
+      this.root.append(el);
+    }
+    const read = (e: TouchEvent) => {
+      if (!this.enabled || (e.target as Element).closest?.('button, input, .panel')) return;
+      // stops scrolling, zooming, text selection and the long press menu
+      if (e.cancelable) e.preventDefault();
+      const fingers = [...e.touches].map((t) => ({ id: t.identifier, x: t.clientX, y: t.clientY }));
+      const bits = this.reader.update(fingers);
+      this.tapped |= bits & ~this.last;
+      this.last = bits;
+      this.show();
+    };
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const)
+      surface.addEventListener(type, read, { passive: false });
+    addEventListener('blur', () => this.clear());
+    document.addEventListener('visibilitychange', () => this.clear());
+  }
+
+  clear(): void {
+    this.reader.clear();
+    this.tapped = this.last = 0;
+    this.show();
+  }
+
+  /** Taps shorter than a step still count once. */
+  read(): number {
+    const bits = this.reader.bits | this.tapped;
+    this.tapped = 0;
+    return this.enabled ? bits : 0;
+  }
+
+  /** Buttons in one row along the bottom, below the lane. */
+  place(width: number, height: number, inset: { left: number; right: number; bottom: number }, s: Settings): void {
+    const pads: Pad[] = [];
+    const gap = 10;
+    let edge = (s.leftHanded ? inset.left : inset.right) + 12;
+    for (const b of BUTTONS) {
+      const size = b.size * s.buttonSize;
+      const x = s.leftHanded ? edge + size / 2 : width - edge - size / 2;
+      const y = height - Math.max(8, inset.bottom * 0.6) - size / 2;
+      edge += size + gap;
+      pads.push({ bit: b.bit, x, y, r: size / 2 });
+      const el = this.buttons.get(b.bit);
+      if (el) el.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px`;
+    }
+    const split = width * 0.5;
+    this.reader.layout = { stickFrom: s.leftHanded ? split : 0, stickTo: s.leftHanded ? width : split, pads };
+    const x = s.leftHanded ? width - inset.right - 92 : inset.left + 92;
+    this.base.style.setProperty('--rest-x', `${x}px`);
+    this.base.style.setProperty('--rest-y', `${height - Math.max(8, inset.bottom * 0.6) - 46}px`);
+  }
+
+  /** Lights the special button when it is ready. `gas` is 0 to 100. */
+  meter(gas: number, special: number, boost: number): void {
+    const big = this.buttons.get(BTN.special);
+    big?.classList.toggle('ready', gas >= special);
+    big?.classList.toggle('full', gas >= 99.5);
+    big?.style.setProperty('--fill', String(Math.min(1, gas / special)));
+    this.buttons.get(BTN.jump)?.classList.toggle('ready', gas >= boost);
+  }
+
+  private show(): void {
+    const { stick, bits } = this.reader;
+    this.base.classList.toggle('held', !!stick);
+    if (stick) {
+      this.base.style.transform = `translate(${stick.x0}px, ${stick.y0}px)`;
+      this.knob.style.transform = `translate(${stick.x - stick.x0}px, ${stick.y - stick.y0}px)`;
+    } else this.base.style.transform = this.knob.style.transform = '';
+    for (const [bit, el] of this.buttons) el.classList.toggle('held', !!(bits & bit));
+  }
+}
