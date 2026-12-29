@@ -22,6 +22,8 @@ vec3 stinkFog(vec3 color, vec2 p, vec2 world, float hero, float dither, out floa
   if (band > 0.0) {
     vec3 tint = band < 1.5 ? STINK_DARK : band < 2.5 ? STINK_MID : STINK_LIGHT;
     float amount = (0.14 + band * 0.13) * mix(1.0, 0.3, hero);
+    // thick on the houses, thin where people fight
+    amount *= mix(1.0, 0.5, smoothstep(202.0, 216.0, p.y));
     float light = dot(color, vec3(0.3, 0.55, 0.15));
     // keep the light and dark of the picture, bend its hue toward the stink
     vec3 stained = tint * (0.42 + light * 1.15);

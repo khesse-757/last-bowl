@@ -1,8 +1,8 @@
 """Faces for SPIDER, INK and COACH, typed pixel by pixel. Facing right, three quarter view."""
 
 SPIDER_PAL = {
-    "F": "c98a56", "f": "9a5e38", "L": "e8b07a", "r": "c96f4f", "k": "14101c", "w": "ffffff", "E": "3a1d14",
-    "s": "8d5636", "S": "a56a44", "m": "5a1a1c", "T": "fffaf0", "n": "a8683f",
+    "F": "b37444", "f": "864d2a", "L": "d3965e", "r": "bd6442", "k": "14101c", "w": "ffffff", "E": "2e1610",
+    "s": "1f1218", "S": "3b221f", "m": "541619", "T": "fffaf0", "n": "93562f",
 }
 SPIDER_FACE = [
     ".fFFFFLLLLFF...",
@@ -12,13 +12,13 @@ SPIDER_FACE = [
     "fFFkkkFLFkkkF..",
     "nFFwEEFLLwEEF..",
     "fFFwEEFLLwEEF..",
-    ".fFrFFFLLnFrF..",
-    ".sSSFFnnnFFSS..",
-    ".sSSSsssssSSs..",
-    ".sSSmTTTTTTms..",
-    "..sSSmTTTTms...",
-    "..ssSSSSSSss...",
-    "....ssssss.....",
+    ".sFrFFFLLnFrF..",
+    ".sSFFFnnnFFFs..",
+    ".sSFsSSSSSSsS..",
+    ".sSSsTTTTTTsS..",
+    "..sSSmTTTTmSs..",
+    "..ssSSsssSSss..",
+    "....sssssss....",
 ]
 
 INK_PAL = {

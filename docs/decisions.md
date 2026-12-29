@@ -14,8 +14,19 @@
 - 2026-12-29: skip PixelLab. Gate 1 compares Route A (Blender) and Route B (drawn in code) only.
 - 2026-12-29: ElevenLabs budget for Gate 4 is 5,000 credits at most. Music loops first, then key effects, everything
   else made in code. None of it is spent in Gate 1.
-- 2026-12-29: JARL's hair is short, thick, curly and light red, close to the head. Tall light brown curls looked like a
-  colonial wig, and a long viking mane did not look like him. This replaces the older hair line in CREW.md.
+- 2026-12-29, Gate 1: Route B, drawn in code, for all heroes and regular enemies. The Blender tools stay for vehicles
+  and very large bosses.
+- 2026-12-29, Gate 1: JARL's hair is short, curly and close to the head, a light reddish brown that is clearly browner
+  than his copper beard. This replaces every earlier hair note. Tall curls looked like a colonial wig, and a long
+  viking mane did not look like him.
+- 2026-12-29, Gate 1: SPIDER has loose, wavy, tousled hair that falls forward to one side, with the forehead curl. A
+  clear short beard and mustache. Skin one step deeper and warm. No stiff pompadour.
+- 2026-12-29, Gate 1: INK's cap is clearly backwards: strap and opening on the forehead, brim showing behind the head.
+- 2026-12-29, Gate 1: COACH is approved as he is.
+- 2026-12-29, Gate 1: gas is round, soft puffs with clear edges and little marbling. Orange must look like glowing smoke.
+- 2026-12-29, Gate 1: the lane is one step darker and cooler than before, so red and orange outlines and JARL's boots
+  stand out. Full fog stays lighter on the lane than on the background.
+- 2026-12-29, Gate 1: PR #1 may merge when CI is green.
 
 ## Defaults the owner can still change
 
@@ -29,6 +40,9 @@
 
 Newest first: date, choice, reason, how to undo it.
 
+- 2026-12-29: Route A's JARL sheets leave the site and the viewer now picks Crew or JARL. The Blender scripts stay in
+  `tools/`. `npm run art` no longer needs Blender.
+- 2026-12-29: fog is half as strong on the lane as on the houses. Undo in `src/render/shaders/fog.glsl`.
 - 2026-12-29: when whole number scaling would waste over a tenth of the screen, the canvas is drawn larger and the browser
   shrinks it. Keeps low density screens full. Undo in `src/render/view.ts`.
 - 2026-12-29: world width runs from 480 to 640. Wider screens get side bars. Undo in `src/render/view.ts`.

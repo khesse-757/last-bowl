@@ -1,6 +1,6 @@
 /** The viewer's buttons. Plain DOM, because this page is a tool and not part of the game. */
 export interface LookState {
-  route: 'a' | 'b' | 'both' | 'crew';
+  route: 'jarl' | 'crew';
   clip: 'idle' | 'run' | 'swing';
   cloud: '0' | '1' | '2' | '3';
   fog: '0' | '0.3' | '0.5' | '0.75' | '1';
@@ -11,12 +11,10 @@ type Choices = { [K in keyof LookState]: [label: string, options: [LookState[K],
 
 const CHOICES: Choices = {
   route: [
-    'Art',
+    'Who',
     [
-      ['a', 'A Blender'],
-      ['b', 'B Drawn'],
-      ['both', 'A + B'],
       ['crew', 'Crew'],
+      ['jarl', 'JARL'],
     ],
   ],
   clip: [
@@ -57,10 +55,10 @@ const CHOICES: Choices = {
   ],
 };
 
-/** Reads choices from the link, so any view can be shared: `?look&route=a&clip=swing`. */
+/** Reads choices from the link, so any view can be shared: `?look&route=jarl&clip=swing`. */
 export function stateFromLink(search: string): LookState {
   const q = new URLSearchParams(search);
-  const state: LookState = { route: 'both', clip: 'idle', cloud: '0', fog: '0.5', quality: 'auto' };
+  const state: LookState = { route: 'crew', clip: 'idle', cloud: '0', fog: '0.5', quality: 'auto' };
   for (const key of Object.keys(CHOICES) as (keyof LookState)[]) {
     const wanted = q.get(key);
     if (CHOICES[key][1].some(([value]) => value === wanted)) Object.assign(state, { [key]: wanted });

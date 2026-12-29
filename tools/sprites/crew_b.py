@@ -7,7 +7,7 @@ from px import Px
 
 # ---------------------------------------------------------------- SPIDER
 SAGE = ["4d6a55", "6f9176", "94b594", "bcd6b4"]
-BROWN = ["8a5230", "bb7c4b", "dca06a"]
+BROWN = ["7a4826", "ae6f41", "d1965f"]
 GLOSS = ["0b0a16", "1d1b33", "3b3f6b", "8791cc"]
 
 
@@ -18,21 +18,24 @@ def trainer(p, x, y):
 
 
 BALL = ["..wwwd..", ".wwkkwd.", "wwwkkwwd", "wkwwwwkd", "wkkwwkkd", "wwwwwwdd", ".dwkkdd.", "..dddd.."]
-QUIFF = [
-    "...........hhhhh....",
-    "........hhhIIIIhhh..",
-    ".....hhhIIiiIIhhhhh.",
-    "...hhhIIiiIhhhhIIhhh",
-    "..hhIIiIhhhhhIIiIhhh",
-    ".hhIiIhhhhhIIiIhhhhk",
-    ".hhIIhhhhhIIhhhhhhk.",
-    "hhhIhhhhhhhhhhhhkk..",
-    "hhhhhhhhkkkkhhhk....",
-    "khhhhkk...kkhhk.....",
-    "khhkk......khIk.....",
-    "khk........khhk.....",
-    "kkk.......khk.......",
-    "kk.........kk.......",
+# Loose waves, pushed forward and over to one side. Each clump is its own bump, so the outline never goes stiff.
+# Long smooth bands across the head read as a turban: keep the locks short, with gaps and loose tips.
+WAVES = [
+    ".......hh..hhh.......",
+    ".....hhIIhhiIIhh.hh..",
+    "...hhIihhkhhhIIhhIIh.",
+    "..h.hhhhkhIIhhhIihhIh",
+    "..hhIIhkhIihhkhhIIhhh",
+    ".hIihhkhIIhhkhhhhIihk",
+    "hhhhkhhIhhhkhIIhhhIhh",
+    "..hhhhhhhkkhhhIihkhIh",
+    ".hhhkhhkk.khkhhIhhkhh",
+    "hhhkhhk.....hhkIih.hh",
+    ".hhkhk.......hkhIh..h",
+    "..hkk.........hhIh...",
+    "..k............hIh...",
+    "..............hih....",
+    "..............hh.....",
 ]
 
 
@@ -50,7 +53,7 @@ def spider(t=0):
     p.poly([(FX - 1, FY - 29 + dy), (FX + 6, FY - 29 + dy), (FX + 3, FY - 25 + dy)], BROWN[1:2])
     arm(p, (FX - 9, FY - 24 + dy), (FX - 15, FY - 18 + dy), (FX - 8, FY - 14 + dy), 3.4, SAGE, BROWN, "33493c")
     p.stamp(FX - 6, FY - 40 + dy, SPIDER_FACE, SPIDER_PAL)
-    p.stamp(FX - 9, FY - 49 + dy, QUIFF, {"k": GLOSS[0], "h": GLOSS[1], "I": GLOSS[2], "i": GLOSS[3]})
+    p.stamp(FX - 9, FY - 48 + dy, WAVES, {"k": GLOSS[0], "h": GLOSS[1], "I": GLOSS[2], "i": GLOSS[3]})
     return p.finish("ff3b4e")
 
 
@@ -68,15 +71,19 @@ def tan_boot(p, x, y):
     p.dots([(x + 2, y - 5), (x + 3, y - 4)], "ffe7b8")
 
 
+# Worn backwards: the opening and its strap sit on the forehead, the brim sticks out behind.
 CAP = [
-    "......kkkkkkk......",
-    "....kkcccccckk.....",
-    "...kccCCCcccckk....",
-    "..kccCCcccccccck...",
-    "bbkccCcccckkkkcck..",
-    "bBBkcccccckhHhhkck.",
-    ".bBbkcccccvvvvvvck.",
-    "..bbkkkkkkkkkkkkk..",
+    "..........kkkkkkk.......",
+    "........kkcccccckk......",
+    ".......kccCCcccccck.....",
+    "......kccCCcccccccck....",
+    "......kcCcccckkkkkcck...",
+    ".kkkkkkccccckhHhHhkck...",
+    "kBBBBBkccccckHhHFLkck...",
+    "kbBBBBBkccckhHFLLFkck...",
+    ".kbbbBBkcccvvvvvvvvvk...",
+    "..kkkbbkkkkvVvvvvVvvk...",
+    ".....kkk...kkkkkkkkk....",
 ]
 DARK = {"d": "1c0f1c", "h": "33202e", "H": "523544", "i": "80576a"}
 DIM = {"d": "150b16", "h": "261724", "H": "3d2734", "i": "5d3f4e"}
@@ -114,7 +121,7 @@ def ink(t=0):
     p.limb((FX + 10, FY - 27 + dy), (FX + 6, FY - 23 + dy), 2.5, 2.0, FLEECE, edge="8a6c48")
     p.stamp(FX - 7, FY - 40 + dy, INK_FACE, INK_PAL)
     loose_curls(p, [("a", -13, FY - 32 + dy), ("b", -12, FY - 41 + dy), ("b", -14, FY - 37 + dy), ("a", -10, FY - 33 + dy), ("c", -8, FY - 38 + dy)], DARK)
-    p.stamp(FX - 11, FY - 48 + dy, CAP, {"k": "0d0d18", "c": "24243c", "C": "4a4a70", "v": "a066ff", "h": "33202e", "H": "523544", "b": "15152a", "B": "33335a"})
+    p.stamp(FX - 15, FY - 49 + dy, CAP, {"k": "0d0d18", "c": "2b2b48", "C": "55557e", "v": "a066ff", "V": "e6d4ff", "F": "e2a26c", "L": "f9cc98", "h": "33202e", "H": "523544", "b": "24243c", "B": "4a4a70"})
     return p.finish("a066ff")
 
 

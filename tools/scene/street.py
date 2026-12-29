@@ -3,10 +3,11 @@ import math
 
 from paint import Paint
 
+# one step darker and cooler than the houses' brick, so warm outlines and brown boots stand out on it
 PAVE = [
-    [("cf7350", "ea9466", "a24d3e"), ("c46848", "e08a5e", "a24d3e"), ("d9805a", "f0a274", "a24d3e")],
-    [("bb5f45", "d27c56", "8f4139"), ("b0553f", "c67050", "8f4139"), ("c56c4c", "dc885e", "8f4139")],
-    [("9c4a40", "b4604a", "78343a"), ("924240", "a8564a", "78343a"), ("a65446", "bc6a50", "78343a")],
+    [("93506a", "ad6a7c", "6c3a56"), ("884864", "a26076", "6c3a56"), ("9e5a72", "b87686", "6c3a56")],
+    [("7d4260", "95566e", "5a304e"), ("733b5a", "8b4e68", "5a304e"), ("884b68", "a06076", "5a304e")],
+    [("643552", "7a4662", "482844"), ("5c304e", "72405c", "482844"), ("6d3c5a", "834e68", "482844")],
 ]
 LEAF = ["ff7a2f", "ffc145", "e5512c", "ffd97a", "c23a2c"]
 CROWNS = [["8c2f2c", "c24a28", "f07a2c", "ffa83c", "ffd070"], ["93401f", "d8702a", "ffa234", "ffc856", "ffe894"], ["7a2338", "ab3032", "dc4a30", "ff7a3c", "ffa860"]]
@@ -79,7 +80,7 @@ def mailbox(p, x):
 
 
 def paving(p, w):
-    p.rect(0, 206, w, 64, "78343a")
+    p.rect(0, 206, w, 64, "482844")
     # grass verge with a lit top edge, then a stone curb
     for x in range(w):
         h = 2 + (x * 7919 % 7) // 3
@@ -104,10 +105,10 @@ def paving(p, w):
             if p.r.random() < 0.5:
                 p.rect(x + 1, y, bw - 3, 1, top)
         y, h, r = y + h, h + (r % 2), r + 1
-    for _ in range(230):
+    for _ in range(150):
         yy = 217 + p.r.random() ** 0.8 * 52
         x = p.r.randrange(w)
-        p.leaf(x + 1, yy + 1, "6a2830")
+        p.leaf(x + 1, yy + 1, "42223c")
         p.leaf(x, yy, p.r.choice(LEAF))
 
 

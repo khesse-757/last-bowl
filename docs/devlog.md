@@ -34,3 +34,15 @@ the outline of the hair decides who it is.
 
 ![Both routes](art/gate-1/jarl-side-by-side.png)
 ![The crew](art/gate-1/crew.png)
+
+### Gate 1, after the owner played it
+
+The owner picked Route B and sent seven notes. Before and after: `docs/art/gate-1/crew-before-after.png`.
+
+- **JARL** lost about 4 pixels of hair and went from light red to reddish brown. The beard now carries the copper alone.
+- **SPIDER** took four tries. Diagonal waves looked like a helmet, long sweeping bands looked like a turban, and short
+  separate locks with loose tips finally looked like hair.
+- **INK**'s cap got a brim behind his head and a violet strap over the opening.
+- **Gas** was rebuilt. Lighting a noise pattern gave marble, then crystal. Now the smoke is a heap of round balls, and a
+  ball only exists where there is gas under its middle, so every edge is round.
+- **The lane** went from orange brick to plum. Boots and warm outlines stand out without touching the heroes.

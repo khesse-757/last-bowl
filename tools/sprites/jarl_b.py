@@ -85,26 +85,26 @@ CURL = {  # typed curls, also used by INK
     "c": [".ii.", "iHHh", "HhHd", ".hd."],
 }
 TONES = [["9c4222", "c8622f", "e08048"], ["b8532a", "ec9052", "ffb27a"], ["cf6c38", "f9a669", "ffd2a2"]]
-LIT = {"d": "cf6c38", "h": "e98a4e", "H": "f9a669", "i": "ffd2a2"}
-MID = {"d": "9c4222", "h": "cf6c38", "H": "e98a4e", "i": "ffb27a"}
-DIM = {"d": "7c321a", "h": "9c4222", "H": "c05a2c", "i": "e08048"}
+LIT = {"d": "84502e", "h": "a5673c", "H": "c0834e", "i": "dfa873"}
+MID = {"d": "633821", "h": "84502e", "H": "a5673c", "i": "c0834e"}
+DIM = {"d": "472617", "h": "633821", "H": "7c472a", "i": "9a5f39"}
 # Short curls that hug the skull: kind, x, y, light. Uneven on purpose. Nothing hangs below the ear, or it turns into a wig.
-CURLS_LOW = [("a", -12, -1, DIM), ("c", -11, 3, DIM), ("a", 7, -4, DIM), ("c", 7, 0, DIM)]
-CURLS_TOP = [("a", 6, -7, DIM), ("a", -12, -5, MID), ("a", 2, -9, MID), ("a", -9, -8, LIT), ("b", -4, -10, LIT), ("a", -8, -4, MID),
-             ("a", 4, -5, MID), ("a", -4, -6, LIT), ("a", 0, -6, MID), ("c", -9, 0, MID), ("c", -5, -2, MID), ("c", 0, -3, LIT), ("c", 5, -2, DIM)]
+CURLS_LOW = [("a", -11, 0, DIM), ("c", -10, 4, DIM), ("c", 7, -2, DIM), ("c", 7, 1, DIM)]
+CURLS_TOP = [("c", 6, -4, DIM), ("a", -11, -3, MID), ("a", 2, -5, MID), ("c", -8, -5, LIT), ("a", -5, -6, LIT), ("a", -1, -6, LIT),
+             ("a", -8, -3, MID), ("c", 4, -3, MID), ("a", -4, -3, MID), ("a", 0, -4, MID), ("c", -8, 0, MID), ("c", -4, -2, LIT), ("c", 4, -2, DIM)]
 
 
 def head(p, x, y, face, bounce=0.0):
     """x, y is the middle of the hairline."""
     b = round(bounce * 0.5)
-    p.ellipse(x - 1, y - 1 + b * 0.5, 9.5, 6.5, [DIM["h"], MID["h"]], edge=HAIR[0])
-    p.ellipse(x - 8, y + 5, 2.6, 6, [DIM["d"], DIM["h"]], edge=HAIR[0])  # cropped sides, running into the beard
+    p.ellipse(x - 1, y + b * 0.5, 9, 5, [DIM["h"], MID["h"]], edge=DIM["d"])
+    p.ellipse(x - 8, y + 5, 2.6, 6, [DIM["d"], DIM["h"]], edge=DIM["d"])  # cropped sides, running into the beard
     draw_face(p, x - 9, y, face)
     for kind, cx, cy, pal in CURLS_LOW:
         p.stamp(x + cx, y + cy, CURL[kind], pal)
     p.ellipse(x - 7.5, y + 8.5, 1.8, 2.3, SKIN, edge="a8583c")  # ear
     for kind, cx, cy, pal in CURLS_TOP:
-        p.stamp(x + cx, y + cy + (b if cy < -4 else 0), CURL[kind], pal)
+        p.stamp(x + cx, y + cy + (b if cy < -3 else 0), CURL[kind], pal)
 
 
 def mantle(p, x, y, sag=0.0):

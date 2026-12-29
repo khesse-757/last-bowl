@@ -1,11 +1,10 @@
-"""Pack every hero into a color sheet, a matching normal sheet and one JSON. `pack.py <blender passes> <out dir>`"""
+"""Pack every hero into a color sheet, a matching normal sheet and one JSON. `pack.py <out dir>`"""
 import json
 import sys
 from pathlib import Path
 
 import crew_b
 import crew_kit
-import jarl_a
 import jarl_b_poses as jarl_b
 import numpy as np
 from PIL import Image
@@ -36,13 +35,12 @@ def pack(out, name, foot, anims):
 
 
 def main():
-    passes, out = Path(sys.argv[1]), Path(sys.argv[2])
+    out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     names = ("idle", "run", "swing")
     foot = (jarl_b.FX, jarl_b.FY)
     book = {
-        "jarl-a": pack(out, "jarl-a", foot, {n: jarl_a.frames(passes, n) for n in names}),
-        "jarl-b": pack(out, "jarl-b", foot, {n: getattr(jarl_b, n)() for n in names}),
+        "jarl": pack(out, "jarl", foot, {n: getattr(jarl_b, n)() for n in names}),
     }
     for name, draw in crew_b.HEROES.items():
         book[name] = pack(out, name, (crew_kit.FX, crew_kit.FY), {"idle": [(draw(t), 3) for t in range(4)]})

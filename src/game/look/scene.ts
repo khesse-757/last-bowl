@@ -15,10 +15,8 @@ const RUN_SPEED = 1.9;
 /** Drawing of the swing where the hammer lands, and how far in front of him. */
 const IMPACT = { drawing: 4, reach: 43 };
 const CAST: Record<LookState['route'], HeroSheet[]> = {
-  a: ['jarl-a'],
-  b: ['jarl-b'],
-  both: ['jarl-a', 'jarl-b'],
-  crew: ['jarl-b', 'spider', 'ink', 'coach'],
+  jarl: ['jarl'],
+  crew: ['jarl', 'spider', 'ink', 'coach'],
 };
 
 export class LookScene {
@@ -36,7 +34,7 @@ export class LookScene {
   constructor(private readonly state: LookState) {}
 
   async load(pipeline: Pipeline): Promise<void> {
-    const names: HeroSheet[] = ['jarl-a', 'jarl-b', 'spider', 'ink', 'coach'];
+    const names: HeroSheet[] = ['jarl', 'spider', 'ink', 'coach'];
     const [street, ...heroes] = await Promise.all([Street.load(), ...names.map((n) => Hero.load(n))]);
     this.street = street;
     this.drift = new Drift(street.bits, new Rng(31), 44);

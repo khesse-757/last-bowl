@@ -12,7 +12,7 @@ export class NoWebGL2 extends Error {}
 
 const STEP_MS = 1000 / 60;
 
-/** Gate 1's viewer: one street, both art routes, every effect. Opened with `?look`. */
+/** Gate 1's viewer: one street, the crew, every effect. Opened with `?look`. */
 export async function startLook(root: HTMLElement): Promise<void> {
   document.body.classList.add('look');
   root.replaceChildren();
