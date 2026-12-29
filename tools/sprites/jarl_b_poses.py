@@ -34,12 +34,12 @@ def body(dy=0.0, dx=0.0, lean=0.0, belly=0.0, face="smile", hair=0.0, sag=0.0, f
     leg(p, (hx + 6, hy + 2), (FX + bx, FY + by), bl, dark=True)
     leg(p, (hx - 6, hy + 2), (FX + ax, FY + ay), al)
     torso(p, hx, hy, lean, belly)
+    if two_hands:  # under the mantle and beard, so his face stays clear
+        hand = (grip[0] + math.cos(math.radians(ham[2])) * 7, grip[1] + math.sin(math.radians(ham[2])) * 7)
+        arm(p, (hx + 13 + lean, hy - 12), hand, 2, far=True)
     mantle(p, hx + lean, hy - 16, sag)
     head(p, round(hx + 3 + lean * 1.3 + nod[0]), round(hy - 29 + nod[1]), face, hair)
     if front:
-        if two_hands:
-            hand = (grip[0] + math.cos(math.radians(ham[2])) * 7, grip[1] + math.sin(math.radians(ham[2])) * 7)
-            arm(p, (hx + 12 + lean, hy - 13), hand, 3, far=True)
         hammer(p, grip, ham[2], reach)
         if two_hands:
             fist(p, *hand)

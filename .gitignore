@@ -22,4 +22,4 @@ artifacts/**/*.webm
 *.log
 *.tsbuildinfo
 __pycache__/
-artifacts/blender/
+artifacts/

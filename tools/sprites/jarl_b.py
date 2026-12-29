@@ -79,65 +79,32 @@ def arm(p, sh, hand, bend=4, far=False, r=5.4):
     fist(p, *hand)
 
 
-CURL = {  # typed curls, used by INK
+CURL = {  # typed curls, also used by INK
     "a": ["..ii.", ".iHHh", "iHhHh", "hHHhd", ".hhd."],
     "b": ["..iii.", ".iHHHh", "iHHhHh", "HHhHHd", "hHHHhd", ".hhdd."],
     "c": [".ii.", "iHHh", "HhHd", ".hd."],
 }
-# His mane: thick locks swept back off the forehead and down to the shoulders.
-# start, bend, tip, width at the root, width at the tip, tone. Back to front.
-MANE = [
-    ((7, -3), (12, 1), (12, 9), 2.6, 0.7, 0),
-    ((-5, -4), (-15, 2), (-18, 16), 5.0, 0.9, 0),
-    ((-6, 0), (-13, 9), (-21, 20), 4.0, 0.6, 0),
-    ((-7, 4), (-10, 13), (-14, 24), 3.6, 0.6, 1),
-    ((2, -5), (-6, -13), (-20, -10), 3.6, 0.5, 0),
-    ((8, -4), (6, -13), (-8, -14), 3.2, 0.5, 1),
-    ((8, -3), (2, -11), (-20, -3), 3.2, 0.5, 2),
-    ((4, -4), (-5, -8), (-21, 5), 3.2, 0.5, 1),
-    ((0, -4), (-8, -5), (-19, 12), 3.0, 0.6, 2),
-    ((-5, -2), (-11, 2), (-14, 18), 2.8, 0.7, 1),
-    ((6, -4), (10, -4), (11, 1), 1.2, 0.6, 1),
-]
 TONES = [["9c4222", "c8622f", "e08048"], ["b8532a", "ec9052", "ffb27a"], ["cf6c38", "f9a669", "ffd2a2"]]
-BRAID = [".iH.", "iHhd", "hiHd", ".hiH", "iHhd", "hiHd", ".hiH", "iHhd", ".GGo", ".GGo", ".hHd", "..h."]
-BRAID_PAL = {"i": "ffd0a0", "H": "f29a5c", "h": "c8602f", "d": "9c4222", "G": GOLD[2], "o": GOLD[0]}
-
-
-def bend(a, b, c, t):
-    return tuple((1 - t) ** 2 * u + 2 * t * (1 - t) * v + t * t * w for u, v, w in zip(a, b, c))
-
-
-def lock(p, x, y, spec, swing):
-    """One lock of hair as a single curved shape with a bright strand along it."""
-    a, b, c, r0, r1, tone = spec
-    c = (c[0] - swing * 0.6, c[1] + swing)
-    q = Px(p.w, p.h)
-    pts = [bend(a, b, c, i / 8) for i in range(9)]
-    for i in range(8):
-        u, v = (r0 + (r1 - r0) * k / 8 for k in (i, i + 1))
-        q.limb((x + pts[i][0], y + pts[i][1]), (x + pts[i + 1][0], y + pts[i + 1][1]), u, v, TONES[tone])
-    if r0 > 2:
-        for i in range(12, 34):
-            hx, hy = bend(a, b, c, i / 40)
-            q.dots([(x + hx - 0.5, y + hy - r0 * 0.4)], TONES[tone][2] if tone < 2 else "ffdcb4")
-    p.paste(q, edge=HAIR[0])
-
-
-def braid(p, x, y):
-    """A side braid with a gold bead, in front of the ear."""
-    p.stamp(x - 11, y + 7, BRAID, BRAID_PAL)
+LIT = {"d": "cf6c38", "h": "e98a4e", "H": "f9a669", "i": "ffd2a2"}
+MID = {"d": "9c4222", "h": "cf6c38", "H": "e98a4e", "i": "ffb27a"}
+DIM = {"d": "7c321a", "h": "9c4222", "H": "c05a2c", "i": "e08048"}
+# Short curls that hug the skull: kind, x, y, light. Uneven on purpose. Nothing hangs below the ear, or it turns into a wig.
+CURLS_LOW = [("a", -12, -1, DIM), ("c", -11, 3, DIM), ("a", 7, -4, DIM), ("c", 7, 0, DIM)]
+CURLS_TOP = [("a", 6, -7, DIM), ("a", -12, -5, MID), ("a", 2, -9, MID), ("a", -9, -8, LIT), ("b", -4, -10, LIT), ("a", -8, -4, MID),
+             ("a", 4, -5, MID), ("a", -4, -6, LIT), ("a", 0, -6, MID), ("c", -9, 0, MID), ("c", -5, -2, MID), ("c", 0, -3, LIT), ("c", 5, -2, DIM)]
 
 
 def head(p, x, y, face, bounce=0.0):
     """x, y is the middle of the hairline."""
-    for spec in MANE[:4]:
-        lock(p, x, y, spec, bounce)
-    p.ellipse(x - 1, y - 1, 9.5, 7, TONES[0], edge=HAIR[0])
+    b = round(bounce * 0.5)
+    p.ellipse(x - 1, y - 1 + b * 0.5, 9.5, 6.5, [DIM["h"], MID["h"]], edge=HAIR[0])
+    p.ellipse(x - 8, y + 5, 2.6, 6, [DIM["d"], DIM["h"]], edge=HAIR[0])  # cropped sides, running into the beard
     draw_face(p, x - 9, y, face)
-    for spec in MANE[4:]:
-        lock(p, x, y, spec, bounce)
-    braid(p, x, y + round(bounce * 0.5))
+    for kind, cx, cy, pal in CURLS_LOW:
+        p.stamp(x + cx, y + cy, CURL[kind], pal)
+    p.ellipse(x - 7.5, y + 8.5, 1.8, 2.3, SKIN, edge="a8583c")  # ear
+    for kind, cx, cy, pal in CURLS_TOP:
+        p.stamp(x + cx, y + cy + (b if cy < -4 else 0), CURL[kind], pal)
 
 
 def mantle(p, x, y, sag=0.0):

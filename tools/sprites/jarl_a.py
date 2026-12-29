@@ -45,9 +45,8 @@ def frame(src, key, info, fx):
     face = Px(p.w, p.h)
     x, y = info["at"]
     draw_face(face, poses.FX + x - 9, poses.FY + y, info["face"])
-    look.braid(face, poses.FX + x, poses.FY + y)
     group = owner // 20
-    curls_in_front = (group == 6) & (face.yy < poses.FY + y - 1)
+    curls_in_front = (group == 6) & (face.yy < poses.FY + y + 1)
     show = face.a & ~np.isin(group, (8, 9)) & ~curls_in_front
     p.c[show], p.n[show] = face.c[show], face.n[show]
     p.a |= show
@@ -62,11 +61,13 @@ def lines(p, owner):
     over = np.zeros_like(p.a)
     for n in (o[:-2, 1:-1], o[2:, 1:-1], o[1:-1, :-2], o[1:-1, 2:]):
         over |= (n > me) & (me > 0)
-    # each lock keeps its own number, so a dark line falls between locks
+    # each curl keeps its own number, so a soft line falls between curls
     raw = np.pad(owner, 1)
     hair = me == 6
     for n in (raw[:-2, 1:-1], raw[2:, 1:-1], raw[1:-1, :-2], raw[1:-1, 2:]):
-        p.c[hair & (n // 20 == 6) & (n > owner)] = rgb(look.HAIR[0])
+        gap = hair & (n // 20 == 6) & (n > owner)
+        lit = p.c.sum(2) > 560
+        p.c[gap & lit], p.c[gap & ~lit] = rgb(look.TONES[1][1]), rgb(look.TONES[0][0])
     p.c[over] = (p.c[over] * np.array([0.42, 0.38, 0.5])).astype(np.uint8)
 
 

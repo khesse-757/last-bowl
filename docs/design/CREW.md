@@ -7,8 +7,7 @@ an avatar. Any player can pick any hero, duplicates included.
 ## JARL, the wall. Ember orange `#ff7a2f`
 
 - **Is:** loud, generous, enormous fun. Brings people together. Builder, tinkerer, belly laugher.
-- **Looks:** the biggest frame on screen, broad and solid. Long light red viking hair, thick and wavy, swept back
-  off the forehead, with a side braid and a gold bead. Full copper beard with a
+- **Looks:** the biggest frame on screen, broad and solid. Short, thick, curly light red hair, close to the head. Full copper beard with a
   silver patch at the chin. Blue eyes, rosy cheeks. Royal blue track jacket under a fur mantle, big gold buckle, boots.
 - **Ranged:** brick blaster, a wide spray of plastic building bricks
 - **Close:** two handed hammer, slow and huge. Third hit launches.

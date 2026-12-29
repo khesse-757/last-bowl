@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import crew_b
+import crew_kit
 import jarl_a
 import jarl_b_poses as jarl_b
 import numpy as np
@@ -44,7 +45,7 @@ def main():
         "jarl-b": pack(out, "jarl-b", foot, {n: getattr(jarl_b, n)() for n in names}),
     }
     for name, draw in crew_b.HEROES.items():
-        book[name] = pack(out, name, (crew_b.FX, crew_b.FY), {"idle": [(draw(t), 3) for t in range(4)]})
+        book[name] = pack(out, name, (crew_kit.FX, crew_kit.FY), {"idle": [(draw(t), 3) for t in range(4)]})
     (out / "heroes.json").write_text(json.dumps(book, separators=(",", ":")) + "\n")
 
 

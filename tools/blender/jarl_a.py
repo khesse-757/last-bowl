@@ -1,6 +1,7 @@
 """Route A: JARL modelled in code and rendered as flat toon passes. Run through `npm run art`."""
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -15,6 +16,14 @@ from mathutils import Matrix, Vector
 
 FAR, LEGS, TORSO, BELT, MANTLE, HAIR, HEAD, HAMMER, NEAR = 20, 40, 60, 80, 100, 120, 140, 160, 180
 YAW = Matrix.Rotation(math.radians(32), 4, "Z")
+rng = random.Random(7)
+# short curls spread evenly over the skull by the golden angle, each a little different
+CURLS = []
+for i in range(48):
+    z = 1 - i / 48 * 1.7
+    a, ring = i * 2.39996, math.sqrt(max(0, 1 - z * z))
+    CURLS.append((math.cos(a) * ring, math.sin(a) * ring, z, rng.uniform(2.3, 3.4)))
+
 
 def turned(at, base):
     """A point on the body, which stands at three quarters to the camera."""
@@ -83,15 +92,14 @@ def build(m, dy=0.0, dx=0.0, lean=0.0, belly=0.0, face="smile", hair=0.0, sag=0.
     # head: simple skull and jaw under a hand drawn face, real curls on top
     head = Vector((round(dx + 3 + lean * 1.3 + nod[0]), -5, round(43 - dy - nod[1])))
     m.ball(head + Vector((0, 0, -8)), (7.6, 7, 8.5), look.SKIN, HEAD)
-    m.ball(head + Vector((-1, 2, 1)), (9.5, 8, 7), look.TONES[0], HAIR)
-    for i, (a, b, c, r0, r1, tone) in enumerate(look.MANE):
-        c = (c[0] - hair * 0.6, c[1] + hair)
-        depth = 5 if i < 4 else -4 - i * 0.5
-        for k in range(15):
-            t = k / 14
-            x, z = look.bend(a, b, c, t)
-            r = r0 + (r1 - r0) * t
-            m.ball(head + Vector((x, depth + t * 3, -z)), (r, r, r), look.TONES[tone], HAIR + 1 + i)
+    m.ball(head + Vector((-1, 2, -2)), (9, 8, 7.5), look.TONES[0], HAIR)
+    for i, (x, y, z, r) in enumerate(CURLS):
+        on_face = y < 0.45 and z < (0.22 if x > -0.72 else -0.35)
+        if on_face or z < -0.45:
+            continue
+        tone = 2 if x * 0.7 - z * 0.5 < -0.55 else 1 if x < 0.45 else 0
+        at = head + Vector((-1 + x * 10, 1 + y * 8, -1.6 + z * 8 - hair * 0.4 * max(z, 0)))
+        m.ball(at, (r, r, r), look.TONES[tone], HAIR + 1 + i % 18)
     grip = Vector((ham[0], 0, -ham[1]))
     arm_y = -13 if front else -9
     hammer(m, (grip.x, grip.z), ham[2], reach, -12 if front else 6)
