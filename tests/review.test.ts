@@ -61,14 +61,14 @@ describe('review findings', () => {
     expect(w.pickups.filter((p) => p.kind === PICKUP.topping)).toHaveLength(3);
   });
 
-  it('walls are only printed on solid ground', () => {
+  it('walls are only printed on the lane, never in the air', () => {
     const w = world(ROOFTOP);
-    Object.assign(me(w), { x: 240, y: 184, face: 1 });
-    hold(w, 0, 200);
+    Object.assign(me(w), { x: 200, y: 184, face: 1, grounded: 1 });
+    hold(w, 0, 5);
+    hold(w, BTN.down, 11);
     expect(me(w).y).toBe(184);
     expect(w.zones.some((z) => z.kind === ZONE.wall)).toBe(false);
-    me(w).face = -1;
-    hold(w, 0, 20);
-    expect(w.zones.some((z) => z.kind === ZONE.wall)).toBe(true);
+    hold(w, BTN.down, 90);
+    expect(w.zones.find((z) => z.kind === ZONE.wall)?.y).toBe(FLOOR);
   });
 });

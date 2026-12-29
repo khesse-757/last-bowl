@@ -13,7 +13,7 @@
 
 ## What exists
 
-- JARL and COACH with full moves, two enemies, one mini boss, three toppings, three rooms
+- JARL and COACH with full moves, a crouch, an emote each and shared ramen, two enemies, one mini boss, three toppings, three rooms
 - The sim in `src/sim/`: four players, seeded, snapshots, no renderer. Every feel number is in `src/sim/tuning.ts`.
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - `?debug` adds a Tune drawer: change any number live, then copy the changes
@@ -26,8 +26,11 @@
 - No music. No code entry screen. No online play. SPIDER and INK only stand on the title.
 - Extra gamepads do not join as extra players. A robot can fill the second seat.
 
+- Meet the Crew cards and the Back Room checklist: waiting for the feel pass brief
+
 ## Next actions
 
 1. The owner plays Gate 2 and sends feel notes or approves the merge
 2. After a yes: merge, bump `VERSION`, check the live site
-3. Then `prompts/gate-3.md`
+3. Then `prompts/gate-3.md`, plus a crouch and emotes for SPIDER and INK. The rules and the ramen table already work for
+   all four, only `crouch`, `crouched`, `rise`, `crouchhit`, `crouchshoot`, `sit`, `emote` and `eat` drawings are missing.

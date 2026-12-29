@@ -18,6 +18,8 @@ export interface TouchLayout {
   stickFrom: number;
   stickTo: number;
   pads: readonly Pad[];
+  /** Small targets that win over the stick, such as your own portrait. No generous edge. */
+  spots?: readonly Pad[];
 }
 
 export const STICK = { dead: 9, reach: 30, followX: 24, up: 15 } as const;
@@ -31,23 +33,27 @@ export class TouchReader {
   stick: { id: number; x0: number; y0: number; x: number; y: number } | null = null;
   bits = 0;
   private readonly buttons = new Set<number>();
+  private readonly spots = new Map<number, number>();
 
   update(fingers: readonly Finger[]): number {
     const here = new Map(fingers.map((f) => [f.id, f]));
     if (this.stick && !here.has(this.stick.id)) this.stick = null;
     for (const id of this.buttons) if (!here.has(id)) this.buttons.delete(id);
+    for (const id of this.spots.keys()) if (!here.has(id)) this.spots.delete(id);
     let bits = 0;
     for (const f of fingers) {
       if (this.stick?.id === f.id) continue;
       if (!this.buttons.has(f.id)) {
         const onSide = f.x >= this.layout.stickFrom && f.x < this.layout.stickTo;
-        if (onSide && !this.stick) {
+        const spot = this.layout.spots?.find((p) => Math.hypot(f.x - p.x, f.y - p.y) < p.r);
+        if (spot) this.spots.set(f.id, spot.bit);
+        else if (onSide && !this.stick) {
           this.stick = { id: f.id, x0: f.x, y0: f.y, x: f.x, y: f.y };
           continue;
         }
         this.buttons.add(f.id);
       }
-      bits |= this.padAt(f);
+      bits |= this.spots.get(f.id) ?? this.padAt(f);
     }
     if (this.stick) bits |= this.steer(here.get(this.stick.id) as Finger);
     this.bits = bits;
@@ -57,6 +63,7 @@ export class TouchReader {
   clear(): void {
     this.stick = null;
     this.buttons.clear();
+    this.spots.clear();
     this.bits = 0;
   }
 

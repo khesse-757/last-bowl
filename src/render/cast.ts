@@ -1,6 +1,7 @@
-import { ACT, FOE, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Zone } from '../sim/state';
+import { ACT, FOE, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { campAt } from '../sim/zones';
 import { frameAt, frameOver, type Clip } from './clips';
 import { heroFrame } from './pose';
 import type { Sheet, Stage } from './sheet';
@@ -22,7 +23,7 @@ export class Cast {
     };
     const clip = (sheet: string, name: string): Clip => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     const time = w.run.tick;
-    for (const z of w.zones) this.zone(z, put, clip);
+    for (const z of w.zones) if (z.kind !== ZONE.table) this.zone(z, w, put, clip);
     for (const p of w.pickups) {
       if (p.t < 0) continue;
       const fading = p.life - p.t < 120 && p.t % 8 < 4;
@@ -38,21 +39,23 @@ export class Cast {
       const over = w.run.phase === PHASE.over;
       const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;
-      if (!blink || flash) put(name, heroFrame(w, h, sheet.info), h.x, h.y, { face: h.face, flash });
+      if (!blink || flash) put(name, heroFrame(w, h, sheet.info), h.x, h.y, { face: facing(w, h), flash });
       if (h.act === ACT.down) this.stars(put, clip, h.x, h.y - 48, time);
       if (h.shieldT > 0 && (h.shieldT > 60 || time % 8 < 4)) put('burst', frameAt(clip('burst', 'bubble'), time), h.x, h.y - 25);
       else if (h.eggReady)
         put('fx', frameAt(clip('fx', 'dizzy'), time), h.x + Math.cos(time * 0.08) * 22, h.y - 28 + Math.sin(time * 0.08) * 8);
     });
+    // the ramen table goes in front of everybody's knees
+    for (const z of w.zones) if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
     for (const s of w.shots) {
       const name = s.kind === SHOT.brick ? `brick${s.look}` : 'card';
       put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y);
     }
   }
 
-  private zone(z: Zone, put: Put, clip: ClipOf): void {
+  private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {
     const name = ZONE_SHEETS[z.kind] ?? 'wall';
-    if (z.kind === ZONE.wall) return put(name, frameOver(clip(name, 'print'), z.t, 30), z.x, z.y);
+    if (z.kind === ZONE.wall) return put(name, frameOver(clip(name, 'print'), z.t, steps(w.tune.wall.printMs)), z.x, z.y);
     if (z.life - z.t < 50 && z.t % 6 < 3) return;
     put(name, z.t < 20 && z.kind === ZONE.scent ? frameOver(clip(name, 'open'), z.t, 20) : frameAt(clip(name, 'loop'), z.t), z.x, z.y);
   }
@@ -76,6 +79,12 @@ export class Cast {
       put('fx', frameAt(clip('fx', 'dizzy'), t + i * 7), x + Math.cos(a) * 15, y + Math.sin(a) * 4);
     }
   }
+}
+
+/** Guests at the camp turn toward its table. */
+function facing(w: World, h: Hero): number {
+  const camp = h.crouch && !h.shootT && h.act === ACT.free ? campAt(w, h) : undefined;
+  return camp ? Math.sign(camp.x - h.x) || h.face : h.face;
 }
 
 type Put = (name: string, frame: number, x: number, y: number, more?: { face?: number; flash?: boolean }) => void;

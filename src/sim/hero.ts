@@ -1,5 +1,7 @@
 import { stepAttack, tryAttack } from './attack';
 import { HERO_SIZE, moveBody, toward } from './body';
+import { standTall, stepCrouch } from './crouch';
+import { stepEmote, tryEmote } from './emotes';
 import { fogThickness } from './gasRules';
 import { BTN, dirX, dirY } from './input';
 import { gravityOf, tryJump } from './jump';
@@ -16,7 +18,7 @@ export function newHero(kind: number, tune: Tuning): Hero {
   return {
     on: kind >= 0 ? 1 : 0, kind: Math.max(0, kind), act: ACT.free, t: 0, x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: 1, drop: 0,
     hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, attackBuf: 0, specialBuf: 0, canCut: 0, freeze: 0, safe: 0,
-    combo: 0, comboT: 0, shootT: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, still: 0, passiveT: 0, shieldT: 0,
+    combo: 0, comboT: 0, shootT: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255, passiveT: 0, shieldT: 0,
     revive: 0, usedUp: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
   }; // prettier-ignore
 }
@@ -43,18 +45,22 @@ export function stepHero(w: World, i: number, bits: number): void {
   for (const k of ['safe', 'comboT', 'shootT', 'coughT', 'shieldT', 'drop'] as const) h[k] = less(h[k]);
   h.boostT = Math.min(255, h.boostT + 1);
   h.landT = Math.min(255, h.landT + 1);
+  h.riseT = Math.min(255, h.riseT + 1);
   if (h.egg && !h.eggReady && --h.eggT <= 0) h.eggReady = 1;
   refill(w, h);
-  act(w, i, h, s, bits);
+  if ((h.act === ACT.emote || h.act === ACT.feast) && stepEmote(w, i, bits)) h.jumpBuf = h.attackBuf = h.specialBuf = 0;
+  else act(w, i, h, s, bits, pressed);
+  if (h.act !== ACT.free && h.act !== ACT.melee) standTall(h);
   fall(w, i, h, s, bits);
   stepPassive(w, i);
 }
 
-function act(w: World, i: number, h: Hero, s: HeroStats, bits: number): void {
+function act(w: World, i: number, h: Hero, s: HeroStats, bits: number, pressed: number): void {
   switch (h.act) {
     case ACT.free:
+      if (tryEmote(w, i, pressed, bits)) break;
       if (!trySpecial(w, i, bits) && !tryAttack(w, i, bits)) tryJump(w, i, bits);
-      if (h.act === ACT.free) walk(w, i, h, s, bits, 1);
+      if (h.act === ACT.free && !stepCrouch(w, i, bits)) walk(w, i, h, s, bits, 1);
       break;
     case ACT.melee:
       stepAttack(w, i, bits);

@@ -1,4 +1,4 @@
-import { FOE_SIZE, HERO_SIZE, toward } from '../body';
+import { FOE_SIZE, HERO_SIZE, heroHigh, toward } from '../body';
 import { hurtHero } from '../combat';
 import { MODE, type Foe, type Hero } from '../state';
 import { pps, steps } from '../tuning';
@@ -20,7 +20,7 @@ export function sock(w: World, f: Foe, hero: Hero, slot: number, pace: number): 
     return;
   }
   if (f.mode === MODE.act) {
-    if (touches(f, hero)) return grab(w, f, slot);
+    if (touches(w, f, hero)) return grab(w, f, slot);
     if (f.grounded && f.t > 3) {
       f.mode = MODE.calm;
       f.t = 0;
@@ -49,10 +49,10 @@ function leap(f: Foe, height: number, dir: number, speed: number): void {
   f.grounded = 0;
 }
 
-export function touches(f: Foe, h: Hero): boolean {
+export function touches(w: World, f: Foe, h: Hero): boolean {
   const a = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
   const b = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
-  return Math.abs(f.x - h.x) < a.half + b.half - 2 && f.y > h.y - b.high + 4 && f.y - a.high < h.y - 4;
+  return Math.abs(f.x - h.x) < a.half + b.half - 2 && f.y > h.y - heroHigh(w, h) + 4 && f.y - a.high < h.y - 4;
 }
 
 function grab(w: World, f: Foe, slot: number): void {

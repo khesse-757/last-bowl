@@ -89,6 +89,18 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   wallbreak: (s) => {
     for (let i = 0; i < 4; i++) s.tone({ from: 640 - i * 80, to: 300, seconds: 0.05, gain: 0.1, delay: i * 0.03 });
   },
+  crouch: (s) => s.hiss({ from: 500, to: 220, seconds: 0.06, gain: 0.07, type: 'lowpass' }),
+  emote: (s, e) => {
+    if (e.n === HERO.jarl) {
+      for (let i = 0; i < 4; i++) s.tone({ from: 700 + i * 110, to: 420, seconds: 0.04, gain: 0.12, delay: 0.42 + i * 0.4 });
+      for (const i of [0, 1, 2]) s.ha(150, 0.3, 2.9 + i * 0.16);
+    } else s.hiss({ from: 1800, to: 3200, seconds: 1.0, gain: 0.07, q: 3, delay: 0.8 });
+  },
+  feast: (s, e) => {
+    chord(s, [392, 494, 587, 784], 0.07, 0.12);
+    // slurp
+    for (let i = 0; i < e.n * 2; i++) s.hiss({ from: 700, to: 2600, seconds: 0.22, gain: 0.12, q: 3, delay: 0.8 + i * 0.55 });
+  },
   whistle: (s) => {
     s.tone({ wave: 'sine', from: 2100, to: 2300, seconds: 0.09, gain: 0.08 });
     s.tone({ wave: 'sine', from: 2300, to: 2050, seconds: 0.14, gain: 0.08, delay: 0.1 });

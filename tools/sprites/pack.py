@@ -4,11 +4,13 @@ import sys
 from pathlib import Path
 
 import cheese
+import coach_low
 import coach_moves
 import cologne
 import crew_b
 import crew_kit
 import jarl_b
+import jarl_low
 import jarl_moves
 import numpy as np
 import props
@@ -59,9 +61,9 @@ def main():
     heroes, things_dir = root / "heroes", root / "things"
     for d in (heroes, things_dir):
         d.mkdir(parents=True, exist_ok=True)
-    clips = jarl_moves.clips()
-    book = {"jarl": pack(heroes, "jarl", (jarl_b.FX, jarl_b.FY), clips, jarl_moves.HITS)}
-    book["coach"] = pack(heroes, "coach", (coach_moves.FX, coach_moves.FY), coach_moves.clips(), coach_moves.HITS)
+    clips = {**jarl_moves.clips(), **jarl_low.clips()}
+    book = {"jarl": pack(heroes, "jarl", (jarl_b.FX, jarl_b.FY), clips, {**jarl_moves.HITS, **jarl_low.HITS})}
+    book["coach"] = pack(heroes, "coach", (coach_moves.FX, coach_moves.FY), {**coach_moves.clips(), **coach_low.clips()}, {**coach_moves.HITS, **coach_low.HITS})
     for name, draw in crew_b.HEROES.items():
         if name == "coach":
             continue

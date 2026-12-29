@@ -79,6 +79,13 @@ export class Bot {
       undefined,
     );
     this.dodge(me, seen);
+    // never leave a friend emoting alone
+    const party = w.heroes.find((h) => h !== me && h.on && h.act === ACT.emote);
+    if (party && !foe) return go(party.x, 40) || (w.run.tick % 20 === 0 ? BTN.emote : 0);
+    if (me.act === ACT.emote || me.act === ACT.feast) return 0;
+    // duck under perfume, and lay a wall when there is time for it
+    if (me.grounded && seen.scents.some((x) => Math.abs(x - me.x) < 34) && this.lazy <= 0.4) return BTN.down;
+    if (me.kind === HERO.jarl && me.grounded && !me.passiveT && this.lazy < 0.5 && foe && Math.abs(foe.x - me.x) > 130) return BTN.down;
     if (friend && (!foe || Math.abs(foe.x - me.x) > 34 || this.lazy > 0.4)) {
       const bits = go(friend.x, 10);
       return bits || (foe && Math.abs(foe.x - me.x) < 60 ? this.punch() : 0);

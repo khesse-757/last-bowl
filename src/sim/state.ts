@@ -1,10 +1,10 @@
 /** Plain numbers only, so every record packs into a snapshot. See snapshot.ts. */
 export const HERO = { jarl: 0, spider: 1, ink: 2, coach: 3 } as const;
-export const ACT = { free: 0, melee: 1, special: 2, hurt: 3, down: 4, charge: 5, getUp: 6 } as const;
+export const ACT = { free: 0, melee: 1, special: 2, hurt: 3, down: 4, charge: 5, getUp: 6, emote: 7, feast: 8 } as const;
 export const FOE = { dummy: 0, sock: 1, cologne: 2, cheese: 3, halfCheese: 4 } as const;
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;
 export const SHOT = { brick: 0, card: 1 } as const;
-export const ZONE = { scent: 0, camp: 1, wall: 2 } as const;
+export const ZONE = { scent: 0, camp: 1, wall: 2, table: 3 } as const;
 export const PICKUP = { food: 0, topping: 1 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;
 export const PHASE = { practice: 0, ready: 1, fight: 2, pick: 3, over: 4 } as const;
@@ -43,7 +43,10 @@ export interface Hero {
   boostT: number;
   landT: number;
   coughT: number;
-  still: number;
+  /** Steps spent crouching, 0 when standing. Stops at 255. */
+  crouch: number;
+  /** Steps since the last crouch ended, stops at 255. */
+  riseT: number;
   passiveT: number;
   shieldT: number;
   revive: number;
@@ -96,6 +99,8 @@ export interface Shot {
   t: number;
   roll: number;
   look: number;
+  /** 1 when fired from a crouch, so it stays under the perfume. */
+  low: number;
 }
 
 export interface Zone {
@@ -181,7 +186,10 @@ export type EventType =
   | 'shake'
   | 'cling'
   | 'poof'
-  | 'dodge';
+  | 'dodge'
+  | 'crouch'
+  | 'emote'
+  | 'feast';
 
 export interface SimEvent {
   type: EventType;

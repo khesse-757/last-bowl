@@ -1,5 +1,5 @@
 /** One player's controls in eight bits. Touch, keyboard, gamepad, bots and the network all speak this. */
-export const BTN = { left: 1, right: 2, up: 4, down: 8, attack: 16, jump: 32, special: 64 } as const;
+export const BTN = { left: 1, right: 2, up: 4, down: 8, attack: 16, jump: 32, special: 64, emote: 128 } as const;
 
 /** Held buttons for four players, one byte each. */
 export type Inputs = readonly [number, number, number, number];

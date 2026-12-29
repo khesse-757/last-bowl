@@ -73,8 +73,9 @@ export class App {
         if (this.session && !this.screen) this.togglePause();
       },
     });
-    this.applySettings();
+    // size first: the controls are placed around the picture
     this.resize();
+    this.applySettings();
   }
 
   private show(screen: HTMLElement | null): void {
@@ -149,7 +150,7 @@ export class App {
   }
 
   private placeTouch(): void {
-    this.touch.place(this.root.clientWidth, this.root.clientHeight, safeArea(this.probe), this.settings);
+    this.touch.place(this.root.clientWidth, this.root.clientHeight, safeArea(this.probe), this.settings, this.hud.portrait());
   }
 
   private resize(): void {

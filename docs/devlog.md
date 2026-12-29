@@ -68,13 +68,13 @@ rate on the boss landed between 40 and 60 percent for all four crews.
 
 | Crew, first try on the boss | Before | After, 200 runs each |
 | --------------------------- | ------ | -------------------- |
-| JARL alone                  | 100%   | 52%                  |
-| COACH alone                 | 100%   | 58%                  |
-| Two players                 | 100%   | 47%                  |
-| Four players                | 100%   | 45%                  |
+| JARL alone                  | 100%   | 59%                  |
+| COACH alone                 | 100%   | 53%                  |
+| Two players                 | 100%   | 57%                  |
+| Four players                | 100%   | 49%                  |
 
 The playtester found the robot reacting one step too fast, so these numbers were measured again after that fix and
-after the review. It also
+after crouching came in. It also
 showed that 40 runs are too few: the same settings gave JARL anything from 30 to 57 percent.
 
 A robot is not a friend with a phone. These numbers say the crews are even. They do not say the game is fun.
@@ -93,3 +93,16 @@ by whole pixels. He leans without a single blurred pixel.
 running. Holding Hit skipped the game over screen, because dying with your thumb on Hit is how everybody dies. The cheese
 liked to warn from off screen and then roll in. And with enough gas JARL left the picture through the top, which was funny
 once. All ten are fixed and the rules among them have tests.
+
+### Crouch and emotes
+
+- **JARL got too good by sitting down.** His wall used to appear whenever he stood still. Once robots laid it on purpose his
+  first try rate jumped from 52 to 65 percent, so he lost some health.
+- **Perfume had to leave the floor.** Ducking under a cloud that touches the ground looks like a bug.
+- **Dead end:** the tests all passed while the game did not start. Portrait taps asked for the screen size before there was
+  one. Only opening the real build showed it.
+- **The best feature is useless.** Everybody emotes, a table appears, and four friends eat noodles in the street.
+
+![Ramen](art/gate-2/ramen.png)
+![The Viking](art/gate-2/emote-viking.png)
+![Ducking](art/gate-2/duck.png)

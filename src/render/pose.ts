@@ -1,7 +1,9 @@
 import { moveOf } from '../sim/attack';
+import { emoteSteps } from '../sim/emotes';
 import { ACT, type Hero } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { campAt } from '../sim/zones';
 import { attackFrame, frameAt, frameOver, type SheetInfo } from './clips';
 
 /** Pixels a hero covers per running drawing, so feet never slide. */
@@ -18,9 +20,15 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   const idle = info.clips.idle ?? { frames: [0], holds: [1] };
   const time = w.run.tick;
   switch (h.act) {
+    case ACT.emote:
+    case ACT.feast: {
+      const c = clip(h.act === ACT.feast ? 'eat' : 'emote');
+      if (c) return h.act === ACT.feast ? frameAt(c, h.t) : frameOver(c, h.t, emoteSteps(w, h));
+      break;
+    }
     case ACT.melee: {
       const m = moveOf(w, h);
-      const c = clip(COMBOS[h.kind === 0 ? 0 : 1][h.combo - 1] ?? '');
+      const c = h.crouch ? clip('crouchhit') : clip(COMBOS[h.kind === 0 ? 0 : 1][h.combo - 1] ?? '');
       if (c) return attackFrame(c, h.t, steps(m.startMs), steps(m.hitMs) + steps(m.endMs));
       break;
     }
@@ -56,6 +64,10 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
     if (jump) return jump.frames[h.vy < -1.4 ? 0 : h.vy < 1 ? 1 : 2] ?? 0;
     return clip('run')?.frames[2] ?? 0;
   }
+  if (h.crouch) {
+    const c = lowFrame(w, h, info);
+    if (c !== null) return c;
+  }
   const running = Math.abs(h.vx) > 0.35;
   const run = clip('run');
   if (running && run) {
@@ -67,8 +79,22 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   if (h.shootT > 0 && clip('shoot')) return shootFrame(w, h, info, 'shoot');
   const land = clip('land');
   if (h.landT < 9 && land) return frameOver(land, h.landT, 9);
+  const rise = clip('rise');
+  if (h.riseT < 10 && rise) return frameOver(rise, h.riseT, 10);
   if (h.coughT > 60 && clip('cough')) return frameAt(clip('cough') ?? idle, 100 - h.coughT);
   return frameAt(idle, time);
+}
+
+/** Crouched: laying bricks, shooting, sitting at the camp, or just breathing. */
+function lowFrame(w: World, h: Hero, info: SheetInfo): number | null {
+  const { crouch, crouched, crouchshoot, place, sit } = info.clips;
+  if (!crouched) return null;
+  const laying = steps(w.tune.wall.restMs) - h.passiveT;
+  const printMs = steps(w.tune.wall.printMs);
+  if (h.shootT > 0 && crouchshoot) return shootFrame(w, h, info, 'crouchshoot');
+  if (place && h.passiveT > 0 && laying < printMs && h.crouch > laying) return frameOver(place, laying, printMs);
+  if (h.crouch < 10 && crouch) return frameOver(crouch, h.crouch, 10);
+  return frameAt(sit && campAt(w, h) ? sit : crouched, w.run.tick);
 }
 
 function shootFrame(w: World, h: Hero, info: SheetInfo, name: string): number {

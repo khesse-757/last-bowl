@@ -53,10 +53,10 @@
   "ha": { "w": 23, "h": 17, "cols": 3, "footX": 11, "footY": 8, "clips": { "ha": { "frames": [0, 1, 2], "holds": [1, 1, 1] } } },
   "scent": {
     "w": 42,
-    "h": 80,
+    "h": 54,
     "cols": 8,
     "footX": 21,
-    "footY": 80,
+    "footY": 82,
     "clips": {
       "open": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] },
       "loop": { "frames": [3, 4, 5, 6, 7, 8, 9, 10], "holds": [1, 1, 1, 1, 1, 1, 1, 1] }
@@ -77,6 +77,18 @@
     "footX": 16,
     "footY": 25,
     "clips": { "print": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] }, "loop": { "frames": [3], "holds": [1] } }
+  },
+  "table": {
+    "w": 158,
+    "h": 22,
+    "cols": 3,
+    "footX": 79,
+    "footY": 20,
+    "clips": {
+      "seats2": { "frames": [0, 0, 0, 0, 0], "holds": [2, 2, 2, 2, 2] },
+      "seats3": { "frames": [1, 1, 1, 1, 1], "holds": [2, 2, 2, 2, 2] },
+      "seats4": { "frames": [2, 2, 2, 2, 2], "holds": [2, 2, 2, 2, 2] }
+    }
   },
   "dummy": {
     "w": 44,

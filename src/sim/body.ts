@@ -1,5 +1,5 @@
 import { FLOOR } from './rooms';
-import { ZONE } from './state';
+import { HERO, ZONE, type Hero } from './state';
 import type { World } from './world';
 
 export interface Body {
@@ -17,6 +17,12 @@ export const HERO_SIZE = [
   { half: 9, high: 44 },
   { half: 9, high: 44 },
 ] as const;
+
+/** How tall a hero is right now. Ducking helps. */
+export function heroHigh(w: World, h: Hero): number {
+  if (h.crouch) return h.kind === HERO.jarl ? w.tune.crouch.jarlHigh : w.tune.crouch.coachHigh;
+  return (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).high;
+}
 
 /** Half width, height and floor friction of each foe, by kind. */
 export const FOE_SIZE = [

@@ -20,13 +20,14 @@ export function tryJump(w: World, i: number, bits: number): boolean {
   const s = statsOf(w.tune, h.kind);
   if (h.grounded && bits & BTN.down && h.y < FLOOR - 1) {
     h.drop = 10;
-    h.jumpBuf = h.grounded = h.ledge = 0;
+    h.jumpBuf = h.grounded = h.ledge = h.crouch = 0;
     return true;
   }
   if (h.grounded || h.ledge > 0) {
     h.vy = -Math.sqrt(2 * gravityOf(s) * s.jumpHeight);
     h.jumpBuf = h.ledge = h.grounded = 0;
     h.canCut = 1;
+    h.crouch = 0;
     w.emit('jump', h.x, h.y, i);
     return true;
   }

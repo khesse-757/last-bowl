@@ -27,6 +27,12 @@
 - 2026-12-29, Gate 1: the lane is one step darker and cooler than before, so red and orange outlines and JARL's boots
   stand out. Full fog stays lighter on the lane than on the background.
 - 2026-12-29, Gate 1: PR #1 may merge when CI is green.
+- 2026-12-29, Gate 2: JARL and COACH crouch, with low hits and shots of their own. Down on a platform still drops through,
+  after a short press. JARL's wall now comes from crouching for half a second. Any hero who crouches in the camp sits down.
+- 2026-12-29, Gate 2: every hero gets an emote, and the whole crew emoting together gets a table of ramen. Cosmetic only.
+- 2026-12-29: SPIDER and INK get their crouch and emotes in Gate 3. SPIDER juggles a ball and fixes his cuffs, INK does a two
+  step.
+- 2026-12-29: crouch, emote, wall and camp get cards in Meet the Crew and lines in the Back Room checklist.
 
 ## Defaults the owner can still change
 
@@ -38,6 +44,12 @@
 
 ## Claude decided
 
+- 2026-12-29, Gate 2: the cards and the checklist wait. Meet the Crew, the checklist, a Support button, separate Smash and
+  Shoot buttons and a second keyboard layout are not in the repo or in any prompt, so their brief is missing.
+- 2026-12-29, Gate 2: until then Smash and Shoot are the one Hit button, close and far. Support is the button labelled Big.
+- 2026-12-29, Gate 2: perfume hangs at head height with a gap under it, so ducking is fair and easy to see.
+- 2026-12-29, Gate 2: the ramen table needs room for every seat, so a full crew cannot sit on a small platform.
+- 2026-12-29, Gate 2: robots duck, lay walls and join emotes. Balance was measured again after that.
 - 2026-12-29, Gate 2: the cheese only attacks from close by and trundles into view first. Anything warning off screen gets
   a sign at the edge. See `sight` in the tuning file.
 - 2026-12-29, Gate 2: heroes cannot fly above the picture. See `ceiling`.

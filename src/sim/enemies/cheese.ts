@@ -1,4 +1,4 @@
-import { FOE_SIZE, HERO_SIZE, toward } from '../body';
+import { FOE_SIZE, heroHigh, toward } from '../body';
 import { hurtHero } from '../combat';
 import { ACT, FOE, MODE, type Foe, type Hero } from '../state';
 import { pps, steps } from '../tuning';
@@ -64,7 +64,7 @@ function go(f: Foe, mode: number): void {
 function roll(w: World, f: Foe, t: Stats, half: number, pace: number): void {
   f.vx = f.face * pps(t.roll) * pace;
   w.heroes.forEach((h, i) => {
-    if (h.on && h.act !== ACT.down && touches(f, h) && hurtHero(w, i, t.rollDamage, f.face)) w.emit('rollhit', h.x, h.y - 20, i);
+    if (h.on && h.act !== ACT.down && touches(w, f, h) && hurtHero(w, i, t.rollDamage, f.face)) w.emit('rollhit', h.x, h.y - 20, i);
   });
   const wall = wallAhead(w, f.x, f.y, half, f.vx);
   if (wall) wall.hp = 0;
@@ -85,7 +85,7 @@ function slam(w: World, f: Foe, t: Stats): void {
   w.emit('slam', f.x, f.y, -1, f.kind === FOE.cheese ? 3 : 2);
   w.heroes.forEach((h, i) => {
     if (!h.on) return;
-    const high = (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).high;
+    const high = heroHigh(w, h);
     const dx = h.x - f.x;
     const under = Math.abs(dx) < 24 && h.y - high < f.y;
     // the shock runs along the ground, so any jump clears it

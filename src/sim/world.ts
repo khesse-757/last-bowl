@@ -1,4 +1,5 @@
 import { stepDirector, startRoom } from './director';
+import { stepFeast } from './emotes';
 import { stepFoe } from './enemies';
 import { FogHoles } from './fog';
 import { GasField } from './gas';
@@ -69,6 +70,7 @@ export class World {
     this.run.tick++;
     const pressed = inputs.map((bits, i) => bits & ~(this.heroes[i]?.held ?? 0));
     this.heroes.forEach((h, i) => h.on && stepHero(this, i, inputs[i] ?? 0));
+    stepFeast(this);
     for (const f of [...this.foes]) stepFoe(this, f);
     stepShots(this);
     stepZones(this);

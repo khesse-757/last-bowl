@@ -10,25 +10,27 @@ DARK = "1a1026"
 
 
 def scent(t, share=1.0):
-    """A tall pink haze in three hard tones, with hearts that have seen better days."""
+    """A pink haze at head height in three hard tones, with hearts that have seen better days. Low enough to duck."""
     p = Px(64, 88)
     r = random.Random(4)
     balls = []
     for i in range(20):
-        y = 80 - (i / 20) * 66 * share
+        y = 50 - (i / 20) * 36 * share
         balls.append((32 + math.sin(i * 2.4 + t * 0.8) * 9, y - (t * 1.5 + i * 3) % 6, (6.5 + r.random() * 4) * (0.55 + 0.45 * share)))
     for grow, col in ((1.18, "8f2f86"), (1.0, "d95ab8"), (0.72, "ff9ad8"), (0.36, "ffd6f2")):
         for x, y, s in balls:
             k = s * grow
             up = 0 if grow > 1 else (1 - grow) * 5
-            p.ellipse(x - up * 0.6, min(y, 84 - k) - up, k, k, [col])
+            p.ellipse(x - up * 0.6, min(y, 56 - k) - up, k, k, [col])
     # see through, but only a little, in a checker that stays on the grid
     yy, xx = np.mgrid[0:88, 0:64]
     rim = (p.c == rgb("8f2f86")).all(2)
     p.a &= ~(rim & ((xx + yy) % 2 == 0))
     for i in range(3):
-        y = 74 - ((t * 5 + i * 22) % 62) * share
+        y = 46 - ((t * 5 + i * 14) % 34) * share
         p.stamp(26 + (i * 7) % 14, y, ["r.r", "rrr", ".r."], {"r": "c2305a"})
+    for i in range(5):  # a few drips, so it clearly hangs in the air
+        p.dots([(17 + i * 7, 57 + (t * 3 + i * 5) % 11)], "ff9ad8")
     c, n = p.finish(DARK)
     c[~p.a] = n[~p.a] = 0
     return c, n
@@ -92,4 +94,28 @@ def wall(rows):
 
 
 WALL = {"print": [(wall(n), 1) for n in (1, 2, 3, 4)], "loop": [(wall(4), 1)]}
-SHEETS = {"scent": (SCENT, (32, 84)), "camp": (CAMP, (88, 80)), "wall": (WALL, (24, 44))}
+def table(seats, t):
+    """The low ramen table. One steaming bowl for every friend, in front of where they sit."""
+    p = Px(176, 48)
+    cx, gy = 88, 40
+    half = (seats - 1) * SEAT / 2 + 21
+    p.poly([(cx - half, gy - 11), (cx + half, gy - 11), (cx + half + 3, gy - 6), (cx - half - 3, gy - 6)], ["7c4a22", "a86d36", "c98a4c"], (0, -0.6, 0.8), edge=DARK)
+    p.poly([(cx - half - 3, gy - 6), (cx + half + 3, gy - 6), (cx + half + 3, gy - 3), (cx - half - 3, gy - 3)], ["4a2814"])
+    for s in (-1, 1):
+        x = cx + s * (half - 4)
+        p.poly([(x - 3, gy - 3), (x + 3, gy - 3), (x + 3, gy + 1), (x - 3, gy + 1)], ["4a2814"])
+    for i in range(seats):
+        at = (i - (seats - 1) / 2) * SEAT
+        x = round(cx + at - (7 if at > 0 else -7))
+        p.poly([(x - 7, gy - 17), (x + 7, gy - 17), (x + 4, gy - 9), (x - 4, gy - 9)], ["c9b8a8", "fff6e0"], (0, -0.4, 0.9), edge=DARK)
+        p.dots([(x + d, gy - 13) for d in (-4, -2, 0, 2, 4)], "e5384f")
+        p.ellipse(x, gy - 17, 6.6, 1.8, ["d98a2f", "ffc145"])
+        p.dots([(x - 3, gy - 18), (x - 1, gy - 17), (x + 1, gy - 18)], "fff0b0")
+        p.dots([(x + 3, gy - 18), (x + 4, gy - 17)], "3bd671")
+        p.dots([(x + round(math.sin((k + t + i) * 1.3)), gy - 21 - k * 2) for k in range(4)], "f7eedd")
+    return p.finish(DARK)
+
+
+SEAT = 36  # the same as seatWidth in the tuning file
+TABLE = {f"seats{n}": [(table(n, t), 2) for t in range(5)] for n in (2, 3, 4)}
+SHEETS = {"scent": (SCENT, (32, 84)), "camp": (CAMP, (88, 80)), "wall": (WALL, (24, 44)), "table": (TABLE, (88, 40))}

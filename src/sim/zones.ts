@@ -1,7 +1,7 @@
-import { HERO_SIZE } from './body';
+import { HERO_SIZE, heroHigh } from './body';
 import { hurtHero } from './combat';
 import { statsOf } from './hero';
-import { ACT, ZONE, type Zone } from './state';
+import { ACT, ZONE, type Hero, type Zone } from './state';
 import { pps } from './tuning';
 import type { World } from './world';
 
@@ -25,8 +25,8 @@ function scent(w: World, z: Zone): void {
   if (z.t < 6) return;
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act === ACT.down) return;
-    const { half, high } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
-    if (Math.abs(h.x - z.x) > z.w / 2 + half - 4 || h.y < z.y - z.h || h.y - high > z.y) return;
+    const { half } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
+    if (Math.abs(h.x - z.x) > z.w / 2 + half - 4 || h.y < z.y - z.h || h.y - heroHigh(w, h) >= z.y - w.tune.cologne.clearance) return;
     const damage = w.tune.cologne.sprayDamage;
     // the first puff out of the bottle stings, after that it is just unpleasant
     if (z.t < 14) hurtHero(w, i, damage, Math.sign(h.x - z.x) || 1);
@@ -43,6 +43,10 @@ function camp(w: World, z: Zone): void {
     h.hp = Math.min(statsOf(w.tune, h.kind).health, h.hp + pps(w.tune.camp.healPerSecond));
   }
 }
+
+/** The camp somebody is standing in, if any. */
+export const campAt = (w: World, h: Hero): Zone | undefined =>
+  w.zones.find((z) => z.kind === ZONE.camp && Math.abs(h.x - z.x) <= z.w / 2 && h.y >= z.y - z.h);
 
 /** Foes wade through a camp slowly. */
 export function calmAt(w: World, x: number, y: number): number {

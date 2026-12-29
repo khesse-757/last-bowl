@@ -2,7 +2,7 @@ import { BTN } from '../sim/input';
 
 const KEYS: Record<string, number> = {
   KeyA: BTN.left, ArrowLeft: BTN.left, KeyD: BTN.right, ArrowRight: BTN.right, KeyW: BTN.up, ArrowUp: BTN.up, KeyS: BTN.down, ArrowDown: BTN.down,
-  KeyJ: BTN.attack, KeyZ: BTN.attack, Space: BTN.jump, KeyK: BTN.special, KeyX: BTN.special,
+  KeyJ: BTN.attack, KeyZ: BTN.attack, Space: BTN.jump, KeyK: BTN.special, KeyX: BTN.special, KeyE: BTN.emote,
 }; // prettier-ignore
 
 /** Keeps the set of held keys. Presses shorter than one step still count once. */

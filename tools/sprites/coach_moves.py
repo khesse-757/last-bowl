@@ -95,7 +95,7 @@ def gadget(p, x, y, glow):
             {"k": "14161f", "g": "0f5a34", "G": glow, "w": "eafff0", "y": "ffd34d", "r": "e5384f"})
 
 
-def pose(dy=0, dx=0, lean=0, feet=((-7, 0), (6, 0)), near=(-8, -13), far=(18, -25), face="calm", nod=(0, 0), cards=True, zap=0, glow=OUT, near_front=False, fx=None):
+def pose(dy=0, dx=0, lean=0, feet=((-7, 0), (6, 0)), near=(-8, -13), far=(18, -25), face="calm", nod=(0, 0), cards=True, zap=0, glow=OUT, near_front=False, fx=None, tool=True):
     """One drawing. Offsets are from the point between his feet, up is negative."""
     p = Px(W, H)
     hy = FY - 14 + dy
@@ -113,7 +113,8 @@ def pose(dy=0, dx=0, lean=0, feet=((-7, 0), (6, 0)), near=(-8, -13), far=(18, -2
     def near_arm():
         hand = (FX + near[0], FY + near[1])
         sleeve(p, (FX - 10 + top, FY - 24 + dy), hand, 3)
-        gadget(p, *hand, glow)
+        if tool:
+            gadget(p, *hand, glow)
 
     if not near_front:
         near_arm()

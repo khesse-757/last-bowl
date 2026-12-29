@@ -1,4 +1,4 @@
-import { FOE_SIZE } from './body';
+import { FOE_SIZE, toward } from './body';
 import { alive, hitFoe } from './combat';
 import { statsOf, walk } from './hero';
 import { BTN, dirX, dirY } from './input';
@@ -11,6 +11,7 @@ import type { World } from './world';
 const CHAINS = { jarl: ['hammer1', 'hammer2', 'hammer3'], quick: ['jab1', 'jab2', 'jab3'] } as const;
 
 export function moveOf(w: World, h: Hero): Move {
+  if (h.crouch) return h.kind === HERO.jarl ? w.tune.hammerLow : w.tune.jabLow;
   const chain = h.kind === HERO.jarl ? CHAINS.jarl : CHAINS.quick;
   return w.tune[chain[Math.max(0, h.combo - 1)] ?? chain[0]];
 }
@@ -42,7 +43,7 @@ export function tryAttack(w: World, i: number, bits: number): boolean {
   if (foe) {
     if (!dir) h.face = Math.sign(foe.x - h.x) || h.face;
     else h.face = dir;
-    startMelee(w, i, chaining ? h.combo + 1 : 1);
+    startMelee(w, i, chaining && !h.crouch ? h.combo + 1 : 1);
     return true;
   }
   shoot(w, i, bits);
@@ -63,9 +64,11 @@ function startMelee(w: World, i: number, combo: number): void {
 
 export function stepAttack(w: World, i: number, bits: number): void {
   const h = w.heroes[i] as Hero;
+  const low = h.crouch > 0;
   const m = moveOf(w, h);
   const [start, hit, end] = [steps(m.startMs), steps(m.hitMs), steps(m.endMs)];
-  if (h.t > start * 0.7) walk(w, i, h, statsOf(w.tune, h.kind), bits, h.grounded ? w.tune.melee.moveWhileSwinging : 1);
+  if (low) h.vx = toward(h.vx, 0, 0.3);
+  else if (h.t > start * 0.7) walk(w, i, h, statsOf(w.tune, h.kind), bits, h.grounded ? w.tune.melee.moveWhileSwinging : 1);
   // plant your feet in front of them instead of sliding through
   const foe = closeFoe(w, h, 5, h.face);
   if (foe && h.vx * h.face > 0) h.vx = 0;
@@ -79,7 +82,7 @@ export function stepAttack(w: World, i: number, bits: number): void {
     return;
   }
   const again = h.attackBuf > 0 || bits & BTN.attack;
-  if (again && h.combo < 3 && h.t >= start + hit + end * 0.4) {
+  if (again && !low && h.combo < 3 && h.t >= start + hit + end * 0.4) {
     const dir = dirX(bits);
     if (dir) h.face = dir;
     startMelee(w, i, h.combo + 1);
@@ -87,7 +90,7 @@ export function stepAttack(w: World, i: number, bits: number): void {
   }
   if (h.t >= start + hit + end) {
     h.act = ACT.free;
-    h.comboT = steps(w.tune.melee.chainMs);
+    h.comboT = low ? 0 : steps(w.tune.melee.chainMs);
   }
 }
 

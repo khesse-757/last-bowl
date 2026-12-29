@@ -41,6 +41,13 @@ export class Hud {
     this.canvas.style.cssText = `left:${x / resolution}px;top:${y / resolution}px;width:${width * css}px;height:${270 * css}px`;
   }
 
+  /** Middle of your own portrait, in page pixels. */
+  portrait(): { x: number; y: number } {
+    const { scale, resolution, x, y } = this.view.view;
+    const page = (world: number, bar: number) => (world * scale + bar) / resolution;
+    return { x: page(this.inset.left + 18, x), y: page(this.inset.top + 18, y) };
+  }
+
   clear(): void {
     this.pops = [];
     this.banner.t = 0;

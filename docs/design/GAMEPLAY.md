@@ -12,8 +12,33 @@ platforms, like Metal Slug. A stage takes six to eight minutes, boss included.
 | Jump, then gas boost in the air | Button 2 | Space | A |
 | Special | Button 3 | K | Y |
 
-Drop through a platform with down plus jump. Portrait shows a friendly "turn your phone" screen.
+Down crouches on the ground. On a platform a tap of down only ducks, and holding it a moment drops you through. Down plus
+jump drops at once. Portrait shows a friendly "turn your phone" screen.
 Settings: button size, left handed layout, screen shake, flash reduction, music and effects volume, fart volume.
+
+## Crouching
+
+Crouching makes you small, so high shots and perfume pass over. Close hits and shots both work from down there. Shots from
+a crouch stay low and slip under perfume.
+
+- **JARL** lays his brick wall after holding down for half a second. He places the bricks himself. Only on the lane, not on
+  platforms, because holding down there drops him through.
+- **Cozy Camp** is still COACH's special. Any hero who crouches inside it sits down at the table. Only the drawing changes.
+
+## Emotes
+
+E on the keyboard, a tap on your own portrait on a phone, down on the gamepad's d-pad. The gamepad's stick crouches. You
+have to be standing still. An emote plays once, costs nothing, and any other button ends it at once.
+
+| Hero | Emote |
+| --- | --- |
+| JARL | Snaps together a tiny brick Viking, admires it, laughs |
+| COACH | Kneels at a little table and pours tea |
+| SPIDER | Juggles a ball and fixes his cuffs. Next gate. |
+| INK | A two step. Next gate. |
+
+**Ramen for everyone:** when every player emotes close together, and there are at least two, a low table appears and they
+all sit and eat for a few seconds. It is only for show. A robot friend joins in.
 
 ## Gas
 

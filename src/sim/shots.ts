@@ -20,26 +20,27 @@ export function shoot(w: World, i: number, bits: number): void {
   // aiming down only makes sense in the air
   const aimY = up > 0 && h.grounded ? 0 : up;
   const angle = Math.atan2(aimY, aimY ? side : h.face);
-  const [x, y] = [h.x + Math.cos(angle) * 20, h.y - 24 + Math.sin(angle) * 18];
+  const [x, y] = [h.x + Math.cos(angle) * 20, h.y - (h.crouch ? 13 : 24) + Math.sin(angle) * 18];
+  const low = h.crouch ? 1 : 0;
   if (wall) {
     const b = w.tune.bricks;
     const count = Math.round(b.count);
     for (let n = 0; n < count; n++) {
       const a = angle + (((n - (count - 1) / 2) / count) * b.spreadDeg * Math.PI) / 180;
       const v = pps(b.speed) * w.rng.range(0.86, 1.08);
-      add(w, SHOT.brick, i, x, y, Math.cos(a) * v, Math.sin(a) * v - 0.5, 0);
+      add(w, SHOT.brick, i, x, y, Math.cos(a) * v, Math.sin(a) * v * (low ? 0.35 : 1) - 0.5, 0, low);
     }
-    if (h.grounded) h.vx -= Math.cos(angle) * pps(b.kick);
+    if (h.grounded && !low) h.vx -= Math.cos(angle) * pps(b.kick);
   } else {
     const v = pps(w.tune.cards.speed);
-    add(w, SHOT.card, i, x, y, Math.cos(angle) * v, Math.sin(angle) * v, w.rng.int(1, 20));
+    add(w, SHOT.card, i, x, y, Math.cos(angle) * v, Math.sin(angle) * v, w.rng.int(1, 20), low);
   }
   w.emit('shoot', x, y, i, h.kind, h.face);
 }
 
-function add(w: World, kind: number, owner: number, x: number, y: number, vx: number, vy: number, roll: number): void {
+function add(w: World, kind: number, owner: number, x: number, y: number, vx: number, vy: number, roll: number, low: number): void {
   if (w.shots.length >= 48) w.shots.shift();
-  w.shots.push({ id: w.id(), kind, owner, x, y, vx, vy, t: 0, roll, look: w.rng.int(0, 3) });
+  w.shots.push({ id: w.id(), kind, owner, x, y, vx, vy, t: 0, roll, look: w.rng.int(0, 3), low });
 }
 
 export function stepShots(w: World): void {
@@ -62,19 +63,22 @@ export function stepShots(w: World): void {
   });
 }
 
+/** Low cards stay low. The rest go for the chest. */
+const aimAt = (s: Shot, f: Foe): number => f.y - (s.low ? 12 : (FOE_SIZE[f.kind] ?? FOE_SIZE[1]).high * 0.55);
+
 /** Cards lean toward the closest foe in front of them. */
 function home(w: World, s: Shot): void {
   if (s.t < 5) return;
   let best: Foe | undefined;
   let near = 210;
   for (const f of w.foes) {
-    const [dx, dy] = [f.x - s.x, f.y - 14 - s.y];
+    const [dx, dy] = [f.x - s.x, aimAt(s, f) - s.y];
     const d = Math.hypot(dx, dy) * (dx * s.vx + dy * s.vy < 0 ? 2.2 : 1);
     if (alive(f) && d < near) [best, near] = [f, d];
   }
   if (!best) return;
   const v = pps(w.tune.cards.speed);
-  const a = Math.atan2(best.y - 14 - s.y, best.x - s.x);
+  const a = Math.atan2(aimAt(s, best) - s.y, best.x - s.x);
   const k = Math.min(0.5, w.tune.cards.homing * (1 + s.t * 0.03));
   s.vx += (Math.cos(a) * v - s.vx) * k;
   s.vy += (Math.sin(a) * v - s.vy) * k;
@@ -85,7 +89,7 @@ function home(w: World, s: Shot): void {
 
 function blocked(w: World, s: Shot): boolean {
   for (const z of w.zones) {
-    if (z.kind !== ZONE.scent || z.t < 4 || Math.abs(z.x - s.x) > z.w / 2 || s.y < z.y - z.h) continue;
+    if (z.kind !== ZONE.scent || z.t < 4 || Math.abs(z.x - s.x) > z.w / 2 || s.y < z.y - z.h || s.low) continue;
     w.emit('blocked', s.x, s.y, s.owner);
     return true;
   }

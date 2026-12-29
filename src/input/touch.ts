@@ -65,8 +65,14 @@ export class TouchControls {
     return this.enabled ? bits : 0;
   }
 
-  /** Buttons in one row along the bottom, below the lane. */
-  place(width: number, height: number, inset: { left: number; right: number; bottom: number }, s: Settings): void {
+  /** Buttons in one row along the bottom, below the lane. Tapping your own portrait emotes. */
+  place(
+    width: number,
+    height: number,
+    inset: { left: number; right: number; bottom: number },
+    s: Settings,
+    portrait: { x: number; y: number },
+  ): void {
     const pads: Pad[] = [];
     const gap = 10;
     let edge = (s.leftHanded ? inset.left : inset.right) + 12;
@@ -80,7 +86,12 @@ export class TouchControls {
       if (el) el.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px`;
     }
     const split = width * 0.5;
-    this.reader.layout = { stickFrom: s.leftHanded ? split : 0, stickTo: s.leftHanded ? width : split, pads };
+    this.reader.layout = {
+      stickFrom: s.leftHanded ? split : 0,
+      stickTo: s.leftHanded ? width : split,
+      pads,
+      spots: [{ bit: BTN.emote, ...portrait, r: 30 }],
+    };
     const x = s.leftHanded ? width - inset.right - 92 : inset.left + 92;
     this.base.style.setProperty('--rest-x', `${x}px`);
     this.base.style.setProperty('--rest-y', `${height - Math.max(8, inset.bottom * 0.6) - 46}px`);
