@@ -3,10 +3,15 @@ import json
 import sys
 from pathlib import Path
 
+import cheese
+import coach_moves
+import cologne
 import crew_b
 import crew_kit
-import jarl_b_poses as jarl_b
+import jarl_b
+import jarl_moves
 import numpy as np
+import props
 import sock
 import things
 from dummy import CLIPS as DUMMY
@@ -54,14 +59,20 @@ def main():
     heroes, things_dir = root / "heroes", root / "things"
     for d in (heroes, things_dir):
         d.mkdir(parents=True, exist_ok=True)
-    clips = jarl_b.clips()
-    book = {"jarl": pack(heroes, "jarl", (jarl_b.FX, jarl_b.FY), clips, jarl_b.HITS)}
+    clips = jarl_moves.clips()
+    book = {"jarl": pack(heroes, "jarl", (jarl_b.FX, jarl_b.FY), clips, jarl_moves.HITS)}
+    book["coach"] = pack(heroes, "coach", (coach_moves.FX, coach_moves.FY), coach_moves.clips(), coach_moves.HITS)
     for name, draw in crew_b.HEROES.items():
+        if name == "coach":
+            continue
         book[name] = pack(heroes, name, (crew_kit.FX, crew_kit.FY), {"idle": [(draw(t), 3) for t in range(4)]})
     write(heroes, book)
-    book = {name: pack(things_dir, name, foot, anims) for name, (anims, foot) in things.SHEETS.items()}
+    book = {name: pack(things_dir, name, foot, anims) for name, (anims, foot) in {**things.SHEETS, **props.SHEETS}.items()}
     book["dummy"] = pack(things_dir, "dummy", (32, 58), DUMMY)
     book["sock"] = pack(things_dir, "sock", sock.FOOT, sock.CLIPS)
+    book["cologne"] = pack(things_dir, "cologne", cologne.FOOT, cologne.CLIPS)
+    book["cheese"] = pack(things_dir, "cheese", cheese.FOOT, cheese.WHOLE)
+    book["half"] = pack(things_dir, "half", cheese.FOOT, cheese.HALF)
     write(things_dir, book)
 
 

@@ -27,6 +27,7 @@ interface Place {
 }
 
 const LAMP = [1, 0.66, 0.28] as const;
+const LANTERN = [1, 0.5, 0.3] as const;
 const WINDOW = [1, 0.56, 0.2] as const;
 const COTTAGES = 0.72;
 
@@ -49,6 +50,28 @@ const PLACES: Record<string, Place> = {
         .map((w) => ({ x: w.x, y: w.y, radius: 46, power: 0.42, color: WINDOW, speed: COTTAGES })),
     ],
     leaves: 44,
+  },
+  kitchen: {
+    layers: [
+      { art: 'kitchen-wall', speed: 0.7, tint: 0xd8cdec },
+      { art: 'kitchen-lane', speed: 1 },
+    ],
+    ground: 'kitchen-ground',
+    groundY: 270,
+    lights: [90, 290, 490, 690, 890].map((x) => ({ x, y: 72, radius: 120, power: 0.6, color: LANTERN, speed: 0.7 })),
+    leaves: 0,
+  },
+  rooftop: {
+    layers: [
+      { art: 'fall-sky', speed: 0.04 },
+      { art: 'fall-hills', speed: 0.12, tint: 0xf0e4ff },
+      { art: 'rooftop-town', speed: 0.4, tint: 0xdccdf0 },
+      { art: 'rooftop-lane', speed: 1 },
+    ],
+    ground: 'rooftop-ground',
+    groundY: 270,
+    lights: [60, 400, 706, 900].map((x) => ({ x, y: 168, radius: 96, power: 0.5, color: LAMP, speed: 1 })),
+    leaves: 16,
   },
 };
 

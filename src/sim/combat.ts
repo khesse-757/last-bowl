@@ -35,8 +35,9 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   f.freeze = Math.max(f.freeze, freeze);
   if (hero && hit.from === 'melee') hero.freeze = Math.max(hero.freeze, freeze);
   if (hero && hit.from !== 'gas' && hit.from !== 'burn') {
-    const share = hit.from === 'melee' ? 1 : hit.from === 'shot' ? 0.35 : 0;
-    hero.gas = Math.min(100, hero.gas + t.gas.perHit * share);
+    const { perHit, perBrick, perCard } = t.gas;
+    const gain = hit.from === 'melee' ? perHit : hit.from === 'shot' ? (hero.kind === HERO.jarl ? perBrick : perCard) : 0;
+    hero.gas = Math.min(100, hero.gas + gain);
     if (hero.chili) {
       f.burn = steps(t.toppings.burnMs);
       f.burnBy = hit.who;
@@ -111,7 +112,8 @@ export function hurtHero(w: World, i: number, damage: number, dir: number, soft 
     w.emit('shield', h.x, h.y - 26, i);
     return false;
   }
-  h.hp -= damage;
+  // more friends, more people to pick you up, so hits are a bit meaner
+  h.hp -= damage * (1 + (w.crew - 1) * w.tune.waves.hurtPerFriend);
   h.hurtT = soft ? 6 : 14;
   if (!soft) {
     h.safe = steps(t.safeMs);

@@ -1,13 +1,139 @@
+import { BTN } from '../sim/input';
+import { Rng } from '../sim/rng';
+import { ACT, FOE, HERO, MODE, PHASE, PICKUP, ZONE, type Hero } from '../sim/state';
 import type { World } from '../sim/world';
 
-/** Placeholder until the real one lands. Stands still. */
+/** What a player sees, a quarter of a second late. */
+interface Glimpse {
+  foes: { kind: number; mode: number; x: number; y: number; vx: number; vy: number; riding: boolean }[];
+  scents: number[];
+}
+
+const REACTION = 15;
+
+/**
+ * Plays about as well as a friend on the couch: 250 ms late, a bit sloppy with distance, and prone to button mashing.
+ * It only presses buttons, so it can sit in any seat.
+ */
 export class Bot {
+  private readonly rng: Rng;
+  private readonly memory: Glimpse[] = [];
+  private jumpFor = 0;
+  private boostIn = 0;
+  private tapped = false;
+  private sloppy = 0;
+  private lazy = 0;
+  private wish: number;
+
   constructor(
     readonly seat: number,
-    readonly seed: number,
-  ) {}
+    seed: number,
+  ) {
+    this.rng = new Rng(seed * 7919 + seat);
+    this.wish = this.rng.int(0, 2);
+  }
 
-  think(_w: World): number {
-    return 0;
+  think(w: World): number {
+    const me = w.heroes[this.seat];
+    this.memory.push({
+      foes: w.foes
+        .filter((f) => f.kind !== FOE.dummy && f.mode !== MODE.dying)
+        .map((f) => ({ kind: f.kind, mode: f.mode, x: f.x, y: f.y, vx: f.vx, vy: f.vy, riding: f.cling === this.seat + 1 })),
+      scents: w.zones.filter((z) => z.kind === ZONE.scent).map((z) => z.x),
+    });
+    if (this.memory.length > REACTION) this.memory.shift();
+    const seen = this.memory[0];
+    if (!me || !seen || me.act === ACT.down) return 0;
+    if (w.run.tick % 40 === 0) {
+      this.sloppy = (this.rng.next() - 0.5) * 26;
+      this.lazy = this.rng.next();
+    }
+    let bits = this.aim(w, me, seen);
+    bits |= this.legs();
+    return bits;
+  }
+
+  /** Holds and lets go of jump like a thumb would. */
+  private legs(): number {
+    let bits = 0;
+    if (this.jumpFor > 0) {
+      this.jumpFor--;
+      bits |= BTN.jump;
+    }
+    if (this.boostIn > 0 && --this.boostIn === 0) this.jumpFor = 6;
+    return bits;
+  }
+
+  private jump(boost: boolean): void {
+    if (this.jumpFor > 0 || this.boostIn > 0) return;
+    this.jumpFor = 12;
+    if (boost) this.boostIn = 20;
+  }
+
+  private aim(w: World, me: Hero, seen: Glimpse): number {
+    const go = (x: number, near: number) => (Math.abs(x - me.x) < near ? 0 : x > me.x ? BTN.right : BTN.left);
+    const friend = w.heroes.find((h) => h.on && h.act === ACT.down);
+    const foe = seen.foes.reduce<Glimpse['foes'][number] | undefined>(
+      (best, f) => (!best || Math.abs(f.x - me.x) < Math.abs(best.x - me.x) ? f : best),
+      undefined,
+    );
+    this.dodge(me, seen);
+    if (friend && (!foe || Math.abs(foe.x - me.x) > 34 || this.lazy > 0.4)) {
+      const bits = go(friend.x, 10);
+      return bits || (foe && Math.abs(foe.x - me.x) < 60 ? this.punch() : 0);
+    }
+    if (w.run.phase === PHASE.pick && !(w.run.picked & (1 << this.seat))) {
+      const bowls = w.pickups.filter((p) => p.kind === PICKUP.topping);
+      const bowl = bowls[this.wish % Math.max(1, bowls.length)];
+      if (bowl && Math.abs(bowl.x - me.x) < 14 && me.grounded) {
+        this.jump(false);
+        this.wish = this.rng.int(0, 2);
+      }
+      return bowl ? go(bowl.x, 8) : 0;
+    }
+    const food = w.pickups.find((p) => p.kind === PICKUP.food);
+    if (food && (!foe || me.hp < 70) && Math.abs(food.x - me.x) < 200) return go(food.x, 5) | (foe ? this.punch() : 0);
+    if (!foe) return go(w.room.width / 2 + this.sloppy * 3, 60);
+    return this.fight(w, me, seen, foe, go);
+  }
+
+  private fight(w: World, me: Hero, seen: Glimpse, foe: Glimpse['foes'][number], go: (x: number, near: number) => number): number {
+    const boss = foe.kind >= FOE.cheese;
+    const gap = Math.abs(foe.x - me.x);
+    const crowd = seen.foes.filter((f) => Math.abs(f.x - me.x) < 95).length;
+    const riders = seen.foes.some((f) => f.riding);
+    if (riders && this.lazy > 0.5 && me.gas > 22) this.jump(true);
+    const full = me.gas >= 99.5 && (boss || crowd >= 2);
+    if (full || (me.act === ACT.charge && me.gas > 99)) return BTN.special;
+    if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.special;
+    // JARL wants to be close. COACH keeps his distance unless they come to him.
+    const blocked = seen.scents.some((x) => (x - me.x) * (x - foe.x) < 0);
+    const like = me.kind === HERO.jarl || blocked ? 34 : 120;
+    const open = foe.mode === MODE.dazed;
+    const wanted = open ? 30 : boss ? Math.max(like, 80) : like;
+    let bits = 0;
+    if (gap > wanted + 16 + this.sloppy) bits |= go(foe.x, 0);
+    else if (gap < wanted - 46 && foe.mode !== MODE.dazed && me.kind !== HERO.jarl && this.lazy > 0.3)
+      bits |= foe.x > me.x ? BTN.left : BTN.right;
+    else if ((foe.x - me.x) * me.face < 0) bits |= go(foe.x, 0);
+    return gap < 230 ? bits | this.punch() : bits;
+  }
+
+  /** Taps and holds in turns. */
+  private punch(): number {
+    this.tapped = !this.tapped;
+    return this.lazy < 0.75 || this.tapped ? BTN.attack : 0;
+  }
+
+  /** Jumps over what it noticed in time, and sometimes too late. */
+  private dodge(me: Hero, seen: Glimpse): void {
+    for (const f of seen.foes) {
+      const dx = f.x - me.x;
+      const coming = f.vx * dx < 0;
+      if (f.kind >= FOE.cheese && f.mode === MODE.act && coming && Math.abs(dx) < 135 + this.sloppy) this.jump(true);
+      if (f.kind >= FOE.cheese && f.mode === MODE.slam && Math.abs(dx) < 90 && f.vy > 2) this.jump(false);
+      if (f.kind === FOE.sock && f.mode === MODE.act && coming && Math.abs(dx) < 60 && this.lazy > 0.7) this.jump(false);
+    }
+    if (seen.scents.some((x) => Math.abs(x - me.x) < 34) && this.lazy > 0.4) this.jump(me.gas > 40);
   }
 }

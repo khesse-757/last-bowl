@@ -94,7 +94,32 @@ BEARD = {
     ],
 }
 
+TOP["dizzy"] = [
+    "..fFFFFFFLLLLLFF....",
+    ".fFFkkkFFFLFkkkFF...",
+    ".fFFFFFFFLFFFFFFF...",
+    ".fFkFFkFFLFFkFFkF...",
+    ".fFFkkFFFLFFFkkFF...",
+    ".fFFkkFFFLFFFkkFF...",
+    ".fFkFFkFLLLFkFFkF...",
+    ".frrrFFFLLLrFFrrF...",
+    ".frRrrFfRrRfFrRrf...",
+]
+TOP["ouch"] = [
+    "..fFFFFFFLLLLLFF....",
+    ".fFkFFFFFLLFFFFkF...",
+    ".fFFkkFFFLLFFkkFF...",
+    ".fFFFFkFFLFFkFFFF...",
+    ".fFkkkFFFLFFFkkkF...",
+    ".fFFFFkFFLFFkFFFF...",
+    ".fFFkkFFLLLFFkkFF...",
+    ".frRrrFFLLLrFrRrF...",
+    ".frRrrFfRrRfFrRrf...",
+]
+
 FACES = {
+    "dizzy": ("dizzy", "grin"),
+    "ouch": ("ouch", "roar"),
     "smile": ("open", "grin"),
     "laugh": ("happy", "laugh"),
     "effort": ("fierce", "grin"),

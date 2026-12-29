@@ -7,14 +7,16 @@ import type { World } from './world';
 /** Half a meter does the hero's big move. A full one can become The Big One if everybody holds on. */
 export function trySpecial(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
-  if (!h.specialBuf) return false;
+  // still holding when the meter is full counts, even if the press came in the middle of a swing
+  const holding = h.gas >= 99.5 && (bits & BTN.special) > 0;
+  if (!h.specialBuf && !holding) return false;
   if (h.gas < w.tune.gas.specialCost) {
     h.specialBuf = 0;
     w.emit('toot', h.x, h.y - 14, i);
     return false;
   }
   h.specialBuf = h.t = 0;
-  if (h.gas >= 99.5 && bits & BTN.special) {
+  if (holding) {
     h.act = ACT.charge;
     w.emit('charge', h.x, h.y, i);
   } else begin(w, i);

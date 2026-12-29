@@ -1,3 +1,5 @@
+import rooftop from './rooftop.json';
+
 export const FLOOR = 234;
 
 export interface Platform {
@@ -25,14 +27,7 @@ export const ROOMS: readonly Room[] = [
     title: 'The Rooftop',
     width: 960,
     fog: 0.6,
-    platforms: [
-      { x: 150, y: 184, w: 100 },
-      { x: 286, y: 138, w: 96 },
-      { x: 432, y: 184, w: 110 },
-      { x: 432, y: 92, w: 110 },
-      { x: 590, y: 138, w: 96 },
-      { x: 722, y: 184, w: 100 },
-    ],
+    platforms: rooftop,
     start: 90,
     practice: true,
   },

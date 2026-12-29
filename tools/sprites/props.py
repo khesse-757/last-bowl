@@ -1,0 +1,95 @@
+"""Things that stand in the lane: the wall of scent, COACH's camp and JARL's printed wall."""
+import math
+import random
+
+import numpy as np
+from jarl_b_poses import BRICKS
+from px import Px, rgb
+
+DARK = "1a1026"
+
+
+def scent(t, share=1.0):
+    """A tall pink haze in three hard tones, with hearts that have seen better days."""
+    p = Px(64, 88)
+    r = random.Random(4)
+    balls = []
+    for i in range(20):
+        y = 80 - (i / 20) * 66 * share
+        balls.append((32 + math.sin(i * 2.4 + t * 0.8) * 9, y - (t * 1.5 + i * 3) % 6, (6.5 + r.random() * 4) * (0.55 + 0.45 * share)))
+    for grow, col in ((1.18, "8f2f86"), (1.0, "d95ab8"), (0.72, "ff9ad8"), (0.36, "ffd6f2")):
+        for x, y, s in balls:
+            k = s * grow
+            up = 0 if grow > 1 else (1 - grow) * 5
+            p.ellipse(x - up * 0.6, min(y, 84 - k) - up, k, k, [col])
+    # see through, but only a little, in a checker that stays on the grid
+    yy, xx = np.mgrid[0:88, 0:64]
+    rim = (p.c == rgb("8f2f86")).all(2)
+    p.a &= ~(rim & ((xx + yy) % 2 == 0))
+    for i in range(3):
+        y = 74 - ((t * 5 + i * 22) % 62) * share
+        p.stamp(26 + (i * 7) % 14, y, ["r.r", "rrr", ".r."], {"r": "c2305a"})
+    c, n = p.finish(DARK)
+    c[~p.a] = n[~p.a] = 0
+    return c, n
+
+
+SCENT = {"open": [(scent(0, s), 1) for s in (0.25, 0.55, 0.85, 1.0)], "loop": [(scent(t), 1) for t in range(8)]}
+
+
+def camp(t):
+    """A striped blanket, a low table with a board game, a lantern on a post and string lights."""
+    p = Px(176, 88)
+    cx, gy = 88, 80
+    p.poly([(cx - 66, gy - 5), (cx + 66, gy - 5), (cx + 74, gy), (cx - 74, gy)], ["2f7a4e"], edge=DARK)
+    for i in range(-6, 7):
+        x = cx + i * 11
+        p.poly([(x - 2 + i * 0.2, gy - 4), (x + 2 + i * 0.2, gy - 4), (x + 2 + i * 0.9, gy), (x - 2 + i * 0.9, gy)], ["e5384f" if i % 2 else "f7eedd"])
+    for x in (cx - 68, cx + 68):  # posts and lights
+        p.limb((x, gy - 2), (x, gy - 58), 1.4, 1.2, ["4a2814", "7c4a22", "a86d36"], edge=DARK)
+    for i in range(17):
+        u = i / 16
+        x, y = cx - 68 + u * 136, gy - 57 + math.sin(u * math.pi) * 13
+        p.dots([(x, y), (x + 1, y), (x + 3, y + 0.5), (x + 5, y + 0.5)], "2a1c44")
+        if i % 2:
+            on = (i // 2 + t) % 3 != 0
+            p.ellipse(x, y + 3, 2.2, 2.4, ["ffd34d" if on else "d98a2f", "fff6d8" if on else "ffc145"])
+    p.poly([(cx - 22, gy - 14), (cx + 18, gy - 14), (cx + 20, gy - 10), (cx - 24, gy - 10)], ["7c4a22", "a86d36"], (0, -0.7, 0.7), edge=DARK)
+    for x in (cx - 19, cx + 15):
+        p.poly([(x - 2, gy - 10), (x + 2, gy - 10), (x + 2, gy - 3), (x - 2, gy - 3)], ["4a2814"], edge=DARK)
+    p.poly([(cx - 14, gy - 17), (cx + 4, gy - 17), (cx + 5, gy - 14), (cx - 15, gy - 14)], ["2b4c94", "5d93ff"], (0, -0.7, 0.7))
+    p.dots([(cx - 10, gy - 18), (cx - 5, gy - 18), (cx, gy - 18)], "e5384f")
+    glow = ("ffc145", "ffd98a", "fff0b0", "ffd98a")[t % 4]
+    p.poly([(cx + 9, gy - 24), (cx + 16, gy - 24), (cx + 16, gy - 15), (cx + 9, gy - 15)], [glow], edge=DARK)
+    p.dots([(cx + 12, gy - 20 - t % 2), (cx + 13, gy - 21), (cx + 12, gy - 19), (cx + 13, gy - 19)], "ffffff")
+    p.poly([(cx + 8, gy - 26), (cx + 17, gy - 26), (cx + 15, gy - 29), (cx + 10, gy - 29)], ["2f9a5c", "3bd671"], edge=DARK)
+    return p.finish(DARK)
+
+
+CAMP = {"loop": [(camp(t), 2) for t in range(12)][:12]}
+
+
+def wall(rows):
+    """Plastic bricks, printed one row at a time."""
+    p = Px(48, 48)
+    x0, y0 = 9, 44
+    for r in range(rows):
+        y = y0 - (r + 1) * 5
+        off = -3 if r % 2 else 0
+        for i in range(5):
+            a, b = max(x0 + off + i * 8, x0), min(x0 + off + i * 8 + 8, x0 + 30)
+            if b - a < 2:
+                continue
+            c = BRICKS[(i * 3 + r * 2) % 4]
+            p.poly([(a, y), (b, y), (b, y + 5), (a, y + 5)], [c["b"]], edge=c["d"])
+            p.dots([(v, y + 1) for v in range(int(a) + 1, int(b) - 1)], c["q"])
+            if r == rows - 1:
+                p.dots([(a + 2, y - 1), (a + 3, y - 1), (b - 3, y - 1), (b - 2, y - 1)], c["q"])
+    if rows < 4:
+        nx = x0 + 6 + (rows * 9) % 20
+        p.poly([(nx - 3, y0 - rows * 5 - 9), (nx + 3, y0 - rows * 5 - 9), (nx, y0 - rows * 5 - 2)], ["ffc145", "fff6d8"], edge=DARK)
+    return p.finish(DARK)
+
+
+WALL = {"print": [(wall(n), 1) for n in (1, 2, 3, 4)], "loop": [(wall(4), 1)]}
+SHEETS = {"scent": (SCENT, (32, 84)), "camp": (CAMP, (88, 80)), "wall": (WALL, (24, 44))}

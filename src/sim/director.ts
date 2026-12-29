@@ -16,15 +16,15 @@ export function waveList(wave: number, crew: number): number[] {
   const { cologne, cheese } = FOE;
   switch ((wave - 1) % 5) {
     case 0:
-      return socks(3);
+      return socks(4);
     case 1:
-      return [...socks(3), cologne, ...(crew > 2 ? [cologne] : [])];
+      return [...socks(3), cologne, ...socks(2), ...(crew > 2 ? [cologne] : [])];
     case 2:
-      return [cologne, ...socks(5)];
+      return [cologne, ...socks(6), cologne];
     case 3:
-      return [cologne, ...socks(4), cologne, ...(loop || crew > 2 ? [cologne] : [])];
+      return [cologne, ...socks(4), cologne, ...socks(3), cologne, ...(loop || crew > 2 ? [cologne] : [])];
     default:
-      return [cheese, ...Array.from({ length: loop + crew - 1 }, () => FOE.sock as number)];
+      return [cheese, ...Array.from({ length: loop + crew + 1 }, () => FOE.sock as number)];
   }
 }
 
