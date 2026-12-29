@@ -25,7 +25,7 @@ export class GasView {
   update(puffs: readonly Puff[], camera: number, low: boolean): void {
     this.pool.forEach((s, i) => {
       const p = puffs[i];
-      s.visible = p !== undefined && !(low && i % 2 === 1);
+      s.visible = p !== undefined && !(low && p.id % 2 === 1);
       if (!p) return;
       s.position.set(p.x - camera, p.y);
       s.width = s.height = p.radius * 2.5;

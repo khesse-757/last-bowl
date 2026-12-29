@@ -55,14 +55,28 @@ export class LookScene {
   restart(): void {
     const cast = CAST[this.state.route];
     for (const { hero } of this.heroes.values()) hero.visible = false;
-    cast.forEach((name, i) => {
+    cast.forEach((name) => {
       const entry = this.heroes.get(name);
       if (!entry) return;
-      const gap = cast.length > 2 ? 74 : 132;
-      entry.x = this.width / 2 + (i - (cast.length - 1) / 2) * gap;
       entry.hero.visible = true;
-      entry.hero.play(this.state.clip);
+      entry.hero.play(this.clip);
     });
+    this.layout();
+  }
+
+  /** Spreads the cast across the current width without touching their animation. */
+  layout(): void {
+    const cast = CAST[this.state.route];
+    const gap = cast.length > 2 ? 74 : 132;
+    cast.forEach((name, i) => {
+      const entry = this.heroes.get(name);
+      if (entry) entry.x = this.width / 2 + (i - (cast.length - 1) / 2) * gap;
+    });
+  }
+
+  /** The whole crew only stands, because Gate 1 draws moves for JARL alone. */
+  private get clip(): LookState['clip'] {
+    return this.state.route === 'crew' ? 'idle' : this.state.clip;
   }
 
   /** Leaves a cloud at a point on screen, in world pixels. */
@@ -72,8 +86,7 @@ export class LookScene {
 
   step(quality: number): void {
     this.time += STEP;
-    const running = this.state.clip === 'run' && this.state.route !== 'crew';
-    if (running) this.camera += RUN_SPEED;
+    if (this.clip === 'run') this.camera += RUN_SPEED;
     this.shake = Math.abs(this.shake) < 0.5 ? 0 : -this.shake * 0.72;
     for (const name of CAST[this.state.route]) {
       const entry = this.heroes.get(name);

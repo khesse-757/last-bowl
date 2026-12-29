@@ -40,10 +40,12 @@ vec3 gasCloud(vec3 color, vec2 p, vec2 world, float dither) {
   vec2 toLight = vec2(-3.0, -5.0);
   float slope = (h - smokeHeight(p + toLight, world + toLight)) * 1.9;
   float v = 0.46 + slope + min(h, 1.0) * 0.2 + dither * 0.05;
-  vec3 dusk = mix(hue * hue, vec3(0.36, 0.12, 0.42), 0.38);
+  // warm smoke gets mauve shadows: red creases with pale tops would read as lava
+  float warm = clamp(hue.r - hue.b, 0.0, 1.0);
+  vec3 dusk = mix(hue * 0.62, vec3(0.5, 0.24, 0.58), 0.22 + warm * 0.36);
   vec3 smoke;
-  if (v < 0.36) smoke = mix(dusk, hue, 0.3);
-  else if (v < 0.6) smoke = mix(dusk, hue, 0.78);
+  if (v < 0.36) smoke = mix(dusk, hue, 0.12);
+  else if (v < 0.6) smoke = mix(dusk, hue, 0.72 - warm * 0.14);
   else if (v < 0.88) smoke = mix(hue, vec3(1.0, 0.86, 0.8), 0.2) * 1.04;
   else if (v < 1.16) smoke = mix(hue, vec3(1.0, 0.92, 0.84), 0.48);
   else smoke = mix(hue, vec3(1.0, 0.98, 0.94), 0.76);

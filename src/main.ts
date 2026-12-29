@@ -2,12 +2,10 @@
 const app = document.querySelector<HTMLElement>('#app');
 
 if (app && new URLSearchParams(location.search).has('look')) {
-  import('./game/look')
-    .then(({ startLook }) => startLook(app))
-    .catch((error: unknown) => {
-      console.error(error);
-      app.textContent = 'This viewer needs WebGL 2. Try an up to date Safari, Chrome or Firefox.';
-    });
+  openLook(app).catch((error: unknown) => {
+    console.error(error);
+    app.textContent = 'The viewer could not load. Check your connection and refresh.';
+  });
 } else {
   rotateStatus();
 }
@@ -20,4 +18,13 @@ function rotateStatus(): void {
     line = (line + 1) % lines.length;
     if (status) status.textContent = lines[line] ?? '';
   }, 4000);
+}
+
+async function openLook(root: HTMLElement): Promise<void> {
+  const { startLook, NoWebGL2 } = await import('./game/look');
+  await startLook(root).catch((error: unknown) => {
+    const missing = error instanceof NoWebGL2 || !document.createElement('canvas').getContext('webgl2');
+    if (!missing) throw error;
+    root.textContent = 'This viewer needs WebGL 2. Try an up to date Safari, Chrome or Firefox.';
+  });
 }

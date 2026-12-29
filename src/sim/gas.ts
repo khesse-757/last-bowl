@@ -2,6 +2,8 @@ import type { Rng } from './rng';
 
 /** One soft ball of gas. Many of them overlap to make a cloud. */
 export interface Puff {
+  /** Counts up for the whole run, so a puff keeps its identity as others expire. */
+  id: number;
   x: number;
   y: number;
   vx: number;
@@ -25,6 +27,7 @@ export const GAS = {
 /** Clouds as plain data. The renderer reads `puffs`, the fog reads `strength`. */
 export class GasField {
   readonly puffs: Puff[] = [];
+  private made = 0;
 
   constructor(private readonly rng: Rng) {}
 
@@ -32,6 +35,7 @@ export class GasField {
     if (this.puffs.length >= GAS.maxPuffs) this.puffs.shift();
     const { radius, life } = GAS;
     this.puffs.push({
+      id: this.made++,
       x: x + (this.rng.next() - 0.5) * 8,
       y: y + (this.rng.next() - 0.5) * 8,
       vx: vx + (this.rng.next() - 0.5) * 0.5,

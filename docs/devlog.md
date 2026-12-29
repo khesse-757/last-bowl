@@ -16,6 +16,9 @@ pixels instead of several million. That is why it holds 60 on a slowed browser.
 **Dead end: gas that looked like fire.** The first cloud was brightest where it was thickest. Orange plus a white core
 is an explosion. The fix was to light the shape of the smoke, like a hill, and let thickness only decide how solid it is.
 
+The independent reviewer then said orange still looked like lava, and was right: its shadows were pure red. Warm smoke now
+gets mauve shadows.
+
 **Dead end: grey fog.** Yellow green over a blue sky averages to grey. The shader now finds the dull pixels and pushes
 their color back out.
 

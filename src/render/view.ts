@@ -18,16 +18,20 @@ export interface View {
  */
 export function fitView(cssWidth: number, cssHeight: number, dpr: number): View {
   let best: View | undefined;
+  let bestUsed = 0;
   for (const boost of [1, 2, 3, 4]) {
     const resolution = dpr * boost;
     const w = Math.floor(cssWidth * resolution);
     const h = Math.floor(cssHeight * resolution);
+    if (best && Math.max(w, h) > 4096) break;
     const scale = Math.max(1, Math.floor(Math.min(h / WORLD.height, w / WORLD.minWidth)));
     const width = Math.max(WORLD.minWidth, Math.min(WORLD.maxWidth, Math.floor(w / scale)));
-    const view = { resolution, scale, width, x: Math.floor((w - width * scale) / 2), y: Math.floor((h - WORLD.height * scale) / 2) };
     const used = Math.max((scale * WORLD.height) / h, (scale * WORLD.minWidth) / w);
-    best = view;
-    if (used >= 0.9 || w * 2 > 4096) break;
+    // a bigger canvas costs memory, so it has to earn its place
+    if (best && used < bestUsed + 0.02) continue;
+    best = { resolution, scale, width, x: Math.floor((w - width * scale) / 2), y: Math.floor((h - WORLD.height * scale) / 2) };
+    bestUsed = used;
+    if (used >= 0.9) break;
   }
   return best as View;
 }

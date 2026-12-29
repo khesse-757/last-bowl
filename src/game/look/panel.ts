@@ -72,6 +72,7 @@ export function buildPanel(root: HTMLElement, state: LookState, changed: (key: k
   const panel = document.createElement('section');
   panel.className = 'look-panel';
   panel.setAttribute('aria-label', 'Look settings');
+  const marks: (() => void)[] = [];
   for (const key of Object.keys(CHOICES) as (keyof LookState)[]) {
     const [label, options] = CHOICES[key];
     const group = document.createElement('div');
@@ -81,20 +82,24 @@ export function buildPanel(root: HTMLElement, state: LookState, changed: (key: k
     const title = document.createElement('span');
     title.textContent = label;
     group.append(title);
-    const buttons = options.map(([value, text]) => {
+    options.forEach(([value, text]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = text;
       b.dataset[key] = value;
-      const mark = () => b.setAttribute('aria-pressed', String(state[key] === value));
+      const mark = () => {
+        b.setAttribute('aria-pressed', String(state[key] === value));
+        // only JARL has moves in this gate, so the crew view just stands
+        b.disabled = key === 'clip' && value !== 'idle' && state.route === 'crew';
+      };
+      marks.push(mark);
       mark();
       b.addEventListener('click', () => {
         Object.assign(state, { [key]: value });
         changed(key);
-        for (const other of buttons) other.mark();
+        for (const refresh of marks) refresh();
       });
       group.append(b);
-      return { mark };
     });
     panel.append(group);
   }

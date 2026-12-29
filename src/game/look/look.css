@@ -30,7 +30,7 @@ body.look {
 .look-group {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   pointer-events: auto;
 }
 .look-group span {
@@ -45,7 +45,7 @@ body.look {
     Menlo,
     Consolas,
     monospace;
-  min-height: 34px;
+  min-height: 40px;
   padding: 0 9px;
   color: #f0d9b5;
   background: rgb(18 16 38 / 88%);
@@ -57,6 +57,9 @@ body.look {
   color: #1a0f14;
   background: #ffc145;
   border-color: #ffe48a;
+}
+.look button:disabled {
+  opacity: 0.4;
 }
 .look button:focus-visible {
   outline: 2px solid #fff;

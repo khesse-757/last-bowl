@@ -12,6 +12,9 @@ import { WORLD } from './view';
 
 export const STREET_WIDTH = 960;
 
+/** The shader sees the camera wrapped here to keep float precision. It must be a whole number of streets, or fog holes jump. */
+export const CAMERA_WRAP = STREET_WIDTH * 80;
+
 /** Back to front. Speed is how far a layer moves with the camera. Tint pushes far things back so the lane stays king. */
 const LAYERS = [
   { url: skyUrl, speed: 0.04, tint: 0xffffff },

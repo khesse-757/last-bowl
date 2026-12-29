@@ -4,7 +4,9 @@ import type { LookScene } from './scene';
 export function trackDrag(canvas: HTMLCanvasElement, toWorld: (x: number, y: number) => [number, number], scene: LookScene): void {
   const held = new Map<number, [number, number]>();
   const spacing = 9;
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
     canvas.setPointerCapture(e.pointerId);
     const at = toWorld(e.offsetX, e.offsetY);
     held.set(e.pointerId, at);
@@ -22,5 +24,6 @@ export function trackDrag(canvas: HTMLCanvasElement, toWorld: (x: number, y: num
     for (let i = 1; i <= count; i++) scene.puff(from[0] + (dx * i) / count, from[1] + (dy * i) / count, dx * 0.03, dy * 0.03);
     held.set(e.pointerId, to);
   });
-  for (const type of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(type, (e) => held.delete(e.pointerId));
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+    canvas.addEventListener(type, (e) => held.delete(e.pointerId));
 }

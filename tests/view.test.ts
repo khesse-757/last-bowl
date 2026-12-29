@@ -19,6 +19,10 @@ describe('fitView', () => {
     expect(WORLD.height * v.scale).toBeLessThanOrEqual(h * v.resolution);
   });
 
+  it('does not enlarge the canvas when that gains nothing', () => {
+    expect(fitView(390, 844, 3).resolution).toBe(3);
+  });
+
   it('fills most of a phone', () => {
     const v = fitView(844, 390, 3);
     expect(v.scale).toBe(4);

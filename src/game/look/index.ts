@@ -1,11 +1,14 @@
 import { WebGLRenderer } from 'pixi.js';
 import { Pipeline } from '../../render/pipeline';
 import { AutoQuality, TIERS } from '../../render/quality';
+import { CAMERA_WRAP } from '../../render/street';
 import { fitView, WORLD, type View } from '../../render/view';
 import { buildPanel, stateFromLink } from './panel';
 import { trackDrag } from './drag';
 import { LookScene } from './scene';
 import './look.css';
+
+export class NoWebGL2 extends Error {}
 
 const STEP_MS = 1000 / 60;
 
@@ -22,6 +25,8 @@ export async function startLook(root: HTMLElement): Promise<void> {
     autoDensity: true,
     powerPreference: 'high-performance',
   });
+  // Pixi quietly falls back to WebGL 1, where our shader cannot compile
+  if (renderer.context.webGLVersion !== 2) throw new NoWebGL2();
   const canvas = renderer.canvas as HTMLCanvasElement;
   root.append(canvas);
 
@@ -39,9 +44,10 @@ export async function startLook(root: HTMLElement): Promise<void> {
     renderer.resize(innerWidth, innerHeight, view.resolution);
     pipeline.resize(view);
     scene.width = view.width;
-    scene.restart();
+    scene.layout();
   };
   resize();
+  scene.restart();
   addEventListener('resize', resize);
   trackDrag(canvas, (x, y) => [(x * view.resolution - view.x) / view.scale, (y * view.resolution - view.y) / view.scale], scene);
 
@@ -63,7 +69,7 @@ export async function startLook(root: HTMLElement): Promise<void> {
     }
     const lights = scene.draw(quality === 0);
     pipeline.render({
-      camera: Math.round(scene.camera) % 25600,
+      camera: Math.round(scene.camera) % CAMERA_WRAP,
       time: scene.time,
       fog: Number(state.fog),
       quality,
