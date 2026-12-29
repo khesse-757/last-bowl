@@ -7,7 +7,8 @@ const files = import.meta.glob<string>('../assets/{heroes,things}/*.png', { eage
 const books: Record<string, Record<string, SheetInfo>> = { heroes: heroBook, things: thingBook };
 
 export async function loadNearest(url: string): Promise<Texture> {
-  const t = await Assets.load<Texture>(url);
+  // one picture lost on shaky Wi-Fi must not stop the whole game
+  const t = await Assets.load<Texture>(url, { strategy: 'retry', retryCount: 4, retryDelay: 300 });
   t.source.scaleMode = 'nearest';
   return t;
 }

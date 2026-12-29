@@ -33,6 +33,19 @@ def swing2():
     ]
 
 
+def air_swing():
+    """Both hands, straight down, gravity does the rest."""
+    tuck = ((-9, -6, -3), (9, -9, 2))
+    return [
+        (body(dy=-1, dx=-1, lean=-3, ham=(-15, -34, -122), far=(0, -34), face="effort", feet=tuck, hair=1), 1),
+        (body(dy=-2, dx=-2, lean=-4, belly=1, ham=(-13, -39, -104), far=(-1, -37), face="roar", feet=tuck, hair=1, nod=(-1, 0)), 1),
+        (body(dy=0, dx=3, lean=5, front=True, two_hands=True, far=None, ham=(18, -16, 24), face="roar", feet=((-13, -8, -5), (9, -5, 3)), hair=-2, nod=(1, 1),
+              fx=lambda p: crescent(p, FX + 4, FY - 24, -140, 44, 46, 22, SMEAR)), 1),
+        (body(dy=0, dx=3, lean=5, belly=2, front=True, two_hands=True, far=None, ham=(15, -18, 30), face="roar", feet=((-13, -8, -5), (9, -5, 3)), hair=-1, nod=(1, 2)), 2),
+        (body(dy=0, dx=1, lean=2, front=True, two_hands=True, far=None, ham=(12, -18, -20), face="effort", feet=tuck), 1),
+    ]
+
+
 def jump():
     """Up, hang, down. The game picks one by speed."""
     return [
@@ -134,12 +147,12 @@ def cough():
 
 
 # The drawing where each swing connects. The game stretches the drawings before and after it to fit the tuning.
-HITS = {"hammer1": 2, "hammer2": 2, "hammer3": 4}
+HITS = {"hammerair": 2, "hammer1": 2, "hammer2": 2, "hammer3": 4}
 
 
 def clips():
     return {
         "idle": idle(), "run": run(), "hammer1": swing1(), "hammer2": swing2(), "hammer3": swing(), "jump": jump(), "boost": boost(), "land": land(),
         "shoot": shoot(), "shootup": shoot(up=True), "airshoot": shoot(AIR), "airshootup": shoot(AIR, True), "runshoot": run_shoot(),
-        "special": belly_laugh(), "charge": charge(), "hurt": hurt(), "dazed": dazed(), "revive": revive(), "cough": cough(),
+        "hammerair": air_swing(), "support": belly_laugh(), "charge": charge(), "hurt": hurt(), "dazed": dazed(), "revive": revive(), "cough": cough(),
     }

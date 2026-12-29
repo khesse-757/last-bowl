@@ -25,13 +25,13 @@ describe('crouching', () => {
     expect(me(tall).hp).toBeLessThan(full);
   });
 
-  it('down plus Hit swings low up close and shoots under perfume from afar', () => {
+  it('down plus Smash swings low, down plus Shoot goes under perfume', () => {
     const w = world(KITCHEN, [HERO.coach]);
     w.foes = [];
     const f = spawnFoe(w, FOE.cologne, me(w).x + 32, FLOOR);
     f.rest = 9999;
     hold(w, BTN.down, 5);
-    hold(w, BTN.down | BTN.attack, 1);
+    hold(w, BTN.down | BTN.smash, 1);
     expect(me(w).act).toBe(ACT.melee);
     expect(me(w).crouch).toBeGreaterThan(0);
     hold(w, BTN.down, 20);
@@ -40,7 +40,7 @@ describe('crouching', () => {
     spray(w);
     Object.assign(w.zones.at(-1)!, { x: me(w).x + 90, life: 300 });
     hold(w, BTN.down, 30);
-    hold(w, BTN.down | BTN.attack, 1);
+    hold(w, BTN.down | BTN.shoot, 1);
     expect(w.shots[0]?.low).toBe(1);
     expect(hold(w, BTN.down, 60)).toContain('hit');
   });
@@ -89,14 +89,15 @@ describe('emotes', () => {
     expect(me(w).gas).toBeGreaterThanOrEqual(gas);
   });
 
-  it.each([BTN.left, BTN.jump, BTN.attack, BTN.down])('button %i takes over on the same step', (bit) => {
+  it.each([BTN.left, BTN.jump, BTN.smash, BTN.shoot, BTN.down])('button %i takes over on the same step', (bit) => {
     const w = world(STREET);
     hold(w, BTN.emote, 20);
     const seen = hold(w, bit, 1);
     expect(me(w).act).not.toBe(ACT.emote);
     if (bit === BTN.left) expect(me(w).vx).toBeLessThan(0);
     if (bit === BTN.jump) expect(seen).toContain('jump');
-    if (bit === BTN.attack) expect(seen).toContain('shoot');
+    if (bit === BTN.smash) expect(seen).toContain('swing');
+    if (bit === BTN.shoot) expect(seen).toContain('shoot');
     if (bit === BTN.down) expect(me(w).crouch).toBe(1);
   });
 

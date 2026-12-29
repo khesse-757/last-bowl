@@ -5,17 +5,17 @@ import { steps } from './tuning';
 import type { World } from './world';
 
 /** Half a meter does the hero's big move. A full one can become The Big One if everybody holds on. */
-export function trySpecial(w: World, i: number, bits: number): boolean {
+export function trySupport(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
   // still holding when the meter is full counts, even if the press came in the middle of a swing
-  const holding = h.gas >= 99.5 && (bits & BTN.special) > 0;
-  if (!h.specialBuf && !holding) return false;
-  if (h.gas < w.tune.gas.specialCost) {
-    h.specialBuf = 0;
+  const holding = h.gas >= 99.5 && (bits & BTN.support) > 0;
+  if (!h.supportBuf && !holding) return false;
+  if (h.gas < w.tune.gas.supportCost) {
+    h.supportBuf = 0;
     w.emit('toot', h.x, h.y - 14, i);
     return false;
   }
-  h.specialBuf = h.t = 0;
+  h.supportBuf = h.t = 0;
   if (holding) {
     h.act = ACT.charge;
     w.emit('charge', h.x, h.y, i);
@@ -25,23 +25,23 @@ export function trySpecial(w: World, i: number, bits: number): boolean {
 
 function begin(w: World, i: number): void {
   const h = w.heroes[i] as Hero;
-  h.act = ACT.special;
+  h.act = ACT.support;
   h.t = 0;
-  h.gas -= w.tune.gas.specialCost;
+  h.gas -= w.tune.gas.supportCost;
   if (h.kind === HERO.jarl) w.emit('laugh', h.x, h.y - 24, i, 0);
 }
 
-export function stepSpecial(w: World, i: number, bits: number): void {
+export function stepSupport(w: World, i: number, bits: number): void {
   const h = w.heroes[i] as Hero;
   if (h.act === ACT.charge) return charge(w, i, bits);
   if (h.kind === HERO.jarl) laugh(w, i, h);
   else camp(w, i, h);
 }
 
-/** Everyone still standing has to be full and holding. Let go early and you get your normal special. */
+/** Everyone still standing has to be full and holding. Let go early and you get your normal support. */
 function charge(w: World, i: number, bits: number): void {
   const h = w.heroes[i] as Hero;
-  if (!(bits & BTN.special)) return begin(w, i);
+  if (!(bits & BTN.support)) return begin(w, i);
   const standing = w.heroes.filter((o) => o.on && o.act !== ACT.down);
   const need = steps(w.tune.bigOne.holdMs);
   if (standing.every((o) => o.act === ACT.charge && o.t >= need)) bigOne(w, standing);
@@ -74,7 +74,7 @@ function bigOne(w: World, crew: Hero[]): void {
       lift: 300,
       stunMs: 1200,
       who: w.heroes.indexOf(crew[0] as Hero),
-      from: 'special',
+      from: 'support',
       freezeMs: t.freezeMs,
     });
   }
@@ -101,7 +101,7 @@ function laugh(w: World, i: number, h: Hero): void {
         lift: t.lift,
         stunMs: 600,
         who: i,
-        from: 'special',
+        from: 'support',
         freezeMs: 50,
       });
     }

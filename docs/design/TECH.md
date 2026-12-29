@@ -7,11 +7,14 @@ src/sim/      pure rules: world, heroes, enemies, bosses, gas, toppings, events,
 src/render/   PixiJS scene, sprite atlas, shaders, camera, particles
 src/net/      PeerJS rooms, input packets, snapshots, prediction, interpolation
 src/audio/    Web Audio, decoded buffers, ducking
-src/input/    touch, keyboard, gamepad, all mapped to one 8 bit input state
+src/input/    touch, keyboard, gamepad, all mapped to one 16 bit input state
 src/ui/       menus, HUD, code entry, settings
 src/game/     app states, saves, codes, wiring
 tools/        offline art and sound builds. Never shipped.
 ```
+
+Input bits: left, right, up, down, smash, jump, support, emote, shoot, special. Six are spare. The Special bit is
+reserved and does nothing yet. Snapshots, replays and the network all carry the full 16 bits.
 
 The sim takes four input states and steps forward 1/60 s. Same seed and inputs, same result on one machine. Clients do
 not need identical floats: the host's snapshot always wins.

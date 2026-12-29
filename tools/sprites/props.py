@@ -71,7 +71,29 @@ def camp(t):
 CAMP = {"loop": [(camp(t), 2) for t in range(12)][:12]}
 
 
-def wall(rows):
+# cracks run along the seams, then whole bricks go missing
+CRACKS = [[(17, 24), (17, 25), (18, 26), (18, 27), (19, 28), (20, 29), (20, 30), (21, 31), (21, 32), (22, 33), (23, 34)],
+          [(33, 27), (32, 28), (31, 29), (31, 30), (30, 31), (29, 32), (28, 33), (28, 34), (27, 35), (26, 36), (26, 37), (25, 38)],
+          [(10, 34), (11, 35), (12, 35), (13, 36), (14, 37), (15, 37), (16, 38), (17, 39), (18, 40), (19, 41), (20, 42)]]
+
+
+def ring(t):
+    """The edge of the camp on the ground, with a glow that walks around it."""
+    p = Px(176, 32)
+    for i in range(180):
+        a = math.tau * i / 180
+        x, y = 88 + math.cos(a) * 74, 16 + math.sin(a) * 9
+        lit = (i // 9 + t) % 4 != 0
+        p.dots([(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)], ("eafff0" if (i // 9 + t) % 4 == 1 else "3bd671") if lit else "17603c")
+    c, n = p.finish(DARK)
+    c[~p.a] = n[~p.a] = 0
+    return c, n
+
+
+RING = {"loop": [(ring(t), 1) for t in range(4)]}
+
+
+def wall(rows, crack=0):
     """Plastic bricks, printed one row at a time."""
     p = Px(48, 48)
     x0, y0 = 9, 44
@@ -87,13 +109,22 @@ def wall(rows):
             p.dots([(v, y + 1) for v in range(int(a) + 1, int(b) - 1)], c["q"])
             if r == rows - 1:
                 p.dots([(a + 2, y - 1), (a + 3, y - 1), (b - 3, y - 1), (b - 2, y - 1)], c["q"])
+    for line in CRACKS[:crack]:
+        p.dots(line + [(x + 1, y) for x, y in line], DARK)
+    if crack > 1:
+        p.a[22:29, 30:42] = False
+    if crack > 2:
+        p.a[22:29, 7:18] = False
+        p.a[29:34, 32:42] = False
     if rows < 4:
         nx = x0 + 6 + (rows * 9) % 20
         p.poly([(nx - 3, y0 - rows * 5 - 9), (nx + 3, y0 - rows * 5 - 9), (nx, y0 - rows * 5 - 2)], ["ffc145", "fff6d8"], edge=DARK)
     return p.finish(DARK)
 
 
-WALL = {"print": [(wall(n), 1) for n in (1, 2, 3, 4)], "loop": [(wall(4), 1)]}
+WALL = {"print": [(wall(n), 1) for n in (1, 2, 3, 4)], "loop": [(wall(4), 1)], **{f"crack{n}": [(wall(4, n), 1)] for n in (1, 2, 3)}}
+
+
 def table(seats, t):
     """The low ramen table. One steaming bowl for every friend, in front of where they sit."""
     p = Px(176, 48)
@@ -118,4 +149,4 @@ def table(seats, t):
 
 SEAT = 36  # the same as seatWidth in the tuning file
 TABLE = {f"seats{n}": [(table(n, t), 2) for t in range(5)] for n in (2, 3, 4)}
-SHEETS = {"scent": (SCENT, (32, 84)), "camp": (CAMP, (88, 80)), "wall": (WALL, (24, 44)), "table": (TABLE, (88, 40))}
+SHEETS = {"scent": (SCENT, (32, 84)), "camp": (CAMP, (88, 80)), "wall": (WALL, (24, 44)), "ring": (RING, (88, 16)), "table": (TABLE, (88, 40))}

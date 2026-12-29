@@ -32,7 +32,7 @@ export function mash(seed: number): () => Inputs {
     for (let i = 0; i < 4; i++) {
       if ((left[i] as number)-- > 0) continue;
       left[i] = rng.int(2, 26);
-      now[i] = rng.int(0, 255);
+      now[i] = rng.int(0, 1023);
     }
     return [now[0], now[1], now[2], now[3]] as unknown as Inputs;
   };

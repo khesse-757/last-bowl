@@ -5,16 +5,38 @@ platforms, like Metal Slug. A stage takes six to eight minutes, boss included.
 
 ## Controls
 
-| Input | Phone, landscape | Keyboard | Gamepad |
-| --- | --- | --- | --- |
-| Move and aim, 8 directions | Floating left stick | WASD or arrows | Left stick |
-| Attack: shoots at range, brawls up close | Button 1, hold to repeat | J | X |
-| Jump, then gas boost in the air | Button 2 | Space | A |
-| Special | Button 3 | K | Y |
+| Action | Phone, landscape | Keyboard, default | Keyboard, second layout | Gamepad |
+| --- | --- | --- | --- | --- |
+| Move | Floating left stick | Left and right arrows | A and D | Left stick |
+| Jump, then gas boost in the air | Jump | Up arrow or Space | W or Space | A |
+| Crouch | Stick down | Down arrow | S | Stick down |
+| Smash | Smash | A | J | X |
+| Shoot | Shoot | S | K | Y |
+| Support | Support, the smaller button | D | L | B |
+| Emote | Tap your own portrait | E | E | D-pad down |
+| Special, next gate | | F | Semicolon | Right shoulder |
 
+**Smash and Shoot are separate, always.** The game never picks for you. Smash swings on the ground, crouched and in the
+air, with or without anybody near, held or mashed. Shoot always shoots.
+
+Holding Shoot and pressing up aims up instead of jumping. A jump that already began keeps its height.
 Down crouches on the ground. On a platform a tap of down only ducks, and holding it a moment drops you through. Down plus
 jump drops at once. Portrait shows a friendly "turn your phone" screen.
-Settings: button size, left handed layout, screen shake, flash reduction, music and effects volume, fart volume.
+Every screen names the buttons of the device and layout in use.
+Settings: keyboard layout, button size, left handed layout, screen shake, flash reduction, music and effects volume, fart volume.
+
+## Roles and damage
+
+The hammer is the strongest sustained close attack in the game. COACH's cards are the best damage from afar. Bricks are a
+short range tool for a tight spot: they shove and stagger, and hardly hurt. JARL is clearly the toughest hero. If he gets
+too strong, tune the wall or the enemies, never his health. `tests/balance.test.ts` holds these as numbers.
+
+## Learning the moves
+
+- **Meet the Crew**, from the title and the pause menu: a page per hero with the role ratings and a looping card for every
+  move, with its button, one sentence and its cost. Try it opens the Back Room as that hero.
+- **The Back Room** names every move as you do it and has a short checklist.
+- The first gas boost anywhere gets its name on screen, once.
 
 ## Crouching
 
@@ -23,11 +45,11 @@ a crouch stay low and slip under perfume.
 
 - **JARL** lays his brick wall after holding down for half a second. He places the bricks himself. Only on the lane, not on
   platforms, because holding down there drops him through.
-- **Cozy Camp** is still COACH's special. Any hero who crouches inside it sits down at the table. Only the drawing changes.
+- **Cozy Camp** is COACH's Support. Any hero who crouches inside it sits down at the table. Only the drawing changes.
 
 ## Emotes
 
-E on the keyboard, a tap on your own portrait on a phone, down on the gamepad's d-pad. The gamepad's stick crouches. You
+E on both keyboard layouts, a tap on your own portrait on a phone, down on the gamepad's d-pad. The gamepad's stick crouches. You
 have to be standing still. An emote plays once, costs nothing, and any other button ends it at once.
 
 | Hero | Emote |
@@ -46,7 +68,7 @@ Hits and food fill the meter, 0 to 100.
 
 - **Boost**, 20: second jump, leaves a damaging cloud in your color
 - **Special**, 50: the hero's big move
-- **The Big One**, 100: everyone alive holds Special together, clouds merge, the screen clears. Solo needs only you.
+- **The Big One**, 100: everyone alive holds Support together, clouds merge, the screen clears. Solo needs only you.
 
 Clouds push stink fog back. Two colors touching make a mixed cloud that does more damage.
 

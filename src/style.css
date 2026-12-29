@@ -148,7 +148,7 @@ button.main {
   justify-content: center;
 }
 .panel {
-  width: min(640px, 100%);
+  width: min(740px, 100%);
   max-height: 100%;
   overflow-y: auto;
   touch-action: pan-y;
@@ -230,6 +230,185 @@ input[type='range'] {
   }
 }
 
+.settings .wide {
+  grid-column: 1 / -1;
+  position: relative;
+}
+.settings .wide .main {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  font-size: 18px;
+  line-height: 20px;
+  padding: 12px 34px;
+}
+
+/* ---- meet the crew */
+.crew {
+  --s: 1.5;
+  background: #140c24;
+  align-items: stretch;
+  gap: 8px;
+}
+.crew canvas {
+  position: static;
+  display: block;
+}
+.crew-tabs {
+  display: flex;
+  gap: 4px;
+}
+.crew-tabs .back {
+  margin-left: auto;
+}
+.crew-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  gap: 14px;
+}
+.about {
+  text-align: center;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.about canvas {
+  width: 168px;
+  height: 118px;
+  object-fit: cover;
+  object-position: bottom;
+  margin: 0 auto;
+  background: radial-gradient(ellipse 50% 12% at 50% 94%, var(--hero) 0 60%, transparent 62%);
+}
+.about h2 {
+  margin: 2px 0;
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--hero);
+}
+.about p {
+  margin: 2px 0 5px;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+.about .main {
+  margin: 6px 4px;
+  padding: 12px 34px;
+  font-size: 18px;
+  line-height: 18px;
+}
+.roles {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 1px 12px;
+  margin: 0 0 5px;
+  font-size: 13.5px;
+  text-align: left;
+}
+.roles dd {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  margin: 0;
+}
+.roles i {
+  width: 14px;
+  height: 9px;
+  background: #3a2860;
+}
+.roles i.on {
+  background: var(--hero);
+}
+.moves {
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(144px * var(--s)), 1fr));
+  align-content: start;
+  gap: 10px;
+}
+.move {
+  padding-bottom: 8px;
+  background: #1f1436;
+  border: 3px solid #3a2860;
+}
+.move canvas {
+  width: calc(144px * var(--s));
+  height: calc(78px * var(--s));
+  margin: 0 auto;
+}
+.move header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 10px 0;
+}
+.move h3 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 18px;
+  color: var(--gold);
+}
+.move p {
+  margin: 6px 10px 0;
+  font-size: 13.5px;
+  line-height: 1.3;
+}
+.cost {
+  flex: none;
+  font-size: 13.5px;
+  color: #c9b8e8;
+}
+.cost.paid {
+  color: #ff9a4a;
+}
+kbd {
+  display: inline-block;
+  padding: 1px 6px 2px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--cream);
+  box-shadow: 0 3px 0 #a89a78;
+}
+.soon {
+  grid-column: 1 / -1;
+  margin-top: 16%;
+  text-align: center;
+}
+.soon h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 27px;
+  color: var(--hero);
+}
+@media (min-width: 1100px) and (min-height: 640px) {
+  .crew {
+    --s: 2;
+    padding: 24px 40px;
+  }
+  .crew-body {
+    grid-template-columns: 350px 1fr;
+    gap: 28px;
+  }
+  .about canvas {
+    width: 336px;
+    height: 248px;
+  }
+  .about h2 {
+    font-size: 27px;
+  }
+  .about p,
+  .roles,
+  .move p,
+  .cost {
+    font-size: 18px;
+  }
+}
+
 /* ---- thumbs */
 .touch {
   position: absolute;
@@ -267,7 +446,6 @@ input[type='range'] {
   position: absolute;
   display: grid;
   place-content: center;
-  overflow: hidden;
   border-radius: 50%;
   border: 4px solid rgba(18, 10, 32, 0.8);
   background: rgba(42, 28, 68, 0.72);
@@ -280,25 +458,31 @@ input[type='range'] {
 .pad i {
   position: absolute;
   inset: 0;
+  border-radius: 50%;
 }
-.pad-attack {
+.pad-shoot {
+  background: rgba(44, 98, 224, 0.74);
+}
+.pad-support {
+  font-size: 12px;
+}
+.pad-smash {
   background: rgba(229, 56, 79, 0.72);
 }
 .pad-jump.ready {
   background: rgba(255, 122, 47, 0.78);
 }
-.pad-special i {
+.pad-support i {
   background: rgba(160, 102, 255, 0.8);
-  transform: scaleY(var(--fill, 0));
-  transform-origin: bottom;
+  clip-path: inset(calc(100% - var(--fill, 0) * 100%) 0 0 0);
 }
-.pad-special.ready i {
+.pad-support.ready i {
   background: rgba(255, 211, 77, 0.9);
 }
-.pad-special.ready {
+.pad-support.ready {
   color: var(--ink);
 }
-.pad-special.full {
+.pad-support.full {
   border-color: #fff;
 }
 .pad.held {

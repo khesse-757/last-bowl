@@ -7,7 +7,7 @@ export interface PadState {
   start: boolean;
 }
 
-/** Standard mapping: X attacks, A jumps, Y is the special. Shoulder buttons work too. Down on the d-pad emotes, the stick crouches. */
+/** A jumps, X smashes, Y shoots, B is support, right shoulder is the Special. Down on the d-pad emotes, the stick crouches. */
 export function readPad(pad: Pick<Gamepad, 'axes' | 'buttons'>): PadState {
   const down = (i: number) => pad.buttons[i]?.pressed ?? false;
   const [x = 0, y = 0] = pad.axes;
@@ -17,9 +17,11 @@ export function readPad(pad: Pick<Gamepad, 'axes' | 'buttons'>): PadState {
   if (y < -DEAD - 0.1 || down(12)) bits |= BTN.up;
   if (y > DEAD + 0.1) bits |= BTN.down;
   if (down(13)) bits |= BTN.emote;
-  if (down(2) || down(5)) bits |= BTN.attack;
-  if (down(0) || down(1)) bits |= BTN.jump;
-  if (down(3) || down(7)) bits |= BTN.special;
+  if (down(0)) bits |= BTN.jump;
+  if (down(2)) bits |= BTN.smash;
+  if (down(3)) bits |= BTN.shoot;
+  if (down(1)) bits |= BTN.support;
+  if (down(5)) bits |= BTN.special;
   return { bits, start: down(9) };
 }
 

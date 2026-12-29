@@ -10,8 +10,8 @@ import { attackFrame, frameAt, frameOver, type SheetInfo } from './clips';
 const STRIDE = [9.5, 10.5, 10.5, 10.5] as const;
 
 const COMBOS = [
-  ['hammer1', 'hammer2', 'hammer3'],
-  ['jab1', 'jab2', 'jab3'],
+  ['hammer1', 'hammer2', 'hammer3', 'hammerair', 'crouchhit'],
+  ['jab1', 'jab2', 'jab3', 'jabair', 'crouchhit'],
 ] as const;
 
 /** Picks the drawing for a hero from his state alone. No memory, so it works from a network snapshot too. */
@@ -28,13 +28,13 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
     }
     case ACT.melee: {
       const m = moveOf(w, h);
-      const c = h.crouch ? clip('crouchhit') : clip(COMBOS[h.kind === 0 ? 0 : 1][h.combo - 1] ?? '');
+      const c = clip(COMBOS[h.kind === 0 ? 0 : 1][h.combo - 1] ?? '');
       if (c) return attackFrame(c, h.t, steps(m.startMs), steps(m.hitMs) + steps(m.endMs));
       break;
     }
-    case ACT.special:
+    case ACT.support:
     case ACT.charge: {
-      const c = clip(h.act === ACT.charge ? 'charge' : 'special');
+      const c = clip(h.act === ACT.charge ? 'charge' : 'support');
       if (c) return h.act === ACT.charge ? frameAt(c, h.t) : frameOver(c, h.t, h.kind === 0 ? steps(w.tune.laugh.lastMs) : 26);
       break;
     }

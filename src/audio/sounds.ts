@@ -18,13 +18,13 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   },
   toot: (s, _, kind) => s.fart(kind, 0.5, 0.25),
   swing: (s, e, kind) => {
-    const heavy = kind === HERO.jarl;
+    const jarl = kind === HERO.jarl;
     s.hiss({
-      from: heavy ? 260 : 900,
-      to: heavy ? 900 : 2600,
-      seconds: heavy ? 0.16 : 0.07,
+      from: jarl ? 260 : 900,
+      to: jarl ? 900 : 2600,
+      seconds: jarl ? 0.16 : 0.07,
       gain: 0.16 + (e.n === 3 ? 0.08 : 0),
-      delay: heavy ? 0.03 : 0,
+      delay: jarl ? 0.03 : 0,
     });
   },
   hit: (s, e) => {
@@ -47,10 +47,15 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     } else s.hiss({ from: 3200, to: 1500, seconds: 0.05, gain: 0.16, q: 2 });
   },
   roll: (s, e) => {
-    if (e.n === 20) chord(s, [523, 659, 784, 1047], 0.05, 0.16);
-    else if (e.n === 1) s.tone({ from: 200, to: 110, seconds: 0.2, gain: 0.12 });
+    if (e.n === 20) {
+      chord(s, [523, 659, 784, 1047, 1319, 1568], 0.06, 0.2);
+      s.tone({ wave: 'sine', from: 140, to: 34, seconds: 0.4, gain: 0.7 });
+    } else if (e.n === 1) s.tone({ from: 200, to: 110, seconds: 0.2, gain: 0.12 });
     else s.tone({ wave: 'triangle', from: 700 + e.n * 25, seconds: 0.04, gain: 0.1 });
   },
+  cardhit: (s) => s.hiss({ from: 4200, to: 1200, seconds: 0.06, gain: 0.22, q: 2 }),
+  wallhit: (s) => s.tone({ from: 420, to: 260, seconds: 0.05, gain: 0.12 }),
+  fullrun: (s) => s.tone({ wave: 'sine', from: 90, to: 150, seconds: 0.16, gain: 0.3 }),
   laugh: (s, e) => {
     if (e.n) for (const i of [0, 1]) s.ha(150 - e.n * 0.25, 0.55, i * 0.12);
     else s.hiss({ from: 500, to: 1600, seconds: 0.2, gain: 0.1 });

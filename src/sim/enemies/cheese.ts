@@ -3,7 +3,7 @@ import { hurtHero } from '../combat';
 import { ACT, FOE, MODE, type Foe, type Hero } from '../state';
 import { pps, steps } from '../tuning';
 import type { World } from '../world';
-import { wallAhead } from '../zones';
+import { hitWall, wallAhead } from '../zones';
 import { FOE_GRAVITY, spawnFoe } from './index';
 import { touches } from './sock';
 
@@ -67,7 +67,8 @@ function roll(w: World, f: Foe, t: Stats, half: number, pace: number): void {
     if (h.on && h.act !== ACT.down && touches(w, f, h) && hurtHero(w, i, t.rollDamage, f.face)) w.emit('rollhit', h.x, h.y - 20, i);
   });
   const wall = wallAhead(w, f.x, f.y, half, f.vx);
-  if (wall) wall.hp = 0;
+  // the whole cheese goes straight through, a half only cracks it
+  if (wall) hitWall(w, wall, f.kind === FOE.cheese ? wall.hp : w.tune.wall.cheeseHit);
   const edge = f.x <= half + 1 || f.x >= w.room.width - half - 1;
   if (!wall && !edge && f.t < 170) return;
   go(f, wall || edge ? MODE.dazed : MODE.calm);

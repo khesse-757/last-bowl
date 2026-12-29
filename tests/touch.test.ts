@@ -9,8 +9,8 @@ const reader = () => {
     stickTo: 422,
     pads: [
       { bit: BTN.jump, x: 790, y: 340, r: 39 },
-      { bit: BTN.attack, x: 700, y: 340, r: 39 },
-      { bit: BTN.special, x: 620, y: 345, r: 33 },
+      { bit: BTN.smash, x: 700, y: 340, r: 39 },
+      { bit: BTN.support, x: 620, y: 345, r: 33 },
     ],
   };
   return r;
@@ -36,7 +36,7 @@ describe('touch', () => {
   it('moves, jumps and hits at the same time', () => {
     const r = reader();
     r.update([f(1, 100, 300)]);
-    expect(r.update([f(1, 130, 300), f(2, 790, 340), f(3, 700, 338)])).toBe(BTN.right | BTN.jump | BTN.attack);
+    expect(r.update([f(1, 130, 300), f(2, 790, 340), f(3, 700, 338)])).toBe(BTN.right | BTN.jump | BTN.smash);
   });
 
   it('lets go of everything when a finger vanishes without saying goodbye', () => {
@@ -50,9 +50,9 @@ describe('touch', () => {
   it('slides from one button to the next, and a stick thumb never presses buttons', () => {
     const r = reader();
     expect(r.update([f(2, 790, 340)])).toBe(BTN.jump);
-    expect(r.update([f(2, 705, 340)])).toBe(BTN.attack);
+    expect(r.update([f(2, 705, 340)])).toBe(BTN.smash);
     r.update([]);
     r.update([f(1, 400, 340)]);
-    expect(r.update([f(1, 700, 340)]) & BTN.attack).toBe(0);
+    expect(r.update([f(1, 700, 340)]) & BTN.smash).toBe(0);
   });
 });

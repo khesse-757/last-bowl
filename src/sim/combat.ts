@@ -11,7 +11,7 @@ export interface Hit {
   lift: number;
   stunMs: number;
   who: number;
-  from: 'melee' | 'shot' | 'gas' | 'special' | 'burn';
+  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn';
   freezeMs?: number;
   shake?: number;
 }
@@ -100,7 +100,7 @@ export function dropFood(w: World, x: number, y: number): void {
 export function hurtHero(w: World, i: number, damage: number, dir: number, soft = false): boolean {
   const h = w.heroes[i] as Hero;
   const t = w.tune.hurt;
-  if (h.act === ACT.down || h.act === ACT.special || h.act === ACT.getUp || w.safeMode) return false;
+  if (h.act === ACT.down || h.act === ACT.support || h.act === ACT.getUp || w.safeMode) return false;
   if (!soft && h.safe > 0) return false;
   if (!soft && (h.shieldT > 0 || h.eggReady)) {
     if (h.shieldT > 0) h.shieldT = 0;
@@ -118,10 +118,11 @@ export function hurtHero(w: World, i: number, damage: number, dir: number, soft 
   if (!soft) {
     h.safe = steps(t.safeMs);
     h.freeze = steps(t.freezeMs);
+    // nothing stops JARL's big swing, and small hits stop none of them
+    const armored = h.kind === HERO.jarl && h.act === ACT.melee && (h.combo === 3 || damage <= w.tune.jarl.smallHit);
+    if (armored) h.freeze = 0;
     w.emit('hurt', h.x, h.y - (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).high / 2, i, damage, dir);
     w.emit('shake', h.x, h.y, i, t.shake, dir);
-    // JARL's big swing does not stop for anyone
-    const armored = h.kind === HERO.jarl && h.act === ACT.melee && h.combo === 3;
     if (!armored && h.hp > 0) {
       h.act = ACT.hurt;
       h.t = h.combo = h.comboT = 0;

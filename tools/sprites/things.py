@@ -105,6 +105,26 @@ def mark():
     return out
 
 
+def plus():
+    p = Px(24, 24)
+    p.poly([(11, 8), (13, 8), (13, 15), (11, 15)], ["8affb0"])
+    p.poly([(8, 11), (15, 11), (15, 13), (8, 13)], ["8affb0"])
+    p.dots([(11, 9), (12, 9), (9, 11)], "eafff0")
+    return [(p.finish("17603c"), 1)]
+
+
+def slow():
+    """Two blue arrows pointing down, taking turns: this one is wading through treacle."""
+    out = []
+    for lit in (0, 1):
+        p = Px(24, 24)
+        for k in (0, 1):
+            y = 7 + k * 5
+            p.poly([(7, y), (12, y + 4), (17, y), (17, y + 2), (12, y + 6), (7, y + 2)], ["d8f4ff" if k == lit else "5aa8e8"])
+        out.append((p.finish("1f3a78"), 2))
+    return out
+
+
 HA = ["h.h..a..", "h.h.a.a.", "hhh.a.a.", "h.h.aaa.", "h.h.a.a."]
 
 
@@ -248,7 +268,7 @@ def food(name):
     return [(bowl(broth, bits).finish(DARK), 1)]
 
 
-FX = {"dust": dust(), "spark": spark(), "dizzy": dizzy(), "card": card(), "d20": d20(False), "gold20": d20(True), "warn": warn(), "mark": mark(), "note": note(),
+FX = {"plus": plus(), "slow": slow(), "dust": dust(), "spark": spark(), "dizzy": dizzy(), "card": card(), "d20": d20(False), "gold20": d20(True), "warn": warn(), "mark": mark(), "note": note(),
       **{f"brick{i}": brick(i) for i in range(4)}}
 BURST = {"bang": bang(), "poof": poof(), "pop": pop(), "bubble": bubble()}
 ITEMS = {**{f"topping{i}": topping(n) for i, n in enumerate(("chili", "egg", "garlic"))}, **{f"food{i}": food(n) for i, n in enumerate(("broth", "katsu", "egg", "chili"))}}

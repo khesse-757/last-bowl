@@ -54,6 +54,12 @@ export function calmAt(w: World, x: number, y: number): number {
   return inside ? w.tune.camp.slow : 1;
 }
 
+/** Something ran into a wall. Enough of that and it falls. */
+export function hitWall(w: World, z: Zone, damage: number): void {
+  z.hp -= damage;
+  w.emit('wallhit', z.x, z.y - z.h / 2, z.owner, damage);
+}
+
 /** The printed wall standing in the way of something moving along the ground, if any. */
 export function wallAhead(w: World, x: number, y: number, half: number, vx: number): Zone | undefined {
   return w.zones.find(

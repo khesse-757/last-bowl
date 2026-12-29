@@ -3,7 +3,7 @@ import { alive, FOE_KEYS, hitFoe, isBoss } from '../combat';
 import { FOE, MODE, type Foe, type Hero } from '../state';
 import { steps } from '../tuning';
 import type { World } from '../world';
-import { calmAt } from '../zones';
+import { calmAt, hitWall, wallAhead } from '../zones';
 import { cheese } from './cheese';
 import { cologne } from './cologne';
 import { sock } from './sock';
@@ -78,6 +78,12 @@ function physics(w: World, f: Foe): void {
     f.vy = -speed * 0.45;
     f.grounded = 0;
     w.emit('land', f.x, f.y, -1, speed);
+  }
+  // a sock that hops into a wall bounces off and chips it
+  const wall = f.kind === FOE.sock && f.mode !== MODE.thrown ? wallAhead(w, f.x, f.y, size.half, f.vx) : undefined;
+  if (wall && Math.abs(f.vx) > 0.4) {
+    hitWall(w, wall, w.tune.wall.bump);
+    f.vx *= -0.5;
   }
   // nobody stands inside anybody
   for (const o of w.foes) {

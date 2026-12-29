@@ -2,7 +2,7 @@ import { toward } from '../body';
 import { MODE, ZONE, type Foe, type Hero } from '../state';
 import { pps, steps } from '../tuning';
 import type { World } from '../world';
-import { wallAhead } from '../zones';
+import { hitWall, wallAhead } from '../zones';
 
 /** Struts up, lifts the bottle for a good long look, then fills the air with it. */
 export function cologne(w: World, f: Foe, hero: Hero, _slot: number, pace: number): void {
@@ -16,7 +16,7 @@ export function cologne(w: World, f: Foe, hero: Hero, _slot: number, pace: numbe
     const x = f.x + f.face * 36;
     const stopped = wallAhead(w, f.x, f.y, 34, f.face);
     if (!stopped) w.zones.push({ id: w.id(), kind: ZONE.scent, owner: 255, x, y: f.y, w: 34, h: 62, t: 0, life: steps(t.sprayMs), hp: 1 });
-    else stopped.hp -= 15;
+    else hitWall(w, stopped, 12);
     w.emit('spray', x, f.y - 30, -1, 0, f.face);
     return;
   }

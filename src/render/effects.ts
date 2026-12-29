@@ -73,6 +73,17 @@ export class Effects {
         else this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
         if (n >= 10) this.chips('dizzy', x, y, n >= 20 ? 5 : 2, 2.2, dir);
         return;
+      case 'cardhit':
+        this.add('fx', 'spark', x, y, { solid: true });
+        return this.chips('card', x, y, n === 20 ? 10 : 2, n === 20 ? 3.4 : 1.7, dir);
+      case 'nat20':
+        this.add('burst', 'pop', x, y + 6);
+        this.add('burst', 'bang', x, y);
+        return this.chips('dizzy', x, y, 14, 3.4);
+      case 'wallhit':
+        return this.chips('brick', x, y, 2, 1.4);
+      case 'fullrun':
+        return this.dust(x - dir * 10, y, 8, 1.6);
       case 'slam':
         this.dust(x, y, 6 + n * 2, 1.4 + n * 0.5);
         return this.add('burst', 'bang', x, y - 6);

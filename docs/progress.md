@@ -15,6 +15,8 @@
 
 - JARL and COACH with full moves, a crouch, an emote each and shared ramen, two enemies, one mini boss, three toppings, three rooms
 - The sim in `src/sim/`: four players, seeded, snapshots, no renderer. Every feel number is in `src/sim/tuning.ts`.
+- Separate Smash and Shoot, two keyboard layouts, 16 bit input with room for the Special
+- Meet the Crew: every move as a looping card. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - `?debug` adds a Tune drawer: change any number live, then copy the changes
 - `npm run playtest` runs robots through the waves room and prints a table
@@ -25,8 +27,6 @@
 
 - No music. No code entry screen. No online play. SPIDER and INK only stand on the title.
 - Extra gamepads do not join as extra players. A robot can fill the second seat.
-
-- Meet the Crew cards and the Back Room checklist: waiting for the feel pass brief
 
 ## Next actions
 

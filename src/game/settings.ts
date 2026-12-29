@@ -5,14 +5,18 @@ export interface Settings {
   reduceFlash: boolean;
   effects: number;
   farts: number;
+  /** Which keyboard layout, see input/layouts.ts. */
+  keys: number;
 }
 
-export const DEFAULTS: Settings = { buttonSize: 1, leftHanded: false, shake: 1, reduceFlash: false, effects: 0.8, farts: 1 };
+export const DEFAULTS: Settings = { buttonSize: 1, leftHanded: false, shake: 1, reduceFlash: false, effects: 0.8, farts: 1, keys: 0 };
 const KEY = 'lastbowl.save.v1';
 
 interface Save {
   settings?: Partial<Settings>;
   bestWave?: number;
+  /** The gas boost has been introduced. */
+  knowsBoost?: boolean;
 }
 
 /** Private windows and full disks can refuse storage, so every touch of it is guarded. */
@@ -42,6 +46,7 @@ export function loadSettings(): Settings {
 }
 
 export const saveSettings = (settings: Settings): void => store({ settings });
+export const saveKnowsBoost = (): void => store({ knowsBoost: true });
 export const saveBestWave = (bestWave: number): void => {
   if (bestWave > (loadSave().bestWave ?? 0)) store({ bestWave });
 };

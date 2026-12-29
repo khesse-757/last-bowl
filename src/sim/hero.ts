@@ -6,7 +6,7 @@ import { fogThickness } from './gasRules';
 import { BTN, dirX, dirY } from './input';
 import { gravityOf, tryJump } from './jump';
 import { stepPassive } from './passives';
-import { stepSpecial, trySpecial } from './specials';
+import { stepSupport, trySupport } from './supports';
 import { ACT, HERO, ZONE, type Hero } from './state';
 import { pps, steps, type HeroStats, type Tuning } from './tuning';
 import type { World } from './world';
@@ -17,7 +17,7 @@ export function newHero(kind: number, tune: Tuning): Hero {
   const s = statsOf(tune, kind);
   return {
     on: kind >= 0 ? 1 : 0, kind: Math.max(0, kind), act: ACT.free, t: 0, x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: 1, drop: 0,
-    hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, attackBuf: 0, specialBuf: 0, canCut: 0, freeze: 0, safe: 0,
+    hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, smashBuf: 0, shootBuf: 0, runT: 0, supportBuf: 0, canCut: 0, freeze: 0, safe: 0,
     combo: 0, comboT: 0, shootT: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255, passiveT: 0, shieldT: 0,
     revive: 0, usedUp: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
   }; // prettier-ignore
@@ -34,8 +34,9 @@ export function stepHero(w: World, i: number, bits: number): void {
   const frozen = h.freeze > 0;
   // a press during a hit freeze waits for the freeze to end
   h.jumpBuf = pressed & BTN.jump ? buffer : frozen ? h.jumpBuf : less(h.jumpBuf);
-  h.attackBuf = pressed & BTN.attack ? buffer : frozen ? h.attackBuf : less(h.attackBuf);
-  h.specialBuf = pressed & BTN.special ? buffer : frozen ? h.specialBuf : less(h.specialBuf);
+  h.smashBuf = pressed & BTN.smash ? buffer : frozen ? h.smashBuf : less(h.smashBuf);
+  h.shootBuf = pressed & BTN.shoot ? buffer : frozen ? h.shootBuf : less(h.shootBuf);
+  h.supportBuf = pressed & BTN.support ? buffer : frozen ? h.supportBuf : less(h.supportBuf);
   h.hurtT = less(h.hurtT);
   if (frozen) {
     h.freeze--;
@@ -48,7 +49,7 @@ export function stepHero(w: World, i: number, bits: number): void {
   h.riseT = Math.min(255, h.riseT + 1);
   if (h.egg && !h.eggReady && --h.eggT <= 0) h.eggReady = 1;
   refill(w, h);
-  if ((h.act === ACT.emote || h.act === ACT.feast) && stepEmote(w, i, bits)) h.jumpBuf = h.attackBuf = h.specialBuf = 0;
+  if ((h.act === ACT.emote || h.act === ACT.feast) && stepEmote(w, i, bits)) h.jumpBuf = h.smashBuf = h.shootBuf = h.supportBuf = 0;
   else act(w, i, h, s, bits, pressed);
   if (h.act !== ACT.free && h.act !== ACT.melee) standTall(h);
   fall(w, i, h, s, bits);
@@ -59,15 +60,15 @@ function act(w: World, i: number, h: Hero, s: HeroStats, bits: number, pressed: 
   switch (h.act) {
     case ACT.free:
       if (tryEmote(w, i, pressed, bits)) break;
-      if (!trySpecial(w, i, bits) && !tryAttack(w, i, bits)) tryJump(w, i, bits);
+      if (!trySupport(w, i, bits) && !tryAttack(w, i, bits)) tryJump(w, i, bits);
       if (h.act === ACT.free && !stepCrouch(w, i, bits)) walk(w, i, h, s, bits, 1);
       break;
     case ACT.melee:
       stepAttack(w, i, bits);
       break;
-    case ACT.special:
+    case ACT.support:
     case ACT.charge:
-      stepSpecial(w, i, bits);
+      stepSupport(w, i, bits);
       h.vx = toward(h.vx, 0, 0.2);
       break;
     case ACT.hurt:
@@ -87,7 +88,10 @@ function act(w: World, i: number, h: Hero, s: HeroStats, bits: number, pressed: 
 export function walk(w: World, i: number, h: Hero, s: HeroStats, bits: number, share: number): void {
   const c = w.tune.control;
   const dir = dirX(bits);
-  let top = pps(s.run) * share;
+  // JARL gathers speed for as long as nothing stops him
+  h.runT = dir && dir === Math.sign(h.vx || dir) ? Math.min(255, h.runT + 1) : 0;
+  if (s.buildMs && h.grounded && h.runT === steps(s.buildMs)) w.emit('fullrun', h.x, h.y, i, 0, dir);
+  let top = pps(s.run + (s.runMax - s.run) * Math.min(1, h.runT / Math.max(1, steps(s.buildMs)))) * share;
   for (const f of w.foes) if (f.cling === i + 1) top *= w.tune.sock.clingSlow;
   for (const z of w.zones) if (z.kind === ZONE.scent && Math.abs(z.x - h.x) < z.w / 2 + 6 && h.y > z.y - z.h) top *= 0.62;
   const air = h.grounded ? 1 : c.airControl;

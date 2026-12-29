@@ -16,13 +16,13 @@ export function waveList(wave: number, crew: number): number[] {
   const { cologne, cheese } = FOE;
   switch ((wave - 1) % 5) {
     case 0:
-      return socks(4);
+      return socks(6);
     case 1:
-      return [...socks(3), cologne, ...socks(2), ...(crew > 2 ? [cologne] : [])];
+      return [...socks(3), cologne, ...socks(3), cologne, ...(crew > 2 ? [cologne] : [])];
     case 2:
-      return [cologne, ...socks(6), cologne];
+      return [cologne, ...socks(4), cologne, ...socks(4), cologne];
     case 3:
-      return [cologne, ...socks(4), cologne, ...socks(3), cologne, ...(loop || crew > 2 ? [cologne] : [])];
+      return [cologne, ...socks(4), cologne, cologne, ...socks(5), cologne, ...(loop || crew > 2 ? [cologne] : [])];
     default:
       return [cheese, ...Array.from({ length: loop + 2 + Math.floor(crew / 2) }, () => FOE.sock as number)];
   }
@@ -69,7 +69,7 @@ export function stepDirector(w: World, pressed: readonly number[]): void {
   else if (run.phase === PHASE.ready && run.t > 90) Object.assign(run, { phase: PHASE.fight, t: 0 });
   else if (run.phase === PHASE.fight) fight(w);
   else if (run.phase === PHASE.pick) pick(w);
-  else if (run.phase === PHASE.over && run.t > 60 && pressed.some((b) => b & (BTN.jump | BTN.attack))) {
+  else if (run.phase === PHASE.over && run.t > 60 && pressed.some((b) => b & (BTN.jump | BTN.smash))) {
     startRoom(w);
     w.emit('restart', 0, 0);
   }

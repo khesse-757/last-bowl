@@ -1,8 +1,9 @@
 import { ACT, FOE, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
-import { campAt } from '../sim/zones';
+import { calmAt, campAt } from '../sim/zones';
 import { frameAt, frameOver, type Clip } from './clips';
+import { campMarks, campRings, SLOW_TINT } from './marks';
 import { heroFrame } from './pose';
 import type { Sheet, Stage } from './sheet';
 
@@ -17,13 +18,14 @@ export class Cast {
   constructor(private readonly sheets: Record<string, Sheet>) {}
 
   draw(stage: Stage, w: World, camera: number, lift: number): void {
-    const put = (name: string, frame: number, x: number, y: number, more: { face?: number; flash?: boolean; alpha?: number } = {}) => {
+    const put = (name: string, frame: number, x: number, y: number, more: Parameters<Put>[4] = {}) => {
       const sheet = this.sheets[name];
       if (sheet) stage.draw({ sheet, frame, x: x - camera, y: y - lift, ...more });
     };
     const clip = (sheet: string, name: string): Clip => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     const time = w.run.tick;
     for (const z of w.zones) if (z.kind !== ZONE.table) this.zone(z, w, put, clip);
+    campRings(w, put);
     for (const p of w.pickups) {
       if (p.t < 0) continue;
       const fading = p.life - p.t < 120 && p.t % 8 < 4;
@@ -47,6 +49,7 @@ export class Cast {
     });
     // the ramen table goes in front of everybody's knees
     for (const z of w.zones) if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
+    campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     for (const s of w.shots) {
       const name = s.kind === SHOT.brick ? `brick${s.look}` : 'card';
       put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y);
@@ -55,9 +58,17 @@ export class Cast {
 
   private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {
     const name = ZONE_SHEETS[z.kind] ?? 'wall';
-    if (z.kind === ZONE.wall) return put(name, frameOver(clip(name, 'print'), z.t, steps(w.tune.wall.printMs)), z.x, z.y);
+    if (z.kind === ZONE.wall) return put(name, this.wall(z, w, clip), z.x, z.y);
     if (z.life - z.t < 50 && z.t % 6 < 3) return;
     put(name, z.t < 20 && z.kind === ZONE.scent ? frameOver(clip(name, 'open'), z.t, 20) : frameAt(clip(name, 'loop'), z.t), z.x, z.y);
+  }
+
+  /** Built row by row, then cracked by what is left of its health. */
+  private wall(z: Zone, w: World, clip: ClipOf): number {
+    const { printMs, health } = w.tune.wall;
+    if (z.t < steps(printMs)) return frameOver(clip('wall', 'print'), z.t, steps(printMs));
+    const worn = Math.min(3, Math.floor((1 - z.hp / health) * 4));
+    return clip('wall', worn > 0 ? `crack${worn}` : 'loop').frames[0] ?? 0;
   }
 
   private foe(f: Foe, w: World, put: Put, clip: ClipOf): void {
@@ -66,7 +77,11 @@ export class Cast {
     if (f.mode === MODE.dying && f.t > 6 && f.t % 4 < 2) return;
     const frame = foeFrame(f, w, (c) => clip(name, c));
     const shiver = f.freeze > 0 ? (f.freeze % 2 ? 1 : -1) : 0;
-    put(name, frame, f.x + shiver, f.y, { face: f.face, flash: f.flash > 0 && !this.reduceFlash });
+    put(name, frame, f.x + shiver, f.y, {
+      face: f.face,
+      flash: f.flash > 0 && !this.reduceFlash,
+      tint: calmAt(w, f.x, f.y) < 1 ? SLOW_TINT : undefined,
+    });
     const top = f.y - (this.sheets[name]?.info.footY ?? 30);
     if (f.mode === MODE.warn || f.mode === MODE.warnSlam) put('fx', frameAt(clip('fx', 'warn'), f.t), f.x, top - 8);
     else if (f.mode === MODE.dazed || (f.stun > 24 && f.kind !== FOE.dummy)) this.stars(put, clip, f.x, top, f.t);
@@ -87,7 +102,7 @@ function facing(w: World, h: Hero): number {
   return camp ? Math.sign(camp.x - h.x) || h.face : h.face;
 }
 
-type Put = (name: string, frame: number, x: number, y: number, more?: { face?: number; flash?: boolean }) => void;
+export type Put = (name: string, frame: number, x: number, y: number, more?: { face?: number; flash?: boolean; tint?: number }) => void;
 type ClipOf = (sheet: string, name: string) => Clip;
 
 function foeFrame(f: Foe, w: World, clip: (name: string) => Clip): number {

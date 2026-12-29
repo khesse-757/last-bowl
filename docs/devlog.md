@@ -106,3 +106,25 @@ once. All ten are fixed and the rules among them have tests.
 ![Ramen](art/gate-2/ramen.png)
 ![The Viking](art/gate-2/emote-viking.png)
 ![Ducking](art/gate-2/duck.png)
+
+### The feel pass
+
+- **The game used to choose for you.** One Hit button swung or shot depending on distance. It tested fine and felt wrong:
+  the button did a different thing than the thumb meant. Now there are two.
+- **The gun was better than the hammer.** Standing on top of a target, JARL's bricks did 48 damage a second and his hammer 42. Nobody would have swung it.
+- **Eight bits were full.** Input is 16 bits now, in snapshots and replays too, with room for the Special.
+- **A wall that hardly cracked.** Socks used to hop over it or sit on it for free. They chip it now.
+- **One lost picture stopped the game.** A tiny test server dropped a request and the page gave up. It now survives losing
+  every picture twice.
+
+| Damage per second            | Before | After |
+| ---------------------------- | ------ | ----- |
+| JARL, hammer                 | 42     | 53    |
+| JARL, bricks up close        | 48     | 17    |
+| COACH, gadget                | 31     | 19    |
+| COACH, cards up close        | 28     | 33    |
+| COACH, cards from 160 pixels | 31     | 36    |
+
+![Meet the Crew](art/gate-2/meet-jarl.png)
+![Natural 20](art/gate-2/natural-20.png)
+![The Back Room list](art/gate-2/back-room.png)

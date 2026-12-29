@@ -1,6 +1,7 @@
 /** Plain numbers only, so every record packs into a snapshot. See snapshot.ts. */
 export const HERO = { jarl: 0, spider: 1, ink: 2, coach: 3 } as const;
-export const ACT = { free: 0, melee: 1, special: 2, hurt: 3, down: 4, charge: 5, getUp: 6, emote: 7, feast: 8 } as const;
+export const ACT = { free: 0, melee: 1, support: 2, hurt: 3, down: 4, charge: 5, getUp: 6, emote: 7, feast: 8 } as const;
+export const SWING = { air: 4, low: 5 } as const;
 export const FOE = { dummy: 0, sock: 1, cologne: 2, cheese: 3, halfCheese: 4 } as const;
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;
 export const SHOT = { brick: 0, card: 1 } as const;
@@ -28,12 +29,16 @@ export interface Hero {
   held: number;
   ledge: number;
   jumpBuf: number;
-  attackBuf: number;
-  specialBuf: number;
+  smashBuf: number;
+  shootBuf: number;
+  /** Steps of running one way without a break, stops at 255. JARL gets faster with it. */
+  runT: number;
+  supportBuf: number;
   /** 1 while letting go of jump can still shorten it. */
   canCut: number;
   freeze: number;
   safe: number;
+  /** Which swing: 1 to 3 on the ground, then SWING.air and SWING.low. */
   combo: number;
   comboT: number;
   shootT: number;
@@ -187,6 +192,10 @@ export type EventType =
   | 'cling'
   | 'poof'
   | 'dodge'
+  | 'nat20'
+  | 'cardhit'
+  | 'wallhit'
+  | 'fullrun'
   | 'crouch'
   | 'emote'
   | 'feast';

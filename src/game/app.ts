@@ -1,7 +1,6 @@
 import { Synth } from '../audio/synth';
-import { readPads } from '../input/gamepad';
-import { Keyboard } from '../input/keyboard';
-import { TouchControls } from '../input/touch';
+import { canTouch, Controls } from '../input/controls';
+import { keyText } from '../input/layouts';
 import { GameView } from '../render/gameView';
 import { HERO } from '../sim/state';
 import { defaultTuning, type Tuning } from '../sim/tuning';
@@ -11,6 +10,7 @@ import { debugPanel, savedTuning } from '../ui/debugPanel';
 import { button, el } from '../ui/dom';
 import { Hud } from '../ui/hud';
 import { pauseScreen, roomScreen, settingsScreen, titleScreen, type Choices } from '../ui/menus';
+import { showcaseScreen } from '../ui/showcase';
 import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } from './settings';
 import { runLoop } from './loop';
 import { debugTools, guardPage, isTall, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
@@ -24,8 +24,7 @@ export class App {
   private readonly synth = new Synth();
   private readonly tune: Tuning;
   private readonly hud: Hud;
-  private readonly touch: TouchControls;
-  private readonly keyboard = new Keyboard(() => this.togglePause());
+  private readonly controls: Controls;
   private readonly choices: Choices = { hero: HERO.jarl, room: 0, friend: false };
   private readonly pauseButton = button('II', () => this.togglePause(), 'pause');
   private readonly probe = safeAreaProbe();
@@ -33,7 +32,6 @@ export class App {
   private session: Session | null = null;
   private title: World;
   private screen: HTMLElement | null = null;
-  private startHeld = false;
 
   static async start(root: HTMLElement): Promise<App> {
     const view = await GameView.create();
@@ -53,12 +51,12 @@ export class App {
   ) {
     const wantsDebug = new URLSearchParams(location.search).has('debug');
     this.tune = wantsDebug ? savedTuning() : defaultTuning();
-    this.hud = new Hud(view);
-    this.touch = new TouchControls(root);
+    this.controls = new Controls(root, () => this.togglePause());
+    this.hud = new Hud(view, this.controls.guide);
     this.title = titleWorld();
     this.pauseButton.setAttribute('aria-label', 'Pause');
     onSecondFinger(this.pauseButton, () => this.togglePause());
-    root.replaceChildren(view.canvas, this.hud.canvas, this.touch.root, this.pauseButton, this.probe);
+    root.replaceChildren(view.canvas, this.hud.canvas, this.controls.touch.root, this.pauseButton, this.probe);
     root.append(el('div', 'turn', 'Turn your phone sideways. The street is wide.'));
     this.debug = wantsDebug ? debugPanel(this.tune, { tools: debugTools(() => this.session?.world) }) : null;
     if (this.debug) {
@@ -83,15 +81,9 @@ export class App {
     this.screen = screen;
     if (screen) this.root.append(screen);
     const playing = !!this.session && !screen;
-    this.keyboard.enabled = this.touch.enabled = playing;
-    this.keyboard.clear();
-    this.touch.clear();
-    this.touch.root.classList.toggle('on', !!this.session && this.isTouch);
+    this.controls.enable(playing);
+    this.controls.touch.root.classList.toggle('on', !!this.session && canTouch());
     this.pauseButton.hidden = !playing;
-  }
-
-  private get isTouch(): boolean {
-    return matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
   }
 
   private async showTitle(): Promise<void> {
@@ -100,11 +92,20 @@ export class App {
     await this.view.enter('street');
     this.resize();
     const best = loadSave().bestWave ?? 0;
-    this.show(titleScreen(() => this.showRooms(), () => this.showSettings(() => void this.showTitle()), best)); // prettier-ignore
+    this.show(titleScreen(() => this.showRooms(), () => this.showCrew(() => void this.showTitle()), () => this.showSettings(() => void this.showTitle()), best)); // prettier-ignore
   }
 
   private showRooms(): void {
     this.show(roomScreen(this.choices, () => void this.play(), () => void this.showTitle())); // prettier-ignore
+  }
+
+  private showCrew(back: () => void): void {
+    const tryIt = (hero: number) => {
+      Object.assign(this.choices, { hero, room: 0, friend: false });
+      void this.play();
+    };
+    const hero = this.session?.world.heroes[0]?.kind ?? this.choices.hero;
+    this.show(showcaseScreen({ sheets: this.view.sheets, tune: this.tune, guide: this.controls.guide, hero, tryIt, back }));
   }
 
   private showSettings(back: () => void): void {
@@ -119,7 +120,7 @@ export class App {
 
   private async play(): Promise<void> {
     const { hero, room, friend } = this.choices;
-    if (this.isTouch) void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => undefined);
+    if (canTouch()) void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => undefined);
     await this.view.enter(ROOMS[room]?.name ?? 'street');
     const heroes = [hero, friend ? (hero === HERO.jarl ? HERO.coach : HERO.jarl) : -1, -1, -1];
     const seed = Math.floor(performance.now() * 1000) >>> 0;
@@ -127,30 +128,28 @@ export class App {
     this.session = new Session(seed, room, { heroes, robots: friend ? [1] : [] }, this.tune, this.view, this.hud, this.synth);
     this.resize();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
-    this.hud.say(
-      ROOMS[room]?.title ?? '',
-      this.isTouch ? 'Jump, then jump again in the air' : 'Space jumps. Again in the air, for science.',
-      2.6,
-    );
+    this.hud.say(ROOMS[room]?.title ?? '', keyText(this.controls.guide, 'Press {jump}, then {jump} again in the air.'), 2.6);
     this.show(null);
   }
 
   private togglePause(): void {
     if (!this.session) return;
     if (this.screen) return this.show(null);
-    this.show(pauseScreen(() => this.show(null), () => this.showSettings(() => (this.show(null), this.togglePause())), () => void this.showTitle())); // prettier-ignore
+    const again = () => (this.show(null), this.togglePause());
+    this.show(pauseScreen(this.controls.guide, () => this.show(null), () => this.showCrew(again), () => this.showSettings(again), () => void this.showTitle())); // prettier-ignore
   }
 
   private applySettings(): void {
-    const { shake, reduceFlash, effects, farts } = this.settings;
+    const { shake, reduceFlash, effects, farts, keys } = this.settings;
     this.view.shakeScale = shake;
     this.view.cast.reduceFlash = reduceFlash;
     this.synth.volumes(effects, farts);
+    this.controls.layout = keys;
     this.placeTouch();
   }
 
   private placeTouch(): void {
-    this.touch.place(this.root.clientWidth, this.root.clientHeight, safeArea(this.probe), this.settings, this.hud.portrait());
+    this.controls.touch.place(this.root.clientWidth, this.root.clientHeight, safeArea(this.probe), this.settings, this.hud.portrait());
   }
 
   private resize(): void {
@@ -159,7 +158,7 @@ export class App {
     this.view.resize(clientWidth, clientHeight);
     if (isTall() && this.session && !this.screen) this.togglePause();
     // the title keeps its buttons under everyone's feet too
-    this.view.raise = !this.session || this.isTouch ? TOUCH_RAISE : 0;
+    this.view.raise = !this.session || canTouch() ? TOUCH_RAISE : 0;
     this.view.fogReach = this.session ? 1 : 0.42;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
@@ -170,21 +169,13 @@ export class App {
     this.view.camera.snap(this.session?.world ?? this.title, this.view.view.width, this.view.raise);
   }
 
-  private readPeople(): number[] {
-    const pads = readPads();
-    const start = pads.some((p) => p.start);
-    if (start && !this.startHeld) this.togglePause();
-    this.startHeld = start;
-    return [this.keyboard.read() | this.touch.read() | (pads[0]?.bits ?? 0)];
-  }
-
   private draw(): void {
     if (this.session) this.session.draw();
     else this.view.draw(this.title);
   }
 
   private step(): void {
-    const people = this.readPeople();
+    const people = [this.controls.read()];
     if (!this.session) {
       this.title.run.tick++;
       this.view.step(this.title);
@@ -194,7 +185,7 @@ export class App {
     this.session.step(people);
     const { world } = this.session;
     const me = world.heroes[0];
-    if (me) this.touch.meter(me.gas, this.tune.gas.specialCost, this.tune.gas.boostCost);
+    if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost);
     // every new wave and every ending starts a fresh count
     if (world.run.t === 1) saveBestWave(world.run.bestWave);
   }

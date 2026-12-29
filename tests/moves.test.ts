@@ -22,7 +22,7 @@ describe('moving', () => {
     w.step([BTN.right, 0, 0, 0]);
     expect(me(w).vx).toBeGreaterThan(0);
     hold(w, BTN.right, 6);
-    expect(me(w).vx).toBeCloseTo(defaultTuning().jarl.run / 60, 3);
+    expect(me(w).vx).toBeGreaterThanOrEqual(defaultTuning().jarl.run / 60);
   });
 
   it('turns around within a few steps', () => {

@@ -44,19 +44,19 @@ describe('gas', () => {
   it('The Big One needs everybody full and holding', () => {
     const w = world(STREET, [HERO.jarl, HERO.coach]);
     me(w).gas = me(w, 1).gas = 100;
-    const alone = hold(w, BTN.special, 60);
+    const alone = hold(w, BTN.support, 60);
     expect(alone).toContain('charge');
     expect(alone).not.toContain('bigone');
-    expect(hold(w, BTN.special, 60, [BTN.special, 0, 0])).toContain('bigone');
+    expect(hold(w, BTN.support, 60, [BTN.support, 0, 0])).toContain('bigone');
     expect(me(w).gas).toBeLessThan(5);
   });
 
-  it('holding Special from before the meter was full still counts', () => {
+  it('holding Support from before the meter was full still counts', () => {
     const w = world(STREET);
     me(w).gas = 40;
-    hold(w, BTN.special, 30);
+    hold(w, BTN.support, 30);
     me(w).gas = 100;
-    expect(hold(w, BTN.special, 60)).toContain('bigone');
+    expect(hold(w, BTN.support, 60)).toContain('bigone');
   });
 });
 

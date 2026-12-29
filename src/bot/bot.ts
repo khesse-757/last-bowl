@@ -88,7 +88,7 @@ export class Bot {
     if (me.kind === HERO.jarl && me.grounded && !me.passiveT && this.lazy < 0.5 && foe && Math.abs(foe.x - me.x) > 130) return BTN.down;
     if (friend && (!foe || Math.abs(foe.x - me.x) > 34 || this.lazy > 0.4)) {
       const bits = go(friend.x, 10);
-      return bits || (foe && Math.abs(foe.x - me.x) < 60 ? this.punch() : 0);
+      return bits || (foe && Math.abs(foe.x - me.x) < 60 ? this.punch(me, foe) : 0);
     }
     if (w.run.phase === PHASE.pick && !(w.run.picked & (1 << this.seat))) {
       const bowls = w.pickups.filter((p) => p.kind === PICKUP.topping);
@@ -100,7 +100,7 @@ export class Bot {
       return bowl ? go(bowl.x, 8) : 0;
     }
     const food = w.pickups.find((p) => p.kind === PICKUP.food);
-    if (food && (!foe || me.hp < 70) && Math.abs(food.x - me.x) < 200) return go(food.x, 5) | (foe ? this.punch() : 0);
+    if (food && (!foe || me.hp < 70) && Math.abs(food.x - me.x) < 200) return go(food.x, 5) | (foe ? this.punch(me, foe) : 0);
     if (!foe) return go(w.room.width / 2 + this.sloppy * 3, 60);
     return this.fight(w, me, seen, foe, go);
   }
@@ -112,8 +112,8 @@ export class Bot {
     const riders = seen.foes.some((f) => f.riding);
     if (riders && this.lazy > 0.5 && me.gas > 22) this.jump(true);
     const full = me.gas >= 99.5 && (boss || crowd >= 2);
-    if (full || (me.act === ACT.charge && me.gas > 99)) return BTN.special;
-    if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.special;
+    if (full || (me.act === ACT.charge && me.gas > 99)) return BTN.support;
+    if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
     // JARL wants to be close. COACH keeps his distance unless they come to him.
     const blocked = seen.scents.some((x) => (x - me.x) * (x - foe.x) < 0);
     const like = me.kind === HERO.jarl || blocked ? 34 : 120;
@@ -124,13 +124,18 @@ export class Bot {
     else if (gap < wanted - 46 && foe.mode !== MODE.dazed && me.kind !== HERO.jarl && this.lazy > 0.3)
       bits |= foe.x > me.x ? BTN.left : BTN.right;
     else if ((foe.x - me.x) * me.face < 0) bits |= go(foe.x, 0);
-    return gap < 230 ? bits | this.punch() : bits;
+    return gap < 230 ? bits | this.punch(me, foe) : bits;
   }
 
-  /** Taps and holds in turns. */
-  private punch(): number {
+  /** Smash up close, Shoot from afar. Taps and holds in turns. */
+  private punch(me: Hero, foe: Glimpse['foes'][number]): number {
     this.tapped = !this.tapped;
-    return this.lazy < 0.75 || this.tapped ? BTN.attack : 0;
+    if (this.lazy >= 0.75 && !this.tapped) return 0;
+    const jarl = me.kind === HERO.jarl;
+    const reach = (jarl ? 48 : 26) + (foe.kind >= FOE.cheese ? 16 : 6);
+    const near = Math.abs(foe.x - me.x) < reach + this.sloppy * 0.3;
+    if (near) return BTN.smash;
+    return !jarl || Math.abs(foe.x - me.x) < 110 ? BTN.shoot : 0;
   }
 
   /** Jumps over what it noticed in time, and sometimes too late. */

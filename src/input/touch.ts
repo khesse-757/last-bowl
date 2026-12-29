@@ -4,14 +4,15 @@ import { TouchReader, type Pad } from './touchReader';
 
 const BUTTONS = [
   { name: 'jump', bit: BTN.jump, label: 'Jump', size: 78 },
-  { name: 'attack', bit: BTN.attack, label: 'Hit', size: 78 },
-  { name: 'special', bit: BTN.special, label: 'Big', size: 66 },
+  { name: 'smash', bit: BTN.smash, label: 'Smash', size: 78 },
+  { name: 'shoot', bit: BTN.shoot, label: 'Shoot', size: 78 },
+  { name: 'support', bit: BTN.support, label: 'Support', size: 66 },
 ] as const;
 
 /** Buttons, panels and the tuning drawer handle their own touches. */
 const onMenu = (target: EventTarget | null): boolean => !!(target as Element | null)?.closest?.('button, input, .panel, .debug');
 
-/** On screen controls: a stick that appears under the left thumb and three buttons under the right one. */
+/** On screen controls: a stick that appears under the left thumb and four buttons under the right one. */
 export class TouchControls {
   readonly root = document.createElement('div');
   private readonly reader = new TouchReader();
@@ -97,12 +98,12 @@ export class TouchControls {
     this.base.style.setProperty('--rest-y', `${height - Math.max(8, inset.bottom * 0.6) - 46}px`);
   }
 
-  /** Lights the special button when it is ready. `gas` is 0 to 100. */
-  meter(gas: number, special: number, boost: number): void {
-    const big = this.buttons.get(BTN.special);
-    big?.classList.toggle('ready', gas >= special);
-    big?.classList.toggle('full', gas >= 99.5);
-    big?.style.setProperty('--fill', String(Math.min(1, gas / special)));
+  /** Lights the support button when it is ready. `gas` is 0 to 100. */
+  meter(gas: number, support: number, boost: number): void {
+    const pad = this.buttons.get(BTN.support);
+    pad?.classList.toggle('ready', gas >= support);
+    pad?.classList.toggle('full', gas >= 99.5);
+    pad?.style.setProperty('--fill', String(Math.min(1, gas / support)));
     this.buttons.get(BTN.jump)?.classList.toggle('ready', gas >= boost);
   }
 

@@ -4,7 +4,7 @@ export const defaultMoves = () => ({
     startMs: 100,
     hitMs: 50,
     endMs: 180,
-    damage: 13,
+    damage: 16,
     freezeMs: 65,
     shake: 2,
     push: 95,
@@ -18,7 +18,7 @@ export const defaultMoves = () => ({
     startMs: 100,
     hitMs: 50,
     endMs: 190,
-    damage: 14,
+    damage: 17,
     freezeMs: 75,
     shake: 3,
     push: 70,
@@ -32,7 +32,7 @@ export const defaultMoves = () => ({
     startMs: 220,
     hitMs: 66,
     endMs: 330,
-    damage: 30,
+    damage: 38,
     freezeMs: 100,
     shake: 6,
     push: 215,
@@ -46,7 +46,7 @@ export const defaultMoves = () => ({
     startMs: 50,
     hitMs: 34,
     endMs: 100,
-    damage: 6,
+    damage: 3.6,
     freezeMs: 60,
     shake: 1,
     push: 45,
@@ -60,7 +60,7 @@ export const defaultMoves = () => ({
     startMs: 50,
     hitMs: 34,
     endMs: 100,
-    damage: 6,
+    damage: 3.6,
     freezeMs: 60,
     shake: 1,
     push: 45,
@@ -74,7 +74,7 @@ export const defaultMoves = () => ({
     startMs: 84,
     hitMs: 50,
     endMs: 170,
-    damage: 13,
+    damage: 8,
     freezeMs: 80,
     shake: 2,
     push: 165,
@@ -88,7 +88,7 @@ export const defaultMoves = () => ({
     startMs: 110,
     hitMs: 50,
     endMs: 210,
-    damage: 13,
+    damage: 17,
     freezeMs: 70,
     shake: 2,
     push: 60,
@@ -99,6 +99,12 @@ export const defaultMoves = () => ({
     lunge: 0,
   },
   jabLow: {
-    startMs: 50, hitMs: 34, endMs: 120, damage: 6, freezeMs: 60, shake: 1, push: 40, lift: 0, stunMs: 420, reach: 38, high: 28, lunge: 0,
+    startMs: 50, hitMs: 34, endMs: 120, damage: 4, freezeMs: 60, shake: 1, push: 40, lift: 0, stunMs: 420, reach: 38, high: 28, lunge: 0,
+  }, // prettier-ignore
+  hammerAir: {
+    startMs: 100, hitMs: 84, endMs: 190, damage: 17, freezeMs: 75, shake: 3, push: 110, lift: 60, stunMs: 420, reach: 48, high: 52, lunge: 0,
+  }, // prettier-ignore
+  jabAir: {
+    startMs: 50, hitMs: 50, endMs: 110, damage: 4, freezeMs: 60, shake: 1, push: 60, lift: 0, stunMs: 420, reach: 36, high: 44, lunge: 0,
   }, // prettier-ignore
 });

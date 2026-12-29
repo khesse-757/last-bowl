@@ -1,33 +1,34 @@
+import type { Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
 import { isBoss } from '../sim/combat';
 import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { Dice } from './dice';
 import { COLORS, Painter } from './painter';
 import { playerCard } from './playerCard';
+import { Teacher } from './teacher';
 import { drawText } from './text';
 
 export const TOPPING_NAMES = ['Chili Oil', 'Soft Egg', 'Garlic'] as const;
 const TOPPING_NOTES = ['hits burn', 'blocks a hit', 'bigger clouds'] as const;
-
-interface Pop {
-  x: number;
-  y: number;
-  t: number;
-  roll: number;
-}
 
 /** Meters and messages, drawn over the finished picture on the same pixel grid. */
 export class Hud {
   readonly canvas = document.createElement('canvas');
   private readonly g: CanvasRenderingContext2D;
   private readonly paint: Painter;
-  private pops: Pop[] = [];
-  private banner = { text: '', small: '', t: 0, color: '#ffd34d' };
+  private readonly dice = new Dice();
+  private readonly teacher: Teacher;
+  private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false };
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
 
-  constructor(private readonly view: GameView) {
+  constructor(
+    private readonly view: GameView,
+    guide: Guide,
+  ) {
+    this.teacher = new Teacher(guide, (...words) => this.say(...words, true));
     this.canvas.className = 'hud';
     this.g = this.canvas.getContext('2d') as CanvasRenderingContext2D;
     this.paint = new Painter(this.g, view);
@@ -49,22 +50,21 @@ export class Hud {
   }
 
   clear(): void {
-    this.pops = [];
+    this.dice.clear();
+    this.teacher.clear();
     this.banner.t = 0;
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
-  say(text: string, small = '', seconds = 1.5, color = '#ffd34d'): void {
-    this.banner = { text, small, t: Math.round(seconds * 60), color };
+  say(text: string, small = '', seconds = 1.5, color = '#ffd34d', solid = false): void {
+    this.banner = { text, small, t: Math.round(seconds * 60), color, solid };
   }
 
-  on(e: SimEvent): void {
+  on(e: SimEvent, w: World): void {
+    this.teacher.on(e, w);
     switch (e.type) {
       case 'roll':
-        // one die per spot, so a fast hand of cards stays readable
-        this.pops = this.pops.filter((p) => p.roll === 20 || Math.abs(p.x - e.x) > 16);
-        this.pops.push({ x: e.x, y: e.y - 8, t: 0, roll: e.n });
-        return;
+        return this.dice.add(e);
       case 'wave':
         return this.say(e.n % 5 === 0 ? 'THE OLD CHEESE' : `WAVE ${e.n}`, e.n % 5 === 0 ? 'Do not breathe in' : '', 1.6);
       case 'pick':
@@ -77,8 +77,8 @@ export class Hud {
   }
 
   step(): void {
-    for (const p of this.pops) p.t++;
-    this.pops = this.pops.filter((p) => p.t < (p.roll === 20 ? 70 : 38));
+    this.dice.step();
+    this.teacher.step();
     if (this.banner.t > 0) this.banner.t--;
   }
 
@@ -106,11 +106,11 @@ export class Hud {
       drawText(g, 'OUT OF GAS', mid, 74, '#ff7a2f', 3, 'center');
       drawText(g, `You reached wave ${w.run.wave}. Jump to go again.`, mid, 110, '#fff6d8', 1, 'center');
     } else if (this.banner.t > 0) {
-      const { text, small, color } = this.banner;
+      const { text, small, color, solid } = this.banner;
       // step aside for anyone flying through the words
       const { x, lift } = this.view.camera;
       const flying = w.heroes.some((h) => h.on && h.y - lift < 112 && Math.abs(h.x - x - mid) < 120);
-      g.globalAlpha = flying ? 0.3 : 1;
+      g.globalAlpha = flying && !solid ? 0.3 : 1;
       drawText(g, text, mid, 30, color, 2, 'center');
       if (small) drawText(g, small, mid, 49, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
@@ -137,25 +137,8 @@ export class Hud {
       } else if (w.crew > 1) drawText(g, String(i + 1), x, y - (h.kind === 0 ? 68 : 62), COLORS[h.kind] ?? '#fff', 1, 'center');
       if (h.act === ACT.charge) this.paint.bar(x - 16, y - 64, 32, 5, h.t / steps(w.tune.bigOne.holdMs), '#fff3b8', '#ffc145');
     });
-    for (const p of this.pops) {
-      const gold = p.roll === 20;
-      const rise = Math.min(1, p.t / 8) * 12;
-      const sheet = this.view.sheets.fx;
-      const [x, y] = [p.x - cx, p.y - cy - rise];
-      if (gold && p.t % 8 < 4 && p.t < 40) drawText(g, 'NATURAL', x, y - 20, '#ffe27a', 1, 'center');
-      if (sheet)
-        this.paint.blit(
-          sheet,
-          sheet.info.clips[gold ? 'gold20' : 'd20']?.frames[0] ?? 0,
-          0,
-          0,
-          sheet.info.w,
-          sheet.info.h,
-          x - sheet.info.footX,
-          y - sheet.info.footY,
-        );
-      drawText(g, String(p.roll), x + 1, y - 3, p.roll === 1 ? '#ff9a9a' : '#ffffff', 1, 'center');
-    }
+    this.dice.draw(g, this.paint, this.view.sheets.fx, cx, cy);
+    this.teacher.draw(g, w, cx, cy, this.canvas.width - this.inset.right - 6);
   }
 
   /** Whoever is about to do something nasty off screen gets a sign at the edge. */

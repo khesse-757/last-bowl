@@ -13,7 +13,7 @@ export function shoot(w: World, i: number, bits: number): void {
   const every = steps(wall ? w.tune.bricks.everyMs : w.tune.cards.everyMs);
   // shootT also keeps the arm up for a moment, so it counts from a little higher
   if (h.shootT > 10) return;
-  h.attackBuf = 0;
+  h.shootBuf = 0;
   h.shootT = every + 10;
   const up = dirY(bits);
   const side = dirX(bits) || (up ? 0 : h.face);
@@ -103,16 +103,21 @@ function strike(w: World, s: Shot): boolean {
     const dir = Math.sign(s.vx) || 1;
     if (s.kind === SHOT.brick) {
       const { damage, push, freezeMs } = w.tune.bricks;
-      hitFoe(w, f, { damage, dir, push, lift: 0, stunMs: 120, freezeMs, who: s.owner, from: 'shot' });
+      hitFoe(w, f, { damage, dir, push, lift: 0, stunMs: w.tune.bricks.stunMs, freezeMs, who: s.owner, from: 'shot' });
       return true;
     }
     const c = w.tune.cards;
     const crit = s.roll === 20;
     const damage = s.roll === 1 ? 1 : crit ? c.damage * c.critTimes : c.damage * (0.7 + s.roll * 0.03);
+    w.emit('cardhit', s.x, s.y, s.owner, s.roll, dir);
+    if (crit) {
+      w.fog.punch(f.x, f.y - 16, 90, 1);
+      w.emit('nat20', f.x, f.y - size.high * 0.6, s.owner, 20, dir);
+    }
     w.emit('roll', f.x, f.y - size.high - 6, s.owner, s.roll, dir);
     hitFoe(w, f, {
       damage, dir, who: s.owner, from: 'shot', push: crit ? 160 : c.push, lift: crit ? 180 : 0, stunMs: crit ? 700 : 90,
-      freezeMs: crit ? c.critFreezeMs : 0, shake: crit ? 4 : 0,
+      freezeMs: crit ? c.critFreezeMs : c.freezeMs, shake: crit ? c.critShake : 0,
     }); // prettier-ignore
     return true;
   }

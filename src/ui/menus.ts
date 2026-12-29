@@ -1,6 +1,7 @@
 import type { Settings } from '../game/settings';
 import { ROOMS } from '../sim/rooms';
 import { HERO } from '../sim/state';
+import { keyText, LAYOUTS, type Guide } from '../input/layouts';
 import { button, choice, el } from './dom';
 
 export interface Choices {
@@ -9,16 +10,16 @@ export interface Choices {
   friend: boolean;
 }
 
-export function titleScreen(play: () => void, settings: () => void, best: number): HTMLElement {
+export function titleScreen(play: () => void, crew: () => void, settings: () => void, best: number): HTMLElement {
   const h1 = el('h1', '', 'Fart Boyz');
   h1.append(el('small', '', 'The Last Bowl'));
-  const row = el('div', 'row', '', button('Play', play, 'main'), button('Settings', settings));
+  const row = el('div', 'row', '', button('Play', play, 'main'), button('Meet the Crew', crew), button('Settings', settings));
   if (best) row.append(el('span', '', `Best wave ${best}`));
   return el('section', 'screen title', '', h1, row);
 }
 
 const BLURBS = [
-  'Practice. A dummy who does not mind.',
+  'Practice every move on a dummy who does not mind.',
   'Jump around. Three toppings to try.',
   'Waves that get worse, then the Old Cheese.',
 ] as const;
@@ -27,7 +28,7 @@ export function roomScreen(now: Choices, go: () => void, back: () => void): HTML
   const blurb = el('p', '', BLURBS[now.room]);
   const panel = el('div', 'panel', '', el('h2', '', 'Pick a hero and a room'));
   panel.append(
-    choice('Hero', [[HERO.jarl, 'JARL, slow and huge'], [HERO.coach, 'COACH, quick and exact']] as const, now.hero, (v) => (now.hero = v)), // prettier-ignore
+    choice('Hero', [[HERO.jarl, 'JARL, up close'], [HERO.coach, 'COACH, from afar']] as const, now.hero, (v) => (now.hero = v)), // prettier-ignore
     choice(
       'Room',
       ROOMS.map((r, i) => [i, r.title] as const),
@@ -44,10 +45,20 @@ export function roomScreen(now: Choices, go: () => void, back: () => void): HTML
   return el('section', 'screen shade', '', panel);
 }
 
-export function pauseScreen(resume: () => void, settings: () => void, leave: () => void): HTMLElement {
+export function pauseScreen(guide: Guide, resume: () => void, crew: () => void, settings: () => void, leave: () => void): HTMLElement {
   const panel = el('div', 'panel', '', el('h2', '', 'Paused'));
-  panel.append(el('div', 'row', '', button('Resume', resume, 'main'), button('Settings', settings), button('Leave', leave)));
-  panel.append(el('p', '', 'Keys: WASD, J hit, Space jump, K big one'));
+  panel.append(
+    el(
+      'div',
+      'row',
+      '',
+      button('Resume', resume, 'main'),
+      button('Meet the Crew', crew),
+      button('Settings', settings),
+      button('Leave', leave),
+    ),
+  );
+  panel.append(el('p', '', keyText(guide, '{jump} jump, {smash} smash, {shoot} shoot, {support} support, {down} crouch, {emote} emote')));
   return el('section', 'screen shade', '', panel);
 }
 
@@ -73,6 +84,15 @@ export function settingsScreen(s: Settings, changed: (key: keyof Settings) => vo
     el('div', 'field', 'Stick side', choice('Stick side', [[false, 'Left'], [true, 'Right']] as const, s.leftHanded, (v) => set('leftHanded', v))), // prettier-ignore
     el('div', 'field', 'Flashes', choice('Flashes', [[false, 'Full'], [true, 'Less']] as const, s.reduceFlash, (v) => set('reduceFlash', v))), // prettier-ignore
   );
-  panel.append(grid, el('div', 'row', '', button('Done', done, 'main')));
+  const keys = LAYOUTS.map((l, i) => [i, l.name] as const);
+  const last = el(
+    'div',
+    'field wide',
+    'Keyboard',
+    choice('Keyboard', keys, s.keys, (v) => set('keys', v)),
+  );
+  last.append(button('Done', done, 'main'));
+  grid.append(last);
+  panel.append(grid);
   return el('section', 'screen shade', '', panel);
 }

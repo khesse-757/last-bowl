@@ -39,7 +39,7 @@ export class Session {
     w.step(inputs);
     for (const e of w.events) {
       this.view.on(e);
-      this.hud.on(e);
+      this.hud.on(e, w);
     }
     playEvents(this.synth, w);
     this.buzz();

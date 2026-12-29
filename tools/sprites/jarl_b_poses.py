@@ -82,7 +82,7 @@ def idle(draw=body):
 
 
 def run(draw=body):
-    """Heavy run. Contact, down, pass, up, twice."""
+    """Mighty run. Contact, down, pass, up, twice."""
     out = []
     feet = [((14, 0, 3), (-14, -4, -4)), ((8, 0, 0), (-15, -8, -5)), ((-1, 0, 0), (-6, -9, -2)), ((-9, -1, -2), (8, -8, 1))]
     dys = [1, 3, 0, -3]

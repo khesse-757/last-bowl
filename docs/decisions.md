@@ -33,6 +33,16 @@
 - 2026-12-29: SPIDER and INK get their crouch and emotes in Gate 3. SPIDER juggles a ball and fixes his cuffs, INK does a two
   step.
 - 2026-12-29: crouch, emote, wall and camp get cards in Meet the Crew and lines in the Back Room checklist.
+- 2026-12-29, Gate 2: the feel pass. The full brief is `prompts/gate-2-feel.md`. In short:
+  - Smash and Shoot are separate buttons. The game never picks for the player.
+  - Two keyboard layouts, arrows with A S D first. F or semicolon is kept for the Special in the next gate.
+  - The third button is called Support. It used to be called Big, and Special before that.
+  - Role ratings for all four heroes, see CREW.md.
+  - The hammer rules up close, cards rule from afar, bricks are a third of what they were. JARL's health is not a
+    balance knob.
+  - JARL is mighty and unstoppable. No text calls him slow, heavy or huge.
+  - Walls crack, camps show a ring and plus signs, moves have names, and Meet the Crew shows them all.
+  - Waves 1 to 4 a little harder.
 
 ## Defaults the owner can still change
 
@@ -44,9 +54,14 @@
 
 ## Claude decided
 
-- 2026-12-29, Gate 2: the cards and the checklist wait. Meet the Crew, the checklist, a Support button, separate Smash and
-  Shoot buttons and a second keyboard layout are not in the repo or in any prompt, so their brief is missing.
-- 2026-12-29, Gate 2: until then Smash and Shoot are the one Hit button, close and far. Support is the button labelled Big.
+- 2026-12-29, Gate 2: the up key keeps the job it started with. A jump stays a jump, an aim stays an aim, until you let go.
+- 2026-12-29, Gate 2: socks that hop into a wall chip it, and a half cheese cracks it. Before, only the whole cheese and
+  perfume hurt walls, so cracks would hardly ever have shown.
+- 2026-12-29, Gate 2: JARL shrugs off hits of up to 16 damage in the middle of a swing: socks and perfume, but not cheese.
+  His third swing cannot be interrupted at all, as before.
+- 2026-12-29, Gate 2: smashing in the air has its own drawing and reaches below the hero.
+- 2026-12-29, Gate 2: the Big One stays on Support, held with a full meter, until the Special gets its own rules.
+- 2026-12-29, Gate 2: pictures that fail to load are tried four more times. One lost request used to stop the game.
 - 2026-12-29, Gate 2: perfume hangs at head height with a gap under it, so ducking is fair and easy to see.
 - 2026-12-29, Gate 2: the ramen table needs room for every seat, so a full crew cannot sit on a small platform.
 - 2026-12-29, Gate 2: robots duck, lay walls and join emotes. Balance was measured again after that.

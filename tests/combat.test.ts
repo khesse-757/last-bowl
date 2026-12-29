@@ -20,16 +20,10 @@ function duel(kind: number, foe: number, gap: number, room = KITCHEN) {
 describe('damage', () => {
   it('a close press swings the hammer for exactly its tuned damage', () => {
     const { w, f, h } = duel(HERO.jarl, FOE.cologne, 40);
-    hold(w, BTN.attack, 1);
+    hold(w, BTN.smash, 1);
     expect(h.act).toBe(ACT.melee);
     hold(w, 0, 12);
     expect(f.hp).toBeCloseTo(f.max - defaultTuning().hammer1.damage, 3);
-  });
-
-  it('a far press shoots instead', () => {
-    const { w, h } = duel(HERO.coach, FOE.cologne, 150);
-    expect(hold(w, BTN.attack, 1)).toContain('shoot');
-    expect(h.act).toBe(ACT.free);
   });
 
   it('freeze and shake grow with the hit, inside 60 to 100 ms', () => {
@@ -52,7 +46,7 @@ describe('damage', () => {
     f.hp = f.max = 500;
     let top = FLOOR;
     for (let i = 0; i < 130; i++) {
-      w.step([BTN.attack, 0, 0, 0]);
+      w.step([BTN.smash, 0, 0, 0]);
       top = Math.min(top, f.y);
     }
     expect(FLOOR - top).toBeGreaterThan(30);
@@ -73,7 +67,7 @@ describe('damage', () => {
     const seen = new Map<number, number>();
     for (let i = 0; i < 6000 && !(seen.has(20) && seen.has(10)); i++) {
       Object.assign(f, { hp: 5000, x: me(w).x + 120, y: FLOOR, mode: MODE.stunned, stun: 90, freeze: 0, mark: 0 });
-      w.step([BTN.attack, 0, 0, 0]);
+      w.step([BTN.shoot, 0, 0, 0]);
       const roll = w.events.find((e) => e.type === 'roll');
       const hit = w.events.find((e) => e.type === 'hit');
       if (roll && hit) seen.set(roll.n, hit.n);
@@ -110,11 +104,11 @@ describe('foes', () => {
     f.hp = 1;
     me(w).gas = 100;
     w.safeMode = true;
-    hold(w, BTN.special, steps(defaultTuning().bigOne.holdMs) + 3);
+    hold(w, BTN.support, steps(defaultTuning().bigOne.holdMs) + 3);
     expect(w.foes.filter((o) => o.kind === FOE.halfCheese)).toHaveLength(2);
     for (const o of w.foes) o.hp = Math.min(o.hp, 1);
     me(w).gas = 100;
     hold(w, 0, 20);
-    expect(hold(w, BTN.special, 90)).toContain('cleared');
+    expect(hold(w, BTN.support, 90)).toContain('cleared');
   });
 });

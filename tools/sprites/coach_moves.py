@@ -209,6 +209,18 @@ def jab3():
     ]
 
 
+def air_jab():
+    """A stab straight down at whoever thought the air was safe."""
+    tuck = ((-8, -7), (7, -10))
+    return [
+        (pose(dy=-2, lean=-2, near=(-13, -30), far=(13, -30), face="grit", feet=tuck), 1),
+        (pose(dy=0, dx=2, lean=4, near=(20, -11), far=(2, -31), cards=False, face="shout", feet=((-12, -8), (4, -8)), zap=11, glow="eafff0", near_front=True,
+              fx=lambda p: crescent(p, FX + 2, FY - 24, -70, 46, 30, 11, ["17603c", "3bd671", "eafff0"])), 1),
+        (pose(dy=0, dx=2, lean=3, near=(18, -11), far=(3, -29), cards=False, face="smirk", feet=((-11, -7), (5, -8)), zap=5, near_front=True), 1),
+        (pose(dy=-1, lean=1, near=(5, -19), far=(14, -26), feet=tuck), 1),
+    ]
+
+
 AIR = ((-8, -6), (8, -9))
 
 
@@ -220,7 +232,8 @@ def throw(feet=((-9, 0), (9, 0)), up=False):
         hands = ((26, -27), (24, -25), (19, -25))
     lean = 0 if up else 3
     return [
-        (pose(lean=lean, far=hands[0], cards=False, feet=feet, nod=(0, -1 if up else 0), face="smirk"), 1),
+        (pose(lean=lean + 1, far=hands[0], cards=False, feet=feet, nod=(0, -1 if up else 0), face="shout",
+              fx=lambda p: crescent(p, FX + 6, FY - 26, *((-10, -95) if up else (-120, -4)), 25, 7, ["2f9a5c", "8affb0"])), 1),
         (pose(lean=lean - 1, far=hands[1], cards=False, feet=feet), 1),
         (pose(lean=1, far=hands[2], feet=feet), 4),
     ]
@@ -295,12 +308,12 @@ def cough():
     ]
 
 
-HITS = {"jab1": 1, "jab2": 1, "jab3": 2}
+HITS = {"jabair": 1, "jab1": 1, "jab2": 1, "jab3": 2}
 
 
 def clips():
     return {
-        "idle": idle(), "run": run(), "jab1": jab1(), "jab2": jab2(), "jab3": jab3(), "jump": jump(), "boost": boost(), "land": land(), "shoot": throw(),
-        "shootup": throw(up=True), "airshoot": throw(AIR), "airshootup": throw(AIR, True), "runshoot": run(True), "special": camp(), "charge": charge(),
+        "idle": idle(), "run": run(), "jab1": jab1(), "jab2": jab2(), "jab3": jab3(), "jabair": air_jab(), "jump": jump(), "boost": boost(), "land": land(), "shoot": throw(),
+        "shootup": throw(up=True), "airshoot": throw(AIR), "airshootup": throw(AIR, True), "runshoot": run(True), "support": camp(), "charge": charge(),
         "hurt": hurt(), "dazed": dazed(), "revive": revive(), "cough": cough(),
     }

@@ -14,9 +14,9 @@ describe('review findings', () => {
     const w = world(STREET);
     w.run.lives = 1;
     me(w).usedUp = 1;
-    hold(w, BTN.attack, 5);
+    hold(w, BTN.smash, 5);
     hurtHero(w, 0, 999, 1);
-    expect(hold(w, BTN.attack, 400)).not.toContain('restart');
+    expect(hold(w, BTN.smash, 400)).not.toContain('restart');
     expect(w.run.phase).toBe(PHASE.over);
     hold(w, 0, 2);
     expect(hold(w, BTN.jump, 2)).toContain('restart');
