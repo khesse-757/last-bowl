@@ -1,0 +1,17 @@
+{
+  "jarl": {
+    "w": 131,
+    "h": 71,
+    "cols": 8,
+    "footX": 50,
+    "footY": 68,
+    "clips": {
+      "idle": { "start": 0, "holds": [2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
+      "run": { "start": 16, "holds": [1, 1, 1, 1, 1, 1, 1, 1] },
+      "swing": { "start": 24, "holds": [1, 1, 3, 1, 1, 1, 2, 1, 1, 1] }
+    }
+  },
+  "spider": { "w": 40, "h": 50, "cols": 8, "footX": 19, "footY": 49, "clips": { "idle": { "start": 0, "holds": [3, 3, 3, 3] } } },
+  "ink": { "w": 52, "h": 51, "cols": 8, "footX": 20, "footY": 50, "clips": { "idle": { "start": 0, "holds": [3, 3, 3, 3] } } },
+  "coach": { "w": 45, "h": 50, "cols": 8, "footX": 18, "footY": 49, "clips": { "idle": { "start": 0, "holds": [3, 3, 3, 3] } } }
+}

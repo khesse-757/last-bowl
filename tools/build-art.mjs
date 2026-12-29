@@ -1,0 +1,14 @@
+// Rebuilds every sprite and background: `npm run art`. Needs Python 3 with Pillow and numpy.
+// Blender is only for vehicles and very large bosses, which do not exist yet. See tools/README.md.
+import { spawn } from 'node:child_process';
+
+const python = (args) =>
+  new Promise((ok, fail) => {
+    const env = { ...process.env, PYTHONDONTWRITEBYTECODE: '1' };
+    const p = spawn('python3', args, { env, stdio: ['ignore', 'ignore', 'inherit'] });
+    p.on('error', fail);
+    p.on('exit', (code) => (code === 0 ? ok() : fail(new Error(`${args.join(' ')} exited with ${code}`))));
+  });
+
+await Promise.all([python(['tools/scene/fall.py', 'src/assets/scene']), python(['tools/sprites/pack.py', 'src/assets/heroes'])]);
+console.log('Art rebuilt in src/assets/');

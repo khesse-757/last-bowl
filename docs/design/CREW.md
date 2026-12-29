@@ -1,13 +1,15 @@
 # The crew
 
-Handles only, never real names. `docs/art/crew-lineup.png` is a first sketch: improve on it, keep the likeness.
+Handles only, never real names. `docs/art/crew-lineup.png` is a first sketch, and `docs/art/gate-1/crew.png` is the
+look the owner approved in Gate 1. Keep the likeness.
 Every hero must be recognizable as a black silhouette. Warm, affectionate, a bit heroic. Friends should want it as
 an avatar. Any player can pick any hero, duplicates included.
 
 ## JARL, the wall. Ember orange `#ff7a2f`
 
 - **Is:** loud, generous, enormous fun. Brings people together. Builder, tinkerer, belly laugher.
-- **Looks:** the biggest frame on screen, broad and solid. Thick curly light brown hair. Full copper beard with a
+- **Looks:** the biggest frame on screen, broad and solid. Short curly hair, close to the head, a light
+  reddish brown that is clearly browner than his beard. Full copper beard with a
   silver patch at the chin. Blue eyes, rosy cheeks. Royal blue track jacket under a fur mantle, big gold buckle, boots.
 - **Ranged:** brick blaster, a wide spray of plastic building bricks
 - **Close:** two handed hammer, slow and huge. Third hit launches.
@@ -18,8 +20,8 @@ an avatar. Any player can pick any hero, duplicates included.
 ## SPIDER, the striker. Racing red `#ff3b4e`
 
 - **Is:** charming, quick, loves a classy night out and anything with an engine. Lifelong soccer player.
-- **Looks:** lean and quick. Tall glossy black hair swept to one side, with one curl that falls on the forehead.
-  Light stubble, easy smile. Sage green long sleeve, dark jeans, black watch, gold ring, white trainers.
+- **Looks:** lean and quick. Loose, wavy, tousled black hair that falls forward to one side, with one curl on the
+  forehead. Never a stiff pompadour. Clear short beard and mustache, warm brown skin, easy smile. Sage green long sleeve, dark jeans, black watch, gold ring, white trainers.
 - **Ranged:** curling shots that bounce between enemies. Friends can one-touch the ball back for more damage.
 - **Close:** sliding tackle, flick up, volley
 - **Special, Spider Run:** a red 1980s convertible tears across the lane. Friends in the way hop in.
@@ -29,7 +31,7 @@ an avatar. Any player can pick any hero, duplicates included.
 ## INK, the adventurer. Electric violet `#a066ff`
 
 - **Is:** up for anything, first on the dance floor, last at the campfire. Fiercely loyal. Anime to the bone.
-- **Looks:** backwards black cap over loose dark curls. Short dark beard, small nose ring. A sleeve of bright flower
+- **Looks:** black cap worn backwards over loose dark curls: strap and opening on the forehead, brim behind the head. Short dark beard, small nose ring. A sleeve of bright flower
   tattoos. Denim jacket with a cream fleece collar, tan boots.
 - **Ranged:** charged energy blast in three sizes. Full charge gets a shout and an aura.
 - **Close:** spinning dance kicks that chain as long as you keep the rhythm

@@ -1,0 +1,50 @@
+uniform sampler2D uScene;
+uniform sampler2D uNormals;
+uniform sampler2D uGas;
+uniform sampler2D uClear;
+uniform sampler2D uNoise;
+uniform vec2 uSize;
+uniform vec2 uClearSize;
+uniform float uCamera;
+uniform float uTime;
+uniform float uFog;
+uniform float uQuality;
+uniform vec3 uAmbient;
+uniform vec4 uLights[12];
+uniform vec4 uLightColors[12];
+uniform int uLightCount;
+in vec2 vUv;
+out vec4 finalColor;
+
+//PARTS
+
+void main() {
+  ivec2 cell = ivec2(vUv * uSize);
+  vec2 p = vec2(cell) + 0.5;
+  vec2 world = vec2(p.x + uCamera, p.y);
+  float dither = bayer(cell);
+  vec3 color = texture(uScene, vUv).rgb;
+  vec4 normal = texture(uNormals, vUv);
+  if (normal.a < 0.5) normal = vec4(0.5, 0.5, 1.0, 0.0);
+
+  vec3 light = lighting(p, normal, dither);
+  if (uQuality > 0.5) light += gasGlow(p, dither) * mix(0.34, 0.5, normal.a);
+  color *= light;
+  if (uQuality > 1.5) {
+    // bloom for lamps only: a stepped halo that sits in the air
+    for (int i = 0; i < 12; i++) {
+      if (i >= uLightCount) break;
+      float reach = uLights[i].z * 0.34;
+      float a = max(0.0, 1.0 - length(uLights[i].xy - p) / reach);
+      color += uLightColors[i].rgb * floor(a * a * 4.0 + 0.5 + dither) / 4.0 * 0.32 * uLights[i].w;
+    }
+  }
+  float density;
+  color = stinkFog(color, p, world, normal.a, dither, density);
+  color = gasCloud(color, p, world, dither);
+  // dusk grade: a little warmth on top, violet in the shadows, more saturation
+  float luma = dot(color, vec3(0.3, 0.59, 0.11));
+  color = mix(vec3(luma), color, 1.1);
+  color += vec3(0.012, 0.0, 0.028) * (1.0 - luma);
+  finalColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+}
