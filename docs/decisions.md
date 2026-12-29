@@ -14,6 +14,8 @@
 - 2026-12-29: skip PixelLab. Gate 1 compares Route A (Blender) and Route B (drawn in code) only.
 - 2026-12-29: ElevenLabs budget for Gate 4 is 5,000 credits at most. Music loops first, then key effects, everything
   else made in code. None of it is spent in Gate 1.
+- 2026-12-29: JARL's hair is light red viking hair. The round light brown curls looked like a colonial wig. This
+  replaces the older hair line in CREW.md.
 
 ## Defaults the owner can still change
 
