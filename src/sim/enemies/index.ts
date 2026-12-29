@@ -26,7 +26,7 @@ export function stepFoe(w: World, f: Foe): void {
     f.freeze--;
     return;
   }
-  f.t++;
+  f.t = (f.t + 1) % 52000;
   if (f.mark > 0) f.mark--;
   if (f.mode === MODE.dying) return dying(w, f);
   burn(w, f);

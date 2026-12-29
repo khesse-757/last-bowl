@@ -39,7 +39,7 @@ export function stepHero(w: World, i: number, bits: number): void {
     h.freeze--;
     return;
   }
-  h.t++;
+  h.t = Math.min(60000, h.t + 1);
   for (const k of ['safe', 'comboT', 'shootT', 'coughT', 'shieldT', 'drop'] as const) h[k] = less(h[k]);
   h.boostT = Math.min(255, h.boostT + 1);
   h.landT = Math.min(255, h.landT + 1);
@@ -107,6 +107,10 @@ function fall(w: World, i: number, h: Hero, s: HeroStats, bits: number): void {
   h.vy = Math.min(pps(c.maxFall), h.vy + gravityOf(s) * (near ? c.apexPull : h.vy > 0 ? c.fallPull : 1));
   const was = h.grounded;
   const hit = moveBody(w, h, (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).half, h.drop > 0);
+  if (h.y < c.ceiling) {
+    h.y = c.ceiling;
+    h.vy = Math.max(0, h.vy);
+  }
   // a little room at both ends of the street, so nobody stands half off the screen
   h.x = Math.max(24, Math.min(w.room.width - 24, h.x));
   if (hit > 1) {

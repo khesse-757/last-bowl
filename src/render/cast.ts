@@ -103,7 +103,7 @@ function foeFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
       const s = f.kind === FOE.cheese ? t.cheese : t.halfCheese;
       if (f.mode === MODE.warn) return frameOver(clip('warn'), f.t, steps(s.warnMs));
       if (f.mode === MODE.warnSlam) return frameOver(clip('crouch'), f.t, steps(s.warnMs));
-      if (f.mode === MODE.act) {
+      if (f.mode === MODE.act || (f.mode === MODE.calm && f.grounded && Math.abs(f.vx) > 1.2)) {
         const roll = clip('roll');
         const n = Math.floor((f.x * f.face) / 9) % roll.frames.length;
         return roll.frames[(n + roll.frames.length) % roll.frames.length] ?? 0;

@@ -9,6 +9,7 @@ interface Glimpse {
   scents: number[];
 }
 
+/** Steps between something happening and the robot knowing. */
 const REACTION = 15;
 
 /**
@@ -41,7 +42,7 @@ export class Bot {
         .map((f) => ({ kind: f.kind, mode: f.mode, x: f.x, y: f.y, vx: f.vx, vy: f.vy, riding: f.cling === this.seat + 1 })),
       scents: w.zones.filter((z) => z.kind === ZONE.scent).map((z) => z.x),
     });
-    if (this.memory.length > REACTION) this.memory.shift();
+    if (this.memory.length > REACTION + 1) this.memory.shift();
     const seen = this.memory[0];
     if (!me || !seen || me.act === ACT.down) return 0;
     if (w.run.tick % 40 === 0) {

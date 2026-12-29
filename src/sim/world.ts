@@ -67,6 +67,7 @@ export class World {
   step(inputs: Inputs): void {
     this.events = [];
     this.run.tick++;
+    const pressed = inputs.map((bits, i) => bits & ~(this.heroes[i]?.held ?? 0));
     this.heroes.forEach((h, i) => h.on && stepHero(this, i, inputs[i] ?? 0));
     for (const f of [...this.foes]) stepFoe(this, f);
     stepShots(this);
@@ -75,7 +76,7 @@ export class World {
     this.gas.step(FLOOR);
     gasBites(this);
     this.fog.step(this.gas.puffs);
-    stepDirector(this, inputs);
+    stepDirector(this, pressed);
     settle(this);
   }
 

@@ -43,6 +43,11 @@ export function cheese(w: World, f: Foe, hero: Hero, _slot: number, pace: number
     default:
       f.vx = toward(f.vx, 0, 0.12);
       f.face = Math.sign(hero.x - f.x) || f.face;
+      // no attacks from off screen: it trundles into view first
+      if (f.grounded && Math.abs(hero.x - f.x) > t.sight) {
+        f.vx = f.face * pps(t.roll * 0.6) * pace;
+        return;
+      }
       if (f.rest > 0 || !f.grounded) return;
       go(f, w.rng.next() < 0.55 ? MODE.warn : MODE.warnSlam);
       w.emit('warn', f.x, f.y - half * 2 - 8, -1, 1);

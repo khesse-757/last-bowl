@@ -38,6 +38,11 @@
 
 ## Claude decided
 
+- 2026-12-29, Gate 2: the cheese only attacks from close by and trundles into view first. Anything warning off screen gets
+  a sign at the edge. See `sight` in the tuning file.
+- 2026-12-29, Gate 2: heroes cannot fly above the picture. See `ceiling`.
+- 2026-12-29, Gate 2: friends who are down get up when the topping bowls appear, so everyone picks.
+- 2026-12-29, Gate 2: turning a phone upright pauses the game.
 - 2026-12-29, Gate 2: one attack button. Melee when a foe is close, shots when not. Fewer buttons for thumbs. Ranges are `closeRange` in the tuning file.
 - 2026-12-29, Gate 2: gas trickles in slowly, four times faster in practice rooms. The design only fills it from hits and food. An empty meter in a practice room is no fun. Set `gas.trickle` to 0 to undo.
 - 2026-12-29, Gate 2: a full shotgun blast pays about as much gas as one card. Paying per brick filled JARL's meter in seconds. See `gas.perBrick`.

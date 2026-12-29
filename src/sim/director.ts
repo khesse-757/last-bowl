@@ -1,7 +1,7 @@
 import { alive, isBoss } from './combat';
 import { spawnFoe } from './enemies';
 import { newHero, statsOf } from './hero';
-import { BTN, type Inputs } from './input';
+import { BTN } from './input';
 import { offerToppings } from './pickups';
 import { FLOOR } from './rooms';
 import { ACT, FOE, PHASE, PICKUP, TOPPING } from './state';
@@ -60,7 +60,8 @@ export function middle(w: World): number {
   return crew.reduce((n, h) => n + h.x, 0) / Math.max(1, crew.length);
 }
 
-export function stepDirector(w: World, inputs: Inputs): void {
+/** `pressed` holds only the buttons that went down on this step, so a held button never skips a screen. */
+export function stepDirector(w: World, pressed: readonly number[]): void {
   const { run } = w;
   run.t++;
   stepDown(w);
@@ -68,7 +69,7 @@ export function stepDirector(w: World, inputs: Inputs): void {
   else if (run.phase === PHASE.ready && run.t > 90) Object.assign(run, { phase: PHASE.fight, t: 0 });
   else if (run.phase === PHASE.fight) fight(w);
   else if (run.phase === PHASE.pick) pick(w);
-  else if (run.phase === PHASE.over && run.t > 60 && inputs.some((b) => b & (BTN.jump | BTN.attack))) {
+  else if (run.phase === PHASE.over && run.t > 60 && pressed.some((b) => b & (BTN.jump | BTN.attack))) {
     startRoom(w);
     w.emit('restart', 0, 0);
   }
@@ -111,6 +112,8 @@ function fight(w: World): void {
   if (boss) w.emit('cleared', middle(w), 80, -1, run.wave);
   if (boss || run.wave % 5 === 2 || run.wave % 5 === 4) {
     Object.assign(run, { phase: PHASE.pick, t: 0, picked: 0 });
+    // everybody gets to choose, so whoever is still sitting down gets up first
+    w.heroes.forEach((h, i) => h.on && h.act === ACT.down && standUp(w, i, 'getup'));
     offerToppings(w, middle(w), FLOOR - 86, steps(w.tune.toppings.pickMs));
     w.emit('pick', middle(w), 80);
   } else toWave(w, run.wave + 1);

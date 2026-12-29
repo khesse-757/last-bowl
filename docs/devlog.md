@@ -66,12 +66,16 @@ stood outside throwing cards into perfume forever. The robots found it in the fi
 in one minute without being touched. The robot's skill stayed fixed and the game moved. After five rounds the first try
 rate on the boss landed between 40 and 60 percent for all four crews.
 
-| Crew, 120 runs each | Before | After |
-| ------------------- | ------ | ----- |
-| JARL alone          | 100%   | 49%   |
-| COACH alone         | 100%   | 55%   |
-| Two players         | 100%   | 60%   |
-| Four players        | 100%   | 49%   |
+| Crew, first try on the boss | Before | After, 200 runs each |
+| --------------------------- | ------ | -------------------- |
+| JARL alone                  | 100%   | 52%                  |
+| COACH alone                 | 100%   | 58%                  |
+| Two players                 | 100%   | 47%                  |
+| Four players                | 100%   | 45%                  |
+
+The playtester found the robot reacting one step too fast, so these numbers were measured again after that fix and
+after the review. It also
+showed that 40 runs are too few: the same settings gave JARL anything from 30 to 57 percent.
 
 A robot is not a friend with a phone. These numbers say the crews are even. They do not say the game is fun.
 
@@ -84,3 +88,8 @@ by whole pixels. He leans without a single blurred pixel.
 ![Boost](art/gate-2/boost.png)
 ![The cheese warns](art/gate-2/cheese-warning.png)
 ![The rooftop](art/gate-2/rooftop.png)
+
+**What the reviewer caught.** Ten things, no blockers. The best four: the tuning drawer ignored fingers while a room was
+running. Holding Hit skipped the game over screen, because dying with your thumb on Hit is how everybody dies. The cheese
+liked to warn from off screen and then roll in. And with enough gas JARL left the picture through the top, which was funny
+once. All ten are fixed and the rules among them have tests.

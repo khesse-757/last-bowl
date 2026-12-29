@@ -1,4 +1,5 @@
 import { alive } from './combat';
+import { FLOOR } from './rooms';
 import { ACT, HERO, ZONE, type Foe, type Hero } from './state';
 import { steps } from './tuning';
 import type { World } from './world';
@@ -17,11 +18,16 @@ function printWall(w: World, i: number, h: Hero): void {
   const t = w.tune.wall;
   if (h.still < steps(t.stillMs) || h.passiveT > 0) return;
   const x = h.x + h.face * 34;
-  if (x < 20 || x > w.room.width - 20) return;
+  if (x < 20 || x > w.room.width - 20 || !solid(w, x, h.y, t.width / 2)) return;
   h.passiveT = steps(t.restMs);
   w.zones = w.zones.filter((z) => z.kind !== ZONE.wall || z.owner !== i);
   w.zones.push({ id: w.id(), kind: ZONE.wall, owner: i, x, y: h.y, w: t.width, h: t.height, t: 0, life: steps(t.lastMs), hp: t.health });
   w.emit('print', x, h.y, i, h.face);
+}
+
+/** Is there floor under the whole wall? */
+function solid(w: World, x: number, y: number, half: number): boolean {
+  return y === FLOOR || w.room.platforms.some((p) => p.y === y && x - half >= p.x && x + half <= p.x + p.w);
 }
 
 function whistle(w: World, i: number, h: Hero): void {

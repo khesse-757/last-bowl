@@ -3,7 +3,7 @@ import { readPads } from '../input/gamepad';
 import { Keyboard } from '../input/keyboard';
 import { TouchControls } from '../input/touch';
 import { GameView } from '../render/gameView';
-import { HERO, PHASE } from '../sim/state';
+import { HERO } from '../sim/state';
 import { defaultTuning, type Tuning } from '../sim/tuning';
 import { ROOMS } from '../sim/rooms';
 import type { World } from '../sim/world';
@@ -12,10 +12,10 @@ import { button, el } from '../ui/dom';
 import { Hud } from '../ui/hud';
 import { pauseScreen, roomScreen, settingsScreen, titleScreen, type Choices } from '../ui/menus';
 import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } from './settings';
-import { debugTools, guardPage, safeArea, safeAreaProbe, titleWorld } from './page';
+import { runLoop } from './loop';
+import { debugTools, guardPage, isTall, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
 import { Session } from './session';
 
-const STEP_MS = 1000 / 60;
 const TOUCH_RAISE = 46;
 
 /** Title, room picker, play and pause. Wires input, sim, picture and sound together. */
@@ -33,15 +33,17 @@ export class App {
   private session: Session | null = null;
   private title: World;
   private screen: HTMLElement | null = null;
-  private last = 0;
-  private owed = 0;
   private startHeld = false;
 
   static async start(root: HTMLElement): Promise<App> {
     const view = await GameView.create();
     const app = new App(root, view);
     await app.showTitle();
-    requestAnimationFrame((t) => app.frame(t));
+    runLoop({
+      step: () => app.step(),
+      draw: () => app.draw(),
+      frame: (ms) => view.auto.frame(ms) && app.debug && (app.debug.stats.textContent = view.stats),
+    });
     return app;
   }
 
@@ -55,6 +57,7 @@ export class App {
     this.touch = new TouchControls(root);
     this.title = titleWorld();
     this.pauseButton.setAttribute('aria-label', 'Pause');
+    onSecondFinger(this.pauseButton, () => this.togglePause());
     root.replaceChildren(view.canvas, this.hud.canvas, this.touch.root, this.pauseButton, this.probe);
     root.append(el('div', 'turn', 'Turn your phone sideways. The street is wide.'));
     this.debug = wantsDebug ? debugPanel(this.tune, { tools: debugTools(() => this.session?.world) }) : null;
@@ -134,12 +137,7 @@ export class App {
   private togglePause(): void {
     if (!this.session) return;
     if (this.screen) return this.show(null);
-    this.show(pauseScreen(() => this.show(null), () => this.showSettings(() => this.togglePauseBack()), () => void this.showTitle())); // prettier-ignore
-  }
-
-  private togglePauseBack(): void {
-    this.show(null);
-    this.togglePause();
+    this.show(pauseScreen(() => this.show(null), () => this.showSettings(() => (this.show(null), this.togglePause())), () => void this.showTitle())); // prettier-ignore
   }
 
   private applySettings(): void {
@@ -158,6 +156,7 @@ export class App {
     const { clientWidth, clientHeight } = this.root;
     if (!clientWidth || !clientHeight) return;
     this.view.resize(clientWidth, clientHeight);
+    if (isTall() && this.session && !this.screen) this.togglePause();
     // the title keeps its buttons under everyone's feet too
     this.view.raise = !this.session || this.isTouch ? TOUCH_RAISE : 0;
     this.view.fogReach = this.session ? 1 : 0.42;
@@ -178,22 +177,9 @@ export class App {
     return [this.keyboard.read() | this.touch.read() | (pads[0]?.bits ?? 0)];
   }
 
-  private frame(now: number): void {
-    const ms = now - this.last;
-    this.last = now;
-    if (ms < 250 && this.view.auto.frame(ms) && this.debug) {
-      const { auto, view } = this.view;
-      this.debug.stats.textContent = `${Math.round(auto.fps)} fps, worst ${auto.worst.toFixed(1)} ms, quality ${this.view.quality}, ${view.width} wide`;
-    }
-    // a slow frame catches up by at most five steps, so a stall never snowballs
-    this.owed = Math.min(this.owed + ms, STEP_MS * 5);
-    while (this.owed >= STEP_MS - 0.5) {
-      this.owed = Math.max(0, this.owed - STEP_MS);
-      this.step();
-    }
+  private draw(): void {
     if (this.session) this.session.draw();
     else this.view.draw(this.title);
-    requestAnimationFrame((t) => this.frame(t));
   }
 
   private step(): void {
@@ -208,6 +194,7 @@ export class App {
     const { world } = this.session;
     const me = world.heroes[0];
     if (me) this.touch.meter(me.gas, this.tune.gas.specialCost, this.tune.gas.boostCost);
-    if (world.run.phase === PHASE.over && world.run.t === 1) saveBestWave(world.run.bestWave);
+    // every new wave and every ending starts a fresh count
+    if (world.run.t === 1) saveBestWave(world.run.bestWave);
   }
 }

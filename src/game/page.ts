@@ -26,6 +26,21 @@ export function guardPage(root: HTMLElement, on: { resize: () => void; tapped: (
   });
 }
 
+/** The same rule that shows the "turn your phone" cover in style.css. */
+export const isTall = (): boolean => matchMedia('(orientation: portrait) and (max-width: 640px)').matches;
+
+/** Phones send no click for a second finger, so a button that matters mid game listens for the touch itself. */
+export function onSecondFinger(target: HTMLElement, run: () => void): void {
+  target.addEventListener(
+    'touchend',
+    (e) => {
+      e.preventDefault(); // no click after this, so it runs once
+      run();
+    },
+    { passive: false },
+  );
+}
+
 /** An invisible box that measures the notch and the home bar. */
 export function safeAreaProbe(): HTMLElement {
   const probe = el('div');

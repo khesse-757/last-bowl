@@ -1,6 +1,6 @@
 import type { GameView } from '../render/gameView';
 import { isBoss } from '../sim/combat';
-import { ACT, PHASE, PICKUP, type SimEvent } from '../sim/state';
+import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { COLORS, Painter } from './painter';
@@ -79,11 +79,17 @@ export class Hud {
     const { g } = this;
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     let slot = 0;
+    const { x: camX, lift: camY } = this.view.camera;
+    const cards = this.inset.left + 6 + w.crew * 122;
+    // the cards step aside for anyone flying behind them
+    g.globalAlpha = w.heroes.some((h) => h.on && h.y - camY < 100 && h.x - camX < cards + 16) ? 0.35 : 1;
     w.heroes.forEach((h, i) => {
       if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset);
     });
+    g.globalAlpha = 1;
     this.world(w);
     this.boss(w);
+    this.warnings(w);
     const mid = this.canvas.width / 2;
     if (!w.room.practice && w.run.wave)
       drawText(g, `Wave ${w.run.wave}`, this.canvas.width - this.inset.right - 54, 8, '#fff6d8', 1, 'right');
@@ -142,6 +148,23 @@ export class Hud {
           y - sheet.info.footY,
         );
       drawText(g, String(p.roll), x + 1, y - 3, p.roll === 1 ? '#ff9a9a' : '#ffffff', 1, 'center');
+    }
+  }
+
+  /** Whoever is about to do something nasty off screen gets a sign at the edge. */
+  private warnings(w: World): void {
+    const { width } = this.canvas;
+    for (const f of w.foes) {
+      if (f.mode !== MODE.warn && f.mode !== MODE.warnSlam && !(isBoss(f) && f.mode === MODE.act)) continue;
+      const x = f.x - this.view.camera.x;
+      if (x > 6 && x < width - 6) continue;
+      const y = f.y - this.view.camera.lift - 40;
+      const left = x <= 6;
+      this.g.fillStyle = '#120a20';
+      this.g.fillRect(left ? 3 : width - 21, y - 3, 18, 21);
+      this.g.fillStyle = w.run.tick % 12 < 6 ? '#ffd34d' : '#ff5f6b';
+      this.g.fillRect(left ? 4 : width - 20, y - 2, 16, 19);
+      drawText(this.g, '!', left ? 12 : width - 12, y, '#120a20', 2, 'center');
     }
   }
 

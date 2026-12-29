@@ -8,6 +8,9 @@ const BUTTONS = [
   { name: 'special', bit: BTN.special, label: 'Big', size: 66 },
 ] as const;
 
+/** Buttons, panels and the tuning drawer handle their own touches. */
+const onMenu = (target: EventTarget | null): boolean => !!(target as Element | null)?.closest?.('button, input, .panel, .debug');
+
 /** On screen controls: a stick that appears under the left thumb and three buttons under the right one. */
 export class TouchControls {
   readonly root = document.createElement('div');
@@ -34,10 +37,10 @@ export class TouchControls {
       this.root.append(el);
     }
     const read = (e: TouchEvent) => {
-      if (!this.enabled || (e.target as Element).closest?.('button, input, .panel')) return;
+      if (!this.enabled || onMenu(e.target)) return;
       // stops scrolling, zooming, text selection and the long press menu
       if (e.cancelable) e.preventDefault();
-      const fingers = [...e.touches].map((t) => ({ id: t.identifier, x: t.clientX, y: t.clientY }));
+      const fingers = [...e.touches].filter((t) => !onMenu(t.target)).map((t) => ({ id: t.identifier, x: t.clientX, y: t.clientY }));
       const bits = this.reader.update(fingers);
       this.tapped |= bits & ~this.last;
       this.last = bits;

@@ -12,13 +12,15 @@ export const defaultTuning = () => ({
     fallPull: 1.45,
     /** Gravity near the top of a jump, for a little hang time. */
     apexPull: 0.6,
+    /** Feet never go higher than this, so heads stay in the picture. */
+    ceiling: 66,
     maxFall: 430,
     /** How much faster a turn is than a normal start. */
     turnSnap: 2.6,
     airControl: 0.8,
   },
   jarl: { health: 155, run: 122, startMs: 80, stopMs: 70, jumpHeight: 66, jumpMs: 330, closeRange: 50, boostHeight: 78, boostPush: 175 },
-  coach: { health: 80, run: 158, startMs: 50, stopMs: 45, jumpHeight: 72, jumpMs: 310, closeRange: 30, boostHeight: 82, boostPush: 205 },
+  coach: { health: 76, run: 158, startMs: 50, stopMs: 45, jumpHeight: 72, jumpMs: 310, closeRange: 30, boostHeight: 82, boostPush: 205 },
   hammer1: {
     startMs: 100,
     hitMs: 50,
@@ -151,6 +153,8 @@ export const defaultTuning = () => ({
     health: 850,
     warnMs: 750,
     restMs: 600,
+    /** It only attacks from this close, so its warning is on screen. */
+    sight: 165,
     roll: 205,
     rollDamage: 31,
     dazedMs: 1500,
@@ -163,6 +167,7 @@ export const defaultTuning = () => ({
     health: 180,
     warnMs: 560,
     restMs: 620,
+    sight: 165,
     roll: 225,
     rollDamage: 22,
     dazedMs: 1000,

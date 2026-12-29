@@ -90,6 +90,12 @@ export class GameView {
     else if (type === 'slam') this.camera.shake((2 + n * 1.5) * this.shakeScale, 0);
   }
 
+  /** One line for the tuning drawer. */
+  get stats(): string {
+    const { auto, view, quality } = this;
+    return `${Math.round(auto.fps)} fps, worst ${auto.worst.toFixed(1)} ms, quality ${quality}, ${view.width} wide`;
+  }
+
   /** One sim step's worth of looks: camera, leaves, sparks. */
   step(w: World): void {
     this.time += 1 / 60;
