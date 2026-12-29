@@ -27,6 +27,29 @@
 - 2026-12-29, Gate 1: the lane is one step darker and cooler than before, so red and orange outlines and JARL's boots
   stand out. Full fog stays lighter on the lane than on the background.
 - 2026-12-29, Gate 1: PR #1 may merge when CI is green.
+- 2026-12-29, Gate 2: JARL and COACH crouch, with low hits and shots of their own. Down on a platform still drops through,
+  after a short press. JARL's wall now comes from crouching for half a second. Any hero who crouches in the camp sits down.
+- 2026-12-29, Gate 2: every hero gets an emote, and the whole crew emoting together gets a table of ramen. Cosmetic only.
+- 2026-12-29: SPIDER and INK get their crouch and emotes in Gate 3. SPIDER juggles a ball and fixes his cuffs, INK does a two
+  step.
+- 2026-12-29: crouch, emote, wall and camp get cards in Meet the Crew and lines in the Back Room checklist.
+- 2026-12-29, Gate 2: the feel pass. The full brief is `prompts/gate-2-feel.md`. In short:
+  - Smash and Shoot are separate buttons. The game never picks for the player.
+  - Two keyboard layouts, arrows with A S D first. F or semicolon is kept for the Special in the next gate.
+  - The third button is called Support. It used to be called Big, and Special before that.
+  - Role ratings for all four heroes, see CREW.md.
+  - The hammer rules up close, cards rule from afar, bricks are a third of what they were. JARL's health is not a
+    balance knob.
+  - JARL is mighty and unstoppable. No text calls him slow, heavy or huge.
+  - Walls crack, camps show a ring and plus signs, moves have names, and Meet the Crew shows them all.
+  - Waves 1 to 4 a little harder.
+- 2026-12-29: Gate 2 is approved. PR #2 may merge when CI is green, with `VERSION` 0.2.0.
+- 2026-12-29: socks may leap over JARL's wall.
+- 2026-12-29: the Big One stays on held Support until the Special meter replaces it in Gate 2.5.
+- 2026-12-29: the new roadmap is 2.5 The full crew, 2.6 A reason to fight, 3 Online, 4 Spring, 4.5 Arcade, then 5 and 6. SPIDER and
+  INK move from Gate 3 to Gate 2.5, with their crouch and emotes. The three new briefs win over anything older. The table is
+  in `docs/progress.md`.
+- 2026-12-29: Meet the Crew shows whole cards only, a page at a time. No scrolling.
 
 ## Defaults the owner can still change
 
@@ -37,6 +60,43 @@
 - No relay server for online play
 
 ## Claude decided
+
+- 2026-12-29, Gate 2: Spider Run with friends aboard and ball passes left the Gate 3 brief with SPIDER. The Gate 2.5 brief does not
+  mention them, so they wait for the owner.
+- 2026-12-29, Gate 2: Jump and Support pressed in the middle of a swing wait for the hit to land. They used to get lost.
+- 2026-12-29, Gate 2: too much cologne has to push through a wall. Socks may still leap over it, that is what they do.
+- 2026-12-29, Gate 2: enemies arrive faster and socks hop faster. More enemies alone never touched COACH.
+- 2026-12-29, Gate 2: Try it in the middle of a run asks once before it ends the run.
+- 2026-12-29, Gate 2: the up key keeps the job it started with. A jump stays a jump, an aim stays an aim, until you let go.
+  To aim up in the air, hold Shoot first.
+- 2026-12-29, Gate 2: socks that hop into a wall chip it, and a half cheese cracks it. Before, only the whole cheese and
+  perfume hurt walls, so cracks would hardly ever have shown.
+- 2026-12-29, Gate 2: JARL shrugs off hits of up to 16 damage in the middle of a swing: socks and perfume, but not cheese.
+  His third swing cannot be interrupted at all, as before.
+- 2026-12-29, Gate 2: smashing in the air has its own drawing and reaches below the hero.
+- 2026-12-29, Gate 2: the Big One stays on Support, held with a full meter, until the Special gets its own rules.
+- 2026-12-29, Gate 2: pictures that fail to load are tried four more times. One lost request used to stop the game.
+- 2026-12-29, Gate 2: perfume hangs at head height with a gap under it, so ducking is fair and easy to see.
+- 2026-12-29, Gate 2: the ramen table needs room for every seat, so a full crew cannot sit on a small platform.
+- 2026-12-29, Gate 2: robots duck, lay walls and join emotes. Balance was measured again after that.
+- 2026-12-29, Gate 2: the cheese only attacks from close by and trundles into view first. Anything warning off screen gets
+  a sign at the edge. See `sight` in the tuning file.
+- 2026-12-29, Gate 2: heroes cannot fly above the picture. See `ceiling`.
+- 2026-12-29, Gate 2: friends who are down get up when the topping bowls appear, so everyone picks.
+- 2026-12-29, Gate 2: turning a phone upright pauses the game.
+- 2026-12-29, Gate 2: one attack button. Melee when a foe is close, shots when not. Fewer buttons for thumbs. Ranges are `closeRange` in the tuning file.
+- 2026-12-29, Gate 2: gas trickles in slowly, four times faster in practice rooms. The design only fills it from hits and food. An empty meter in a practice room is no fun. Set `gas.trickle` to 0 to undo.
+- 2026-12-29, Gate 2: a full shotgun blast pays about as much gas as one card. Paying per brick filled JARL's meter in seconds. See `gas.perBrick`.
+- 2026-12-29, Gate 2: Special can be held from before the meter is full. Otherwise a press in the middle of a swing was lost and holding did nothing. In `specials.ts`.
+- 2026-12-29, Gate 2: cologne always leaves a gap between sprays. The wall used to outlast the wait, and COACH's cards never got through. See `cologne.restMs`.
+- 2026-12-29, Gate 2: toppings are picked by jumping into a floating bowl. No menu, and every player picks at once.
+- 2026-12-29, Gate 2: hits hurt more and bosses last longer with friends. Friends can revive each other, so groups were too safe. See `hurtPerFriend` and `bossPerFriend`.
+- 2026-12-29, Gate 2: the picture moves up on phones. Thumbs sit under the lane and never cover it. See `TOUCH_RAISE` in `app.ts`.
+- 2026-12-29, Gate 2: the camera belongs to your own hero. It leans toward the crew, but you never leave your own screen. Friends off screen show at the edge.
+- 2026-12-29, Gate 2: a robot friend can take the second seat. It is the playtest robot. Remove the choice in `menus.ts` to undo.
+- 2026-12-29, Gate 2: no music yet. Gate 4 has the budget for loops. Sound effects are all made in code.
+- 2026-12-29, Gate 2: the `?look` viewer is gone. The real game shows the same things now. It is in git history.
+- 2026-12-29, Gate 2: a landing press never spends gas. A jump pressed just before landing jumps again instead of boosting.
 
 Newest first: date, choice, reason, how to undo it.
 

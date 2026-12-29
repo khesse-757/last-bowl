@@ -13,7 +13,7 @@ float fogDensity(vec2 p, vec2 world, float dither) {
   float hole = texture(uClear, world / uClearSize).r;
   // holes have ragged, licking edges because the noise eats into them
   float open = smoothstep(0.12, 0.62, hole + ((b - 0.5) * 0.9 + dither * 0.12) * step(0.02, hole));
-  return bank * (0.42 + n * 0.95) * (1.0 - open);
+  return bank * uThick * (0.42 + n * 0.95) * (1.0 - open);
 }
 
 vec3 stinkFog(vec3 color, vec2 p, vec2 world, float hero, float dither, out float density) {
@@ -23,7 +23,7 @@ vec3 stinkFog(vec3 color, vec2 p, vec2 world, float hero, float dither, out floa
     vec3 tint = band < 1.5 ? STINK_DARK : band < 2.5 ? STINK_MID : STINK_LIGHT;
     float amount = (0.14 + band * 0.13) * mix(1.0, 0.3, hero);
     // thick on the houses, thin where people fight
-    amount *= mix(1.0, 0.5, smoothstep(202.0, 216.0, p.y));
+    amount *= mix(1.0, 0.5, smoothstep(202.0, 216.0, world.y));
     float light = dot(color, vec3(0.3, 0.55, 0.15));
     // keep the light and dark of the picture, bend its hue toward the stink
     vec3 stained = tint * (0.42 + light * 1.15);
@@ -40,7 +40,7 @@ vec3 stinkFog(vec3 color, vec2 p, vec2 world, float hero, float dither, out floa
     float r = hash(id);
     float x = id * 40.0 + r * 26.0 - 6.0 + sin(world.y * 0.17 + uTime * (1.6 + r) + r * 20.0) * 4.0;
     float along = mod(p.y + uTime * (13.0 + r * 9.0) + r * 200.0, 118.0);
-    if (along < 40.0 && p.y < 214.0 && density > 0.36 && hero < 0.5) {
+    if (along < 40.0 && world.y < 214.0 && density > 0.36 && hero < 0.5) {
       float dx = abs(world.x - floor(x));
       float thin = along < 6.0 || along > 34.0 ? 0.6 : 1.1;
       if (dx < thin) color = STINK_FUME;

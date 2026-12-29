@@ -1,30 +1,24 @@
-// Placeholder front page. The viewer for Gate 1 opens with ?look.
-const app = document.querySelector<HTMLElement>('#app');
+const root = document.querySelector<HTMLElement>('#app');
 
-if (app && new URLSearchParams(location.search).has('look')) {
-  openLook(app).catch((error: unknown) => {
-    console.error(error);
-    app.textContent = 'The viewer could not load. Check your connection and refresh.';
-  });
-} else {
-  rotateStatus();
+function say(text: string): void {
+  const note = document.createElement('p');
+  note.className = 'note';
+  note.textContent = text;
+  root?.replaceChildren(note);
 }
 
-function rotateStatus(): void {
-  const status = document.querySelector<HTMLParagraphElement>('#status');
-  const lines = ['The broth is still simmering.', 'Something smells. We are looking into it.', 'Do not check the soccer bag.'];
-  let line = 0;
-  setInterval(() => {
-    line = (line + 1) % lines.length;
-    if (status) status.textContent = lines[line] ?? '';
-  }, 4000);
-}
-
-async function openLook(root: HTMLElement): Promise<void> {
-  const { startLook, NoWebGL2 } = await import('./game/look');
-  await startLook(root).catch((error: unknown) => {
+async function start(app: HTMLElement): Promise<void> {
+  const [{ App }, { NoWebGL2 }] = await Promise.all([import('./game/app'), import('./render/gameView')]);
+  await App.start(app).catch((error: unknown) => {
     const missing = error instanceof NoWebGL2 || !document.createElement('canvas').getContext('webgl2');
     if (!missing) throw error;
-    root.textContent = 'This viewer needs WebGL 2. Try an up to date Safari, Chrome or Firefox.';
+    say('This game needs WebGL 2. Try an up to date Safari, Chrome or Firefox.');
+  });
+}
+
+if (root) {
+  start(root).catch((error: unknown) => {
+    console.error(error);
+    say('The game could not load. Check your connection and refresh.');
   });
 }

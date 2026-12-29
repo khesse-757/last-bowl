@@ -5,16 +5,28 @@ look the owner approved in Gate 1. Keep the likeness.
 Every hero must be recognizable as a black silhouette. Warm, affectionate, a bit heroic. Friends should want it as
 an avatar. Any player can pick any hero, duplicates included.
 
+## Roles
+
+One to five. The game shows these in Meet the Crew, and the tuning has to agree with them.
+
+| Hero | Smash | Shoot | Speed | Tough |
+| --- | --- | --- | --- | --- |
+| JARL | 5 | 1 | 2 | 5 |
+| SPIDER | 3 | 3 | 5 | 2 |
+| INK | 4 | 4 | 3 | 3 |
+| COACH | 1 | 5 | 4 | 2 |
+
 ## JARL, the wall. Ember orange `#ff7a2f`
 
 - **Is:** loud, generous, enormous fun. Brings people together. Builder, tinkerer, belly laugher.
 - **Looks:** the biggest frame on screen, broad and solid. Short curly hair, close to the head, a light
   reddish brown that is clearly browner than his beard. Full copper beard with a
   silver patch at the chin. Blue eyes, rosy cheeks. Royal blue track jacket under a fur mantle, big gold buckle, boots.
-- **Ranged:** brick blaster, a wide spray of plastic building bricks
-- **Close:** two handed hammer, slow and huge. Third hit launches.
-- **Special, Belly Laugh:** a growing laugh that knocks everything back and shields friends in earshot
-- **Passive:** stands still for a second and 3D prints a low wall. Anyone can use it as cover or a step.
+- **In a fight:** mighty and unstoppable. He builds speed as he runs, and small hits never interrupt a swing.
+- **Ranged:** brick blaster, a short wide blast of plastic building bricks that shoves and staggers. Room, not damage.
+- **Close:** two handed hammer, the strongest close attack in the game. Third hit launches.
+- **Support, Belly Laugh:** a growing laugh that knocks everything back and shields friends in earshot
+- **Passive:** crouches for half a second and builds a low wall. Anyone can use it as cover or a step. It cracks as it wears down.
 - **Idle:** bounces on his heels, laughs at nothing. **Win:** hoists the whole crew.
 
 ## SPIDER, the striker. Racing red `#ff3b4e`
@@ -44,9 +56,10 @@ an avatar. Any player can pick any hero, duplicates included.
 - **Is:** calm, observant, a nerd about everything. Loves home, films, board games, old tech and good company.
 - **Looks:** black beanie, short brown beard, round tortoiseshell sunglasses. Grey tweed blazer with a faint red check
   over a black thermal. Whistle on a green cord, a small glowing gadget in one hand.
-- **Ranged:** thrown cards that home in. Each rolls a d20, and a natural 20 is a big critical.
-- **Close:** a quick gadget jab that stuns
-- **Special, Cozy Camp:** lantern, blanket, low table. Enemies slow down inside, friends heal.
+- **Ranged:** thrown cards that home in, the best ranged damage. Each rolls a d20, and a natural 20 is an event.
+- **Close:** a quick gadget jab that stuns but barely hurts
+- **Support, Cozy Camp:** lantern, blanket, low table. Enemies slow down inside, friends heal. A ring on the ground shows
+  how far it reaches, plus signs show healing, and blue arrows show who is slowed.
 - **Passive:** the whistle marks one target and everyone hits it harder
 - **Idle:** shuffles cards. **Win:** a nod. That's it.
 

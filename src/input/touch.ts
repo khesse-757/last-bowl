@@ -1,0 +1,122 @@
+import type { Settings } from '../game/settings';
+import { BTN } from '../sim/input';
+import { TouchReader, type Pad, type TouchLayout } from './touchReader';
+
+const BUTTONS = [
+  { name: 'jump', bit: BTN.jump, label: 'Jump', size: 78 },
+  { name: 'smash', bit: BTN.smash, label: 'Smash', size: 78 },
+  { name: 'shoot', bit: BTN.shoot, label: 'Shoot', size: 78 },
+  { name: 'support', bit: BTN.support, label: 'Support', size: 66 },
+] as const;
+
+interface Inset {
+  left: number;
+  right: number;
+  bottom: number;
+}
+
+/** One row of buttons along the bottom. The stick gets its half of the screen, or what the buttons leave of it. */
+export function arrange(width: number, height: number, inset: Inset, s: Settings): Omit<TouchLayout, 'spots'> {
+  const gap = 10;
+  let edge = (s.leftHanded ? inset.left : inset.right) + 12;
+  const pads: Pad[] = BUTTONS.map((b) => {
+    const size = b.size * s.buttonSize;
+    const x = s.leftHanded ? edge + size / 2 : width - edge - size / 2;
+    edge += size + gap;
+    return { bit: b.bit, x, y: height - Math.max(8, inset.bottom * 0.6) - size / 2, r: size / 2 };
+  });
+  const half = width / 2;
+  return s.leftHanded
+    ? { pads, stickFrom: Math.max(half, edge), stickTo: width }
+    : { pads, stickFrom: 0, stickTo: Math.min(half, width - edge) };
+}
+
+/** Buttons, panels and the tuning drawer handle their own touches. */
+const onMenu = (target: EventTarget | null): boolean => !!(target as Element | null)?.closest?.('button, input, .panel, .debug');
+
+/** On screen controls: a stick that appears under the left thumb and four buttons under the right one. */
+export class TouchControls {
+  readonly root = document.createElement('div');
+  private readonly reader = new TouchReader();
+  private readonly base = document.createElement('div');
+  private readonly knob = document.createElement('div');
+  private readonly buttons = new Map<number, HTMLElement>();
+  private tapped = 0;
+  private last = 0;
+  enabled = false;
+
+  constructor(surface: HTMLElement) {
+    this.root.className = 'touch';
+    this.root.setAttribute('aria-hidden', 'true');
+    this.base.className = 'stick';
+    this.knob.className = 'knob';
+    this.base.append(this.knob);
+    this.root.append(this.base);
+    for (const b of BUTTONS) {
+      const el = document.createElement('div');
+      el.className = `pad pad-${b.name}`;
+      el.innerHTML = `<i></i><span>${b.label}</span>`;
+      this.buttons.set(b.bit, el);
+      this.root.append(el);
+    }
+    const read = (e: TouchEvent) => {
+      if (!this.enabled || onMenu(e.target)) return;
+      // stops scrolling, zooming, text selection and the long press menu
+      if (e.cancelable) e.preventDefault();
+      const fingers = [...e.touches].filter((t) => !onMenu(t.target)).map((t) => ({ id: t.identifier, x: t.clientX, y: t.clientY }));
+      const bits = this.reader.update(fingers);
+      this.tapped |= bits & ~this.last;
+      this.last = bits;
+      this.show();
+    };
+    for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const)
+      surface.addEventListener(type, read, { passive: false });
+    addEventListener('blur', () => this.clear());
+    document.addEventListener('visibilitychange', () => this.clear());
+  }
+
+  clear(): void {
+    this.reader.clear();
+    this.tapped = this.last = 0;
+    this.show();
+  }
+
+  /** Taps shorter than a step still count once. */
+  read(): number {
+    const bits = this.reader.bits | this.tapped;
+    this.tapped = 0;
+    return this.enabled ? bits : 0;
+  }
+
+  /** Buttons in one row along the bottom, below the lane. Tapping your own portrait emotes. */
+  place(width: number, height: number, inset: Inset, s: Settings, portrait: { x: number; y: number }): void {
+    const { pads, stickFrom, stickTo } = arrange(width, height, inset, s);
+    for (const p of pads) {
+      const el = this.buttons.get(p.bit);
+      if (el) el.style.cssText = `width:${p.r * 2}px;height:${p.r * 2}px;left:${p.x - p.r}px;top:${p.y - p.r}px`;
+    }
+    this.reader.layout = { stickFrom, stickTo, pads, spots: [{ bit: BTN.emote, ...portrait, r: 30 }] };
+    const x = s.leftHanded ? width - inset.right - 92 : inset.left + 92;
+    this.base.style.setProperty('--rest-x', `${x}px`);
+    this.base.style.setProperty('--rest-y', `${height - Math.max(8, inset.bottom * 0.6) - 46}px`);
+  }
+
+  /** Lights the support button when it is ready. `gas` is 0 to 100. */
+  meter(gas: number, support: number, boost: number): void {
+    const pad = this.buttons.get(BTN.support);
+    pad?.classList.toggle('ready', gas >= support);
+    pad?.classList.toggle('full', gas >= 99.5);
+    pad?.style.setProperty('--fill', String(Math.min(1, gas / support)));
+    this.buttons.get(BTN.jump)?.classList.toggle('ready', gas >= boost);
+  }
+
+  private show(): void {
+    const { stick, bits } = this.reader;
+    this.base.classList.toggle('held', !!stick);
+    if (stick) {
+      this.base.style.transform = `translate(${stick.x0}px, ${stick.y0}px)`;
+      this.knob.style.transform = `translate(${stick.x - stick.x0}px, ${stick.y - stick.y0}px)`;
+    } else this.base.style.transform = this.knob.style.transform = '';
+    for (const [bit, el] of this.buttons) el.classList.toggle('held', !!(bits & bit));
+  }
+}

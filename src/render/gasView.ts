@@ -22,12 +22,12 @@ export class GasView {
   }
 
   /** Low quality draws every other puff, twice as strong. */
-  update(puffs: readonly Puff[], camera: number, low: boolean): void {
+  update(puffs: readonly Puff[], camera: number, lift: number, low: boolean): void {
     this.pool.forEach((s, i) => {
       const p = puffs[i];
       s.visible = p !== undefined && !(low && p.id % 2 === 1);
       if (!p) return;
-      s.position.set(p.x - camera, p.y);
+      s.position.set(p.x - camera, p.y - lift);
       s.width = s.height = p.radius * 2.5;
       s.tint = CLOUDS[p.color] ?? CLOUDS[0];
       s.alpha = Math.min(1, strength(p) * (low ? 0.9 : 0.5));

@@ -1,0 +1,108 @@
+import { FOE_SIZE, toward } from './body';
+import { alive, hitFoe } from './combat';
+import { duckFirst } from './crouch';
+import { statsOf, walk } from './hero';
+import { BTN, dirX } from './input';
+import { tryJump } from './jump';
+import { shoot } from './shots';
+import { trySupport } from './supports';
+import { ACT, HERO, SWING, type Hero } from './state';
+import { pps, steps, type Move } from './tuning';
+import type { World } from './world';
+
+const SWINGS = {
+  jarl: ['hammer1', 'hammer2', 'hammer3', 'hammerAir', 'hammerLow'],
+  quick: ['jab1', 'jab2', 'jab3', 'jabAir', 'jabLow'],
+} as const;
+
+export function moveOf(w: World, h: Hero): Move {
+  const list = h.kind === HERO.jarl ? SWINGS.jarl : SWINGS.quick;
+  return w.tune[list[Math.max(0, h.combo - 1)] ?? list[0]];
+}
+
+/** Smash always swings and Shoot always shoots. The game never picks. Returns true if a swing began. */
+export function tryAttack(w: World, i: number, bits: number): boolean {
+  const h = w.heroes[i] as Hero;
+  const wants = h.smashBuf || h.shootBuf || bits & (BTN.smash | BTN.shoot);
+  if (wants) duckFirst(w, i, bits);
+  if (h.smashBuf || bits & BTN.smash) {
+    const dir = dirX(bits);
+    if (dir) h.face = dir;
+    startMelee(w, i);
+    return true;
+  }
+  if (h.shootBuf || bits & BTN.shoot) shoot(w, i, bits);
+  return false;
+}
+
+function startMelee(w: World, i: number): void {
+  const h = w.heroes[i] as Hero;
+  const next = h.comboT > 0 && h.combo > 0 && h.combo < 3 ? h.combo + 1 : 1;
+  h.combo = !h.grounded ? SWING.air : h.crouch ? SWING.low : next;
+  h.act = ACT.melee;
+  h.t = h.smashBuf = h.shootT = 0;
+  const bit = 1 << i;
+  for (const f of w.foes) f.hits &= ~bit;
+  const m = moveOf(w, h);
+  if (h.grounded) h.vx = h.face * Math.max(pps(m.lunge), h.vx * h.face);
+  w.emit('swing', h.x, h.y - 24, i, h.combo, h.face);
+}
+
+/** Somebody is right in front, so plant your feet instead of sliding through. */
+function blocked(w: World, h: Hero): boolean {
+  return w.foes.some((f) => {
+    const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
+    const ahead = (f.x - h.x) * h.face;
+    return alive(f) && ahead > -size.half && ahead < size.half + 5 && Math.abs(f.y - size.high / 2 - (h.y - 22)) < 40;
+  });
+}
+
+export function stepAttack(w: World, i: number, bits: number): void {
+  const h = w.heroes[i] as Hero;
+  const low = h.combo === SWING.low;
+  const m = moveOf(w, h);
+  const [start, hit, end] = [steps(m.startMs), steps(m.hitMs), steps(m.endMs)];
+  if (low) h.vx = toward(h.vx, 0, 0.3);
+  else if (!h.grounded || h.t > start * 0.7) walk(w, i, h, statsOf(w.tune, h.kind), bits, h.grounded ? w.tune.melee.moveWhileSwinging : 1);
+  if (h.grounded && h.vx * h.face > 0 && blocked(w, h)) h.vx = 0;
+  if (h.t >= start && h.t < start + hit) sweep(w, i, m);
+  if (h.t === start && h.combo === 3 && h.kind === HERO.jarl && h.grounded) w.emit('slam', h.x + h.face * 43, h.y, i, 1);
+  if (h.t < start + hit) return;
+  // the hit is out, so Support, a jump or the next swing may cut the rest short
+  if (trySupport(w, i, bits)) return;
+  if (tryJump(w, i, bits)) {
+    h.act = ACT.free;
+    h.comboT = steps(w.tune.melee.chainMs);
+    return;
+  }
+  const again = h.smashBuf > 0 || bits & BTN.smash;
+  if (again) duckFirst(w, i, bits);
+  if (again && h.combo < 3 && h.grounded && h.t >= start + hit + end * 0.4) {
+    const dir = dirX(bits);
+    if (dir) h.face = dir;
+    h.comboT = 1;
+    startMelee(w, i);
+    return;
+  }
+  if (h.t >= start + hit + end) {
+    h.act = ACT.free;
+    h.comboT = h.combo > 3 ? 0 : steps(w.tune.melee.chainMs);
+  }
+}
+
+function sweep(w: World, i: number, m: Move): void {
+  const h = w.heroes[i] as Hero;
+  const bit = 1 << i;
+  // a swing in the air also catches whoever is just below
+  const below = h.combo === SWING.air ? 30 : 8;
+  for (const f of w.foes) {
+    if (f.hits & bit || !alive(f)) continue;
+    const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
+    const ahead = (f.x - h.x) * h.face;
+    if (ahead < -14 - size.half || ahead > m.reach + size.half) continue;
+    if (f.y - size.high > h.y + below || f.y < h.y - m.high) continue;
+    f.hits |= bit;
+    const { damage, push, lift, stunMs, freezeMs, shake } = m;
+    hitFoe(w, f, { damage, dir: h.face, push, lift, stunMs, freezeMs, shake, who: i, from: 'melee' });
+  }
+}

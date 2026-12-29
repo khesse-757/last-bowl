@@ -1,0 +1,13 @@
+/**
+ * One player's controls in sixteen bits. Touch, keyboard, gamepad, bots and the network all speak this.
+ * `special` is reserved for the next gate and does nothing yet.
+ */
+export const BTN = {
+  left: 1, right: 2, up: 4, down: 8, smash: 16, jump: 32, support: 64, emote: 128, shoot: 256, special: 512,
+} as const; // prettier-ignore
+
+/** Held buttons for four players, two bytes each. */
+export type Inputs = readonly [number, number, number, number];
+
+export const dirX = (bits: number): number => (bits & BTN.right ? 1 : 0) - (bits & BTN.left ? 1 : 0);
+export const dirY = (bits: number): number => (bits & BTN.down ? 1 : 0) - (bits & BTN.up ? 1 : 0);

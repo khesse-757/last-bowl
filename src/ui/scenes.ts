@@ -1,0 +1,77 @@
+import { frameAt, type Clip } from '../render/clips';
+import type { Sheet } from '../render/sheet';
+
+/** One sprite in a move card. Clips play one after the other, then it disappears unless it stays. */
+export interface Layer {
+  sheet: string;
+  clips: readonly string[];
+  x?: number;
+  y?: number;
+  /** Steps before it shows up. */
+  from?: number;
+  face?: number;
+  /** Keeps looping until the card starts over. */
+  stay?: boolean;
+  /** Pixels to the right per step. */
+  vx?: number;
+  /** Height of a hop that lasts as long as its clips. */
+  hop?: number;
+}
+
+export interface Scene {
+  layers: readonly Layer[];
+}
+
+export const act = (sheet: string, clips: readonly string[], more: readonly Layer[] = []): Scene => ({
+  layers: [{ sheet, clips }, ...more],
+});
+export const air = (sheet: string, clip: string, hop: number, more: readonly Layer[] = []): Scene => ({
+  layers: [...more, { sheet, clips: ['crouch', clip, 'jump', 'land'], hop }],
+});
+export const beside = (sheet: string, clips: readonly string[], x: number, from: number, stay = false): Layer[] => [
+  { sheet, clips, x, from, stay },
+];
+export const flying = (clip: string, vx: number, y = -24): Layer[] =>
+  [4, 34].map((from) => ({ sheet: 'fx', clips: [clip, clip, clip, clip], x: 24, y, from, vx, stay: true }));
+
+type Sheets = Readonly<Record<string, Sheet>>;
+const clipOf = (sheets: Sheets, l: Layer, name: string): Clip => sheets[l.sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
+const lengthOf = (c: Clip): number => c.holds.reduce((a, b) => a + b, 0) * 5;
+const layerLength = (sheets: Sheets, l: Layer): number => l.clips.reduce((n, c) => n + lengthOf(clipOf(sheets, l, c)), 0);
+
+/** Steps until the whole card starts over: the longest actor, plus a breath. */
+export const sceneLength = (sheets: Sheets, s: Scene): number =>
+  Math.max(...s.layers.filter((l) => !l.stay).map((l) => (l.from ?? 0) + layerLength(sheets, l))) + 14;
+
+/** Draws one moment of a card. `x` and `y` are where the feet go. */
+export function drawScene(g: CanvasRenderingContext2D, sheets: Sheets, s: Scene, time: number, x: number, y: number): void {
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+  const t = time % sceneLength(sheets, s);
+  for (const l of s.layers) {
+    const sheet = sheets[l.sheet];
+    const local = t - (l.from ?? 0);
+    if (!sheet || local < 0) continue;
+    const total = layerLength(sheets, l);
+    const actor = l === s.layers.find((o) => !o.stay && !o.from);
+    // the hero waits in his last drawing, sparks and bangs just end
+    if (local >= total && !l.stay && !actor && l.sheet !== 'wall' && l.sheet !== 'table') continue;
+    let left = l.stay ? local % total : Math.min(local, total - 1);
+    let n = 0;
+    while (n < l.clips.length - 1 && left >= lengthOf(clipOf(sheets, l, l.clips[n] ?? '')))
+      left -= lengthOf(clipOf(sheets, l, l.clips[n++] ?? ''));
+    const frame = frameAt(clipOf(sheets, l, l.clips[n] ?? ''), left);
+    const u = Math.min(1, local / total);
+    const up = l.hop ? Math.sin(Math.PI * Math.max(0, Math.min(1, (u - 0.15) / 0.65))) * l.hop : 0;
+    const texture = sheet.color[frame];
+    const image = texture?.source.resource as CanvasImageSource | undefined;
+    if (!texture || !image) continue;
+    const { w, h, footX, footY } = sheet.info;
+    const f = texture.frame;
+    g.save();
+    g.translate(Math.round(x + (l.x ?? 0) + (l.vx ?? 0) * local), Math.round(y + (l.y ?? 0) - up));
+    if (l.face === -1) g.scale(-1, 1);
+    g.drawImage(image, f.x, f.y, w, h, -footX, -footY, w, h);
+    g.restore();
+  }
+}

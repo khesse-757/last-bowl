@@ -43,7 +43,8 @@ export class FogHoles {
   }
 
   step(puffs: readonly Puff[]): void {
-    for (let i = 0; i < this.clear.length; i++) this.clear[i] = Math.max(0, (this.clear[i] ?? 0) - FOG.creep);
+    const { clear } = this;
+    for (let i = 0; i < clear.length; i++) if (clear[i]) clear[i] = Math.max(0, (clear[i] as number) - FOG.creep);
     for (const p of puffs) this.punch(p.x, p.y, p.radius * 1.7, FOG.push * strength(p));
   }
 }

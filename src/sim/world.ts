@@ -1,0 +1,96 @@
+import { stepDirector, startRoom } from './director';
+import { stepFeast } from './emotes';
+import { stepFoe } from './enemies';
+import { FogHoles } from './fog';
+import { GasField } from './gas';
+import { gasBites } from './gasRules';
+import { newHero, stepHero } from './hero';
+import type { Inputs } from './input';
+import { stepPickups } from './pickups';
+import { Rng } from './rng';
+import { FLOOR, ROOMS, type Room } from './rooms';
+import { stepShots } from './shots';
+import { settle } from './snapshot';
+import { ACT, type EventType, type Foe, type Hero, type Pickup, type Run, type Shot, type SimEvent, type Zone } from './state';
+import type { Tuning } from './tuning';
+import { stepZones } from './zones';
+
+export const FOG_SPAN = 960;
+
+/** The whole game as plain data. Same seed and inputs, same result. */
+export class World {
+  readonly rng: Rng;
+  readonly gas: GasField;
+  readonly fog = new FogHoles(FOG_SPAN, 270);
+  readonly heroes: Hero[];
+  foes: Foe[] = [];
+  shots: Shot[] = [];
+  zones: Zone[] = [];
+  pickups: Pickup[] = [];
+  run: Run;
+  /** What happened during the last step. Not part of a snapshot. */
+  events: SimEvent[] = [];
+  /** Debug only: heroes take no damage. */
+  safeMode = false;
+
+  /** `players` holds a hero kind for each of the four slots, or -1 for an empty seat. */
+  constructor(
+    seed: number,
+    room: number,
+    players: readonly number[],
+    readonly tune: Tuning,
+  ) {
+    this.rng = new Rng(seed);
+    this.gas = new GasField(this.rng);
+    this.heroes = [0, 1, 2, 3].map((i) => newHero(players[i] ?? -1, tune));
+    this.run = { tick: 0, room, phase: 0, t: 0, wave: 0, spawned: 0, spawnT: 0, lives: 0, picked: 0, kills: 0, made: 1, bestWave: 0 };
+    startRoom(this);
+  }
+
+  get room(): Room {
+    return ROOMS[this.run.room] as Room;
+  }
+
+  /** Players in the run, standing or not. */
+  get crew(): number {
+    return this.heroes.reduce((n, h) => n + h.on, 0);
+  }
+
+  id(): number {
+    this.run.made = (this.run.made % 65000) + 1;
+    return this.run.made;
+  }
+
+  emit(type: EventType, x: number, y: number, who = -1, n = 0, dir = 0): void {
+    this.events.push({ type, x, y, who, n, dir });
+  }
+
+  step(inputs: Inputs): void {
+    this.events = [];
+    this.run.tick++;
+    const pressed = inputs.map((bits, i) => bits & ~(this.heroes[i]?.held ?? 0));
+    this.heroes.forEach((h, i) => h.on && stepHero(this, i, inputs[i] ?? 0));
+    stepFeast(this);
+    for (const f of [...this.foes]) stepFoe(this, f);
+    stepShots(this);
+    stepZones(this);
+    stepPickups(this);
+    this.gas.step(FLOOR);
+    gasBites(this);
+    this.fog.step(this.gas.puffs);
+    stepDirector(this, pressed);
+    settle(this);
+  }
+
+  /** The nearest hero still on his feet. */
+  nearestHero(x: number, y: number): number {
+    let best = -1;
+    let far = Infinity;
+    this.heroes.forEach((h, i) => {
+      if (!h.on || h.act === ACT.down) return;
+      const d = Math.abs(h.x - x) + Math.abs(h.y - y) * 0.7;
+      if (d < far) [best, far] = [i, d];
+    });
+    return best;
+  }
+}

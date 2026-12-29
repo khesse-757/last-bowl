@@ -20,8 +20,25 @@ def with_fx(done, fx):
     return color, normal
 
 
+def blaster(p, x, y, deg):
+    """A toy box of a gun: yellow hopper full of bricks, wide red mouth."""
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+
+    def box(a, b, lo, hi, ramp, **k):
+        p.poly([(x + c * u - s * v, y + s * u + c * v) for u, v in ((a, lo), (b, lo), (b, hi), (a, hi))], ramp, (0, -0.5, 0.8), **k)
+
+    box(-6, 12, -5, 3, ["2c62e0"], edge="15276b")
+    box(-6, 12, -5, -3, ["5d93ff"])
+    box(-2, 6, -10, -5, ["ffc145"], edge="a8641a")
+    box(0, 2, -12, -10, ["e5384f"])
+    box(3, 5, -12, -10, ["35b36b"])
+    box(12, 17, -7, 5, ["e5384f"], edge="8f1c34")
+    box(12, 17, -7, -5, ["ff8a92"])
+    box(16, 17, -5, 3, ["4a0f1c"])
+
+
 def body(dy=0.0, dx=0.0, lean=0.0, belly=0.0, face="smile", hair=0.0, sag=0.0, feet=((-8, 0, 0), (8, 0, 0)), ham=(-14, -23, -112), far=(16, -17),
-         near=None, nod=(0, 0), front=False, two_hands=False, reach=24, fx=None):
+         near=None, nod=(0, 0), front=False, two_hands=False, reach=24, fx=None, gun=None):
     """One drawing. Offsets are from the point between his feet, y up is negative."""
     p = Px(W, H)
     hx, hy = FX + dx, FY - 14 + dy
@@ -31,6 +48,8 @@ def body(dy=0.0, dx=0.0, lean=0.0, belly=0.0, face="smile", hair=0.0, sag=0.0, f
         hammer(p, grip, ham[2], reach)
     if far:
         arm(p, (hx + 14 + lean, hy - 13), (FX + far[0], FY + far[1]), -4, far=True)
+    if gun is not None and gun < -45:
+        blaster(p, FX + far[0], FY + far[1], gun)
     leg(p, (hx + 6, hy + 2), (FX + bx, FY + by), bl, dark=True)
     leg(p, (hx - 6, hy + 2), (FX + ax, FY + ay), al)
     torso(p, hx, hy, lean, belly)
@@ -39,6 +58,9 @@ def body(dy=0.0, dx=0.0, lean=0.0, belly=0.0, face="smile", hair=0.0, sag=0.0, f
         arm(p, (hx + 13 + lean, hy - 12), hand, 2, far=True)
     mantle(p, hx + lean, hy - 16, sag)
     head(p, round(hx + 3 + lean * 1.3 + nod[0]), round(hy - 29 + nod[1]), face, hair)
+    if gun is not None and gun >= -45:
+        blaster(p, FX + far[0], FY + far[1], gun)
+        fist(p, FX + far[0], FY + far[1])
     if front:
         hammer(p, grip, ham[2], reach)
         if two_hands:
@@ -60,7 +82,7 @@ def idle(draw=body):
 
 
 def run(draw=body):
-    """Heavy run. Contact, down, pass, up, twice."""
+    """Mighty run. Contact, down, pass, up, twice."""
     out = []
     feet = [((14, 0, 3), (-14, -4, -4)), ((8, 0, 0), (-15, -8, -5)), ((-1, 0, 0), (-6, -9, -2)), ((-9, -1, -2), (8, -8, 1))]
     dys = [1, 3, 0, -3]
@@ -79,7 +101,7 @@ def run(draw=body):
 SMEAR = ["ff7a2f", "ffc145", "b9c4da", "ffffff"]
 
 
-def crescent(p, cx, cy, start, end, r_out, thick, cols):
+def crescent(p, cx, cy, start, end, r_out, thick, cols, flat=0.94):
     """The hammer's path as one solid shape: thin where it started, fat where it is now."""
     for k, col in enumerate(cols):
         f = 1 - k / len(cols)
@@ -88,9 +110,9 @@ def crescent(p, cx, cy, start, end, r_out, thick, cols):
         for i in range(25):
             t = i / 24
             a = math.radians(lo + (end - lo) * t)
-            outer.append((cx + math.cos(a) * r_out, cy + math.sin(a) * r_out * 0.94))
+            outer.append((cx + math.cos(a) * r_out, cy + math.sin(a) * r_out * flat))
             r = r_out - thick * f * t**0.8
-            inner.append((cx + math.cos(a) * r, cy + math.sin(a) * r * 0.94))
+            inner.append((cx + math.cos(a) * r, cy + math.sin(a) * r * flat))
         p.poly(outer + inner[::-1], [col])
 
 
@@ -141,3 +163,4 @@ def swing(draw=body):
         (draw(dy=0, lean=0, ham=(-12, -25, -100), far=(15, -18), face="smile", hair=-1), 1),
     ]
     return out
+

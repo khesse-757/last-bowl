@@ -46,3 +46,94 @@ The owner picked Route B and sent seven notes. Before and after: `docs/art/gate-
 - **Gas** was rebuilt. Lighting a noise pattern gave marble, then crystal. Now the smoke is a heap of round balls, and a
   ball only exists where there is gas under its middle, so every edge is round.
 - **The lane** went from orange brick to plum. Boots and warm outlines stand out without touching the heroes.
+
+## Gate 2: the feel
+
+**Order of work.** One hero, one room and one dummy first, pushed the same day so the owner could try it. Everything else
+came after.
+
+**What makes a hit feel heavy** is mostly waiting. Both sides stop for 60 to 100 ms, the screen kicks in the direction of
+the swing, and only then does the foe fly. All three grow with the hit.
+
+**Bug that looked like balance: the button that did nothing.** Robots stood still for 19 seconds with a full meter,
+holding Special. The press had come in the middle of a swing, its buffer ran out, and holding was never checked again. A
+person would have hit the same wall and blamed the phone.
+
+**Bug that looked like a stalemate.** Too Much Cologne sprayed a wall that outlasted the wait before his next one. COACH
+stood outside throwing cards into perfume forever. The robots found it in the first run.
+
+**Tuning with robots.** The robot sees everything a quarter of a second late and aims badly. At first it won every run
+in one minute without being touched. The robot's skill stayed fixed and the game moved. After five rounds the first try
+rate on the boss landed between 40 and 60 percent for all four crews.
+
+| Crew, first try on the boss | Before | After, 240 runs each |
+| --------------------------- | ------ | -------------------- |
+| JARL alone                  | 100%   | 50%                  |
+| COACH alone                 | 100%   | 56%                  |
+| Two players                 | 100%   | 53%                  |
+| Four players                | 100%   | 56%                  |
+
+The playtester found the robot reacting one step too fast, so these numbers were measured again after that fix and
+after crouching came in. It also
+showed that 40 runs are too few: the same settings gave JARL anything from 30 to 57 percent.
+
+A robot is not a friend with a phone. These numbers say the crews are even. They do not say the game is fun.
+
+**The camera lost everybody.** It followed the middle of the crew. Two heroes at opposite ends of the street meant a lovely
+view of an empty road.
+
+**Drawing COACH.** His standing drawing was approved, so his jacket is cut from it and laid down row by row, each row pushed
+by whole pixels. He leans without a single blurred pixel.
+
+![Boost](art/gate-2/boost.png)
+![The cheese warns](art/gate-2/cheese-warning.png)
+![The rooftop](art/gate-2/rooftop.png)
+
+**What the reviewer caught.** Ten things, no blockers. The best four: the tuning drawer ignored fingers while a room was
+running. Holding Hit skipped the game over screen, because dying with your thumb on Hit is how everybody dies. The cheese
+liked to warn from off screen and then roll in. And with enough gas JARL left the picture through the top, which was funny
+once. All ten are fixed and the rules among them have tests.
+
+### Crouch and emotes
+
+- **JARL got too good by sitting down.** His wall used to appear whenever he stood still. Once robots laid it on purpose his
+  first try rate jumped from 52 to 65 percent. He lost some health at first, then got it back: the wall and the cheese
+  took the change instead.
+- **Perfume had to leave the floor.** Ducking under a cloud that touches the ground looks like a bug.
+- **Dead end:** the tests all passed while the game did not start. Portrait taps asked for the screen size before there was
+  one. Only opening the real build showed it.
+- **The best feature is useless.** Everybody emotes, a table appears, and four friends eat noodles in the street.
+
+![Ramen](art/gate-2/ramen.png)
+![The Viking](art/gate-2/emote-viking.png)
+![Ducking](art/gate-2/duck.png)
+
+### The feel pass
+
+- **The game used to choose for you.** One Hit button swung or shot depending on distance. It tested fine and felt wrong:
+  the button did a different thing than the thumb meant. Now there are two.
+- **The gun was better than the hammer.** Standing on top of a target, JARL's bricks did 48 damage a second and his hammer 42. Nobody would have swung it.
+- **Eight bits were full.** Input is 16 bits now, in snapshots and replays too, with room for the Special.
+- **A wall that hardly cracked.** Socks used to hop over it or sit on it for free. They chip it now.
+- **One lost picture stopped the game.** A tiny test server dropped a request and the page gave up. It now survives losing
+  every picture twice.
+
+- **A hidden bug was doing the balancing.** Holding Smash swallowed most Support presses, so robots hardly ever laughed.
+  With that fixed, JARL's crews won 71 to 77 percent. His health stayed. The cheese slams harder, gets dizzy for less
+  time, and walls take longer to come back.
+- **More enemies is not harder.** Two extra socks a wave never reached COACH. Arriving faster did it.
+
+| Damage per second            | Before | After |
+| ---------------------------- | ------ | ----- |
+| JARL, hammer                 | 42     | 53    |
+| JARL, bricks up close        | 48     | 17    |
+| COACH, gadget                | 31     | 19    |
+| COACH, cards up close        | 31     | 34    |
+| COACH, cards from 160 pixels | 31     | 36    |
+
+![Meet the Crew](art/gate-2/meet-jarl.png)
+![Natural 20](art/gate-2/natural-20.png)
+![The Back Room list](art/gate-2/back-room.png)
+
+**Half a card is not a hint.** Meet the Crew scrolled, and cut cards were meant to show it. The owner saw broken cards. It has pages
+now, and each page picks the largest pictures that still fit.

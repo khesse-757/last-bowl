@@ -1,0 +1,134 @@
+import { WebGLRenderer, type Texture } from 'pixi.js';
+import { FogHoles } from '../sim/fog';
+import { Rng } from '../sim/rng';
+import type { Room } from '../sim/rooms';
+import type { SimEvent } from '../sim/state';
+import { FOG_SPAN, type World } from '../sim/world';
+import { Backdrop, loadBits } from './backdrop';
+import { Camera } from './camera';
+import { Cast } from './cast';
+import { Drift } from './drift';
+import { Effects } from './effects';
+import { GasView } from './gasView';
+import { Pipeline } from './pipeline';
+import { AutoQuality } from './quality';
+import { Sheet, Stage } from './sheet';
+import { fitView, WORLD, type View } from './view';
+
+export class NoWebGL2 extends Error {}
+
+/** Owns the canvas. Reads a world, never changes it. */
+export class GameView {
+  readonly camera = new Camera();
+  readonly auto = new AutoQuality();
+  readonly canvas: HTMLCanvasElement;
+  view!: View;
+  effects!: Effects;
+  cast!: Cast;
+  sheets!: Record<string, Sheet>;
+  /** 0 turns shake off. */
+  shakeScale = 1;
+  /** World pixels the lane is raised by, for thumbs. */
+  raise = 0;
+  /** How far the stink reaches across the picture, from the left. */
+  fogReach = 1;
+  /** Set by `?debug` or a link to pin the quality. */
+  fixedQuality: number | null = null;
+  private readonly fog = new FogHoles(FOG_SPAN, WORLD.height);
+  private readonly pipeline: Pipeline;
+  private readonly stage = new Stage();
+  private readonly gas = new GasView();
+  private bits: Texture[] = [];
+  private backdrop: Backdrop | null = null;
+  private drift: Drift | null = null;
+  private time = 0;
+
+  private constructor(private readonly renderer: WebGLRenderer) {
+    this.canvas = renderer.canvas as HTMLCanvasElement;
+    this.pipeline = new Pipeline(renderer, this.fog);
+  }
+
+  static async create(): Promise<GameView> {
+    const renderer = new WebGLRenderer();
+    const options = { antialias: false, background: 0x07060d, autoDensity: true, powerPreference: 'high-performance' } as const;
+    await renderer.init({ preferWebGLVersion: 2, ...options });
+    // Pixi quietly falls back to WebGL 1, where our shader cannot compile
+    if (renderer.context.webGLVersion !== 2) throw new NoWebGL2();
+    const view = new GameView(renderer);
+    [view.sheets, view.bits] = await Promise.all([Sheet.loadAll(), loadBits()]);
+    view.effects = new Effects(view.sheets);
+    view.cast = new Cast(view.sheets);
+    return view;
+  }
+
+  async enter(room: Room['name']): Promise<void> {
+    const next = await Backdrop.load(room);
+    const { scene, normals, gas } = this.pipeline;
+    scene.removeChildren();
+    this.backdrop = next;
+    this.drift = new Drift(this.bits, new Rng(31), next.leaves);
+    scene.addChild(next.back, this.stage.color, this.drift.view, next.front);
+    normals.addChild(this.stage.normal);
+    gas.addChild(this.gas.view);
+    this.effects.clear();
+  }
+
+  resize(width: number, height: number): void {
+    this.view = fitView(width, height, devicePixelRatio || 1);
+    this.renderer.resize(width, height, this.view.resolution);
+    this.pipeline.resize(this.view);
+  }
+
+  get quality(): number {
+    return this.fixedQuality ?? this.auto.tier;
+  }
+
+  on(e: SimEvent): void {
+    this.effects.on(e);
+    const { type, n, dir } = e;
+    if (type === 'shake' || type === 'boost' || type === 'bigone') this.camera.shake(n * this.shakeScale, type === 'shake' ? dir : 0);
+    else if (type === 'slam') this.camera.shake((2 + n * 1.5) * this.shakeScale, 0);
+  }
+
+  /** One line for the tuning drawer. */
+  get stats(): string {
+    const { auto, view, quality } = this;
+    return `${Math.round(auto.fps)} fps, worst ${auto.worst.toFixed(1)} ms, quality ${quality}, ${view.width} wide`;
+  }
+
+  /** One sim step's worth of looks: camera, leaves, sparks. */
+  step(w: World): void {
+    this.time += 1 / 60;
+    const { width } = this.view;
+    this.camera.follow(w, width, this.raise);
+    this.effects.share = this.quality === 0 ? 0.5 : 1;
+    this.effects.step();
+    this.drift?.update(
+      this.time,
+      this.camera.x,
+      Math.round(this.camera.lift),
+      width,
+      w.gas.puffs,
+      w.fog,
+      this.fogReach,
+      this.quality === 0 ? 0.5 : 1,
+    );
+  }
+
+  draw(w: World): void {
+    if (!this.backdrop) return;
+    const x = Math.round(this.camera.x);
+    const lift = Math.round(this.camera.lift);
+    const low = this.quality === 0;
+    this.fog.clear.set(w.fog.clear);
+    this.backdrop.scroll(x, lift);
+    this.stage.begin();
+    this.cast.draw(this.stage, w, x, lift);
+    this.effects.draw(this.stage, x, lift);
+    this.stage.end();
+    this.gas.update(w.gas.puffs, x, lift, low);
+    const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
+    const shake = [Math.round(this.camera.shakeX), Math.round(this.camera.shakeY)] as const;
+    this.pipeline.render({ camera: x, lift, time: this.time, fog: this.fogReach, thick: w.room.fog, quality: this.quality, lights, shake });
+  }
+}

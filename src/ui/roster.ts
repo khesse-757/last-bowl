@@ -1,0 +1,124 @@
+import type { Tuning } from '../sim/tuning';
+import { HERO } from '../sim/state';
+import type { Scene } from './scenes';
+import { act, air, beside, flying } from './scenes';
+
+export interface MoveCard {
+  name: string;
+  /** Words with button names in braces, such as "{down} + {smash}". */
+  keys: string;
+  text: string;
+  cost: string;
+  scene: Scene;
+}
+
+export interface Page {
+  kind: number;
+  name: string;
+  title: string;
+  line: string;
+  /** Smash, Shoot, Speed, Tough. One to five. */
+  roles: readonly [number, number, number, number];
+  moves: (t: Tuning) => MoveCard[];
+}
+
+export const ROLE_NAMES = ['Smash', 'Shoot', 'Speed', 'Tough'] as const;
+const FREE = 'Free';
+const card = (name: string, keys: string, text: string, cost: string, scene: Scene): MoveCard => ({ name, keys, text, cost, scene });
+
+/** Moves every hero has. `who` is the sheet name. */
+const shared = (t: Tuning, who: string, emote: MoveCard): MoveCard[] => [
+  card('Jump', '{jump}', 'Hold it to go higher.', FREE, air(who, 'jump', 13)),
+  card('Gas Boost', '{jump}, then {jump} again', 'A fart throws you up and stings everyone below.', `${t.gas.boostCost} gas`, air(who, 'boost', 18, [{ sheet: 'burst', clips: ['pop'], y: -4, from: 6 }])), // prettier-ignore
+  card(
+    'Crouch',
+    '{down}',
+    'Ducks under perfume, or hold it to drop through a platform.',
+    FREE,
+    act(who, ['crouch', 'crouched', 'crouched', 'rise']),
+  ),
+  card('The Big One', 'Everyone holds {support}', 'With every meter full, the crew clears the street.', 'All your gas', act(who, ['charge', 'charge', 'charge', 'charge', 'charge'], [{ sheet: 'burst', clips: ['bang'], y: -24, from: 50 }])), // prettier-ignore
+  emote,
+  card('Ramen for Everyone', 'Everyone: {emote}', 'Emote close together and you all sit down to eat.', FREE, {
+    layers: [{ sheet: 'jarl', clips: ['eat', 'eat'], x: -4 }, { sheet: 'coach', clips: ['eat', 'eat'], x: 32, face: -1, stay: true }, { sheet: 'table', clips: ['seats2'], x: 14, stay: true }],
+  }), // prettier-ignore
+];
+
+const jarl = (t: Tuning): MoveCard[] => [
+  card(
+    'Hammer Combo',
+    '{smash} {smash} {smash}',
+    'Three swings, and the third one launches them.',
+    FREE,
+    act('jarl', ['hammer1', 'hammer2', 'hammer3']),
+  ),
+  card('Sky Hammer', '{smash} in the air', 'Brings the hammer down on whoever is below.', FREE, air('jarl', 'hammerair', 8)),
+  card('Low Sweep', '{down} + {smash}', 'Hits hard while perfume passes overhead.', FREE, act('jarl', ['crouch', 'crouchhit', 'rise'])),
+  card(
+    'Brick Blaster',
+    '{shoot}',
+    'A short blast of bricks that shoves a crowd back.',
+    FREE,
+    act('jarl', ['shoot', 'shoot'], flying('brick0', 3.4)),
+  ),
+  card('High Blast', '{shoot} + {up}', 'Bricks for whatever is above you.', FREE, act('jarl', ['shootup', 'shootup'])),
+  card(
+    'Low Blast',
+    '{down} + {shoot}',
+    'The same blast, under the perfume.',
+    FREE,
+    act('jarl', ['crouchshoot', 'crouchshoot'], flying('brick2', 3.4, -13)),
+  ),
+  card('Belly Laugh', '{support}', 'Knocks everyone back and shields friends in earshot.', `${t.gas.supportCost} gas`, act('jarl', ['support'], [{ sheet: 'ha', clips: ['ha'], x: 34, y: -44, from: 20 }])), // prettier-ignore
+  card(
+    'Brick Wall',
+    'Hold {down}',
+    'Stops perfume and rolling cheese until it cracks and falls.',
+    FREE,
+    act('jarl', ['crouch', 'place'], beside('wall', ['print', 'loop', 'loop', 'loop'], 34, 10)),
+  ),
+  card('Unstoppable', 'Always on', 'He picks up speed as he runs, and small hits cannot stop a swing.', FREE, act('jarl', ['run', 'run'])),
+  ...shared(
+    t,
+    'jarl',
+    card('Tiny Viking', '{emote}', 'Builds a little brick Viking and is very proud of it.', FREE, act('jarl', ['emote'])),
+  ),
+];
+
+const coach = (t: Tuning): MoveCard[] => [
+  card('Card Throw', '{shoot}', 'Fast cards that find their target from afar.', FREE, act('coach', ['shoot', 'shoot'], flying('card', 5))),
+  card('Natural 20', 'One card in twenty', 'Every card rolls a die, and a 20 hits four times as hard.', FREE, act('coach', ['shoot', 'shoot'], [{ sheet: 'fx', clips: ['gold20'], x: 46, y: -40, from: 12, stay: true }, { sheet: 'burst', clips: ['bang'], x: 46, y: -24, from: 12 }])), // prettier-ignore
+  card('High Throw', '{shoot} + {up}', 'Throws at whatever is above you.', FREE, act('coach', ['shootup', 'shootup'])),
+  card(
+    'Low Throw',
+    '{down} + {shoot}',
+    'Slides cards under the perfume.',
+    FREE,
+    act('coach', ['crouchshoot', 'crouchshoot'], flying('card', 5, -13)),
+  ),
+  card(
+    'Gadget Combo',
+    '{smash} {smash} {smash}',
+    'Light hits that stun, for when they get too close.',
+    FREE,
+    act('coach', ['jab1', 'jab2', 'jab3']),
+  ),
+  card('Air Stab', '{smash} in the air', 'A quick zap for whoever is below.', FREE, air('coach', 'jabair', 18)),
+  card('Ankle Zap', '{down} + {smash}', 'A small zap from down low.', FREE, act('coach', ['crouch', 'crouchhit', 'rise'])),
+  card('Cozy Camp', '{support}', 'Inside the ring friends heal and enemies slow down.', `${t.gas.supportCost} gas`, { layers: [{ sheet: 'ring', clips: ['loop'], x: 6, stay: true, from: 14 }, ...beside('camp', ['loop'], 6, 14, true), { sheet: 'coach', clips: ['support', 'crouch', 'sit', 'sit'], x: -26 }, { sheet: 'fx', clips: ['plus'], x: -8, y: -44, from: 50, stay: true }] }), // prettier-ignore
+  card('Whistle', 'By itself', 'Marks the toughest enemy nearby, and everyone hits it harder.', FREE, act('coach', ['idle'], [{ sheet: 'fx', clips: ['note'], x: 14, y: -50, from: 10, stay: true }, { sheet: 'sock', clips: ['idle', 'idle'], x: 48, face: -1, stay: true }, { sheet: 'fx', clips: ['mark'], x: 48, y: -16, from: 20, stay: true }])), // prettier-ignore
+  ...shared(
+    t,
+    'coach',
+    card('Tea Time', '{emote}', 'Kneels at a little table and pours tea without spilling.', FREE, act('coach', ['emote'])),
+  ),
+];
+
+export const PAGES: readonly Page[] = [
+  { kind: HERO.jarl, name: 'JARL', title: 'The Wall', line: 'Mighty, loud and unstoppable. Get close and swing.', roles: [5, 1, 2, 5], moves: jarl },
+  { kind: HERO.spider, name: 'SPIDER', title: 'The Striker', line: 'Curling shots, slide tackles and a very good shirt.', roles: [3, 3, 5, 2], moves: () => [] },
+  { kind: HERO.ink, name: 'INK', title: 'The Adventurer', line: 'Charged blasts, dance kicks and tattoos that fight back.', roles: [4, 4, 3, 3], moves: () => [] },
+  { kind: HERO.coach, name: 'COACH', title: 'The Tactician', line: 'Calm, exact and never out of cards. Keep your distance.', roles: [1, 5, 4, 2], moves: coach },
+]; // prettier-ignore
+
+export const isReady = (p: Page): boolean => p.kind === HERO.jarl || p.kind === HERO.coach;
