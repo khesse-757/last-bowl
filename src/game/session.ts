@@ -1,6 +1,8 @@
 import { playEvents } from '../audio/sounds';
 import type { Synth } from '../audio/synth';
 import { Music } from '../audio/music';
+import { boss as bossAlive } from '../sim/scenes/cheese';
+import { PHASE } from '../sim/state';
 import { Bot } from '../bot/bot';
 import type { GameView } from '../render/gameView';
 import type { Inputs } from '../sim/input';
@@ -21,6 +23,7 @@ export class Session {
   private readonly bots = new Map<number, Bot>();
   private readonly seats: readonly number[];
   private readonly music = new Music();
+  private slow = 0;
 
   constructor(
     seed: number,
@@ -48,6 +51,8 @@ export class Session {
   /** `people` holds the buttons of the seats without a robot, in order. */
   step(people: readonly number[]): void {
     const w = this.world;
+    // the last hit on the cheese takes its time
+    if (w.room.scene === 8 && w.run.part === 3 && !bossAlive(w) && w.run.phase !== PHASE.done && ++this.slow % 3) return;
     const hands = [...people];
     const inputs = [0, 1, 2, 3].map(
       (i) => this.bots.get(i)?.think(w) ?? (this.seats.includes(i) ? hands.shift() : 0) ?? 0,

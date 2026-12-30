@@ -4,13 +4,12 @@ import { BIN, HATCH, SINK, WASHER } from '../../sim/scenes/kitchen';
 import { WINDOWS } from '../../sim/scenes/escape';
 import { ROOF } from '../../sim/scenes/rooms';
 import { CHIMNEYS, LAST, PLATES, STAIRS } from '../../sim/scenes/rooftops';
+import { block, truck } from './setsRoad';
+import { cheese, stoop } from './setsLate';
 import type { World } from '../../sim/world';
 import type { Flat } from './flat';
 import { PAINT } from './props';
-
-type Paint = (to: Flat, w: World, t: number) => void;
-/** A door that opens for a moment whenever somebody comes out of it. */
-const seen = (w: World, x: number): boolean => w.foes.some((f) => f.t < 24 && Math.abs(f.x - x) < 60);
+import { exit, seen, type Paint } from './setKit';
 
 const booth: Paint = (to, w, t) => {
   // red benches on both sides, and the pot on its stove
@@ -21,15 +20,6 @@ const booth: Paint = (to, w, t) => {
   if (w.run.part === 0) to.box(POT - 19 + shake, 190 - (shake ? Math.abs(shake) * 2 : 0), 38, 4, PAINT.gold);
   exit(to, 806);
 };
-
-/** An open door with a green sign over it. Every scene that has a way out has this one. */
-function exit(to: Flat, x: number, y = FLOOR): void {
-  to.block(x - 22, y - 76, 44, 76, 0x3a2438, PAINT.gold);
-  to.box(x - 17, y - 70, 34, 70, 0x1c1230);
-  to.block(x - 16, y - 94, 32, 12, 0x2f9a5c, 0x8affb0);
-  to.box(x - 9, y - 89, 14, 2, PAINT.cream);
-  to.box(x + 3, y - 91, 2, 6, PAINT.cream);
-}
 
 const kitchen: Paint = (to, w) => {
   // the laundry bin: its lid stands up while somebody climbs out
@@ -106,5 +96,4 @@ const rooftops: Paint = (to, w) => {
 };
 
 /** What stands behind everybody, by scene number. Rough on purpose: Gate 2.7 draws the ones that were fun. */
-export const SETS: readonly (Paint | undefined)[] = [undefined, booth, kitchen, escape, rooftops];
-export { exit };
+export const SETS: readonly (Paint | undefined)[] = [undefined, booth, kitchen, escape, rooftops, truck, block, stoop, cheese];

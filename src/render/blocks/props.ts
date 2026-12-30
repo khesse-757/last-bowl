@@ -14,7 +14,7 @@ export function props(to: Flat, w: World): void {
   }
   for (const z of w.zones) {
     const x = z.x - z.w / 2;
-    if (z.kind === ZONE.plat) to.block(x, z.y, z.w, 8, 0xd98a2f, 0xffe08a);
+    if (z.kind === ZONE.plat && z.owner !== 9 && z.owner !== 8) to.block(x, z.y, z.w, 8, 0xd98a2f, 0xffe08a);
     if (z.kind === ZONE.solid) solid(to, z.x, z.y, z.w, z.h, z.owner);
     if (z.kind === ZONE.spring) {
       const n = Math.max(3, Math.round(z.w / 10));
@@ -133,6 +133,12 @@ function scooter(to: Flat, f: Foe, t: number, white: boolean): void {
   }
   to.block(f.x - 16, f.y - 16, 32, 7, white ? 0xffffff : 0x35b36b, 0x9af0b8);
   to.box(f.x + f.face * 13, f.y - 30, 3, 16, PAINT.steel);
+  // a sock drives, of course, and looks where it is going now and then
+  to.box(f.x - 9, f.y - 38, 14, 23, PAINT.ink);
+  to.box(f.x - 8, f.y - 37, 12, 21, PAINT.cream);
+  to.box(f.x - 8, f.y - 34, 12, 3, PAINT.red);
+  to.box(f.x - 1, f.y - 29, 2, 3, PAINT.ink);
+  to.box(f.x + 2, f.y - 29, 2, 3, PAINT.ink);
 }
 
 function string(to: Flat, f: Foe, t: number, white: boolean): void {

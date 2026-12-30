@@ -6,7 +6,7 @@ export const FIRST_SCENE = 3;
 
 const step = (x: number, y: number, w: number) => ({ x, y, w });
 /** The awnings painted on the rooftop backdrop, which comes round every 960 pixels. What looks solid is solid. */
-const AWNINGS = [0, 960].flatMap((by) => painted.map((p) => ({ ...p, x: p.x + by }))).filter((p) => p.x < 1500);
+const AWNINGS = [0, 960].flatMap((by) => painted.map((p) => ({ ...p, x: p.x + by }))).filter((p) => p.x < 1500 && p.x !== 1392);
 
 /** How many floors the fire escape has, and which of them are only laundry lines. */
 const FLOORS = 34;
@@ -57,7 +57,7 @@ export const SCENE_ROOMS: readonly Room[] = [
     platforms: [step(430, 216, 120), step(450, 198, 100)],
   },
   {
-    name: 'scene', scene: 8, place: 'street', title: 'The Old Cheese', words: 'Three fights, one cheese', width: 760, fog: 0, practice: false, start: 160,
+    name: 'scene', scene: 8, place: 'street', title: 'The Old Cheese', words: 'Three fights, one cheese', width: 760, fog: 0, practice: false, start: 470,
     platforms: [],
   },
 ]; // prettier-ignore

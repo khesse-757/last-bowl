@@ -33,7 +33,9 @@ export function stepBowls(w: World): void {
       w.heroes.forEach((o, n) => near(o) && helped(w, n, i, 'revive'));
       return standUp(w, i, 'revived');
     }
-    if (h.t < steps(standing.length ? b.waitMs : b.aloneMs)) return;
+    // nobody can climb back down into the Stink for a friend
+    const wait = w.room.top ? b.climbMs : b.waitMs;
+    if (h.t < steps(standing.length ? wait : b.aloneMs)) return;
     if (w.run.bowls > 0) {
       w.run.bowls--;
       first(w, FIRST.bowl, i);

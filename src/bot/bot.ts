@@ -48,7 +48,7 @@ export class Bot {
     const me = w.heroes[this.seat];
     this.memory.push({
       foes: w.foes
-        .filter((f) => f.kind !== FOE.dummy && f.mode !== MODE.dying && (f.kind < FOE.lever || f.kind === FOE.scooter))
+        .filter((f) => f.kind !== FOE.dummy && f.mode !== MODE.dying && f.kind < FOE.lever)
         .map((f) => ({ kind: f.kind, mode: f.mode, x: f.x, y: f.y, vx: f.vx, vy: f.vy, riding: f.cling === this.seat + 1 })),
       scents: w.zones.filter((z) => z.kind === ZONE.scent).map((z) => z.x),
     });
@@ -61,7 +61,17 @@ export class Bot {
     }
     let bits = this.aim(w, me, seen);
     bits |= this.legs();
+    if (w.room.scene && !(bits & BTN.down) && me.grounded) {
+      const aside = this.makeRoom(w, me);
+      if (aside) bits = (bits & ~(BTN.left | BTN.right)) | aside;
+    }
     return bits;
+  }
+
+  /** Two heroes on one spot are one blob. Whoever sits further down the row takes a step aside. */
+  private makeRoom(w: World, me: Hero): number {
+    const o = w.heroes.find((h, i) => i < this.seat && h.on && Math.abs(h.x - me.x) < 26 && Math.abs(h.y - me.y) < 20);
+    return !o || w.run.tick % 40 > 24 ? 0 : o.x > me.x || (o.x === me.x && this.seat % 2) ? BTN.left : BTN.right;
   }
 
   /** Holds and lets go of jump like a thumb would. */
@@ -93,7 +103,7 @@ export class Bot {
       (best, f) => (!best || Math.abs(f.x - me.x) < Math.abs(best.x - me.x) ? f : best),
       undefined,
     );
-    if (me.special >= 100 && this.showtime(w, me, seen)) return BTN.special;
+    if (me.special >= 100 && w.run.tick % 8 < 4 && this.showtime(w, me, seen)) return BTN.special;
     this.dodge(me, seen);
     const plan = w.room.scene ? this.follow(w, me, foe, seen) : null;
     if (plan !== null) return plan;
@@ -127,7 +137,7 @@ export class Bot {
   private follow(w: World, me: Hero, foe: Glimpse['foes'][number] | undefined, seen: Glimpse): number | null {
     const goal = goalFor(w, this.seat);
     const friend = w.heroes.find((h) => h !== me && h.on && h.act === ACT.down);
-    if (friend && Math.abs(friend.y - me.y) < 30 && Math.abs(friend.x - me.x) < 260) return null;
+    if (friend && !w.room.top && Math.abs(friend.y - me.y) < 30 && Math.abs(friend.x - me.x) < 260) return null;
     if (!goal) return foe ? null : 0;
     const close = foe && Math.abs(foe.x - me.x) < (goal.hurry ? 46 : 170) && Math.abs(foe.y - me.y) < 40;
     const danger = close && !goal.duck;

@@ -26,6 +26,8 @@ export interface Scene {
   /** The ground, where it is not flat. */
   floor?(w: World, x: number): number;
   killed?(w: World, f: Foe, who: number): void;
+  /** How much of a hit counts. For bosses who want to be beaten their own way. */
+  soak?(w: World, f: Foe, from: string): number;
   /** True when losing starts the current part again and not the whole scene. */
   parts?: boolean;
 }

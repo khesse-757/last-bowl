@@ -57,7 +57,7 @@ function stink(w: World, i: number, h: Hero, level: number): void {
     return;
   }
   if (h.act === ACT.ledge) h.act = ACT.free;
-  hurtHero(w, i, 13, h.x > 245 ? -1 : 1, true);
+  hurtHero(w, i, w.crew > 1 ? 8 : 12, h.x > 245 ? -1 : 1, true);
   if (h.act === ACT.down) return;
   Object.assign(h, { y: level - 2, vy: -8.6, grounded: 0, airUsed: 0, canCut: 0, act: ACT.free });
   w.emit('splash', h.x, level, i);

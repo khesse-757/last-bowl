@@ -1,5 +1,6 @@
 import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
+import { bossLeft } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
 import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
@@ -200,7 +201,7 @@ export class Hud {
   private boss(w: World): void {
     const parts = w.foes.filter(isBoss);
     if (!parts.length) return;
-    const share = parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
+    const share = w.room.scene ? bossLeft(w) : parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
     const width = 180;
     const x = Math.round((this.canvas.width - width) / 2);
     // under the cards of a full crew, not on top of them

@@ -1,14 +1,19 @@
 import { stepBowls } from '../bowls';
+import { floorAt } from '../body';
 import { newHero } from '../hero';
 import { PHASE, type Foe } from '../state';
 import type { World } from '../world';
+import { block } from './block';
 import { booth } from './booth';
+import { cheeseFight } from './cheese';
 import { escape } from './escape';
 import { kitchen } from './kitchen';
 import { rooftops } from './rooftops';
+import { stoop } from './stoop';
+import { truck } from './truck';
 import type { Goal, Scene } from './kit';
 
-const SCENES: readonly (Scene | undefined)[] = [undefined, booth, kitchen, escape, rooftops];
+const SCENES: readonly (Scene | undefined)[] = [undefined, booth, kitchen, escape, rooftops, truck, block, stoop, cheeseFight];
 
 export const sceneOf = (w: World): Scene | undefined => SCENES[w.room.scene ?? 0];
 export const goalFor = (w: World, i: number): Goal | null => sceneOf(w)?.guide(w, i) ?? null;
@@ -35,6 +40,7 @@ export function startScene(w: World, part = 0): void {
       y: 234,
       safe: 60,
     });
+    h.y = floorAt(w, h.x);
   });
   Object.assign(run, {
     phase: PHASE.fight,

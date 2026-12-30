@@ -22,7 +22,8 @@ export interface SceneResult {
   at: string;
 }
 
-const LIMIT = 60 * 240;
+/** Twice as long as the longest scene should take. Whoever is not done by then is stuck. */
+const LIMIT = 60 * 150;
 
 /** Robots play one scene in a world that is already in it. They only press buttons. */
 export function playScene(w: World, bots: readonly Bot[]): SceneResult {

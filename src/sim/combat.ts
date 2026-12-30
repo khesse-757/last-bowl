@@ -14,7 +14,7 @@ export interface Hit {
   lift: number;
   stunMs: number;
   who: number;
-  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature';
+  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap';
   freezeMs?: number;
   shake?: number;
 }
@@ -27,11 +27,14 @@ export const alive = (f: Foe): boolean => f.mode !== MODE.dying;
 /** One place where foes get hurt, so every hit freezes, shakes and throws by the same rules. */
 export function hitFoe(w: World, f: Foe, hit: Hit): void {
   if (!alive(f)) return;
+  // behind its shell a vent only makes a noise
+  if (f.kind === FOE.vent && f.mode === MODE.warnSlam) return w.emit('blocked', f.x, f.y - 20);
   const hero = w.heroes[hit.who];
   const t = w.tune;
   let damage = hit.damage;
   if (f.mark > 0) damage *= t.whistle.times;
   if (f.mode === MODE.dazed) damage *= 1.5;
+  damage *= sceneOf(w)?.soak?.(w, f, hit.from) ?? 1;
   if (hero && campAt(w, hero)) damage *= t.camp.harder;
   // a robot leaves the levers and the last hit on anything big to people
   if ((w.run.robots >> hit.who) & 1 && hit.who >= 0) {

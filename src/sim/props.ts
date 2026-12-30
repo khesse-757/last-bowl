@@ -1,4 +1,4 @@
-import { HERO_SIZE, heroHigh } from './body';
+import { floorAt, HERO_SIZE, heroHigh } from './body';
 import { hurtHero } from './combat';
 import { BTN } from './input';
 import { FIRST, first } from './scenes/kit';
@@ -49,6 +49,12 @@ function fan(w: World, z: Zone): void {
 /** Something that flies through the scene and hurts. `hp` is its speed, and a solid thing breaks it. `owner` says what it is. */
 function hazard(w: World, z: Zone): void {
   z.x += z.hp;
+  // crumbs fall, after their shadow has been on the ground for a moment
+  if (z.owner === 5 && z.t > 55) z.y += 6;
+  if (z.owner === 5 && z.y > floorAt(w, z.x)) {
+    z.t = z.life;
+    return w.emit('crash', z.x, z.y);
+  }
   const stop =
     z.owner === 1 &&
     w.zones.some((o) => o.kind === ZONE.solid && Math.abs(o.x - z.x) < (o.w + z.w) / 2 && z.y > o.y - o.h && z.y - z.h < o.y);

@@ -31,6 +31,8 @@ if (process.send) {
   const [from, to = from] = range.split('-').map(Number);
   const scenes = Array.from({ length: to - from + 1 }, (_, i) => from + i);
   const jobs = CREWS.flatMap(([name, heroes]) => Array.from({ length: Number(count) }, (_, i) => ({ name, heroes, scenes, seed: i + 1 })));
+  // the crew of four takes longest, so it goes first and nobody waits for it at the end
+  jobs.reverse();
   const done = [];
   const hands = Math.min(jobs.length, Math.max(1, availableParallelism() - 2));
   await Promise.all(

@@ -128,8 +128,10 @@ function roll(w: World): void {
   run.d = on[1] ? PATIENCE : 0;
   const [door] = zonesOf(w, ZONE.solid, 14);
   if (door && (w.crew > 1 ? on[0] && on[1] : on[0] || on[1])) {
-    door.h -= 0.42;
-    door.y -= 0.42;
+    // more friends, heavier door
+    const pace = 0.46 - w.crew * 0.06;
+    door.h -= pace;
+    door.y -= pace;
     if (run.partT % 40 === 0) w.emit('beep', door.x, 160, -1, 1);
   }
   if (run.partT % 56 === 0) {

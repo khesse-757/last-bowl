@@ -42,7 +42,7 @@ export const kitchen: Scene = {
     const { run } = w;
     if (run.part === 0) {
       // the laundry bin: one after the other, out of the lid
-      const all = 8 + Math.min(2, w.crew - 1);
+      const all = 8 + (w.crew - 1) * 4;
       if (lead(w) > 430 && run.a < all && run.partT % 40 === 0 && spawnIn(w, FOE.sock, BIN, FLOOR - 40, run.a % 2 ? -2.2 : -1.2, -4.6))
         run.a++;
       if (run.a >= all && !fighters(w).length) {
@@ -55,7 +55,7 @@ export const kitchen: Scene = {
         w.run.c = 1;
       }
     } else if (run.part === 1) {
-      const all = 7 + Math.min(2, w.crew - 1);
+      const all = 7 + (w.crew - 1) * 4;
       if (
         lead(w) > 770 &&
         run.a < all &&
@@ -78,7 +78,7 @@ export const kitchen: Scene = {
       // and somebody turned on the dish washer, behind them
       if (
         lead(w) > 1330 &&
-        run.a < 5 + w.crew &&
+        run.a < 3 + w.crew * 3 &&
         run.partT % 70 === 0 &&
         spawnIn(w, run.a === 4 ? FOE.cologne : FOE.sock, WASHER, FLOOR - 24, 2.6, -4)
       )
