@@ -1,5 +1,5 @@
 import { sitting } from '../sim/scenes/stoop';
-import { stuckIn } from '../sim/enemies/washer';
+import { stuckIn, TRICK } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
 import { cracks } from '../sim/scenes/halves';
 import { ARENA } from '../sim/scenes/rooms';
@@ -34,6 +34,13 @@ const booth = (w: World): Job | null =>
       ? go('OUT THE DOOR', EXIT)
       : null;
 
+const DODGE: Partial<Record<number, string>> = {
+  [TRICK.foam]: 'JUMP THE FOAM',
+  [TRICK.breath]: 'DUCK AND HOLD ON',
+  [TRICK.forks]: 'DODGE THE FORKS',
+  [TRICK.spin]: 'IT IS LOOSE! DODGE',
+};
+
 function kitchen(w: World): Job {
   const { part, a, c } = w.run;
   if (part === 0) return a ? { text: 'CLEAR THE KITCHEN', done: a, all: PREP.length } : go('GO RIGHT', 260);
@@ -46,6 +53,9 @@ function kitchen(w: World): Job {
   }
   const it = w.foes.find((f) => f.kind === FOE.washer);
   if (c === 1 && it?.mode === MODE.dazed) return { text: 'DOOR OPEN! HIT IT', goals: [at(it)] };
+  // the job is always what it does right now
+  const now = it && it.mode !== MODE.calm ? DODGE[it.bounces] : undefined;
+  if (c === 1 && now) return { text: now };
   if (c === 1 && it) return { text: 'SMASH ITS PLATES BACK', done: stuckIn(it), all: w.tune.washer.chokeAt };
   return c ? go('OUT THE BACK', ARENA.to - 40) : go('GO RIGHT', ARENA.from + 120);
 }

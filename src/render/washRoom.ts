@@ -65,7 +65,7 @@ function lines(w: World, f: Foe, put: Put, clip: ClipOf): void {
   const share = f.mode === MODE.warn ? f.t / steps(w.tune.washer.warnMs) : 1;
   const frame = clip('aim', 'dot').frames[f.t % (share > 0.6 ? 6 : 12) < (share > 0.6 ? 3 : 6) ? 1 : 0] ?? 0;
   for (const a of fanOf(w, f))
-    for (let n = 2; n < 6 + share * 16; n++) put('aim', frame, mx + Math.cos(a) * n * 14, my + Math.sin(a) * n * 14);
+    for (let n = 2; n < 8 + share * 20; n++) put('aim', frame, mx + Math.cos(a) * n * 11, my + Math.sin(a) * n * 11);
 }
 
 /** Which picture points right, down right, down and so on. The first one points up and to the right. */

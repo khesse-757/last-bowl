@@ -47,6 +47,12 @@ export class JobLine {
     const { width } = g.canvas;
     const seen = goals.some((s) => s.x > cx + 10 && s.x < cx + width - 10 && s.y > cy + 10 && s.y < cy + 262);
     const me = w.heroes.find((h) => h.on);
+    // on the screen: a small one that hops above it, so nobody has to guess what is meant
+    for (const s of goals) {
+      const [x, foot] = [s.x - cx, s.y - cy];
+      const y = Math.max(48, foot - 34);
+      if (x > 10 && x < width - 10 && foot > 10 && y < 240) point(g, x, y + (Math.floor(w.run.tick / 8) % 3) * 2, 0, 1, 6);
+    }
     if (seen || !me || !goals.length) return;
     const goal = [...goals].sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] as Spot;
     const beat = Math.floor(w.run.tick / 8) % 3;
@@ -58,17 +64,17 @@ export class JobLine {
 }
 
 /** A fat gold arrow with a dark edge. */
-function point(g: CanvasRenderingContext2D, x: number, y: number, dx: number, dy: number): void {
+function point(g: CanvasRenderingContext2D, x: number, y: number, dx: number, dy: number, big = 11): void {
   const at = (along: number, across: number, size: number) => {
     const [px, py] = dx ? [x + dx * along, y + across] : [x + across, y + dy * along];
     g.fillRect(Math.round(px - size / 2), Math.round(py - size / 2), size, size);
   };
   const shape = (size: number) => {
-    for (let i = 0; i <= 11; i++) for (let k = -i; k <= i; k++) at(11 - i, k, size);
-    for (let i = 0; i <= 9; i++) for (let k = -4; k <= 4; k++) at(-1 - i, k, size);
+    for (let i = 0; i <= big; i++) for (let k = -i; k <= i; k++) at(big - i, k, size);
+    for (let i = 0; i <= big - 2; i++) for (let k = -Math.floor(big / 2.6); k <= big / 2.6; k++) at(-1 - i, k, size);
   };
   g.fillStyle = '#120a20';
-  shape(5);
+  shape(big > 8 ? 5 : 3);
   g.fillStyle = '#ffd34d';
   shape(1);
 }

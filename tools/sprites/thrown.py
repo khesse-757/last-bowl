@@ -134,7 +134,8 @@ def fork_at(t):
 
 def dot(t):
     p = Px(16, 16)
-    p.ellipse(8, 8, 2.4, 2.4, ["ff3b4e" if t else "ffd0d0"])
+    p.ellipse(8, 8, 4.2, 4.2, ["5a0a1c"])
+    p.ellipse(8, 8, 3, 3, ["ff2a3c" if t else "ff7a5a"])
     return bare(p)
 
 

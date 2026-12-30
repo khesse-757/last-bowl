@@ -75,6 +75,9 @@ export class BowlShow {
     const jolt = this.lost > 40 && this.lost < LOST - BREAKS + 14 ? (this.lost % 4 < 2 ? 2 : -2) : 0;
     const pop = this.won > 40 && this.won < WON - SLAMS ? -(this.won % 8 < 4 ? 3 : 0) : 0;
     const x = right - LIVES_WIDE;
+    // a dark corner of its own, so nothing in the street can be mistaken for it
+    g.fillStyle = 'rgba(18, 10, 32, 0.72)';
+    g.fillRect(x - 5, y - 3, LIVES_WIDE + 5, 66);
     this.blit('bigbowl', 'full', time, x + jolt, y - 2 + pop);
     // what is left of the fire under the old pot: a little less after every scene
     if (w.room.scene && w.room.scene < 9) this.blit('ember', `at${Math.max(1, 9 - w.room.scene)}`, time, x + 6, y + 40);

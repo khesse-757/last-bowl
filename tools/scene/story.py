@@ -414,11 +414,11 @@ def far_fort():
     for i in range(60):
         p.rect(p.r.randrange(230), 113 + p.r.randrange(16), p.r.randrange(4, 16), 1, p.r.choice(["ff8f9a", "8a5a9e", "ffc08a"]))
     for i, (x, y, r) in enumerate(((60, 34, 15), (84, 24, 20), (112, 28, 17), (136, 38, 13), (40, 44, 10), (100, 40, 22), (154, 46, 9))):
-        p.blob(x, y, r * 1.5, r, "5f7426")
+        p.blob(x, y, r * 1.5, r, "4f3f6e")
     for i, (x, y, r) in enumerate(((60, 31, 11), (84, 20, 16), (112, 25, 12), (134, 36, 8))):
-        p.blob(x, y, r * 1.4, r, "8fa032")
+        p.blob(x, y, r * 1.4, r, "5e4e78")
     for x, y, r in ((78, 14, 7), (108, 20, 5)):
-        p.blob(x, y, r * 1.6, r, "b7c94a")
+        p.blob(x, y, r * 1.6, r, "716086")
     # the star: points left and right, walls that lean
     p.poly([(4, 114), (30, 92), (52, 98), (76, 84), (116, 92), (156, 84), (178, 98), (202, 92), (226, 114)], "2c1a48")
     p.poly([(12, 114), (32, 95), (52, 101), (76, 87), (116, 95), (116, 114)], "4a2f6a")

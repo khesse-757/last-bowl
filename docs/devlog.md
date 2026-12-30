@@ -383,3 +383,11 @@ Real play means real keys and real touches, so a robot decides and a browser pre
 bottom of the fire escape. That was the test tool: it could not lift one finger out of two, so Jump never came up. But watching it
 fail showed something true. Whoever climbs badly lost three lives in six seconds, because the landing he came back on was barely above
 the Stink. Now a lost life buys real air.
+
+## Two seconds, ten pictures
+
+A second model that had never seen the game got ten screenshots. It read the lives right in ten of ten and most of the jobs. What it
+got wrong was more useful. It took the green cloud over the far fort for the enemy from the climb, so the cloud is violet now. It could
+not tell the dotted fork lines from decoration, so they are fat and red. It read "Smash its plates back" while forks were flying, so
+the job line now says what the Dishwasher is doing at that moment. It did not know what a machine was, so a small gold arrow hops over
+everything the job line means. And "HEALTH" at low health looked like a warning. A plus sign fixed that.
