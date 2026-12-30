@@ -1,5 +1,6 @@
 import { blastSize } from '../sim/ink';
-import { ACT, FOE, FREE, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
+import { BRIGHT } from '../sim/shots';
+import { ACT, FOE, FREE, HERO, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { calmAt, campAt } from '../sim/zones';
@@ -42,7 +43,7 @@ export class Cast {
     for (const f of w.foes) this.foe(f, w, put, clip);
     for (const { h, back, friend } of lineUp(w)) {
       const own = HERO_SHEETS[h.kind] ?? 'jarl';
-      const name = h.act === ACT.signature ? `${own}sign` : own;
+      const name = h.act === ACT.signature ? `${own}sign` : big(h) ? 'jarlgod' : own;
       const sheet = this.sheets[name];
       if (!h.on || !sheet) continue;
       const over = w.run.phase === PHASE.over;
@@ -54,6 +55,9 @@ export class Cast {
         put('blast', frameAt(clip('blast', `glow${blastSize(w, h.charge)}`), time), h.x + h.face * 21, h.y - (h.crouch ? 13 : 22), {
           face: h.face,
         });
+      // his ball waits at his feet
+      if (h.kind === HERO.spider && h.ammo && h.act === ACT.free && h.grounded && !friend)
+        put('fx', frameAt(clip('fx', 'ball'), Math.floor(h.x * 0.6)), h.x + h.face * 13, h.y - 5 - back);
       if (h.act === ACT.down) this.stars(put, clip, h.x, h.y - 48, time);
       if (h.shieldT > 0 && (h.shieldT > 60 || time % 8 < 4)) put('burst', frameAt(clip('burst', 'bubble'), time), h.x, h.y - 25);
       else if (h.eggReady)
@@ -70,7 +74,7 @@ export class Cast {
         put('blast', frameAt(clip('blast', `size${s.look}`), s.t), s.x, s.y, { face: Math.sign(s.vx) || 1, alpha: shotAlpha(w, s.owner) });
         continue;
       }
-      const name = s.kind === SHOT.brick ? `brick${s.look}` : (SHOTS[s.kind] ?? 'card');
+      const name = s.kind === SHOT.card && s.look === BRIGHT ? 'gold20' : (SHOTS[s.kind] ?? 'card');
       put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y, { alpha: shotAlpha(w, s.owner) });
     }
   }
@@ -126,7 +130,7 @@ export class Cast {
 
 /** Friends stand a step behind and a shade darker. Whoever plays at this screen is in front, at full brightness. */
 const FRIEND_TINT = 0xd0c8e4;
-const FRIEND_SHOT = 0.6;
+const FRIEND_SHOT = 0.4;
 const BACK = [-2, 3, 6, 1] as const;
 
 const plays = (w: World, i: number): boolean => ((w.run.people || 1) >> i) % 2 === 1;
@@ -138,8 +142,13 @@ function lineUp(w: World): { h: Hero; back: number; friend: boolean }[] {
   return w.heroes.map((h, i) => ({ h, back: many ? (BACK[i] ?? 0) : 0, friend: many && !plays(w, i) })).sort((a, b) => b.back - a.back);
 }
 
+/** The thunder god has a sheet of his own, for every act that fits it. */
+const big = (h: Hero): boolean =>
+  h.godT > 0 && h.act !== ACT.feast && h.act !== ACT.emote && h.act !== ACT.ride && !(h.godT < 40 && h.godT % 8 < 4);
+
 /** Safe because of a move, not because he was just hit: no blinking, or he vanishes in the middle of it. */
-const untouched = (h: Hero): boolean => h.act === ACT.ride || h.act === ACT.signature || (h.airMove === FREE.dash && h.airT < 24);
+const untouched = (h: Hero): boolean =>
+  h.act === ACT.ride || h.act === ACT.signature || (h.airMove === FREE.dash && h.airT < 24) || h.kind === HERO.coach;
 
 /** Guests at the camp turn toward its table. */
 function facing(w: World, h: Hero): number {

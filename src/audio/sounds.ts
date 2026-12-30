@@ -72,7 +72,8 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     if (e.n === FREE.vault) {
       s.tone({ wave: 'sine', from: 170, to: 48, seconds: 0.2, gain: 0.6 });
       s.hiss({ from: 400, to: 1800, seconds: 0.18, gain: 0.22 });
-    } else if (e.n === FREE.card) chord(s, [784, 1175], 0.05, 0.1);
+    } else if (e.n === FREE.fly)
+      for (let i = 0; i < 5; i++) s.hiss({ from: 2200 + i * 260, to: 1500, seconds: 0.05, gain: 0.12, q: 3, delay: i * 0.035 });
     else if (e.n === FREE.dash) {
       s.hiss({ from: 700, to: 3600, seconds: 0.2, gain: 0.2, q: 2 });
       s.tone({ wave: 'triangle', from: 520, to: 1040, seconds: 0.14, gain: 0.12 });
@@ -112,8 +113,10 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   poof: (s) => s.hiss({ from: 700, to: 2400, seconds: 0.16, gain: 0.14 }),
   shoot: (s, _, kind) => {
     if (kind === HERO.jarl) {
-      for (let i = 0; i < 3; i++) s.tone({ from: 520 - i * 90, to: 240, seconds: 0.05, gain: 0.12, delay: i * 0.018 });
-      s.tone({ wave: 'triangle', from: 170, to: 60, seconds: 0.1, gain: 0.4 });
+      s.tone({ wave: 'sine', from: 210, to: 30, seconds: 0.42, gain: 1 });
+      s.hiss({ from: 3200, to: 160, seconds: 0.34, gain: 0.7, type: 'lowpass' });
+      s.hiss({ from: 5000, to: 1200, seconds: 0.07, gain: 0.5 });
+      for (let i = 0; i < 6; i++) s.tone({ from: 900 - i * 70, to: 380, seconds: 0.04, gain: 0.07, delay: 0.16 + i * 0.035 });
     } else if (kind === HERO.spider) {
       s.tone({ wave: 'triangle', from: 240, to: 80, seconds: 0.08, gain: 0.45 });
       s.hiss({ from: 1800, to: 700, seconds: 0.05, gain: 0.14 });
@@ -122,6 +125,34 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
       s.hiss({ from: 1200, to: 3000, seconds: 0.1, gain: 0.1 });
     } else s.hiss({ from: 3200, to: 1500, seconds: 0.05, gain: 0.16, q: 2 });
   },
+  snap: (s, e) => {
+    for (const i of [0, 1]) s.tone({ from: 520 + e.n * 160 + i * 240, to: 300, seconds: 0.04, gain: 0.22, delay: i * 0.05 });
+    if (e.n === 2) s.hiss({ from: 1800, to: 500, seconds: 0.08, gain: 0.26, delay: 0.09 });
+  },
+  god: (s) => {
+    s.tone({ wave: 'sawtooth', from: 55, to: 220, seconds: 0.7, gain: 0.3 });
+    chord(s, [220, 330, 440, 660], 0.05, 0.16);
+    s.hiss({ from: 5200, to: 300, seconds: 0.5, gain: 0.4 });
+  },
+  shrink: (s) => {
+    s.tone({ wave: 'sine', from: 520, to: 1500, seconds: 0.35, gain: 0.2 });
+    for (const i of [0, 1, 2]) s.ha(210 + i * 30, 0.5, 0.35 + i * 0.13);
+  },
+  zap: (s) => {
+    s.hiss({ from: 6000, to: 1400, seconds: 0.09, gain: 0.3 });
+    s.tone({ wave: 'sawtooth', from: 1300, to: 120, seconds: 0.1, gain: 0.12 });
+  },
+  divehit: (s) => {
+    s.tone({ wave: 'sine', from: 260, to: 50, seconds: 0.2, gain: 0.7 });
+    chord(s, [523, 784], 0.04, 0.12);
+  },
+  trap: (s, e) => s.tone({ wave: 'triangle', from: 380 + e.n * 90, seconds: 0.05, gain: 0.3 }),
+  strike: (s, e) => {
+    s.tone({ wave: 'triangle', from: 260 + e.n * 80, to: 70, seconds: 0.12, gain: 0.6 });
+    chord(s, [523, 659, 784].slice(0, e.n), 0.04, 0.14);
+  },
+  bright: (s) => chord(s, [1047, 1568], 0.03, 0.12),
+  heal: (s) => chord(s, [523, 659, 880], 0.05, 0.1),
   bounce: (s, e) => s.tone({ wave: 'triangle', from: 300 + (3 - e.n) * 70, to: 150, seconds: 0.07, gain: 0.3 }),
   car: (s) => {
     s.tone({ wave: 'sine', from: 1900, to: 2500, seconds: 0.2, gain: 0.1 });

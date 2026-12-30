@@ -18,7 +18,7 @@ export const FOE = { dummy: 0, sock: 1, cologne: 2, cheese: 3, halfCheese: 4 } a
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;
 export const SHOT = { brick: 0, card: 1, ball: 2, blast: 3 } as const;
 /** The free air moves, by number. */
-export const FREE = { vault: 0, wallKick: 1, flick: 2, dash: 3, card: 4 } as const;
+export const FREE = { vault: 0, wallKick: 1, flick: 2, dash: 3, fly: 4 } as const;
 /** What is spent until the next landing. Wall kicks count up in steps of `kick`. */
 export const AIR = { free: 1, boost: 2, kick: 4 } as const;
 export const ZONE = { scent: 0, camp: 1, wall: 2, table: 3, step: 4, car: 5, crane: 6, tiger: 7, petals: 8 } as const;
@@ -101,6 +101,17 @@ export interface Hero {
   eggT: number;
   garlic: number;
   hurtT: number;
+  /** JARL's bricks in the barrel, COACH's cards since the last bright one, or 1 while SPIDER has his ball. */
+  ammo: number;
+  /** Steps until JARL has reloaded, or left to strike SPIDER's ball again. */
+  reloadT: number;
+  /** How many times in a row SPIDER struck the ball. */
+  heat: number;
+  /** 1 while COACH stands on his cards, and the steps of flight he has left. */
+  fly: number;
+  fuel: number;
+  /** Steps left as a thunder god. */
+  godT: number;
 }
 
 export interface Foe {
@@ -145,12 +156,14 @@ export interface Shot {
   t: number;
   /** A card's die. For a ball or a blast, how many more foes it can hit. */
   roll: number;
-  /** Which drawing. For a blast it is the size, 0 to 2. */
+  /** Which drawing: a blast's size, 0 to 2, or BRIGHT for a card that bursts. For a ball, where it is on its trip. */
   look: number;
   /** 1 when fired from a crouch, so it stays under the perfume. */
   low: number;
   /** The foe it hit last, so nothing is hit twice in a row. */
   last: number;
+  /** How many more foes a card flies through. */
+  left: number;
 }
 
 export interface Zone {

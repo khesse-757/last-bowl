@@ -184,3 +184,16 @@ now, and each page picks the largest pictures that still fit.
 ![The Big One](art/gate-2.5/the-big-one.png)
 ![Who is playing](art/gate-2.5/who-is-playing.png)
 ![Lost gamepad](art/gate-2.5/lost-gamepad.png)
+
+## Gate 2.6: Last Call
+
+- **The giant that is not stretched.** The drawing kit takes numbers, so the thunder god is every pose drawn again with a bigger pen.
+  His face is typed pixel by pixel and kept its size. A small face on all that body is funnier than a big one.
+- **A ball you could not miss.** The first version came home like a pigeon. Striking it again was free, so it was no trick at all.
+  Now it aims at where he was when it turned, and he has to go and meet it.
+- **Who does the damage, four robots, 20 fights.** Before: JARL 19, SPIDER 33, INK 29, COACH 19. After: JARL 27, SPIDER 19, INK 26,
+  COACH 28. Healing went from 52 to 70 a minute. The first try had COACH at 34, because a card through two enemies counts twice.
+
+![Shotgun](art/gate-2.6/shotgun.png)
+![Thunder god](art/gate-2.6/thunder-god.png)
+![Card flight](art/gate-2.6/card-flight.png)

@@ -31,11 +31,6 @@ describe.each(ALL)('the three presses, hero %i', (kind) => {
     expect(second).not.toContain('boost');
     expect(me(w).gas).toBeGreaterThanOrEqual(90);
     hold(w, 0, 3);
-    // COACH is standing on his card now, so his next press is a plain jump off it
-    if (kind === HERO.coach) {
-      expect(hold(w, BTN.jump, 4)).toContain('jump');
-      hold(w, 0, 3);
-    }
     expect(hold(w, BTN.jump, 2)).toContain('boost');
     expect(me(w).gas).toBeLessThan(72);
     hold(w, 0, 3);
@@ -58,7 +53,7 @@ describe.each(ALL)('the three presses, hero %i', (kind) => {
     const w = world(STREET, [kind]);
     w.tune.gas.trickle = 0;
     me(w).gas = 0;
-    const seen = presses(w, kind === HERO.coach ? 4 : 3);
+    const seen = presses(w, 3);
     expect(seen).toContain('free');
     expect(seen).toContain('toot');
     expect(seen).not.toContain('boost');
@@ -158,25 +153,64 @@ describe('Petal Dash', () => {
   });
 });
 
-describe('Step Card', () => {
-  it('holds him for two seconds, then lets him fall', () => {
-    const w = flying(HERO.coach);
-    hold(w, BTN.jump, 1);
-    const { y } = me(w);
-    hold(w, 0, 100);
-    expect(me(w).y).toBe(y);
-    hold(w, 0, 60);
-    expect(me(w).y).toBeGreaterThan(y);
+describe('Card Flight', () => {
+  const tank = steps(t.fly.lastMs);
+
+  it('holds him up while Jump is held, for the whole tank and no longer', () => {
+    const w = flying(HERO.coach, STREET);
+    hold(w, BTN.jump | BTN.right, tank - 5);
+    expect(me(w)).toMatchObject({ fly: 1, grounded: 0 });
+    hold(w, BTN.jump | BTN.right, 12);
+    expect(me(w)).toMatchObject({ fly: 0, fuel: 0 });
+    hold(w, BTN.jump, 90);
+    expect(me(w).grounded).toBe(1);
+    expect(me(w).fuel).toBe(tank);
   });
 
-  it('carries a friend, and gives the friend his air moves back but not COACH', () => {
-    const w = world(STREET, [HERO.coach, HERO.jarl]);
-    Object.assign(me(w), { y: FLOOR - 50, grounded: 0, ledge: 0 });
-    hold(w, BTN.jump, 1);
-    Object.assign(me(w, 1), { x: me(w).x, y: me(w).y - 20, vy: 0, grounded: 0, airUsed: 3 });
-    hold(w, 0, 30);
-    expect(me(w, 1)).toMatchObject({ grounded: 1, y: me(w).y, airUsed: 0 });
-    expect(me(w).airUsed).toBe(1);
+  it.each([
+    ['left', BTN.left, [-1, 0]], ['right', BTN.right, [1, 0]], ['up', BTN.up, [0, -1]], ['down', BTN.down, [0, 1]],
+    ['up left', BTN.up | BTN.left, [-1, -1]], ['up right', BTN.up | BTN.right, [1, -1]],
+    ['down left', BTN.down | BTN.left, [-1, 1]], ['down right', BTN.down | BTN.right, [1, 1]],
+  ])('steers %s', (_, bits, way) => {
+    const w = flying(HERO.coach, STREET);
+    Object.assign(me(w), { x: 400, y: FLOOR - 120 });
+    hold(w, BTN.jump | bits, 16);
+    expect(me(w).fly).toBe(1);
+    expect([me(w).x - 400, me(w).y - (FLOOR - 120)].map((d) => (Math.abs(d) < 3 ? 0 : Math.sign(d)))).toEqual(way);
+  }); // prettier-ignore
+
+  it('letting go drops him, and there is no second flight before he lands', () => {
+    const w = flying(HERO.coach, STREET);
+    hold(w, BTN.jump, 20);
+    hold(w, 0, 2);
+    expect(me(w).fly).toBe(0);
+    expect(me(w).vy).toBeGreaterThan(-3);
+    me(w).gas = 0;
+    expect(hold(w, BTN.jump, 2)).not.toContain('free');
+  });
+
+  it('Shoot keeps him up as well, and his cards rain down at an angle', () => {
+    const w = flying(HERO.coach, STREET);
+    me(w).y = FLOOR - 130;
+    hold(w, BTN.jump, 4);
+    hold(w, BTN.shoot, 30);
+    expect(me(w).fly).toBe(1);
+    expect(w.shots.length).toBeGreaterThan(0);
+    for (const s of w.shots) expect(s.vy).toBeGreaterThan(1);
+  });
+
+  it('the dive punch crosses the screen, hits, bounces him up and gives some flight back', () => {
+    const w = flying(HERO.coach, STREET);
+    Object.assign(me(w), { x: 300, y: FLOOR - 110, face: 1, fuel: 20, airUsed: 1 });
+    const f = Object.assign(spawnFoe(w, FOE.cologne, 410, FLOOR), { rest: 9999 });
+    const seen = hold(w, BTN.smash, 1);
+    for (let n = 0; n < 40 && !seen.includes('divehit'); n++) seen.push(...hold(w, 0, 1));
+    expect(seen).toContain('divehit');
+    expect(f.max - f.hp).toBeCloseTo(t.dive.damage, 3);
+    expect(me(w).vy).toBeLessThan(-2);
+    expect(me(w).fuel).toBeGreaterThan(20 + steps(t.fly.backMs) - 5);
+    hold(w, 0, 12);
+    expect(hold(w, BTN.jump, 2)).toContain('free');
   });
 });
 

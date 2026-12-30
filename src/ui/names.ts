@@ -22,7 +22,7 @@ export const NAMES: readonly Names[] = [
   },
   {
     swings: ['Slide Tackle', 'Flick Up', 'Volley Combo', 'Heel Drop', 'Toe Poke'],
-    shots: { straight: 'Curling Shot', up: 'High Cross', low: 'Daisy Cutter' },
+    shots: { straight: 'His Ball', up: 'High Cross', low: 'Daisy Cutter' },
     support: 'Spider Run',
     emote: 'Keepy Uppies',
     signature: 'Kickstart',
@@ -37,16 +37,16 @@ export const NAMES: readonly Names[] = [
     air: 'Petal Dash',
   },
   {
-    swings: ['Gadget Jab', 'Card Slap', 'Gadget Combo', 'Air Stab', 'Ankle Zap'],
+    swings: ['Gadget Jab', 'Card Slap', 'Gadget Combo', 'Dive Punch', 'Ankle Zap'],
     shots: { straight: 'Card Throw', up: 'High Throw', low: 'Low Throw' },
     support: 'Cozy Camp',
     emote: 'Tea Time',
     signature: 'Silent But Deadly',
-    air: 'Step Card',
+    air: 'Card Flight',
   },
 ];
 
-const FREE_NAMES = ['Hammer Vault', 'Wall Kick', 'Flick Jump', 'Petal Dash', 'Step Card'] as const;
+const FREE_NAMES = ['Hammer Vault', 'Wall Kick', 'Flick Jump', 'Petal Dash', 'Card Flight'] as const;
 const of = (kind: number): Names => NAMES[kind] ?? (NAMES[0] as Names);
 
 /** The name of the move behind an event, or nothing if it is not a move. */
@@ -55,6 +55,9 @@ export function moveName(e: SimEvent, kind: number, aim: 'low' | 'up' | ''): str
     case 'swing': return of(kind).swings[e.n - 1] ?? '';
     case 'shoot': return of(kind).shots[aim || 'straight'];
     case 'jump': return 'Jump';
+    case 'god': return 'Thunder God';
+    case 'strike': return 'Keep It Up';
+    case 'bright': return 'Bright Card';
     case 'free': return FREE_NAMES[e.n] ?? '';
     case 'grab': return 'Ledge Grab';
     case 'boost': return 'Gas Boost';

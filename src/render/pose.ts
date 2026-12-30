@@ -14,7 +14,7 @@ const LANDING = [15, 7, 10, 6] as const;
 const TURNING = [12, 9, 13, 6] as const;
 const STOPPING = [13, 14, 11, 7] as const;
 /** How long the drawing of each free air move lasts. */
-const FREE_STEPS = [24, 18, 22, 11, 16] as const;
+const FREE_STEPS = [24, 18, 22, 11, 8] as const;
 const FREE_CLIPS = ['free', 'wallkick', 'free', 'free', 'free'] as const;
 
 /** Pixels a hero covers per running drawing, so feet never slide. */
@@ -26,6 +26,7 @@ export const CHARGE_SHOWS = 9;
 const COMBOS = [
   ['hammer1', 'hammer2', 'hammer3', 'hammerair', 'crouchhit'],
   ['jab1', 'jab2', 'jab3', 'jabair', 'crouchhit'],
+  ['jab1', 'jab2', 'jab3', 'dive', 'crouchhit'],
 ] as const;
 
 /** Picks the drawing for a hero from his state alone. No memory, so it works from a network snapshot too. */
@@ -42,8 +43,8 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
     }
     case ACT.melee: {
       const m = moveOf(w, h);
-      const c = clip(COMBOS[h.kind === 0 ? 0 : 1][h.combo - 1] ?? '');
-      if (c) return attackFrame(c, h.t, steps(m.startMs), steps(m.hitMs) + steps(m.endMs));
+      const c = clip(COMBOS[h.kind === 0 ? 0 : h.kind === 3 ? 2 : 1][h.combo - 1] ?? '');
+      if (c) return attackFrame(c, h.t, steps(m.startMs), Math.min(40, steps(m.hitMs) + steps(m.endMs)));
       break;
     }
     case ACT.signature: {
@@ -84,6 +85,8 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
     }
   }
   const boost = clip('boost');
+  const disc = h.fly ? clip(h.shootT > 6 ? 'flyshoot' : 'fly') : undefined;
+  if (disc) return h.shootT > 6 ? shootFrame(w, h, info, 'flyshoot') : frameAt(disc, time);
   const free = freeFrame(h, info);
   if (free !== null) return free;
   // INK with a shot in his hands
@@ -132,7 +135,7 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
 /** The free move of the last few steps. INK has a drawing per direction. */
 function freeFrame(h: Hero, info: SheetInfo): number | null {
   const last = FREE_STEPS[h.airMove] ?? 20;
-  if (h.airT >= last || h.shootT || (h.grounded && h.airMove !== FREE.card)) return null;
+  if (h.airT >= last || h.shootT || h.grounded || h.airMove === FREE.fly) return null;
   const dash = h.dashX ? (h.dashY < 0 ? 'dashrise' : h.dashY > 0 ? 'dashdive' : 'dash') : h.dashY > 0 ? 'dashdown' : 'dashup';
   const c = info.clips[h.airMove === FREE.dash ? dash : (FREE_CLIPS[h.airMove] ?? 'free')];
   return c ? frameOver(c, h.airT, last) : null;

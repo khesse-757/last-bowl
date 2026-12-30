@@ -157,3 +157,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-29: SPIDER, INK and COACH are drawn in Route B, with a small breathing loop so they do not look frozen.
 - 2026-12-29: far layers carry a light violet tint in the renderer, so the lane keeps the strongest color.
 - 2026-12-29: `?look` ships in the live build, because the gate asks for it on a phone. Remove it when Gate 2 has a game.
+- 2026-12-29: a second jump press held in the air starts COACH's flight. Shoot keeps him up too, so one thumb can do both.
+- 2026-12-29: "goes through two enemies" means a shot hurts two and stops. True for INK's full charge and COACH's cards.
+- 2026-12-29: friends' hits are a small spark, and their shots, clouds and signs are faint. You always see yourself.
+- 2026-12-29: `tools/shares.mjs` measures damage shares, with the fights spread over several processes. Same seeds, same numbers.

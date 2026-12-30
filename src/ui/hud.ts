@@ -7,6 +7,7 @@ import type { World } from '../sim/world';
 import { Dice } from './dice';
 import { COLORS, Painter } from './painter';
 import { cardAt, playerCard } from './playerCard';
+import { heroMarks } from './heroMarks';
 import { Teacher } from './teacher';
 import { drawText } from './text';
 
@@ -138,6 +139,7 @@ export class Hud {
     w.heroes.forEach((h, i) => {
       if (!h.on) return;
       const y = h.y - cy;
+      if (((w.run.people || 1) >> i) & 1) heroMarks(g, w, h, h.x - cx, y);
       // friends off screen leave their number at the edge
       const x = Math.max(16, Math.min(this.canvas.width - 16, h.x - cx));
       if (h.act === ACT.down && w.crew > 1) {

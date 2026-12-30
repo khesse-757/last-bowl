@@ -13,7 +13,7 @@ interface Glimpse {
 const REACTION = 15;
 
 /** How far from a foe each hero likes to stand, and how close he has to be to use his hands or feet. */
-const LIKES = [34, 112, 84, 120] as const;
+const LIKES = [34, 100, 84, 130] as const;
 const REACH = [48, 38, 38, 26] as const;
 
 /**
@@ -133,6 +133,8 @@ export class Bot {
     const crowd = seen.foes.filter((f) => Math.abs(f.x - me.x) < 95).length;
     const riders = seen.foes.some((f) => f.riding);
     if (riders && this.lazy > 0.5 && me.gas > 22) this.jump(3);
+    if (me.kind === HERO.coach && !me.fly && this.lazy > 0.55 && gap < 170) this.jump(2);
+    if (me.fly && this.holdFor && me.fuel > 12) this.holdFor = 9;
     if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
     // JARL wants to be close. COACH keeps his distance unless they come to him.
     const blocked = seen.scents.some((x) => (x - me.x) * (x - foe.x) < 0);
@@ -151,13 +153,19 @@ export class Bot {
   private punch(me: Hero, foe: Glimpse['foes'][number]): number {
     this.tapped = !this.tapped;
     if (this.lazy >= 0.75 && !this.tapped) return 0;
-    const jarl = me.kind === HERO.jarl;
     const reach = (REACH[me.kind] ?? 26) + (foe.kind >= FOE.cheese ? 16 : 6);
-    const near = Math.abs(foe.x - me.x) < reach + this.sloppy * 0.3;
+    const gap = Math.abs(foe.x - me.x);
+    const near = gap < reach + this.sloppy * 0.3;
     // INK holds a shot until it glows, and dances when they get close
     if (me.kind === HERO.ink && !near) return me.charge < 52 ? BTN.shoot : 0;
+    // JARL opens with both barrels, then the hammer loads them again
+    if (me.kind === HERO.jarl) return gap < 62 && me.ammo && this.lazy < 0.45 ? BTN.shoot : near || gap < 60 ? BTN.smash : 0;
+    // COACH from the air: dive now and then, cards the rest of the time
+    if (me.kind === HERO.coach && me.fly) return gap < 90 && gap > 24 && this.lazy > 0.75 ? BTN.smash : BTN.shoot;
     if (near) return BTN.smash;
-    return !jarl || Math.abs(foe.x - me.x) < 110 ? BTN.shoot : 0;
+    // SPIDER presses again when the ball is back
+    if (me.kind === HERO.spider) return me.ammo && this.tapped ? BTN.shoot : 0;
+    return BTN.shoot;
   }
 
   /** Jumps over what it noticed in time, and sometimes too late. */

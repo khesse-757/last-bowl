@@ -1,63 +1,14 @@
-import { FOE_SIZE, roomBelow, toward } from './body';
+import { FOE_SIZE, roomBelow } from './body';
 import { alive, hitFoe } from './combat';
 import { BTN, dirX } from './input';
 import { gravityOf } from './jump';
 import { leash } from './leash';
-import { shoot, aimAt } from './shots';
+import { shoot } from './shots';
 import { helped } from './special';
 import { statsOf } from './stats';
-import { ACT, ZONE, type Foe, type Hero, type Shot, type Zone } from './state';
+import { ACT, ZONE, type Hero, type Zone } from './state';
 import { pps, steps } from './tuning';
 import type { World } from './world';
-
-/** The ball bends: it leaves high and comes back down, and leans a little toward whoever is next. */
-export function curl(w: World, s: Shot): void {
-  const t = w.tune.ball;
-  const next = nearestFoe(w, s, t.range);
-  if (s.low) return;
-  s.vy += t.curl / 16;
-  if (!next || s.t < 6) return;
-  const goal = aimAt(s, next) - s.y;
-  s.vy = toward(s.vy, Math.max(-5, Math.min(5, goal / 8)), 0.42);
-}
-
-function nearestFoe(w: World, s: Shot, range: number): Foe | undefined {
-  let best: Foe | undefined;
-  let near = range;
-  for (const f of w.foes) {
-    const back = (f.x - s.x) * s.vx < 0;
-    // off a foe it may come back, but it would rather go on. Before that it only flies forward
-    const d = Math.hypot(f.x - s.x, aimAt(s, f) - s.y) * (back ? 2.8 : 1);
-    if (alive(f) && f.id !== s.last && !(back && !s.last) && d < near) [best, near] = [f, d];
-  }
-  return best;
-}
-
-/** Hits one, then flies on to the next. With nobody else around it pops up and drops. Returns true when it is done. */
-export function kickOn(w: World, s: Shot, f: Foe, dir: number): boolean {
-  const t = w.tune.ball;
-  const { damage, push, stunMs, freezeMs } = t;
-  hitFoe(w, f, { damage, dir, push, lift: 0, stunMs, freezeMs, who: s.owner, from: 'shot' });
-  s.last = f.id;
-  s.t = 0;
-  if (!s.roll) return true;
-  s.roll--;
-  const next = nearestFoe(w, s, t.range);
-  const v = pps(t.speed);
-  if (next) {
-    const a = Math.atan2(aimAt(s, next) - s.y, next.x - s.x);
-    s.vx = Math.cos(a) * v;
-    s.vy = Math.sin(a) * v - (s.low ? 0 : t.curl * 0.6);
-    w.emit('bounce', s.x, s.y, s.owner, s.roll, Math.sign(s.vx));
-    return false;
-  }
-  s.roll = 0;
-  s.low = 0;
-  s.vx = -dir * v * 0.35;
-  s.vy = -3.4;
-  s.t = steps(t.lifeMs) - 34;
-  return false;
-}
 
 /** One whistle, and a red convertible comes from behind him. */
 export function callCar(w: World, i: number, h: Hero): void {

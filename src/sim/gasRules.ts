@@ -31,7 +31,7 @@ export function gasBites(w: World): void {
   // friends' clouds do nothing but this
   w.heroes.forEach((h, i) => {
     if (!h.on || h.coughT > 0 || h.act !== ACT.free || w.run.tick % 8) return;
-    const near = puffs.some((p) => p.owner !== i && strength(p) > 0.5 && Math.hypot(p.x - h.x, p.y - h.y + 30) < p.radius);
+    const near = puffs.some((p) => p.owner !== i && p.bite > 0 && strength(p) > 0.5 && Math.hypot(p.x - h.x, p.y - h.y + 30) < p.radius);
     if (!near) return;
     h.coughT = 100;
     w.emit('cough', h.x, h.y - 34, i);

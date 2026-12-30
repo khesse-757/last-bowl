@@ -32,27 +32,40 @@ describe('damage per second', () => {
   const cards = dps(HERO.coach, BTN.shoot, near);
   const gadget = dps(HERO.coach, BTN.smash, near);
 
-  it('the hammer is the strongest thing up close, by a lot', () => {
-    expect(hammer).toBeGreaterThan(1.4 * Math.max(bricks, cards, gadget));
+  it('the hammer is the best steady damage up close', () => {
+    expect(hammer).toBeGreaterThan(1.08 * Math.max(bricks, cards, gadget));
   });
 
-  it('bricks do about a third of what they did (48 a second) and only reach a short way', () => {
-    expect(bricks).toBeGreaterThan(13);
-    expect(bricks).toBeLessThan(19);
-    expect(dps(HERO.jarl, BTN.shoot, 170)).toBe(0);
+  it('bricks are devastating when touching, weak at two body lengths and nothing past three', () => {
+    const shot = (gap: number) => {
+      const w = world(KITCHEN, [HERO.jarl]);
+      w.foes = [];
+      const f = Object.assign(spawnFoe(w, FOE.cologne, w.heroes[0]!.x + gap, FLOOR), { rest: 9999, hp: 500, max: 500 });
+      hold(w, BTN.shoot, 1);
+      hold(w, 0, 10);
+      return 500 - f.hp;
+    };
+    expect(shot(26)).toBeCloseTo(t.bricks.damage, 3);
+    expect(shot(110)).toBeLessThan(t.bricks.damage * 0.3);
+    expect(shot(110)).toBeGreaterThan(0);
+    expect(shot(170)).toBe(0);
   });
 
-  it('cards are the best damage from afar and beat bricks at every range', () => {
-    for (const gap of [near, 100, 160, 220]) expect(dps(HERO.coach, BTN.shoot, gap)).toBeGreaterThan(dps(HERO.jarl, BTN.shoot, gap) * 1.8);
-    expect(dps(HERO.coach, BTN.shoot, 160)).toBeGreaterThan(30);
-    expect(gadget).toBeLessThan(cards * 0.7);
-    // SPIDER's ball comes close, and INK has to wait for his
-    for (const gap of [100, 160, 220]) expect(dps(HERO.spider, BTN.shoot, gap)).toBeLessThan(dps(HERO.coach, BTN.shoot, gap));
+  it('cards are the best damage from afar, and nothing else reaches further', () => {
+    for (const gap of [100, 160, 220]) {
+      const c = dps(HERO.coach, BTN.shoot, gap);
+      expect(c).toBeGreaterThan(25);
+      expect(c).toBeGreaterThan(dps(HERO.jarl, BTN.shoot, gap) * 1.5);
+      // up close SPIDER's ball is back sooner than a card is worth
+      if (gap > 100) expect(c).toBeGreaterThan(dps(HERO.spider, BTN.shoot, gap));
+    }
+    const { cards: c, blast: b, bricks: g } = t;
+    expect(c.speed * c.lifeMs).toBeGreaterThan(Math.max(b.speed * b.lifeMs, t.ball.speed * t.ball.outMs, g.reach * 1000));
   });
 
-  it('JARL keeps the health the owner gave him, and can take twice what COACH can', () => {
+  it('JARL keeps the health the owner gave him, and can take far more than COACH can', () => {
     expect(t.jarl.health).toBe(155);
-    expect(t.jarl.health).toBeGreaterThanOrEqual(t.coach.health * 2);
+    expect(t.jarl.health).toBeGreaterThan(t.coach.health * 1.4);
   });
 });
 

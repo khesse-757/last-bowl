@@ -16,6 +16,7 @@ import ink_moves
 import ink_sign
 import jarl_air
 import jarl_b
+import jarl_god
 import jarl_low
 import jarl_moves
 import jarl_sign
@@ -77,7 +78,8 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
     clips = {**jarl_moves.clips(), **jarl_low.clips(), **jarl_air.clips()}
     book = {"jarl": pack(heroes, "jarl", (jarl_b.FX, jarl_b.FY), clips, {**jarl_moves.HITS, **jarl_low.HITS})}
-    book["coach"] = pack(heroes, "coach", (coach_moves.FX, coach_moves.FY), {**coach_moves.clips(), **coach_low.clips(), **coach_air.clips()}, {**coach_moves.HITS, **coach_low.HITS})
+    book["jarlgod"] = pack(heroes, "jarlgod", (jarl_god.FX, jarl_god.FY), jarl_god.clips(), {**jarl_moves.HITS, **jarl_low.HITS})
+    book["coach"] = pack(heroes, "coach", (coach_moves.FX, coach_moves.FY), {**coach_moves.clips(), **coach_low.clips(), **coach_air.clips()}, {**coach_moves.HITS, **coach_low.HITS, "dive": 1})
     book["spider"] = pack(heroes, "spider", (rig.FX, rig.FY), {**spider_moves.clips(), **spider_low.clips()}, spider_moves.HITS)
     book["ink"] = pack(heroes, "ink", (rig.FX, rig.FY), {**ink_moves.clips(), **ink_low.clips()}, ink_moves.HITS)
     for name, module in (("jarl", jarl_sign), ("spider", spider_sign), ("ink", ink_sign), ("coach", coach_sign)):

@@ -40,25 +40,48 @@ describe('SPIDER', () => {
     expect(f.max - f.hp).toBeCloseTo(t.tackle.damage + t.flick.damage + t.volley.damage, 3);
   });
 
-  it('a ball bounces from one foe to the next, and never twice in a row off the same one', () => {
+  const ball = (w: W) => w.shots.find((s) => s.kind === SHOT.ball);
+
+  it('he has one ball: it hits two enemies, never the same one twice in a row, and curls back to him', () => {
     const w = street();
     const foes = [390, 450, 510].map((x) => still(w, x));
-    const seen = hold(w, BTN.shoot, 1);
-    seen.push(...hold(w, 0, 90));
+    const seen = hold(w, BTN.shoot, 30);
+    expect(w.shots.filter((s) => s.kind === SHOT.ball)).toHaveLength(1);
+    for (let n = 0; n < 200 && !seen.includes('trap'); n++) seen.push(...hold(w, 0, 1));
     expect(seen.filter((e) => e === 'shoot')).toHaveLength(1);
-    expect(seen).toContain('bounce');
-    for (const f of foes) expect(f.hp).toBeLessThan(f.max);
-    const total = foes.reduce((n, f) => n + f.max - f.hp, 0);
-    expect(total).toBeCloseTo(t.ball.damage * (t.ball.bounces + 1), 3);
+    expect(seen).toContain('trap');
+    expect(foes.reduce((n, f) => n + f.max - f.hp, 0)).toBeCloseTo(t.ball.damage * 2, 3);
+    expect(me(w).ammo).toBe(1);
   });
 
-  it('a ball against one foe hits once and drops', () => {
+  it('struck again on its way back it hits harder, up to three times', () => {
     const w = street();
-    const f = still(w, 390);
+    const f = Object.assign(still(w, 380), { hp: 900, max: 900 });
+    const hits: number[] = [];
+    let wait = 0;
+    for (let n = 0; n < 900 && hits.length < 5; n++) {
+      const go = me(w).ammo && !wait;
+      wait = go ? 6 : Math.max(0, wait - 1);
+      w.step([go ? BTN.shoot : 0, 0, 0, 0]);
+      Object.assign(f, { x: 380, vx: 0 });
+      for (const e of w.events) if (e.type === 'hit') hits.push(e.n);
+    }
+    const k = t.ball.perStrike;
+    [1, 1 + k, 1 + 2 * k, 1 + 3 * k, 1].forEach((m, i) => expect(hits[i]).toBeCloseTo(t.ball.damage * m, 2));
+  });
+
+  it('missed, it has to roll home first, and it always comes back', () => {
+    const w = street();
+    still(w, 480);
     hold(w, BTN.shoot, 1);
-    hold(w, 0, 120);
-    expect(f.max - f.hp).toBeCloseTo(t.ball.damage, 3);
-    expect(w.shots.filter((s) => s.kind === SHOT.ball)).toHaveLength(0);
+    // it has turned and picked its line, and he is suddenly on the other side
+    for (let n = 0; n < 60 && !(ball(w)?.look === 1 && ball(w)!.t > 14); n++) hold(w, 0, 1);
+    me(w).x = 580;
+    const seen = hold(w, BTN.shoot, 30);
+    expect(seen).not.toContain('shoot');
+    expect(seen).not.toContain('trap');
+    for (let n = 0; n < 400 && ball(w); n++) hold(w, 0, 1);
+    expect(me(w)).toMatchObject({ ammo: 1, heat: 0 });
   });
 
   it('the car crosses the street, hits everyone once, and drives off', () => {

@@ -1,6 +1,7 @@
 import { FOE_SIZE, HERO_SIZE } from './body';
 import { splitCheese } from './enemies/cheese';
 import { addSpecial } from './special';
+import { campAt } from './zones';
 import { ACT, FOE, HERO, MODE, PICKUP, type Foe, type Hero } from './state';
 import { pps, steps, type Tuning } from './tuning';
 import type { World } from './world';
@@ -30,6 +31,7 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   let damage = hit.damage;
   if (f.mark > 0) damage *= t.whistle.times;
   if (f.mode === MODE.dazed) damage *= 1.5;
+  if (hero && campAt(w, hero)) damage *= t.camp.harder;
   if (hit.from !== 'burn' && hit.from !== 'signature') addSpecial(w, hit.who, Math.min(damage, Math.max(0, f.hp)) * t.special.perDamage);
   f.hp -= damage;
   f.flash = hit.from === 'gas' || hit.from === 'burn' ? 1 : 3;
@@ -115,14 +117,14 @@ export function hurtHero(w: World, i: number, damage: number, dir: number, soft 
     return false;
   }
   // more friends, more people to pick you up, so hits are a bit meaner
-  h.hp -= damage * (1 + (w.crew - 1) * w.tune.waves.hurtPerFriend);
+  h.hp -= damage * (1 + (w.crew - 1) * w.tune.waves.hurtPerFriend) * (h.godT ? w.tune.god.softer : 1);
   addSpecial(w, i, damage * w.tune.special.perHurt);
   h.hurtT = soft ? 6 : 14;
   if (!soft) {
     h.safe = steps(t.safeMs);
     h.freeze = steps(t.freezeMs);
     // nothing stops JARL's big swing, and small hits stop none of them
-    const armored = h.kind === HERO.jarl && h.act === ACT.melee && (h.combo === 3 || damage <= w.tune.jarl.smallHit);
+    const armored = h.kind === HERO.jarl && (h.godT > 0 || (h.act === ACT.melee && (h.combo === 3 || damage <= w.tune.jarl.smallHit)));
     if (armored) h.freeze = 0;
     w.emit('hurt', h.x, h.y - (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).high / 2, i, damage, dir);
     w.emit('shake', h.x, h.y, i, t.shake, dir);

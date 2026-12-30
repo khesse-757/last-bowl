@@ -53,7 +53,7 @@ const shared = (t: Tuning, who: string, emote: MoveCard): MoveCard[] => [
 ];
 
 const jarl = (t: Tuning): MoveCard[] => [
-  card('Thunderclap', '{special}', 'His hammer grows into an axe, and the lane splits.', 'Full Special', {
+  card('Thunderclap', '{special}', 'He calls the bolt into his axe and brings it down in one line, the way he faces.', 'Full Special', {
     layers: [
       { sheet: 'split', clips: ['split'], x: 44, from: 96 },
       { sheet: 'jarlsign', clips: ['sign'], x: -30 },
@@ -70,6 +70,7 @@ const jarl = (t: Tuning): MoveCard[] => [
       [400, 0],
     ],
   }),
+  card('Thunder God', 'After {special}', 'For six seconds he is a third taller, his hammer cracks lightning, and nothing stops him.', 'Full Special', act('jarlgod', ['idle', 'hammer1', 'hammer2', 'hammer3'])), // prettier-ignore
   card('Hammer Vault', '{jump}, then {jump} again', 'Strikes down so hard that the shock throws him up.', FREE, air('jarl', 'free', 10, [{ sheet: 'shock', clips: ['shock'], y: 0, from: 12 }])), // prettier-ignore
   card(
     'Hammer Combo',
@@ -83,9 +84,16 @@ const jarl = (t: Tuning): MoveCard[] => [
   card(
     'Brick Blaster',
     '{shoot}',
-    'A short blast of bricks that shoves a crowd back.',
+    'Two booming shots that throw whoever is close, then he snaps in new bricks.',
     FREE,
-    act('jarl', ['shoot', 'shoot'], flying('brick0', 3.4)),
+    act('jarl', ['shoot', 'shoot'], [{ sheet: 'burst', clips: ['bang'], x: 34, y: -22, from: 2 }, ...flying('brick0', 5)]),
+  ),
+  card(
+    'Quick Reload',
+    '{smash} after {shoot}',
+    'Every swing of the hammer snaps one brick back in.',
+    FREE,
+    act('jarl', ['shoot', 'hammer1', 'shoot']),
   ),
   card('High Blast', '{shoot} + {up}', 'Bricks for whatever is above you.', FREE, act('jarl', ['shootup', 'shootup'])),
   card(
@@ -118,7 +126,8 @@ const spider = (t: Tuning): MoveCard[] => [
   card('Volley Combo', '{smash} {smash} {smash}', 'A sliding tackle, a flick up, and a volley that sends them flying.', FREE, act('spider', ['jab1', 'jab2', 'jab3'])),
   card('Heel Drop', '{smash} in the air', 'His heel comes down on whoever is below.', FREE, air('spider', 'jabair', 14)),
   card('Toe Poke', '{down} + {smash}', 'A quick one around the ankles.', FREE, act('spider', ['crouch', 'crouchhit', 'rise'])),
-  card('Curling Shot', '{shoot}', 'The ball bends, then bounces from one enemy to the next.', FREE, act('spider', ['shoot', 'shoot'], flying('ball', 4.4))),
+  card('His Ball', '{shoot}', 'He has one ball, and it hits two enemies and curls back to him.', FREE, act('spider', ['shoot', 'shoot'], flying('ball', 4.4))),
+  card('Keep It Up', '{shoot} as it comes back', 'Strike it again in time, up to three times, and each one hits harder.', FREE, act('spider', ['shoot', 'shoot', 'shoot'], [...flying('ball', 4.4), { sheet: 'burst', clips: ['pop'], x: 14, y: -4, from: 30 }])),
   card('High Cross', '{shoot} + {up}', 'The same ball for whatever is above you.', FREE, act('spider', ['shootup', 'shootup'])),
   card('Daisy Cutter', '{down} + {shoot}', 'Skims the ground, under the perfume.', FREE, act('spider', ['crouchshoot', 'crouchshoot'], flying('ball', 4.4, -13))),
   card('Spider Run', '{support}', 'A red convertible crosses the street, and friends in the way get a ride.', `${t.gas.supportCost} gas`, { layers: [{ sheet: 'spider', clips: ['support', 'sit', 'sit'], x: -10, y: -4 }, { sheet: 'car', clips: ['loop'], x: 0, from: 26, stay: true }] }),
@@ -129,8 +138,8 @@ const spider = (t: Tuning): MoveCard[] => [
 const ink = (t: Tuning): MoveCard[] => [
   card('Full Send', '{special}', 'A sprint, a breath, and a wave that clears the lane.', 'Full Special', { layers: [{ sheet: 'inksign', clips: ['sign'], x: -16 }, { sheet: 'wave', clips: ['loop', 'loop'], x: 30, y: 4, vx: 3, from: 66 }] }),
   card('Petal Dash', '{jump}, then {jump} again', 'Hold a direction to dash that way, or none to go straight up.', FREE, act('ink', ['jump', 'dash', 'dash', 'dashrise', 'dashrise', 'jump', 'land'])),
-  card('Violet Blast', '{shoot}', 'A quick tap throws a small one.', FREE, act('ink', ['shoot', 'shoot'], [blasting(0, 4), blasting(0, 34)])),
-  card('Full Charge', 'Hold {shoot}, let go', 'Wait for the glow, and it goes right through a crowd.', FREE, act('ink', ['hold', 'hold', 'shoot'], [{ sheet: 'blast', clips: ['glow0', 'glow1', 'glow2', 'glow2'], x: 21, y: -22 }, blasting(2, 82)])),
+  card('Violet Blast', '{shoot}', 'A quick tap throws a small one that barely stings.', FREE, act('ink', ['shoot', 'shoot'], [blasting(0, 4), blasting(0, 34)])),
+  card('Full Charge', 'Hold {shoot}, let go', 'Wait for the glow, and it goes right through two enemies, but he turns slowly while he holds it.', FREE, act('ink', ['hold', 'hold', 'shoot'], [{ sheet: 'blast', clips: ['glow0', 'glow1', 'glow2', 'glow2'], x: 21, y: -22 }, blasting(2, 82)])),
   card('Dance Combo', '{smash} {smash} {smash}', 'Keep the rhythm and the kicks never stop, and each one hits harder.', FREE, act('ink', ['jab1', 'jab2', 'jab3', 'jab1', 'jab2', 'jab3'])),
   card('Falling Spin', '{smash} in the air', 'Spins right through whoever is close.', FREE, air('ink', 'jabair', 14)),
   card('Leg Sweep', '{down} + {smash}', 'One hand down, one leg all the way round.', FREE, act('ink', ['crouch', 'crouchhit', 'rise'])),
@@ -150,8 +159,22 @@ const coach = (t: Tuning): MoveCard[] => [
       { sheet: 'coachsign', clips: ['sign'] },
     ],
   }),
-  card('Step Card', '{jump}, then {jump} again', 'Puts a glowing card in the air to stand on, and friends can use it too.', FREE, { layers: [{ sheet: 'step', clips: ['open', 'loop', 'loop'], x: 0, y: -22, from: 18 }, { sheet: 'coach', clips: ['jump', 'free', 'idle', 'idle'], y: -22 }] }), // prettier-ignore
-  card('Card Throw', '{shoot}', 'Fast cards that find their target from afar.', FREE, act('coach', ['shoot', 'shoot'], flying('card', 5))),
+  card(
+    'Card Flight',
+    '{jump}, then hold {jump}',
+    'Stands on a disc of cards and steers in every direction for two and a half seconds.',
+    FREE,
+    { layers: [{ sheet: 'coach', clips: ['fly', 'fly', 'fly', 'fly', 'fly', 'fly'], y: -20 }] },
+  ),
+  card('Card Rain', '{shoot} while flying', 'Throws cards down at an angle, and it keeps him up as well.', FREE, { layers: [{ sheet: 'coach', clips: ['flyshoot', 'flyshoot', 'flyshoot'], y: -24 }, ...flying('card', 3.4, -40)] }), // prettier-ignore
+  card(
+    'Card Throw',
+    '{shoot}',
+    'Fast cards that find their target from afar and fly through two enemies.',
+    FREE,
+    act('coach', ['shoot', 'shoot'], flying('card', 5)),
+  ),
+  card('Bright Card', 'Every fifth card', 'It glows, and it bursts when it hits.', FREE, act('coach', ['shoot', 'shoot'], [{ sheet: 'fx', clips: ['gold20', 'gold20'], x: 24, y: -24, vx: 3 }, { sheet: 'burst', clips: ['pop'], x: 50, y: -14, from: 14 }])), // prettier-ignore
   card('Natural 20', 'One card in twenty', 'Every card rolls a die, and a 20 hits four times as hard.', FREE, act('coach', ['shoot', 'shoot'], [{ sheet: 'fx', clips: ['gold20'], x: 46, y: -40, from: 12, stay: true }, { sheet: 'burst', clips: ['bang'], x: 46, y: -24, from: 12 }])), // prettier-ignore
   card('High Throw', '{shoot} + {up}', 'Throws at whatever is above you.', FREE, act('coach', ['shootup', 'shootup'])),
   card(
@@ -168,9 +191,15 @@ const coach = (t: Tuning): MoveCard[] => [
     FREE,
     act('coach', ['jab1', 'jab2', 'jab3']),
   ),
-  card('Air Stab', '{smash} in the air', 'A quick zap for whoever is below.', FREE, air('coach', 'jabair', 18)),
+  card(
+    'Dive Punch',
+    '{smash} in the air',
+    'Crosses the screen fist first, and a hit bounces him back up with more flight.',
+    FREE,
+    act('coach', ['jump', 'dive', 'dive', 'jump', 'land']),
+  ),
   card('Ankle Zap', '{down} + {smash}', 'A small zap from down low.', FREE, act('coach', ['crouch', 'crouchhit', 'rise'])),
-  card('Cozy Camp', '{support}', 'Inside the ring friends heal and enemies slow down.', `${t.gas.supportCost} gas`, { layers: [{ sheet: 'ring', clips: ['loop'], x: 6, stay: true, from: 14 }, ...beside('camp', ['loop'], 6, 14, true), { sheet: 'coach', clips: ['support', 'crouch', 'sit', 'sit'], x: -26 }, { sheet: 'fx', clips: ['plus'], x: -8, y: -44, from: 50, stay: true }] }), // prettier-ignore
+  card('Cozy Camp', '{support}', 'Friends inside heal at once and hit harder, and enemies slow down.', `${t.gas.supportCost} gas`, { layers: [{ sheet: 'ring', clips: ['loop'], x: 6, stay: true, from: 14 }, ...beside('camp', ['loop'], 6, 14, true), { sheet: 'coach', clips: ['support', 'crouch', 'sit', 'sit'], x: -26 }, { sheet: 'fx', clips: ['plus'], x: -8, y: -44, from: 50, stay: true }] }), // prettier-ignore
   card('Whistle', 'By itself', 'Marks the toughest enemy nearby, and everyone hits it harder.', FREE, act('coach', ['idle'], [{ sheet: 'fx', clips: ['note'], x: 14, y: -50, from: 10, stay: true }, { sheet: 'sock', clips: ['idle', 'idle'], x: 48, face: -1, stay: true }, { sheet: 'fx', clips: ['mark'], x: 48, y: -16, from: 20, stay: true }])), // prettier-ignore
   ...shared(
     t,
@@ -180,8 +209,8 @@ const coach = (t: Tuning): MoveCard[] => [
 ];
 
 export const PAGES: readonly Page[] = [
-  { kind: HERO.jarl, name: 'JARL', title: 'The Wall', line: 'Mighty, loud and unstoppable. Get close and swing.', roles: [5, 1, 2, 5], moves: jarl },
-  { kind: HERO.spider, name: 'SPIDER', title: 'The Striker', line: 'Curling shots, slide tackles and a very good shirt.', roles: [3, 3, 5, 2], moves: spider },
+  { kind: HERO.jarl, name: 'JARL', title: 'The Wall', line: 'Mighty, loud and unstoppable. Get close and swing.', roles: [5, 2, 2, 5], moves: jarl },
+  { kind: HERO.spider, name: 'SPIDER', title: 'The Striker', line: 'One ball, slide tackles and a very good shirt.', roles: [3, 3, 5, 2], moves: spider },
   { kind: HERO.ink, name: 'INK', title: 'The Adventurer', line: 'Charged blasts, dance kicks and tattoos that fight back.', roles: [4, 4, 3, 3], moves: ink },
-  { kind: HERO.coach, name: 'COACH', title: 'The Tactician', line: 'Calm, exact and never out of cards. Keep your distance.', roles: [1, 5, 4, 2], moves: coach },
+  { kind: HERO.coach, name: 'COACH', title: 'The Tactician', line: 'Calm, exact and never out of cards. Also, he flies.', roles: [2, 5, 4, 3], moves: coach },
 ]; // prettier-ignore

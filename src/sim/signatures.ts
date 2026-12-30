@@ -2,6 +2,7 @@ import { FOE_SIZE } from './body';
 import { alive, hitFoe } from './combat';
 import { bigOneSoon, inLink, joinLink, linkCount } from './links';
 import { isFull } from './special';
+import { becomeGod } from './thunder';
 import { ACT, HERO, MODE, ZONE, type Hero } from './state';
 import { steps } from './tuning';
 import type { World } from './world';
@@ -93,12 +94,16 @@ function finish(w: World, i: number, h: Hero, x = h.x): void {
   w.zones = w.zones.filter((z) => z.kind !== ZONE.scent || Math.abs(z.x - h.x) > reach);
 }
 
-/** JARL rebuilds the hammer into an axe, calls the lightning, leaps, and the lane splits away from him. */
+/** JARL rebuilds the hammer into an axe, calls the lightning, leaps, and the lane splits away from him. Then he grows. */
 function thunderclap(w: World, i: number, h: Hero): void {
   const { hit } = SIGN[0];
   if (h.t >= 76 && h.t < hit) h.vx = h.face * 2.6;
-  if (h.t === hit) finish(w, i, h, h.x + h.face * 34);
-  if (h.t >= hit) strike(w, i, h, -90, Math.min(w.tune.sign.reach, 40 + (h.t - hit) * 13));
+  if (h.t === hit) {
+    finish(w, i, h, h.x + h.face * 34);
+    becomeGod(w, i, h);
+  }
+  // one way only, the way he faces, and right across the screen
+  if (h.t >= hit) strike(w, i, h, -14, Math.min(w.tune.sign.line, 60 + (h.t - hit) * 34));
 }
 
 /** SPIDER's ball flies to the end of the lane, comes back, and goes a little further than it started. */

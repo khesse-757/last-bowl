@@ -12,7 +12,7 @@ export function addSpecial(w: World, i: number, amount: number): void {
   if (h.special >= 100) w.emit('ready', h.x, h.y - 30, i, h.kind);
 }
 
-export type Help = 'revive' | 'shield' | 'ride' | 'card' | 'chai';
+export type Help = 'revive' | 'shield' | 'ride' | 'chai';
 
 /** `i` did something nice for `friend`. Being nice to yourself does not count. */
 export function helped(w: World, i: number, friend: number, how: Help): void {

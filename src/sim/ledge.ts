@@ -12,7 +12,7 @@ export const reachOf = (h: Hero): number => (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).
 /** Falling past the end of a platform with your hands at the right height is enough. Steering away is a no. */
 export function tryGrab(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
-  if (h.act !== ACT.free || h.grounded || h.vy < 1 || h.grabT || h.drop || bits & BTN.down) return false;
+  if (h.act !== ACT.free || h.grounded || h.vy < 1 || h.grabT || h.fly || h.drop || bits & BTN.down) return false;
   const { half } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
   const hands = h.y - reachOf(h);
   for (const p of w.room.platforms) {

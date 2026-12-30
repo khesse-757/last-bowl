@@ -9,7 +9,9 @@ import { Camera } from './camera';
 import { Cast } from './cast';
 import { Drift } from './drift';
 import { Effects } from './effects';
+import { Flat } from './blocks/flat';
 import { GasView } from './gasView';
+import { Thunder } from './thunder';
 import { Pipeline } from './pipeline';
 import { AutoQuality } from './quality';
 import { ScreenShow } from './screenShow';
@@ -45,6 +47,9 @@ export class GameView {
   private backdrop: Backdrop | null = null;
   private drift: Drift | null = null;
   private readonly screenShow = new ScreenShow();
+  private readonly thunder = new Thunder();
+  /** Flat shapes in front of everybody. */
+  private readonly over = new Flat();
   private time = 0;
 
   private constructor(private readonly renderer: WebGLRenderer) {
@@ -71,7 +76,7 @@ export class GameView {
     scene.removeChildren();
     this.backdrop = next;
     this.drift = new Drift(this.bits, new Rng(31), next.leaves);
-    scene.addChild(next.back, this.stage.color, this.drift.view, next.front);
+    scene.addChild(next.back, this.stage.color, this.over.view, this.drift.view, next.front);
     normals.addChild(this.stage.normal);
     gas.addChild(this.gas.view);
     this.effects.clear();
@@ -90,6 +95,7 @@ export class GameView {
   on(e: SimEvent): void {
     this.effects.on(e);
     this.screenShow.on(e);
+    this.thunder.on(e);
     const { type, n, dir } = e;
     if (type === 'shake' || type === 'boost' || type === 'bigone') this.camera.shake(n * this.shakeScale, type === 'shake' ? dir : 0);
     else if (type === 'slam') this.camera.shake((2 + n * 1.5) * this.shakeScale, 0);
@@ -107,7 +113,9 @@ export class GameView {
     const { width } = this.view;
     this.camera.follow(w, width, this.raise);
     this.effects.share = this.quality === 0 ? 0.5 : 1;
+    this.effects.people = w.run.people || 1;
     this.effects.step();
+    this.thunder.step();
     this.screenShow.step();
     this.drift?.update(
       this.time,
@@ -132,6 +140,8 @@ export class GameView {
     this.cast.draw(this.stage, w, x, lift);
     this.effects.draw(this.stage, x, lift);
     this.stage.end();
+    this.over.begin(x, lift);
+    this.thunder.draw(this.over, w);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     const shake = [Math.round(this.camera.shakeX), Math.round(this.camera.shakeY)] as const;

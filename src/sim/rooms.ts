@@ -16,6 +16,8 @@ export interface Room {
   fog: number;
   platforms: readonly Platform[];
   start: number;
+  /** How far up the room goes. 0 is one screen, a tower goes below zero. */
+  top?: number;
   /** Practice rooms refill gas faster and never end. */
   practice: boolean;
 }

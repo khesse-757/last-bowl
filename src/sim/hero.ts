@@ -14,6 +14,10 @@ import { stepSignature, trySignature } from './signatures';
 import { isFull } from './special';
 import { stepRide } from './spider';
 import { stepSupport, trySupport } from './supports';
+import { stepHeat } from './ball';
+import { stepFly } from './flight';
+import { stepReload } from './shotgun';
+import { stepGod } from './thunder';
 import { ACT, FREE, HERO, ZONE, type Hero } from './state';
 import { pps, steps, type HeroStats, type Tuning } from './tuning';
 import type { World } from './world';
@@ -26,6 +30,7 @@ export function newHero(kind: number, tune: Tuning): Hero {
     combo: 0, comboT: 0, shootT: 0, charge: 0, beat: 0, ride: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255,
     airUsed: 0, airT: 255, airMove: 0, dashX: 0, dashY: 0, grabT: 0, ledgeY: 0, turnT: 255, stopT: 255, passiveT: 0, shieldT: 0,
     revive: 0, usedUp: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
+    ammo: kind === HERO.jarl ? tune.bricks.shells : kind === HERO.spider ? 1 : 0, reloadT: 0, heat: 0, fly: 0, fuel: steps(tune.fly.lastMs), godT: 0,
   }; // prettier-ignore
 }
 
@@ -57,6 +62,9 @@ export function stepHero(w: World, i: number, bits: number): void {
   for (const k of ['boostT', 'landT', 'riseT', 'airT', 'turnT', 'stopT'] as const) h[k] = Math.min(255, h[k] + 1);
   if (h.egg && !h.eggReady && --h.eggT <= 0) h.eggReady = 1;
   refill(w, h);
+  if (h.kind === HERO.jarl) stepReload(w, i, h);
+  else if (h.kind === HERO.spider) stepHeat(w, i, h);
+  stepGod(w, i, h);
   if (trySignature(w, i)) h.jumpBuf = h.smashBuf = h.shootBuf = h.supportBuf = 0;
   else if ((h.act === ACT.emote || h.act === ACT.feast) && stepEmote(w, i, bits)) h.jumpBuf = h.smashBuf = h.shootBuf = h.supportBuf = 0;
   else act(w, i, h, s, bits, pressed);
@@ -128,9 +136,11 @@ export function walk(w: World, i: number, h: Hero, s: HeroStats, bits: number, s
   const air = h.grounded ? 1 : c.airControl;
   if (dir) {
     const speed = h.vx * dir;
-    const gain = (pps(s.run) / Math.max(1, steps(s.startMs))) * (speed < 0 ? s.turnSnap : 1) * air;
+    // a big charge in his hands makes INK slow to turn
+    const loaded = h.kind === HERO.ink && h.charge > steps(w.tune.blast.mediumMs);
+    const gain = (pps(s.run) / Math.max(1, steps(s.startMs))) * (speed < 0 ? (loaded ? w.tune.blast.turn : s.turnSnap) : 1) * air;
     h.vx = dir * (speed > top ? Math.max(top, speed - gain * 0.3) : Math.min(top, speed + gain));
-    if (h.act === ACT.free) h.face = dir;
+    if (h.act === ACT.free && !(loaded && h.vx * dir < -0.05)) h.face = dir;
   } else {
     h.vx = toward(h.vx, 0, (pps(s.run) / Math.max(1, steps(s.stopMs))) * (h.grounded ? 1 : 0.35));
   }
@@ -144,13 +154,15 @@ function fall(w: World, i: number, h: Hero, s: HeroStats, bits: number): void {
     h.vy *= c.jumpCut;
     h.canCut = 0;
   }
-  if (stepDash(w, h)) h.canCut = 0;
+  const flying = stepFly(w, h, bits);
+  if (stepDash(w, h) || flying) h.canCut = 0;
   const near = Math.abs(h.vy) < 0.9 && !h.grounded && h.act !== ACT.hurt;
-  if (!dashing(w, h)) h.vy = Math.min(pps(c.maxFall), h.vy + gravityOf(s) * (near ? c.apexPull : h.vy > 0 ? c.fallPull : 1));
+  if (!dashing(w, h) && !flying) h.vy = Math.min(pps(c.maxFall), h.vy + gravityOf(s) * (near ? c.apexPull : h.vy > 0 ? c.fallPull : 1));
   const was = h.grounded;
   const hit = moveBody(w, h, (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).half, h.drop > 0);
-  if (h.y < c.ceiling) {
-    h.y = c.ceiling;
+  const top = c.ceiling + (w.room.top ?? 0);
+  if (h.y < top) {
+    h.y = top;
     h.vy = Math.max(0, h.vy);
   }
   // a little room at both ends of the street, so nobody stands half off the screen

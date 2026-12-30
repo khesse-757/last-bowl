@@ -13,7 +13,7 @@ const guides: Guide[] = [{ device: 'keys', layout: 0 }, { device: 'keys', layout
 describe('Meet the Crew', () => {
   it('has the agreed roles', () => {
     expect(Object.fromEntries(PAGES.map((p) => [p.name, p.roles]))).toEqual({
-      JARL: [5, 1, 2, 5], SPIDER: [3, 3, 5, 2], INK: [4, 4, 3, 3], COACH: [1, 5, 4, 2],
+      JARL: [5, 2, 2, 5], SPIDER: [3, 3, 5, 2], INK: [4, 4, 3, 3], COACH: [2, 5, 4, 3],
     }); // prettier-ignore
   });
 
@@ -58,6 +58,9 @@ it.each([HERO.jarl, HERO.spider, HERO.ink, HERO.coach])('every line of the check
     ev('sign'),
     ev('car'),
     ev('ink'),
+    ev('god'),
+    ev('strike'),
+    ev('bright'),
     ev('print'),
     ev('crouch'),
     ev('emote'),

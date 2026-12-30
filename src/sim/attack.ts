@@ -5,7 +5,10 @@ import { walk } from './hero';
 import { BTN, dirX } from './input';
 import { tryJump } from './jump';
 import { chargeShot } from './ink';
+import { stepDive } from './flight';
 import { shoot } from './shots';
+import { snapOne } from './shotgun';
+import { crackle } from './thunder';
 import { statsOf } from './stats';
 import { trySupport } from './supports';
 import { ACT, HERO, SWING, type Hero } from './state';
@@ -17,7 +20,7 @@ const SWINGS = [
   ['hammer1', 'hammer2', 'hammer3', 'hammerAir', 'hammerLow'],
   ['tackle', 'flick', 'volley', 'heelAir', 'tackleLow'],
   ['spin1', 'spin2', 'spin3', 'spinAir', 'spinLow'],
-  ['jab1', 'jab2', 'jab3', 'jabAir', 'jabLow'],
+  ['jab1', 'jab2', 'jab3', 'dive', 'jabLow'],
 ] as const;
 
 export function moveOf(w: World, h: Hero): Move {
@@ -55,6 +58,7 @@ function startMelee(w: World, i: number): void {
   const bit = 1 << i;
   for (const f of w.foes) f.hits &= ~bit;
   const m = moveOf(w, h);
+  h.fly = 0;
   if (h.grounded) h.vx = h.face * Math.max(pps(m.lunge), h.vx * h.face);
   w.emit('swing', h.x, h.y - 24, i, h.combo, h.face);
 }
@@ -72,6 +76,7 @@ export function stepAttack(w: World, i: number, bits: number): void {
   const h = w.heroes[i] as Hero;
   const low = h.combo === SWING.low;
   const m = moveOf(w, h);
+  if (h.kind === HERO.coach && h.combo === SWING.air) return stepDive(w, i, m);
   const [start, hit, end] = [steps(m.startMs), steps(m.hitMs), steps(m.endMs)];
   if (low) h.vx = toward(h.vx, 0, 0.3);
   else if (!h.grounded || h.t > start * 0.7) walk(w, i, h, statsOf(w.tune, h.kind), bits, h.grounded ? w.tune.melee.moveWhileSwinging : 1);
@@ -106,17 +111,20 @@ function sweep(w: World, i: number, m: Move): void {
   const bit = 1 << i;
   // a swing in the air also catches whoever is just below
   const below = h.combo === SWING.air ? 30 : 8;
-  for (const f of w.foes) {
+  const big = h.godT ? w.tune.god.size : 1;
+  if (h.kind === HERO.jarl && h.t === steps(m.startMs)) snapOne(w, i, h);
+  for (const f of [...w.foes]) {
     if (f.hits & bit || !alive(f)) continue;
     const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
     const ahead = (f.x - h.x) * h.face;
     // INK spins, so his third kick also reaches behind him
     const behind = h.kind === HERO.ink && h.combo >= 3 ? m.reach : 14;
-    if (ahead < -behind - size.half || ahead > m.reach + size.half) continue;
-    if (f.y - size.high > h.y + below || f.y < h.y - m.high) continue;
+    if (ahead < -behind - size.half || ahead > m.reach * big + size.half) continue;
+    if (f.y - size.high > h.y + below || f.y < h.y - m.high * big) continue;
     f.hits |= bit;
     const { push, lift, stunMs, freezeMs, shake } = m;
-    const damage = m.damage * (1 + h.beat * w.tune.ink2.perBeat);
+    const damage = m.damage * (1 + h.beat * w.tune.ink2.perBeat) * (h.godT ? w.tune.god.harder : 1);
     hitFoe(w, f, { damage, dir: h.combo >= 3 && ahead < 0 ? -h.face : h.face, push, lift, stunMs, freezeMs, shake, who: i, from: 'melee' });
+    crackle(w, i, h, f);
   }
 }

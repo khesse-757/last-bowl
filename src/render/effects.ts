@@ -25,6 +25,8 @@ export class Effects {
   private readonly rng = new Rng(4);
   /** Fewer bits on slow devices. */
   share = 1;
+  /** Players at this screen, one bit each. A friend's hits are only small sparks, so you never lose yourself. */
+  people = 1;
 
   constructor(private readonly sheets: Record<string, Sheet>) {}
 
@@ -73,7 +75,7 @@ export class Effects {
         }
         if (n === FREE.wallKick) return this.dust(x - dir * 12, y - 6, 5, 1.2);
         if (n === FREE.dash) return this.chips('petal', x, y - 20, 5, 1.5);
-        if (n === FREE.card) return this.add('burst', 'pop', x, y + 4);
+        if (n === FREE.fly) return this.chips('card', x, y, 6, 1.4);
         return this.dust(x, y, 3, 0.7);
       case 'grab':
         return this.dust(x, y, 2, 0.4);
@@ -83,9 +85,41 @@ export class Effects {
       case 'toot':
         return this.dust(x, y + 8, 2, 0.4);
       case 'hit':
+        if (e.who >= 0 && !((this.people >> e.who) & 1)) return this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
         if (n >= 20) this.add('burst', 'bang', x, y);
         else this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
         if (n >= 10) this.chips('dizzy', x, y, n >= 20 ? 5 : 2, 2.2, dir);
+        return;
+      case 'blast': {
+        const a = (n * Math.PI) / 180;
+        const mine = (this.people >> e.who) & 1;
+        if (mine) this.add('burst', 'bang', x + Math.cos(a) * 12, y + Math.sin(a) * 12);
+        for (let i = 0; i < (mine ? 11 : 4); i++) {
+          const b = a + (i / 10 - 0.5) * 1.05;
+          const v = 5 + this.rng.next() * 3.5;
+          this.add('fx', `brick${i % 4}`, x, y, { vx: Math.cos(b) * v, vy: Math.sin(b) * v - 0.5, pull: 0.16, life: 15, loop: true });
+        }
+        return;
+      }
+      case 'snap':
+        return this.chips('brick', x, y, 1, 0.8);
+      case 'god':
+        this.add('burst', 'pop', x, y + 20);
+        return this.chips('dizzy', x, y, 12, 3.6);
+      case 'shrink':
+        this.add('burst', 'poof', x, y);
+        for (const s of [-1, 1]) this.add('ha', 'ha', x + s * 20, y - 14, { vx: s * 1.2, vy: -0.6, life: 26 });
+        return;
+      case 'divehit':
+        this.add('burst', 'bang', x, y);
+        return this.chips('card', x, y, 5, 2.6, dir);
+      case 'strike':
+        return this.chips('dizzy', x, y, n * 2, 1.4 + n * 0.5, dir);
+      case 'bright':
+        this.add('burst', 'pop', x, y + 10);
+        return this.chips('card', x, y, 6, 2.6);
+      case 'heal':
+        for (let i = 0; i < 3; i++) this.add('fx', 'plus', x + (i - 1) * 12, y - (i % 2) * 6, { vy: -0.6, life: 34, loop: true });
         return;
       case 'cardhit':
         this.add('fx', 'spark', x, y, { solid: true });

@@ -66,7 +66,17 @@ export type EventType =
   | 'fullrun'
   | 'crouch'
   | 'emote'
-  | 'feast';
+  | 'feast'
+  | 'blast'
+  | 'snap'
+  | 'god'
+  | 'shrink'
+  | 'zap'
+  | 'divehit'
+  | 'trap'
+  | 'strike'
+  | 'bright'
+  | 'heal';
 
 export interface SimEvent {
   type: EventType;

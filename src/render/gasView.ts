@@ -5,7 +5,7 @@ import { GAS, strength, type Puff } from '../sim/gas';
 export const CLOUDS = [0xff7a2f, 0xff3b4e, 0xa066ff, 0x3bd671] as const;
 
 /** Friends' clouds are thinner than your own, so four of them never hide a fight. */
-const FRIEND_GAS = 0.6;
+const FRIEND_GAS = 0.3;
 
 /** Draws puffs into the gas field: soft discs added together, colored by player. */
 export class GasView {

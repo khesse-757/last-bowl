@@ -1,10 +1,9 @@
 import { FOE_SIZE, HERO_SIZE } from './body';
 import { alive, hitFoe } from './combat';
+import { fullTank } from './flight';
 import { dirX, dirY } from './input';
 import { gravityOf } from './jump';
-import { FLOOR } from './rooms';
 import { statsOf } from './stats';
-import { helped } from './special';
 import { ACT, AIR, FREE, HERO, ZONE, type Hero } from './state';
 import { pps, steps } from './tuning';
 import type { World } from './world';
@@ -14,12 +13,12 @@ export function freeMove(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
   const wall = h.kind === HERO.spider ? wallSide(w, h) : 0;
   if (wall && h.airUsed < w.tune.air.kicks * AIR.kick) return wallKick(w, i, h, wall);
-  if (h.airUsed & AIR.free) return false;
+  if (h.airUsed & AIR.free || (h.kind === HERO.coach && h.fuel <= 0)) return false;
   h.airUsed |= AIR.free;
   if (h.kind === HERO.jarl) vault(w, i, h);
   else if (h.kind === HERO.spider) flick(w, i, h);
   else if (h.kind === HERO.ink) dash(w, i, h, bits);
-  else stepCard(w, i, h);
+  else fly(w, i, h);
   return true;
 }
 
@@ -44,6 +43,13 @@ function vault(w: World, i: number, h: Hero): void {
     const push = { push: 120, lift: 90, stunMs: 420, freezeMs: 60, shake: 3 };
     hitFoe(w, f, { damage: t.vaultDamage, dir: Math.sign(dx) || h.face, who: i, from: 'melee', ...push });
   }
+}
+
+/** His cards swirl into a disc, and he is standing on it before he has finished thinking about it. */
+function fly(w: World, i: number, h: Hero): void {
+  begin(w, i, h, FREE.fly);
+  h.fly = 1;
+  h.vy *= 0.4;
 }
 
 function flick(w: World, i: number, h: Hero): void {
@@ -95,25 +101,11 @@ export function stepDash(w: World, h: Hero): boolean {
   return true;
 }
 
-/** A card appears under his feet, and he is standing on it before he has finished thinking about it. */
-function stepCard(w: World, i: number, h: Hero): void {
-  const t = w.tune.air;
-  const y = Math.min(h.y + 2, FLOOR - 12);
-  w.zones = w.zones.filter((z) => z.kind !== ZONE.step || z.owner !== i);
-  w.zones.push({ id: w.id(), kind: ZONE.step, owner: i, x: h.x, y, w: t.cardWidth, h: 4, t: 0, life: steps(t.cardMs), hp: 0 });
-  begin(w, i, h, FREE.card);
-  Object.assign(h, { y, vy: 0, grounded: 1, landT: 0 });
-}
-
-/** The card a hero is standing on, if any. */
-export const cardUnder = (w: World, h: Hero) =>
-  w.zones.find((z) => z.kind === ZONE.step && h.y === z.y && Math.abs(h.x - z.x) < z.w / 2 + 5);
-
-/** Landing gives everything back, except on your own card. */
+/** Landing gives everything back, and fills COACH's tank. */
 export function refreshAir(w: World, i: number): void {
   const h = w.heroes[i] as Hero;
-  if (!h.grounded || (!h.airUsed && h.landT)) return;
-  const card = cardUnder(w, h);
-  if (card && card.owner !== i && !h.landT) helped(w, card.owner, i, 'card');
-  if (card?.owner !== i) h.airUsed = 0;
+  if (!h.grounded) return;
+  h.fuel = fullTank(w);
+  h.fly = 0;
+  if (h.airUsed) h.airUsed = 0;
 }
