@@ -11,10 +11,19 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 
 | Hero | Smash | Shoot | Speed | Tough |
 | --- | --- | --- | --- | --- |
-| JARL | 5 | 1 | 2 | 5 |
+| JARL | 5 | 2 | 2 | 5 |
 | SPIDER | 3 | 3 | 5 | 2 |
 | INK | 4 | 4 | 3 | 3 |
-| COACH | 1 | 5 | 4 | 2 |
+| COACH | 2 | 5 | 4 | 3 |
+
+## What only he can do
+
+| | He is | Only he can |
+| --- | --- | --- |
+| JARL | Tank and short range shotgun | Stand in the middle of it, and become a thunder god |
+| SPIDER | Ball, kicks and vehicles | Keep one ball alive like a juggler, and bring the car |
+| INK | Energy and charging | Hold power until it is terrifying |
+| COACH | Range, healing and flight | Fly, heal, and make everybody else hit harder |
 
 ## JARL, the wall. Ember orange `#ff7a2f`
 
@@ -23,11 +32,11 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
   reddish brown that is clearly browner than his beard. Full copper beard with a
   silver patch at the chin. Blue eyes, rosy cheeks. Royal blue track jacket under a fur mantle, big gold buckle, boots.
 - **In a fight:** mighty and unstoppable. He builds speed as he runs, and small hits never interrupt a swing.
-- **Ranged:** brick blaster, a short wide blast of plastic building bricks that shoves and staggers. Room, not damage.
+- **Ranged:** brick blaster, a real shotgun. A huge boom, a wide cone of bricks and a kick that shoves him back. Two shots, then he snaps in new bricks.
 - **Close:** two handed hammer, the strongest close attack in the game. Third hit launches.
 - **Support, Belly Laugh:** a growing laugh that knocks everything back and shields friends in earshot
 - **Air, Hammer Vault:** he strikes down and the shock throws him up
-- **Signature, Thunderclap:** the hammer becomes a giant axe, brick by brick, and splits the lane
+- **Signature, Thunderclap:** the hammer becomes a giant axe, brick by brick, and the bolt splits the lane ahead of him. Then he is a thunder god for 6 seconds. Shrinking back gets a laugh.
 - **Moves like:** a landslide. Gathers speed, lands with both feet, skids on his heels.
 - **Passive:** crouches for half a second and builds a low wall. Anyone can use it as cover or a step. It cracks as it wears down.
 - **Idle:** bounces on his heels, laughs at nothing. **Win:** hoists the whole crew.
@@ -37,7 +46,7 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Is:** charming, quick, loves a classy night out and anything with an engine. Lifelong soccer player.
 - **Looks:** lean and quick. Loose, wavy, tousled black hair that falls forward to one side, with one curl on the
   forehead. Never a stiff pompadour. Clear short beard and mustache, warm brown skin, easy smile. Sage green long sleeve, dark jeans, black watch, gold ring, white trainers.
-- **Ranged:** curling shots that bounce between enemies. One touch passes between friends come in a later gate.
+- **Ranged:** one ball, and it is his. It bounces off up to two enemies and curls back. Strike it again on the way, up to three times.
 - **Close:** sliding tackle, flick up, volley
 - **Support, Spider Run:** a red 1980s convertible tears across the lane. Friends in the way hop in and ride along.
 - **Air, Wall Kick and Flick Jump:** off any wall, or off his own ball
@@ -52,7 +61,7 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Is:** up for anything, first on the dance floor, last at the campfire. Fiercely loyal. Anime to the bone.
 - **Looks:** black cap worn backwards over loose dark curls: strap and opening on the forehead, brim behind the head. Short dark beard, small nose ring. A sleeve of bright flower
   tattoos. Denim jacket with a cream fleece collar, tan boots.
-- **Ranged:** charged energy blast in three sizes. Hold Shoot to charge, let go to fire. Full charge gets a shout and an aura.
+- **Ranged:** charged energy blast in three sizes. Hold Shoot to charge, let go to fire. Taps are small. A full charge goes through two enemies, glows brighter and makes him slow to turn.
 - **Close:** spinning dance kicks that chain as long as you keep the rhythm
 - **Support, Living Ink:** the tattoos glow, lift off his arm and fight beside him: a crane, a tiger, a storm of petals
 - **Air, Petal Dash:** eight directions and a trail of petals
@@ -67,11 +76,11 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Is:** calm, observant, a nerd about everything. Loves home, films, board games, old tech and good company.
 - **Looks:** black beanie, short brown beard, round tortoiseshell sunglasses. Grey tweed blazer with a faint red check
   over a black thermal. Whistle on a green cord, a small glowing gadget in one hand.
-- **Ranged:** thrown cards that home in, the best ranged damage. Each rolls a d20, and a natural 20 is an event.
+- **Ranged:** thrown cards that home in, go through two enemies and reach the furthest. Every fifth is bright and bursts. Each rolls a d20, and a natural 20 is an event.
 - **Close:** a quick gadget jab that stuns but barely hurts
 - **Support, Cozy Camp:** lantern, blanket, low table. Enemies slow down inside, friends heal. A ring on the ground shows
   how far it reaches, plus signs show healing, and blue arrows show who is slowed.
-- **Air, Step Card:** a glowing card to stand on, for him and for friends
+- **Air, Card Flight:** cards swirl into a disc under his feet. He stands on it, calm, hands behind his back, trailing small green puffs. Smash from there is a diagonal dive punch that bounces him back up
 - **Signature, Silent But Deadly:** a seal of cards, one tap, silence, then green and gold light
 - **Moves like:** a man with a plan. Short neat steps, stops on the spot, turns without fuss.
 - **Passive:** the whistle marks one target and everyone hits it harder

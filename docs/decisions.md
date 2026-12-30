@@ -58,6 +58,15 @@
 - 2026-12-29, Gate 2.5: approved, merged as 0.3.0. Today's camera stays for three and four players.
 - 2026-12-29, Gate 2.5: uneven pairs (JARL with COACH too easy, SPIDER with INK too hard) are fixed in Gate 2.6, with its new enemies.
 
+- 2026-12-29, Gate 2.6: the new brief replaces the old Gate 2.6 completely. The game is a journey made of short scenes. The street of waves
+  stays only as Late Night, later.
+- 2026-12-29, Gate 2.6: rough first, fun first. Flat shapes for anything new, no new backgrounds, polish or shaders. The owner rates every
+  scene from 1 to 5. Scenes with 4 or 5 get real art in Gate 2.7, the rest are changed or thrown away.
+- 2026-12-29, Gate 2.6: COACH flies instead of standing on a card. JARL gets a real shotgun and becomes a thunder god. SPIDER has one ball.
+  INK's taps get weaker.
+- 2026-12-29, Gate 2.6: ramen bowls are shared lives, and swirls make new ones.
+- 2026-12-29: the roadmap is 2.6 The journey, 2.7 Last Call, 3 Online, 4 Spring and then 5, 4.5 Arcade, 6 Release.
+
 ## Defaults the owner can still change
 
 - Handles: JARL, SPIDER, INK, COACH

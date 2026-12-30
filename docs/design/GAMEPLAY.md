@@ -1,7 +1,20 @@
 # Gameplay
 
-Run right, blast stinky things, brawl whatever gets close, spend gas at the right moment. One ground lane with
-platforms, like Metal Slug. A stage takes six to eight minutes, boss included.
+A journey to the right, and up, and down, made of short scenes that each do one new thing. A side view: run, blast stinky
+things, brawl whatever gets close, spend gas at the right moment. A stage is about eight scenes and takes five to eight minutes,
+boss included. The old street of waves is only Late Night now.
+
+## Rules for every scene
+
+1. One new idea each, 30 to 75 seconds long. You can say it in five words.
+2. The place changes every scene: shape, height, speed or rules. At least half the scenes use height for real.
+3. Enemies come from somewhere: a door, a manhole, a window, a truck. Never just the edge of the screen, and never from both sides
+   at once unless that is the idea.
+4. At most 6 enemies in view alone and 8 with four players. Small ones fall in one or two hits. Bigger ones are a small puzzle.
+5. More players means more to do, not more bodies: second paths, jobs, targets in different parts of the screen.
+6. You can always see yourself. No hit effect is bigger than the hero, and one big effect at a time.
+7. A laugh or a story beat in every scene, in a few words or none.
+8. Robots help and never hog. They leave finishing hits, levers and pickups to people.
 
 ## Controls
 
@@ -39,12 +52,14 @@ Three presses, three steps. Landing gives them all back.
 | JARL | Hammer Vault | He strikes down and the shock throws him up. It hurts whatever is below |
 | SPIDER | Wall Kick, Flick Jump | Next to any wall he kicks off it, up to three times. In open air he jumps off his own ball, once |
 | INK | Petal Dash | A straight dash in one of eight directions, with a trail of petals. Nothing touches him during it |
-| COACH | Step Card | A glowing card appears under his feet and he stands on it. It stays for two seconds, and friends can use it |
+| COACH | Card Flight | Hold jump and his cards swirl into a disc under his feet. He steers in eight directions for 2.5 seconds |
 
 - **Steering the dash:** jump or the up key starts it. Left, right or down held at that moment steer it. With nothing held it goes
   straight up. Holding up as well as pressing jump gives the two upper diagonals. On a stick, up only steers and Jump starts it.
 - Walls are the two ends of a room and JARL's brick wall.
-- His own cards never give COACH his free move back, so nobody climbs forever. A friend's card does.
+- **Flight:** letting go of jump drops him, landing refills it, and a small ring shows what is left. Shoot keeps him up too, so one
+  thumb can roll from Jump to Shoot. Pressing jump again is the gas boost. Shooting from up there rains cards down at an angle.
+- **The dive punch:** Smash in the air crosses the screen diagonally, hits hard and bounces him back up with some flight returned.
 - A press just above the ground is still a jump, never a wasted free move or a wasted boost.
 
 **Ledges.** Everyone grabs the end of a platform when he falls past it with his hands at the right height. Up, jump or a push toward the
@@ -52,8 +67,12 @@ platform pulls him up. Down lets go. Steering away means he never grabs.
 
 ## Roles and damage
 
-The hammer is the strongest sustained close attack in the game. COACH's cards are the best damage from afar. Bricks are a
-short range tool for a tight spot: they shove and stagger, and hardly hurt. JARL is clearly the toughest hero. If he gets
+The hammer is the strongest sustained close attack in the game. COACH's cards reach the furthest. The brick blaster is a real
+shotgun: devastating when touching, weak at two body lengths, nothing beyond three. Two shots, then a chunky reload, and a swing of
+the hammer snaps one brick back in. SPIDER has one ball, and keeping it alive is where his damage is: strike it again on its way
+back, up to three times, a little harder each time. INK's taps are small and his full charge is huge.
+When four different heroes play the same scene nobody should deal more than 35 percent of the damage or less than 18. COACH may deal
+the least if his healing and marks make up for it. JARL is clearly the toughest hero. If he gets
 too strong, tune the wall or the enemies, never his health. `tests/balance.test.ts` holds these as numbers.
 
 ## Learning the moves
@@ -95,6 +114,8 @@ Hits and food fill the meter, 0 to 100.
 - **Boost**, 20: the third press in the air, leaves a damaging cloud in your color
 - **Support**, 50: the hero's helping move
 
+Cozy Camp heals 15 at once and then about 14 a second for 5 seconds, and everyone inside hits a little harder.
+
 Clouds push stink fog back. Two colors touching make a mixed cloud that does more damage.
 
 ## The Special meter
@@ -105,7 +126,7 @@ At 100 it glows and rings, and the Special button works. Below 100 the button do
 
 | Hero | Signature | What happens |
 | --- | --- | --- |
-| JARL | Thunderclap | His hammer rebuilds brick by brick into a giant axe. Lightning, a leap, and the lane splits |
+| JARL | Thunderclap | He calls the bolt into the axe and brings it down in one line, the way he faces. Then he is a thunder god for 6 seconds: a third taller, sparks on every hit, and nothing stops him |
 | SPIDER | Kickstart | A motorbike roars in. He launches off it into a bicycle kick and volleys a blazing ball through everyone |
 | INK | Full Send | A low sprint, plain arm back, tattooed arm leading and glowing. He plants his feet and a violet wave clears the lane |
 | COACH | Silent But Deadly | Glasses, a seal of cards, one tap on the ground, half a second of silence, then the lane lights up green and gold |
@@ -136,10 +157,14 @@ chili oil (burn), soft egg (shield), corn (bouncing shots), extra noodles (melee
 clouds), butter (faster slide), bamboo (longer combo), scallion (crit chance), mushroom (bigger pickup range),
 black garlic (gas on kill), pickled ginger (faster revive).
 
-## Going down
+## Going down, and bowls
 
-At zero health you sit down, dazed. A friend standing close revives you in two seconds. If everyone is down the
-section restarts. Solo has three lives and one free get up per section.
+At zero health you sit down, dazed. A friend standing close revives you for free in two seconds. After ten seconds down, or alone,
+getting up costs a bowl. The crew shares its ramen bowls and starts with three.
+
+- **Swirls**, the pink fish cake slices, sit along clever routes. 50 make a new bowl. Food at full health turns into swirls.
+- No bowls left: back to the start of the scene, or of the boss phase, with three fresh ones. Only Late Night has a real game over.
+- The first time you touch something new, one short line says what it is for.
 
 ## Food
 
@@ -147,8 +172,9 @@ Each hero has a favorite bowl that heals them double. Any food heals anyone.
 
 ## Modes and menu
 
-1. **Play**: story, solo or with friends. Pick any cleared stage.
-2. **Late Night**: survival in the Dandelion's parking lot. Open from the start.
+1. **Play**: Last Call, the first stage. Later: pick any cleared stage.
+2. **Late Night**: survival. The old street of waves for now, marked early.
+   `?scenes` opens any scene directly, with any crew, and asks how fun it was afterwards.
 3. **Play Together**: host or join a room.
 4. **Enter Code**: one box for room codes and secret words.
 5. **Settings**

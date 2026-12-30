@@ -1,21 +1,22 @@
 # Progress
 
-**Now:** Gate 2.5, the full crew, is approved and released as 0.3.0. Next is `prompts/gate-2.6.md`.
+**Now:** Gate 2.6, the journey, on `gate-2.6/journey`. The brief is `prompts/gate-2.6.md`.
 
 ## Roadmap
 
-| Gate                  | What it adds                                                                  | Status   |
-| --------------------- | ----------------------------------------------------------------------------- | -------- |
-| 1 The look            | One street, the crew, gas and fog                                             | Approved |
-| 2 The feel            | Moving, hitting, shooting, Meet the Crew                                      | Approved |
-| 2.5 The full crew     | SPIDER and INK, unique movement, signature moves, links, crowds               | Approved |
-| 2.6 A reason to fight | Enemies that suit each hero, items, lives, secrets, the story page, the climb | Next     |
-| 3 Online              | Room codes and four devices. Nothing else                                     |          |
-| 4 Spring              | The first complete stage                                                      |          |
-| 4.5 Arcade            | Two bonus games                                                               |          |
-| 5 and 6               | The other stages, the finale, Late Night, release                             |          |
+| Gate              | What it adds                                                                                                        | Status      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ----------- |
+| 1 The look        | One street, the crew, gas and fog                                                                                   | Approved    |
+| 2 The feel        | Moving, hitting, shooting, Meet the Crew                                                                            | Approved    |
+| 2.5 The full crew | SPIDER and INK, unique movement, signature moves, links, crowds                                                     | Approved    |
+| 2.6 The journey   | Refined heroes and the first stage, rough                                                                           | In progress |
+| 2.7 Last Call     | The scenes that were fun, with real art, music, sound and story. Also the Stink Report page and recipe card secrets |             |
+| 3 Online          | Room codes and four devices                                                                                         |             |
+| 4 Spring, then 5  | The four season stages, built with the same rough first method                                                      |             |
+| 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                        |             |
+| 6 Release         | Finale, Late Night, polish                                                                                          |             |
 
-The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design files are updated to match when each gate starts.
+The briefs replace anything older that disagrees. Design files are updated to match when each gate starts.
 
 ## What exists
 

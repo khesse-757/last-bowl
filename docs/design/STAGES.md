@@ -6,6 +6,33 @@ bad. Seasons show in light, plants and weather only. No holiday props. `docs/art
 Boss rules: two or three phases, each teaching one idea. Every attack has a readable wind up of at least half a second
 and a sound. Every boss has a job for all four players and still works solo. Checkpoint between phases.
 
+## 0. The opening: Last Call (all four)
+
+About six minutes that tell the opening of the story by playing it. Built rough first in Gate 2.6. The scenes that were fun get real art
+in Gate 2.7, the rest are changed or thrown away.
+
+| # | Scene | Five words | What happens |
+| --- | --- | --- | --- |
+| 1 | The booth | Dinner goes very wrong | A smell. They check. It is not them. The toppings leg it. Under 20 seconds, skippable |
+| 2 | The kitchen | Catch dinner in the kitchen | Over counters and under shelves. Pots swing, a fridge is a shield, socks come out of the laundry bin |
+| 3 | The fire escape | Climb or stink | The Stink rises. Straight up through laundry lines, awnings and air conditioners |
+| 4 | The rooftops | Two roads, one door | High road and low road, and each opens the way for the other. Pigeons |
+| 5 | The noodle truck | Fight on a moving truck | Signs at head height, sock gangs on scooters, and a motorbike for SPIDER |
+| 6 | The block | Hunt the three vents | Three floors, inside and out. Three vents in any order, each guarded differently |
+| 7 | The stoop | Everybody breathe | No enemies. A food cart, a place to sit, one line between friends |
+| 8 | The Old Cheese | Three fights, one cheese | Downhill, half and half, fondue |
+
+**The Old Cheese** laughs, sulks and shows off. No waves of helpers.
+
+1. **Downhill.** He rolls down a steep street, bounces off the bottom and comes back up. Jump him, ride a trash can lid, or knock him
+   into the wall to crack him.
+2. **Half and half.** One half takes the rooftops, the other the street. Each protects the other until both are hurt within a few
+   seconds. Alone, they take turns.
+3. **Fondue.** The floor becomes hot cheese that rises and falls. He reaches out with long strings, and a cut string snaps back into
+   his face. It ends with a signature or a link, in slow motion.
+
+Losing goes back to the start of the phase, fast, with a joke.
+
 ## The regular Stinkers
 
 | Enemy | Does |
@@ -16,6 +43,8 @@ and a sound. Every boss has a job for all four players and still works solo. Che
 | Too Much Cologne | A guy in a tight shirt. Sprays a wall of scent that blocks shots |
 | Wet Dog | Shakes and soaks the lane. Pet it with melee and it joins you for a bit |
 | Porta Potty | A turret. The door opens before it fires |
+
+Last Call adds rooftop pigeons, and socks on scooters.
 
 Plus one local per stage: exhaust pigeons, beach crabs, compost raccoons, frozen fish.
 
