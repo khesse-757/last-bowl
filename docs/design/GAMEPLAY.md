@@ -8,9 +8,9 @@ boss included. The old street of waves is only Late Night now.
 
 1. One new idea each, 30 to 75 seconds long. You can say it in five words.
 2. The place changes every scene: shape, height, speed or rules. At least half the scenes use height for real.
-3. Enemies come from somewhere: a door, a manhole, a window, a truck. Never just the edge of the screen, and never from both sides
-   at once unless that is the idea.
-4. At most 6 enemies in view alone and 8 with four players. Small ones fall in one or two hits. Bigger ones are a small puzzle.
+3. Enemies come from somewhere you can see: a door, a bin, a manhole, a window, a vent, a rope, the sky. More than one direction is good.
+4. At most 8 enemies in view alone and 10 with four players, and never more than 3 kinds at once. Small ones fall in one or two hits. The
+   danger comes from combinations, not from thick skin.
 5. More players means more to do, not more bodies: second paths, jobs, targets in different parts of the screen.
 6. You can always see yourself. No hit effect is bigger than the hero, and one big effect at a time.
 7. A laugh or a story beat in every scene, in a few words or none.
@@ -92,6 +92,9 @@ a crouch stay low and slip under perfume.
   platforms, because holding down there drops him through.
 - **Cozy Camp** is COACH's Support. Any hero who crouches inside it sits down at the table. Only the drawing changes.
 
+- **Sky Hammer** is JARL's Smash in the air. He hangs for a beat, hammer high, then drops like a building. A shockwave runs both ways along the
+  ground, stronger from higher up. It splits lids, crates and weak floors. A thunder god calls down a bolt with it.
+
 ## Emotes
 
 E on both keyboard layouts, a tap on your own portrait on a phone, down on the gamepad's d-pad. The gamepad's stick crouches. You
@@ -151,19 +154,46 @@ enemies blow it away, and it creeps back. Bosses use it to change the arena.
 
 ## Toppings
 
-After each section pick one of three, for that run only. Toppings stack. Start with twelve:
+Powers you can see. Walking into one shows its name and what it does in big letters for two seconds. Then your hero wears it, and its icon stays on your
+card. For that run only, and they stack. Playable now: chili oil (your hits burn, and so do your shots), soft egg (stops one hit, comes back), garlic
+(farts twice the size). The full list:
 
 chili oil (burn), soft egg (shield), corn (bouncing shots), extra noodles (melee reach), nori (glide), garlic (bigger
 clouds), butter (faster slide), bamboo (longer combo), scallion (crit chance), mushroom (bigger pickup range),
 black garlic (gas on kill), pickled ginger (faster revive).
 
+## Danger, in one language
+
+- **Red glow** means do not touch. It is on every enemy, machine and boss for as long as it hurts to touch it or an attack is on its way.
+- **Gold stars and a panting tongue** mean hit me now.
+- Every attack that can take health is announced at least 450 milliseconds before it lands.
+
+## Stakes
+
+- Health per hero stays as it is. A small hit takes about a tenth of SPIDER's health, a strong one a fifth, the biggest boss attack a third. Nothing
+  takes more than half of COACH's. `src/sim/danger.ts` caps it and a test holds it.
+- The bar shakes on every hit, shows what was just lost in white, and flashes when it is low.
+- Support moves do not protect whoever does them. A shield or a soft egg stops one hit. The safe moment after a hit is 0.75 seconds.
+
+**Spice level**, in the menu and in Settings. It changes how hard hits land, how fast enemies come back for more and how much food there is.
+It never changes their health.
+
+| | Hits | Pace | Food |
+| --- | --- | --- | --- |
+| Mild | 0.65 | 0.85 | double |
+| Spicy, the default | 1 | 1 | rare |
+| Ring of Fire | 1.3 | 1.2 | almost none |
+
 ## Going down, and bowls
 
 At zero health you sit down, dazed. A friend standing close revives you for free in two seconds. After ten seconds down, or alone,
-getting up costs a bowl. The crew shares its ramen bowls and starts with three.
+getting up costs a bowl. Bowls are lives and the crew shares them.
 
-- **Swirls**, the pink fish cake slices, sit along clever routes. 50 make a new bowl. Food at full health turns into swirls.
-- No bowls left: back to the start of the scene, or of the boss phase, with three fresh ones. Only Late Night has a real game over.
+- **Start** with three, plus one for each friend. They are big, at the top of the screen, and a lost one cracks and falls apart there.
+- **Two things cost a bowl at once:** falling off, and touching the rising Stink. You come back at the nearest safe spot, blinking.
+- **None left:** a game over screen with a joke, how far you got, and Try again from the last checkpoint with full bowls.
+- **Swirls**, the pink fish cake slices, fly into an empty bowl next to the others. It fills in five steps: noodles, broth, egg, greens, steam.
+  Forty fill it, and it slams down as an extra bowl. Food at full health turns into swirls.
 - The first time you touch something new, one short line says what it is for.
 
 ## Food
@@ -174,7 +204,7 @@ Each hero has a favorite bowl that heals them double. Any food heals anyone.
 
 1. **Play**: Last Call, the first stage. Later: pick any cleared stage.
 2. **Late Night**: survival. The old street of waves for now, marked early.
-   `?scenes` opens any scene directly, with any crew, and asks how fun it was afterwards.
+   `?scenes` opens any scene directly, with any crew, and asks how fun it was afterwards. Only there. In the real game scenes flow into each other.
 3. **Play Together**: host or join a room.
 4. **Enter Code**: one box for room codes and secret words.
 5. **Settings**
@@ -197,6 +227,7 @@ Entering a stage word also unlocks that stage on that device for good. The host'
 
 ### Late Night
 
-Endless waves, a topping after each, a boss every fifth. Difficulty scales with player count. A daily seed gives
-everyone the same run. The end screen makes a picture card with crew, wave, time and seed, for the group chat.
+The old street with height: porch roofs, a parked van, a lamp post to climb. Manholes, doors and rooftops let enemies in. Every wave has a title and one
+idea: BEANS. LOOK UP. LIDS AND EGGS. RUSH HOUR. A small boss every third wave, the Old Cheese every sixth. With more players the fight spreads over
+the street and the roofs. Bowls, swirls and toppings work as in Last Call. Later: a daily seed gives everyone the same run. The end screen makes a picture card with crew, wave, time and seed, for the group chat.
 Best runs are kept on the device.

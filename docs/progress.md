@@ -1,6 +1,7 @@
 # Progress
 
-**Now:** Gate 2.6, the journey, is built on `gate-2.6/journey` and waits for the owner to play it. PR 5. The brief is `prompts/gate-2.6.md`.
+**Now:** Gate 2.6, second pass, Part A, on `gate-2.6/journey`. PR 5. The owner played the first rough: good ideas, too easy, too safe. The brief is
+`prompts/gate-2.6-refine.md`. Part B waits for his notes on Part A.
 
 ## Roadmap
 

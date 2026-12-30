@@ -67,6 +67,22 @@
 - 2026-12-29, Gate 2.6: ramen bowls are shared lives, and swirls make new ones.
 - 2026-12-29: the roadmap is 2.6 The journey, 2.7 Last Call, 3 Online, 4 Spring and then 5, 4.5 Arcade, 6 Release.
 
+- 2026-12-30, Gate 2.6 second pass: the brief is `prompts/gate-2.6-refine.md` and wins over anything older. Part A first, then stop so
+  the owner can play. In short:
+  - The first rough was too easy and too safe, and every fight was the same two enemies. Danger comes from combinations, never from thicker enemies.
+  - Liked and kept: the ramen table, the sock, throwing things at the plates, the fire escape, splitting up, dodging on the truck, the fondue, the
+    old street, the training room.
+  - Health bars stay, with the same health per hero. No single hit takes a healthy hero down, and none takes more than half of COACH.
+  - Support moves no longer make anybody untouchable. A shield stops one hit. Food is rare.
+  - Bowls are lives: three, plus one for each friend. At zero there is a real game over, with Try again from the last checkpoint.
+  - Only a fall and the rising Stink cost a bowl at once.
+  - Forty swirls fill a bowl you can watch, in five steps.
+  - Red glow means do not touch. Gold stars and a panting tongue mean hit me now. Everywhere.
+  - Spice level: Mild, Spicy, Ring of Fire. Spicy is the default.
+  - The rating card belongs only to `?scenes`. In the real game scenes flow into each other.
+  - Six new enemies with real art, JARL's Sky Hammer, and exactly one ball for SPIDER at every moment.
+  - Nothing important is a flat rectangle any more.
+
 ## Defaults the owner can still change
 
 - Handles: JARL, SPIDER, INK, COACH

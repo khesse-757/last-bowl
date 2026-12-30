@@ -13,14 +13,20 @@ in Gate 2.7, the rest are changed or thrown away.
 
 | # | Scene | Five words | What happens |
 | --- | --- | --- | --- |
-| 1 | The booth | Dinner goes very wrong | A smell. They check. It is not them. The toppings leg it. Under 20 seconds, skippable |
-| 2 | The kitchen | Catch dinner in the kitchen | Over counters and under shelves. Pots swing, a fridge is a shield, socks come out of the laundry bin |
-| 3 | The fire escape | Climb or stink | The Stink rises. Straight up through laundry lines, awnings and air conditioners |
+| 1 | The booth | Dinner goes very wrong | A smell. They check. It is not them. The Stink bursts in with a face, the toppings are swept away, JARL flips the table, and 40 seconds of real fighting follow. Then the crew runs straight into the kitchen |
+| 2 | The kitchen | Catch dinner in the kitchen | Enemies from the vent, the freezer, the hatch and the sink. Plates can be hit back. Ends with the Dishwasher |
+| 3 | The fire escape | Climb or stink | Two minutes of climbing in three moods: a sprint, long leaps, a blocked landing. The Stink costs a bowl on touch. Ends with the Crop Duster |
 | 4 | The rooftops | Two roads, one door | High road and low road, and each opens the way for the other. Pigeons |
 | 5 | The noodle truck | Fight on a moving truck | Signs at head height, sock gangs on scooters, and a motorbike for SPIDER |
 | 6 | The block | Hunt the three vents | Three floors, inside and out. Three vents in any order, each guarded differently |
 | 7 | The stoop | Everybody breathe | No enemies. A food cart, a place to sit, one line between friends |
 | 8 | The Old Cheese | Three fights, one cheese | Downhill, half and half, fondue |
+
+**The Dishwasher** has eaten too much. It fires plates high and low, sprays a floor of hot foam, and opens its door to swallow somebody. Plates hit back
+into its mouth make it choke. Then it hangs open, panting, and can be finished.
+
+**The Crop Duster** is a rusty helicopter flown by a very proud raccoon. It strafes, drops pine freshener bombs and blows people toward the edge. Its engine
+opens after every dive. Hit bombs back, slam it from above, or hang from its skids. It crashes and the crew rides the wreck to the rooftops.
 
 **The Old Cheese** laughs, sulks and shows off. No waves of helpers.
 
@@ -35,14 +41,20 @@ Losing goes back to the start of the phase, fast, with a joke.
 
 ## The regular Stinkers
 
-| Enemy | Does |
-| --- | --- |
-| Gym Sock | Hops in packs, clings on |
-| Old Cheese | Rolls downhill, splits in half |
-| Fruit Fly Cloud | Drifts, scatters when shot, hates gas |
-| Too Much Cologne | A guy in a tight shirt. Sprays a wall of scent that blocks shots |
-| Wet Dog | Shakes and soaks the lane. Pet it with melee and it joins you for a bit |
-| Porta Potty | A turret. The door opens before it fires |
+Every one asks one question. Alone each is simple. Two together make you think.
+
+| Enemy | Asks | Fights | Beaten by |
+| --- | --- | --- | --- |
+| Gym Sock | Can you handle a rush? | Hops in packs, clings on, drops from above | Anything |
+| Too Much Cologne | Where will you stand? | Sprays a wall of scent, backs away, throws a bottle that bursts into a cloud | A rush between sprays |
+| Stink Bug | Can you dodge a shot? | Kneels, aims along a line you can see, three straight pellets, then ducks into his shell | Jump or duck, close in, or cards |
+| Compost Raccoon | Can you keep moving? | Pops out of bins and lobs rotten eggs. A shadow shows where. Steals swirls | Hit the egg back, or catch him |
+| Lid Rat | Can you get around it? | Marches behind a trash can lid that stops everything from the front, and shoves | From above, from behind, a bouncing ball, a big hammer |
+| Little Duster | Are you looking up? | A tiny helicopter that drops pine fresheners in a line and tilts to strafe | Shoot it, jump on it, crash it into others |
+| Bean Can | Will you panic? | Hisses, sprints and explodes. Hurts everybody | Knock it back at them |
+| Fruit Fly Cloud | Which attack do you use? | Splits around single shots and closes in | Gas, wide swings, blasts |
+| Wet Dog | | Later: shakes and soaks the lane. Crouch beside him and he joins you | |
+| Porta Potty | | Later: a turret. The door opens before it fires | |
 
 Last Call adds rooftop pigeons, and socks on scooters.
 

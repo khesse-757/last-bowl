@@ -34,6 +34,7 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **In a fight:** mighty and unstoppable. He builds speed as he runs, and small hits never interrupt a swing.
 - **Ranged:** brick blaster, a real shotgun. A huge boom, a wide cone of bricks and a kick that shoves him back. Two shots, then he snaps in new bricks.
 - **Close:** two handed hammer, the strongest close attack in the game. Third hit launches.
+- **In the air, Sky Hammer:** he hangs for a beat, hammer high, then drops like a building, with a shockwave both ways
 - **Support, Belly Laugh:** a growing laugh that knocks everything back and shields friends in earshot
 - **Air, Hammer Vault:** he strikes down and the shock throws him up
 - **Signature, Thunderclap:** the hammer becomes a giant axe, brick by brick, and the bolt splits the lane ahead of him. Then he is a thunder god for 6 seconds. Shrinking back gets a laugh.
@@ -47,7 +48,9 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Looks:** lean and quick. Loose, wavy, tousled black hair that falls forward to one side, with one curl on the
   forehead. Never a stiff pompadour. Clear short beard and mustache, warm brown skin, easy smile. Sage green long sleeve, dark jeans, black watch, gold ring, white trainers.
 - **Ranged:** one ball, and it is his. It bounces off up to two enemies and curls back. Strike it again on the way, up to three times.
-- **Close:** sliding tackle, flick up, volley
+- **The ball is always somewhere,** and there is only ever one. Standing, under his foot. Running, dribbled just ahead. In kicks and tackles it is part of the
+  move. In the air, between his feet. Hurt or down, it rolls loose beside him. Kicked away, it is out in the world and he stands differently, waiting for it.
+- **Close:** sliding tackle, flick up, volley. The ball stays with him unless he presses Shoot
 - **Support, Spider Run:** a red 1980s convertible tears across the lane. Friends in the way hop in and ride along.
 - **Air, Wall Kick and Flick Jump:** off any wall, or off his own ball
 - **Signature, Kickstart:** a motorbike, a bicycle kick and a blazing ball
