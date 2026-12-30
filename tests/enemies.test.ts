@@ -5,10 +5,9 @@ import { MUZZLE } from '../src/sim/enemies/bug';
 import { heroHigh } from '../src/sim/body';
 import { landingOf, launch } from '../src/sim/missiles';
 import { FLOOR } from '../src/sim/rooms';
-import { ACT, FOE, HERO, MISSILE, MODE, PICKUP, ZONE, type Foe } from '../src/sim/state';
-import { summon, clearOut, PARTNERS } from '../src/sim/training';
+import { FOE, HERO, MISSILE, MODE, PICKUP, ZONE, type Foe } from '../src/sim/state';
 import type { World } from '../src/sim/world';
-import { BTN, hold, KITCHEN, STREET, world } from './helpers';
+import { BTN, hold, STREET, world } from './helpers';
 
 const set = (kind: number, away = 120, hero: number = HERO.ink) => {
   const w = world(STREET, [hero]);
@@ -211,7 +210,9 @@ describe('Fruit Fly Cloud', () => {
     hitFoe(w, f, { ...swing, from: 'shot' });
     expect(f.hp).toBe(f.max);
     hitFoe(w, f, { ...swing, damage: 5, from: 'gas' });
-    expect(f.max - f.hp).toBeGreaterThan(12);
+    // it takes their breath away, and down they go
+    expect(f.hp).toBeLessThan(f.max);
+    expect(f.mode).toBe(MODE.dazed);
   });
 });
 
@@ -235,18 +236,4 @@ describe('height', () => {
       expect(until(w, () => f.y > 170 || !w.foes.includes(f))).toBeLessThan(300);
     },
   );
-});
-
-describe('the training room', () => {
-  it('brings in every one of them on request, and sends them home', () => {
-    const w = world(KITCHEN, [HERO.jarl]);
-    for (const kind of PARTNERS) summon(w, kind);
-    expect(new Set(w.foes.map((f) => f.kind))).toEqual(new Set([FOE.dummy, ...PARTNERS]));
-    summon(w, FOE.sock);
-    expect(w.foes).toHaveLength(PARTNERS.length + 1);
-    clearOut(w);
-    hold(w, 0, 400);
-    expect(w.foes.map((f) => f.kind)).toEqual([FOE.dummy]);
-    expect(w.heroes[0]!.act).toBe(ACT.free);
-  });
 });

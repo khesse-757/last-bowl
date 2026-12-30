@@ -4,7 +4,7 @@ import { onPads } from '../input/gamepad';
 import { canTouch, glass } from '../input/glass';
 import { keyText } from '../input/layouts';
 import { GameView } from '../render/gameView';
-import { clearOut, PARTNERS, summon } from '../sim/training';
+import { clearOut, PARTNERS, toggle } from '../sim/training';
 import { tryAgain } from '../sim/bowls';
 import { BTN } from '../sim/input';
 import { HERO, PHASE } from '../sim/state';
@@ -24,7 +24,8 @@ import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } fro
 import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
-import { trainingRow } from '../ui/training';
+import { PARTNER_KEYS, trainingRow } from '../ui/training';
+import { stinkScreen } from '../ui/stink';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
@@ -58,7 +59,7 @@ export class App {
   /** While the game over screen is up: how to go on, how long it has been there, and what was held. */
   private again: (() => void) | null = null;
   private waited = 0;
-  private training: HTMLElement | null = null;
+  private training: ReturnType<typeof trainingRow> | null = null;
   /** True while the next scene loads. */
   private moving = false;
   private was = 0;
@@ -109,11 +110,11 @@ export class App {
     });
     addEventListener('keydown', (e) => {
       const w = this.session?.world;
-      const n = e.code === 'Minus' ? '10' : /^Digit(\d)$/.exec(e.code)?.[1];
-      if (!this.training || !w || n === undefined || e.repeat) return;
-      const kind = PARTNERS[Number(n) - 1];
-      if (kind !== undefined) summon(w, kind);
-      else if (n === '0') clearOut(w);
+      if (!this.training || !w || e.repeat) return;
+      const kind = PARTNERS[PARTNER_KEYS.indexOf(e.key as never)];
+      if (kind !== undefined) toggle(w, kind);
+      else if (e.key === '0') clearOut(w);
+      this.training.refresh();
     });
     // any tap on a menu fills the screen again after another app took it away
     root.addEventListener('click', () => this.screen && fillScreen(), { capture: true });
@@ -133,9 +134,9 @@ export class App {
     this.controls.enable(playing || !!this.again);
     this.controls.touch.root.classList.toggle('on', !!this.session && canTouch());
     this.pauseButton.hidden = !playing;
-    this.training?.remove();
+    this.training?.root.remove();
     this.training = playing && this.session?.world.room.practice ? trainingRow(this.view.sheets, () => this.session?.world) : null;
-    if (this.training) this.root.append(this.training);
+    if (this.training) this.root.append(this.training.root);
   }
 
   private showStart(): void {
@@ -154,7 +155,7 @@ export class App {
     await this.view.enter('street');
     this.resize();
     const best = loadSave().bestWave ?? 0;
-    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), crew: () => this.showCrew(() => void this.showTitle()), settings: () => this.showSettings(() => void this.showTitle()) }, best)); // prettier-ignore
+    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), settings: () => this.showSettings(() => void this.showTitle()) }, best)); // prettier-ignore
   }
 
   private spice(): HTMLElement {
@@ -244,6 +245,18 @@ export class App {
         midRun: !!this.session && !this.session.world.room.practice,
       }),
     );
+  }
+
+  /** Everybody who wants your dinner. Try it opens the Back Room with that one already on his way. */
+  private showStink(first = 0): void {
+    const back = () => void this.showTitle();
+    const tryIt = async (kind: number) => {
+      this.choices.room = 0;
+      await this.play();
+      if (this.session) toggle(this.session.world, kind);
+      this.training?.refresh();
+    };
+    this.show(stinkScreen({ sheets: this.view.sheets, tryIt: (kind) => void tryIt(kind), back, first }));
   }
 
   private showSettings(back: () => void): void {

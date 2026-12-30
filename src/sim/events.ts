@@ -40,6 +40,7 @@ export type EventType =
   | 'full'
   | 'topping'
   | 'cough'
+  | 'buzz'
   | 'warn'
   | 'hop'
   | 'spray'

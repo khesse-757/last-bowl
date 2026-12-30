@@ -290,6 +290,17 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     s.tone({ wave: 'sawtooth', from: 130, to: 62, seconds: 0.5, gain: 0.2, delay: 0.3 });
     s.tone({ wave: 'sawtooth', from: 96, to: 150, seconds: 0.16, gain: 0.16, delay: 0.84 });
   },
+  // two notes that rub against each other, which is what makes a fly a fly
+  buzz: (s, e) =>
+    [0, 1].forEach((i) =>
+      s.tone({
+        wave: 'sawtooth',
+        from: (e.n ? 260 : 196) + i * 9,
+        to: (e.n ? 330 : 176) + i * 13,
+        seconds: 0.42,
+        gain: e.n ? 0.11 : 0.075,
+      }),
+    ),
   whiff: (s) => s.hiss({ from: 1800, to: 3600, seconds: 0.08, gain: 0.12 }),
   steal: (s) => chord(s, [1319, 988], 0.05, 0.1),
   rustle: (s) => {

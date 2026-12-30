@@ -2,7 +2,7 @@ import { FLOOR } from '../sim/rooms';
 import { Rng } from '../sim/rng';
 import { FOE, FREE, type SimEvent } from '../sim/state';
 import { frameAt, frameOver } from './clips';
-import type { Sheet, Stage } from './sheet';
+import type { Easel, Sheet } from './sheet';
 
 interface Bit {
   sheet: string;
@@ -273,7 +273,7 @@ export class Effects {
     });
   }
 
-  draw(stage: Stage, camera: number, lift: number): void {
+  draw(stage: Easel, camera: number, lift: number): void {
     for (const b of this.bits) {
       const sheet = this.sheets[b.sheet];
       const clip = sheet?.info.clips[b.clip];

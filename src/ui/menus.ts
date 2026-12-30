@@ -13,12 +13,22 @@ export interface TitleWays {
   play: () => void;
   night: () => void;
   crew: () => void;
+  stink: () => void;
   settings: () => void;
 }
-export function titleScreen({ play, night, crew, settings }: TitleWays, best: number): HTMLElement {
+export function titleScreen({ play, night, crew, stink, settings }: TitleWays, best: number): HTMLElement {
   const late = button('Late Night', night);
   late.append(el('small', 'early', 'early'));
-  const row = el('div', 'row', '', button('Play', play, 'main'), late, button('Meet the Crew', crew), button('Settings', settings));
+  const row = el(
+    'div',
+    'row',
+    '',
+    button('Play', play, 'main'),
+    late,
+    button('Meet the Crew', crew),
+    button('Meet the Stink', stink),
+    button('Settings', settings),
+  );
   if (best) row.append(el('span', '', `Best wave ${best}`));
   return el('section', 'screen title', '', logo(), row);
 }

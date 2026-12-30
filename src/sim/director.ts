@@ -10,6 +10,7 @@ import { statsOf } from './stats';
 import { ACT, FOE, PHASE, PICKUP, TOPPING } from './state';
 import { steps } from './tuning';
 import { limitOf } from './scenes/kit';
+import { stepPartners } from './training';
 import { DOOR, DOORS, pickDoor } from './street';
 import { loopOf, waveList, waveOf } from './waves';
 import type { World } from './world';
@@ -28,6 +29,12 @@ export function startRoom(w: World): void {
   w.heroes.forEach((h, i) => Object.assign(h, newHero(h.on ? h.kind : -1, w.tune), { x: room.start - i * 26, y: FLOOR }));
   Object.assign(run, {
     t: 0,
+    part: 0,
+    partT: 0,
+    a: 0,
+    b: 0,
+    c: 0,
+    d: 0,
     wave: 0,
     spawned: 0,
     picked: 0,
@@ -89,7 +96,7 @@ export function stepDirector(w: World, pressed: readonly number[]): void {
 /** Practice rooms keep a few sparring partners around. */
 function practice(w: World): void {
   // somebody asked for one of them by name
-  if (w.run.a) return;
+  if (w.run.a) return stepPartners(w);
   const flat = w.room.name === 'kitchen';
   const wanted = flat ? 2 : 3;
   if (w.run.t % 200 !== (flat ? 199 : 60)) return;

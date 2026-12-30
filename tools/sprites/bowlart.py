@@ -134,6 +134,20 @@ def gold(t):
     return p.finish("a8641a")
 
 
+def over(t):
+    """The way past a lid: a fat arrow from his front, over his head, to his back."""
+    p = Px(72, 44)
+    n = 13
+    pts = [(36 + math.cos(-math.pi * 0.08 - math.pi * 0.8 * i / n) * 25, 36 + math.sin(-math.pi * 0.08 - math.pi * 0.8 * i / n) * 25) for i in range(n + 1)]
+    lit = t * 4
+    for i in range(n):
+        p.limb(pts[i], pts[i + 1], 2.6, 2.6, ["ffffff" if lit <= i < lit + 4 else "ffd34d"])
+    (x, y), (px, py) = pts[-1], pts[-3]
+    a = math.atan2(y - py, x - px)
+    p.poly([(x + math.cos(a + d) * r, y + math.sin(a + d) * r) for d, r in ((0, 9), (2.0, 8), (-2.0, 8))], ["ffd34d"])
+    return p.finish(DARK)
+
+
 def shadow(k):
     """Where something is about to land: a ring that closes, red because it hurts."""
     p = Px(48, 16)
@@ -151,5 +165,6 @@ SHEETS = {
     "cake": ({"hop": [(cake(t), h) for t, h in enumerate((5, 3, 4, 6, 6, 4, 3, 5))]}, (15, 36)),
     "marks": ({"flame": [(flame(t), 1) for t in range(4)], "glow": [(glow(t), 1) for t in range(4)], "egg": [(egg_half(), 1)], "clove": [(clove(t), 3) for t in range(2)], "tongue": [(tongue(t), 1) for t in range(4)],
                "gold": [(gold(t), 1) for t in range(4)]}, (12, 14)),
+    "over": ({"loop": [(over(t), 1) for t in range(4)]}, (36, 36)),
     "target": ({"close": [(shadow(k), 1) for k in range(5)]}, (24, 8)),
 }

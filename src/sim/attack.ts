@@ -129,7 +129,20 @@ function sweep(w: World, i: number, m: Move): void {
     f.hits |= bit;
     const { push, lift, stunMs, freezeMs, shake } = m;
     const damage = m.damage * (1 + h.beat * w.tune.ink2.perBeat) * (h.godT ? w.tune.god.harder : 1);
-    hitFoe(w, f, { damage, dir: h.combo >= 3 && ahead < 0 ? -h.face : h.face, push, lift, stunMs, freezeMs, shake, who: i, from: 'melee' });
+    // feet first onto his head is not the same as a swing at his front
+    const above = h.combo === SWING.air && h.y < f.y - size.high * 0.4;
+    hitFoe(w, f, {
+      damage,
+      above,
+      dir: h.combo >= 3 && ahead < 0 ? -h.face : h.face,
+      push,
+      lift,
+      stunMs,
+      freezeMs,
+      shake,
+      who: i,
+      from: 'melee',
+    });
     crackle(w, i, h, f);
   }
 }

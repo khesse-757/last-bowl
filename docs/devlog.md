@@ -308,3 +308,19 @@ and he stays, hands free, until the ring runs out. SPIDER's ball had gone missin
 the hero by themselves. There is one function now that knows where the ball is, and a test that looks at every card at
 every moment and counts exactly one. Chili Oil wore flames, which is also how somebody on fire looks. Now his hands glow
 and his edge is warm. The hands are found by the art tool: they are the skin that is not a face.
+
+## Meet the Stink, and pictures that cannot lie
+
+The gallery needed two moving pictures for each of eleven enemies: what to watch for, and what beats him. Drawing
+twenty two loops by hand would have gone wrong the first time a number changed. So each picture is a real, tiny fight:
+the same sim, the same drawing code, one hero with a script of button presses, on a small canvas.
+
+A test plays all of them. The warning has to show the warning and the attack, and the answer has to hurt the enemy
+without the hero being touched. Seven of the first twenty two failed. Most were bad scripts. It is a good feeling when
+the help page has a test that says the help is true.
+
+The Lid Rat was not hard, he was unclear. He now stumbles for 1.6 seconds after a missed shove, turns slower, and after two
+clangs an arrow points over his head. The flies became flies: wings, red eyes and a stolen banana peel. A fart makes them
+cough and drop.
+
+The Back Room is a tap now, not a doorbell: a picked enemy keeps coming until you switch him off.

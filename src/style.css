@@ -905,6 +905,16 @@ button .early {
   line-height: 1;
   opacity: 0.88;
 }
+.training .count,
+.training .clear {
+  min-width: 44px;
+}
+.training .count {
+  color: var(--gold);
+}
+.training .count[aria-pressed='true'] {
+  color: var(--ink);
+}
 .training canvas {
   position: static;
   display: block;
@@ -926,4 +936,110 @@ button .early {
     justify-content: center;
     transform: none;
   }
+}
+
+/* ---- meet the stink */
+.stink .crew-tabs {
+  gap: 2px;
+}
+.stink .face {
+  margin: 2px;
+  padding: 2px;
+  min-width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.stink .face canvas {
+  width: 40px;
+  height: 40px;
+}
+.stink .crew-body {
+  grid-template-columns: 220px 1fr;
+}
+.stink .about canvas {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  background: none;
+  image-rendering: pixelated;
+}
+.stink .about {
+  --hero: var(--gold);
+}
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+}
+.answers .move {
+  text-align: center;
+  overflow: hidden;
+}
+.answers .move canvas {
+  display: block;
+  margin: 6px auto 0;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.answers .watch {
+  border-color: #c2203a;
+}
+.answers .watch h3 {
+  color: #ff7a82;
+}
+.answers .beat {
+  border-color: #c8952c;
+}
+.answers .great b {
+  margin-left: 7px;
+  font-weight: 400;
+}
+.hero-0 {
+  color: #ff9a4a;
+}
+.hero-1 {
+  color: #ff6b78;
+}
+.hero-2 {
+  color: #b48aff;
+}
+.hero-3 {
+  color: #6fe8a0;
+}
+.short .stink .crew-body {
+  grid-template-columns: 158px 1fr;
+}
+.short .stink .about p {
+  display: block;
+  font-size: 12px;
+}
+.short .stink .about .main {
+  padding: 8px 24px;
+}
+.short .answers {
+  gap: 8px;
+}
+.short .answers .move {
+  padding-bottom: 3px;
+}
+.short .answers .move h3 {
+  margin-top: 1px;
+  font-size: 15px;
+}
+.short .answers .move p {
+  margin: 3px 4px 0;
+  font-size: 12px;
+  line-height: 1.15;
+}
+.short .answers .move canvas {
+  margin-top: 2px;
+  width: 260px;
+}
+.tiny .answers .move canvas {
+  width: 208px;
 }

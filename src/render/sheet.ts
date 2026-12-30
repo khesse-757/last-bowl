@@ -77,8 +77,13 @@ export interface Look {
   rim?: number;
 }
 
+/** Anything a cast can be drawn on: the stage of the game, or a small picture in a menu. */
+export interface Easel {
+  draw(look: Look, solid?: boolean): void;
+}
+
 /** Hands out sprites each frame in drawing order, and hides the ones nobody asked for. */
-export class Stage {
+export class Stage implements Easel {
   readonly color = new Container();
   readonly normal = new Container();
   private readonly pairs: [Sprite, Sprite][] = [];

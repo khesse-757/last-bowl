@@ -3,7 +3,7 @@ import { kickCan } from './enemies/can';
 import { splitCheese } from './enemies/cheese';
 import { cropSoak } from './enemies/crop';
 import { washerSoak } from './enemies/washer';
-import { makeRoom } from './enemies/flies';
+import { cough, makeRoom } from './enemies/flies';
 import { spill } from './enemies/raccoon';
 import { lidStops } from './enemies/rat';
 import { addSpecial } from './special';
@@ -51,7 +51,6 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   damage *= sceneOf(w)?.soak?.(w, f, hit.from) ?? 1;
   if (f.kind === FOE.crop) damage *= cropSoak(f, hit);
   damage *= washerSoak(w, f, hit);
-  if (f.kind === FOE.flies && hit.from === 'gas') damage *= 3;
   if (hero && campAt(w, hero)) damage *= t.camp.harder;
   // a robot leaves the levers and the last hit on anything big to people
   if ((w.run.robots >> hit.who) & 1 && hit.who >= 0) {
@@ -81,6 +80,7 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   const high = (FOE_SIZE[f.kind] ?? FOE_SIZE[1]).high;
   if (hit.from !== 'burn') w.emit(hit.from === 'gas' ? 'gasbite' : 'hit', f.x - hit.dir * 4, f.y - high * 0.55, hit.who, damage, hit.dir);
   throwFoe(t, f, hit);
+  if (f.kind === FOE.flies && hit.from === 'gas') cough(w, f);
   if (f.hp <= 0) kill(w, f, hit);
 }
 

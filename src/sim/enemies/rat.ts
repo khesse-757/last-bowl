@@ -6,8 +6,12 @@ import type { World } from '../world';
 import { go, rest, warned, warnIf, type Brain } from './kit';
 import { touches } from './sock';
 
-/** 1 once somebody split his lid. */
-export const lidless = (f: Foe): boolean => f.tag === 1;
+/** `tag`: the first bit says that somebody split his lid, the rest counts how often it went clang. */
+export const lidless = (f: Foe): boolean => (f.tag & 1) === 1;
+/** After this many clangs an arrow shows the way: over his head. */
+const CLANGS = 2;
+export const showsWay = (f: Foe): boolean =>
+  !lidless(f) && f.tag >> 1 >= CLANGS && f.mode !== MODE.dazed && f.mode !== MODE.dying && f.mode !== MODE.warn;
 
 /** Lid Rat: behind a lid, one slow step at a time, then a shove. A shove that finds nobody leaves him wide open. */
 export const rat: Brain = (w, f, hero, slot, pace) => {
@@ -56,7 +60,12 @@ export function lidStops(w: World, f: Foe, hit: Hit): boolean {
     w.emit('lidsplit', f.x + f.face * 10, f.y - 16, hit.who, 0, f.face);
     return false;
   }
-  if (hit.above || hit.dir === f.face) return false;
+  if (hit.above || hit.dir === f.face) {
+    // somebody found it by himself
+    f.tag = 0;
+    return false;
+  }
+  f.tag = Math.min(200, f.tag + 2);
   w.emit('lidclang', f.x + f.face * 14, f.y - 18, hit.who, 0, f.face);
   const h = w.heroes[hit.who];
   if (h && hit.from === 'melee') h.vx = f.face * (h.kind === HERO.jarl ? 1 : 2.2);

@@ -70,10 +70,10 @@ export const foeTuning = () => ({
     weight: 1.1,
   },
   raccoon: { health: 26, warnMs: 560, run: 104, damage: 18, airMs: 900, restMs: 1300, near: 210, weight: 1 },
-  rat: { health: 32, warnMs: 480, walk: 50, shove: 215, shoveMs: 300, damage: 20, restMs: 950, turnMs: 430, openMs: 800, weight: 1.4 },
+  rat: { health: 32, warnMs: 480, walk: 50, shove: 215, shoveMs: 300, damage: 20, restMs: 950, turnMs: 760, openMs: 1600, weight: 1.4 },
   duster: { health: 15, warnMs: 560, speed: 92, high: 98, damage: 16, drops: 4, dropMs: 210, restMs: 1300, weight: 0.8 },
   can: { health: 9, warnMs: 620, run: 178, damage: 30, blast: 70, reach: 44, fuseMs: 1700, weight: 0.55 },
-  flies: { health: 24, warnMs: 500, speed: 62, dart: 200, dartMs: 480, damage: 9, restMs: 1100, weight: 0.8 },
+  flies: { health: 24, warnMs: 500, speed: 62, dart: 200, dartMs: 480, damage: 9, restMs: 1100, openMs: 1500, weight: 0.8 },
   /** What comes back, and what goes off. */
   missiles: { damage: 30, speed: 420, push: 230, lift: 190, stunMs: 800, blastDamage: 46, bombReach: 52 },
   washer: { health: 620, warnMs: 700, restMs: 900, damage: 25, swallow: 42, foam: 14, chokeAt: 4, openMs: 4200, weight: 9 },

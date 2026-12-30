@@ -10,7 +10,10 @@ const TOPPINGS = [
 ] as const;
 
 interface Word {
+  /** A hero, or -1 for a word that hangs in the air at `x` and `y`. */
   who: number;
+  x: number;
+  y: number;
   text: string;
   color: string;
   scale: number;
@@ -20,6 +23,7 @@ interface Word {
 /** What a thing gave you, in one or two big words above your head. */
 export function wordFor(e: SimEvent): readonly [text: string, color: string, scale: number] | null {
   if (e.type === 'food') return [e.n > 1 ? 'MORE HEALTH' : 'HEALTH', '#8affb0', 2];
+  if (e.type === 'whiff') return ['MISS', '#ffffff', 2];
   if (e.type === 'full') return ['FULL', '#c9b8e8', 1];
   if (e.type === 'topping') return [...(TOPPINGS[e.n] ?? TOPPINGS[0]), 2];
   return null;
@@ -37,8 +41,9 @@ export class Words {
     if (!word) return;
     const [text, color, scale] = word;
     // a hero has one thing to say at a time
-    this.list = this.list.filter((o) => o.who !== e.who);
-    this.list.push({ who: e.who, text, color, scale, t: 0 });
+    const who = e.type === 'whiff' ? -1 : e.who;
+    this.list = this.list.filter((o) => o.who !== who || (who < 0 && Math.abs(o.x - e.x) > 50));
+    this.list.push({ who, x: e.x, y: e.y, text, color, scale, t: who < 0 ? LAST - 44 : 0 });
   }
 
   step(): void {
@@ -48,11 +53,11 @@ export class Words {
 
   draw(g: CanvasRenderingContext2D, w: World, cx: number, cy: number): void {
     for (const o of this.list) {
-      const h = w.heroes[o.who];
-      if (!h?.on || (o.t > LAST - 18 && o.t % 6 < 3)) continue;
+      const h = o.who < 0 ? undefined : w.heroes[o.who];
+      if ((o.who >= 0 && !h?.on) || (o.t > LAST - 18 && o.t % 6 < 3)) continue;
       const half = textWidth(o.text, o.scale) / 2 + 4;
-      const x = Math.max(half, Math.min(g.canvas.width - half, h.x - cx));
-      const y = h.y - cy - 76 - Math.min(10, o.t);
+      const x = Math.max(half, Math.min(g.canvas.width - half, (h?.x ?? o.x) - cx));
+      const y = h ? h.y - cy - 76 - Math.min(10, o.t) : o.y - cy - 34 - (o.t - LAST + 44) * 0.4;
       drawText(g, o.text, x, Math.max(44, y), o.t < 8 && o.t % 4 < 2 ? '#ffffff' : o.color, o.scale, 'center');
     }
   }

@@ -13,13 +13,14 @@ import type { World } from '../sim/world';
 import { isBoss } from '../sim/combat';
 import { FOE_SIZE } from '../sim/body';
 import { pps } from '../sim/tuning';
+import { showsWay } from '../sim/enemies/rat';
 import { MOOD, moodOf } from '../sim/danger';
 import { calmAt, campAt } from '../sim/zones';
 import { frameAt, frameOver, type Clip } from './clips';
 import { campMarks, campRings, SLOW_TINT } from './marks';
 import { CHARGE_SHOWS, heroFrame } from './pose';
 import { behindSigns, inFrontSigns } from './signs';
-import type { Sheet, Stage } from './sheet';
+import type { Easel, Sheet } from './sheet';
 
 export const HERO_SHEETS = ['jarl', 'spider', 'ink', 'coach'] as const;
 const FOE_SHEETS = [
@@ -50,7 +51,7 @@ export class Cast {
 
   constructor(private readonly sheets: Record<string, Sheet>) {}
 
-  draw(stage: Stage, w: World, camera: number, lift: number): void {
+  draw(stage: Easel, w: World, camera: number, lift: number): void {
     const put = (name: string, frame: number, x: number, y: number, more: Parameters<Put>[4] = {}) => {
       const sheet = this.sheets[name];
       if (sheet) stage.draw({ sheet, frame, x: x - camera, y: y - lift, ...more });
@@ -191,6 +192,7 @@ export class Cast {
     else if (moodOf(f) === MOOD.open)
       hitMe(put, clip, f.x, f.x + f.face * ((FOE_SIZE[f.kind]?.half ?? 10) * 0.5), top, f.y - (FOE_SIZE[f.kind]?.high ?? 30) * 0.45, f.t);
     else if (f.stun > 24 && f.kind !== FOE.dummy) this.stars(put, clip, f.x, top, f.t);
+    if (f.kind === FOE.rat && showsWay(f)) put('over', frameAt(clip('over', 'loop'), f.t), f.x, top + 6, { face: f.face });
     if (f.mark > 0) put('fx', frameAt(clip('fx', 'mark'), f.mark), f.x, f.y - 16);
   }
 
