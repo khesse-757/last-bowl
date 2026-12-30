@@ -44,7 +44,7 @@ export const crop: Brain = (w, f, hero, _slot, pace) => {
     return go(f, MODE.act);
   }
   if (f.mode === MODE.slam) return dive(w, f, floor);
-  if (f.mode === MODE.act) return f.bounces === STRAFE ? strafe(w, f, level) : blow(w, f, hero);
+  if (f.mode === MODE.act) return f.bounces === STRAFE ? strafe(w, f, level) : blow(w, f, hero, floor);
   // off to one side of him, high up, and then the next idea
   const side = f.tag % 2 ? -1 : 1;
   const x = Math.max(70, Math.min(w.room.width - 70, hero.x + side * 150));
@@ -89,7 +89,9 @@ function dive(w: World, f: Foe, floor: number): void {
 }
 
 /** Low and loud. The closer you are, the harder it pushes. */
-function blow(w: World, f: Foe, hero: Hero): void {
+function blow(w: World, f: Foe, hero: Hero, floor: number): void {
+  // it holds its height, or it would sink right through the roof
+  f.vy = toward(f.vy, Math.max(-2, Math.min(2, (floor - 26 - f.y) / 12)), 0.4);
   f.vx = toward(f.vx, Math.sign(hero.x - f.x) * 0.7, 0.05);
   f.face = Math.sign(hero.x - f.x) || f.face;
   for (const h of w.heroes) {

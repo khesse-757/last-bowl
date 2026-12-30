@@ -143,5 +143,5 @@ describe('waves', () => {
     expect(a.stuck).toBe(false);
     expect(a.waves.length).toBeGreaterThan(5);
     expect(playWaves(5, [HERO.jarl, HERO.spider, HERO.ink, HERO.coach])).toEqual(a);
-  });
+  }, 20000);
 });

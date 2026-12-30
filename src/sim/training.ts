@@ -23,7 +23,7 @@ export function hangBag(w: World): void {
   if (w.room.name === 'kitchen' && !w.foes.some((f) => f.kind === FOE.dummy)) spawnFoe(w, FOE.dummy, w.room.start + 130, FLOOR);
 }
 
-/** One more of them, please, from the far side. The usual partners stay away until `clearOut`. */
+/** One more of them, please, from the far side. The usual partners stay away from then on, so it is only ever the ones you asked for. */
 export function summon(w: World, kind: number): void {
   if (!w.room.practice || fighters(w).filter((f) => f.kind !== FOE.dummy).length >= PARTNERS.length) return;
   w.run.a = 1;

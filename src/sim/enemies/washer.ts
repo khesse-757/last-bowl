@@ -41,7 +41,7 @@ export const washer: Brain = (w, f, hero, slot, pace) => {
   if (f.grounded) f.vx = toward(f.vx, 0, 0.2);
   if (f.rest > 0 || !f.grounded || slot < 0) return;
   f.bounces = PLAN[Math.floor(f.tag / 10) % PLAN.length] ?? 0;
-  f.tag = ((Math.floor(f.tag / 10) + 1) % 40) * 10 + stuckIn(f);
+  f.tag = ((Math.floor(f.tag / 10) + 1) % 24) * 10 + stuckIn(f);
   go(f, f.bounces === TRICK.foam ? MODE.warnSlam : MODE.warn);
   w.emit('warn', f.x, f.y - 86);
   w.emit('windup', f.x, f.y - 40, -1, f.kind);

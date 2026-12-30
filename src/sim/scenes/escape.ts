@@ -12,6 +12,8 @@ const BURP = 130;
 export const ARM = 104;
 /** The arm: a quiet time, a warning where it will come up, and the reach. */
 export const LUNGE = { rest: 400, warn: 48, up: 44 } as const;
+/** How far apart two people at one screen can climb. */
+export const SHARED = 176;
 /** How fast it rises in each mood. */
 const PACE = [0.52, 0.44, 0.48] as const;
 
@@ -111,7 +113,12 @@ function stink(w: World, i: number, h: Hero): void {
   const caught = h.y > run.a || (h.safe <= 0 && Math.abs(h.x - run.d) < 17 && h.y > run.a - armUp(w) + 6 && armUp(w) > 0);
   if (!caught) {
     const friends = up(w).filter((o) => o !== h);
-    if (run.part < 3 && friends.length && h.y - Math.min(...friends.map((o) => o.y)) > 330 && h.y > run.a - 90) {
+    // two people at one screen: the picture holds about four floors, so the bubble comes before either of them leaves it
+    const mine = (n: number): boolean => ((run.people >> n) & 1) === 1;
+    const seen = mine(i) ? friends.filter((o) => mine(w.heroes.indexOf(o)) && !inBubble(w, w.heroes.indexOf(o))) : [];
+    const under = (all: readonly Hero[]): number => h.y - Math.min(...all.map((o) => o.y));
+    const lost = (seen.length > 0 && under(seen) > SHARED) || (friends.length > 0 && under(friends) > 330 && h.y > run.a - 90);
+    if (run.part < 3 && lost) {
       if (h.act === ACT.ledge || h.act === ACT.down) Object.assign(h, { act: ACT.free, hp: Math.max(h.hp, 40) });
       bubble(w, i);
     }

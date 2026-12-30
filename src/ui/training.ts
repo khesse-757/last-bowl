@@ -4,7 +4,7 @@ import type { World } from '../sim/world';
 import { FOE_NAMES, FOE_PICTURES } from './foes';
 import { button, el } from './dom';
 
-/** A row of faces in the training room. Tap one and he comes in. Keys 1 to 8 do the same, 0 sends everybody home. */
+/** A row of faces in the training room. Tap one and he comes in. Keys 1 to 9 and minus do the same, 0 sends everybody home. */
 export function trainingRow(sheets: Readonly<Record<string, Sheet>>, world: () => World | undefined): HTMLElement {
   const row = el('div', 'training');
   row.setAttribute('role', 'group');
@@ -16,7 +16,7 @@ export function trainingRow(sheets: Readonly<Record<string, Sheet>>, world: () =
       b.blur();
     });
     b.setAttribute('aria-label', FOE_NAMES[kind] ?? '');
-    b.title = `${FOE_NAMES[kind] ?? ''} (${n + 1})`;
+    b.title = `${FOE_NAMES[kind] ?? ''} (${n < 9 ? n + 1 : '-'})`;
     const shot = el('canvas');
     Object.assign(shot, { width: 40, height: 40 });
     portrait(shot, sheets[FOE_PICTURES[kind] ?? 'sock']);

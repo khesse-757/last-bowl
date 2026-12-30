@@ -9,8 +9,7 @@ export function moodOf(f: Foe): number {
   if (f.kind >= FOE.lever || f.kind === FOE.dummy) return MOOD.calm;
   if (f.mode === MODE.dazed) return MOOD.open;
   // a flying can is on its way to somebody else
-  // flies sting whenever they touch you, and a lit can is a lit can however it flies
-  if (f.kind === FOE.flies && f.mode !== MODE.stunned && f.mode !== MODE.dying) return MOOD.danger;
+  // a lit can is a lit can however it flies
   if (f.kind === FOE.can && f.tag) return MOOD.danger;
   return HOT.includes(f.mode) ? MOOD.danger : MOOD.calm;
 }

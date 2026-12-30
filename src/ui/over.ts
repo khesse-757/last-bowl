@@ -40,8 +40,7 @@ export function overScreen(
   again: () => void,
   leave: () => void,
 ): HTMLElement {
-  const who = [...w.heroes].filter((h) => h.on).sort((a, b) => a.hp - b.hp)[0];
-  const [name, joke] = endOf(who?.hitBy ?? 0);
+  const [name, joke] = endOf(w.run.last);
   const night = !w.room.scene;
   const far = night
     ? `You reached wave ${w.run.wave}. Best run: wave ${Math.max(best, w.run.wave)}.`

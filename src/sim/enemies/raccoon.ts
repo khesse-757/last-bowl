@@ -46,13 +46,13 @@ function steal(w: World, f: Foe, pace: number): boolean {
 }
 
 /** Everything he took comes back out when he goes. */
-export function spill(w: World, f: Foe): void {
-  for (let n = 0; n < f.tag; n++)
+export function spill(w: World, f: Foe, count: number, extra = 0): void {
+  for (let n = 0; n < count; n++)
     w.pickups.push({
       id: w.id(),
       kind: PICKUP.swirl,
-      sub: 0,
-      x: f.x + (n - f.tag / 2) * 14,
+      sub: extra,
+      x: f.x + (n - count / 2) * 14,
       y: f.y - 26 - (n % 2) * 12,
       vx: 0,
       vy: 0,

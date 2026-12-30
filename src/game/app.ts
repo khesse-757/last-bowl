@@ -107,7 +107,7 @@ export class App {
     });
     addEventListener('keydown', (e) => {
       const w = this.session?.world;
-      const n = /^Digit(\d)$/.exec(e.code)?.[1];
+      const n = e.code === 'Minus' ? '10' : /^Digit(\d)$/.exec(e.code)?.[1];
       if (!this.training || !w || n === undefined || e.repeat) return;
       const kind = PARTNERS[Number(n) - 1];
       if (kind !== undefined) summon(w, kind);

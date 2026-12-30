@@ -114,6 +114,12 @@ function buttons(w: World): void {
   if (w.crew > 2) thing(w, FOE.lever, 770, 160, 1, 2);
 }
 
+/** The hatch shakes red before the first plate and stands open until the second is out. */
+export function hatchOf(w: World): 'peek' | 'open' | null {
+  const beat = w.run.part === 1 && w.run.d ? w.run.partT % 260 : 0;
+  return beat >= 200 && beat < 234 ? 'peek' : beat >= 234 && beat < 262 ? 'open' : null;
+}
+
 /** Somebody behind the hatch is throwing the good china. */
 function plates(w: World): void {
   const { run } = w;
@@ -121,6 +127,10 @@ function plates(w: World): void {
   const aim = up(w).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
   if (!aim || run.a < 2 || Math.abs(aim.x - x) < 60) return;
   const beat = run.partT % 260;
+  // only a hatch that shook may throw: nobody walks into a plate that was never announced
+  if (beat === 200) run.d = 1;
+  if (beat === 259) run.d = 0;
+  if (!run.d) return;
   const dir = Math.sign(aim.x - x) || 1;
   if (beat === 200) w.emit('windup', x, y - 30, -1, FOE.washer);
   if (beat !== 234 && beat !== 254) return;

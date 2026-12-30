@@ -913,3 +913,17 @@ button .early {
   height: 40px;
   image-rendering: pixelated;
 }
+
+/* on a phone it fits between the health bars and Pause, in two rows if it has to */
+.training button {
+  margin: 0;
+}
+@media (max-width: 1100px) {
+  .training {
+    right: 64px;
+    left: 164px;
+    flex-wrap: wrap;
+    justify-content: center;
+    transform: none;
+  }
+}

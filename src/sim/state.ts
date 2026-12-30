@@ -292,6 +292,8 @@ export interface Run {
   spice: number;
   /** The last checkpoint of this scene. Try again starts here. */
   mark: number;
+  /** What took the last bowl or knocked the last one down, for the game over screen. */
+  last: number;
   /** Which things somebody has touched for the first time, one bit each. */
   firsts: number;
   /** Where a scene is: its part, the steps since that part began, and four numbers that mean what the scene says. */

@@ -27,7 +27,7 @@ export function stepSkyHammer(w: World, i: number, m: Move): void {
   if (h.grounded) return land(w, i, h);
   h.vx = h.vx * 0.9;
   h.vy = pps(t.fall);
-  h.charge = Math.min(255, h.charge + h.vy);
+  h.charge = Math.min(255, h.charge + Math.round(h.vy));
   under(w, i, h, m);
   // off the bottom of the world, or on the way for ever
   if (h.t > steps(m.startMs) + 90) Object.assign(h, { act: ACT.free, t: 0, combo: 0, beat: 0, charge: 0 });

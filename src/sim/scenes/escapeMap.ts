@@ -74,7 +74,7 @@ const list: Fixture[] = [
   { n: 31, is: 'sign', x: 245, far: 66 }, { n: 25, is: 'swirls', x: 218, count: 4 }, { n: 29, is: 'swirls', x: 218, count: 4 },
   door(24, 50, sock), door(26, 440, bug), door(28, 50, raccoon), door(30, 440, sock, true), door(32, 50, cologne),
   // the second fork: the washers take their time on the left, the right crumbles and hides a bowl
-  { n: 34, is: 'washers', x: 130, far: 50 }, { n: 35, is: 'washers', x: 170, far: 80 }, { n: 34, is: 'crumble', x: 390, w: 60 }, { n: 35, is: 'crumble', x: 440, w: 60 },
+  { n: 34, is: 'washers', x: 130, far: 50 }, { n: 35, is: 'washers', x: 170, far: 80 }, { n: 35, is: 'crumble', x: 440, w: 60 },
   { n: 36, is: 'crumble', x: 370, w: 60 }, { n: 37, is: 'crumble', x: 330, w: 60 }, { n: 37, is: 'gold', x: 330, bowl: true }, { n: 37, is: 'sign', x: 200, far: 90 },
   { n: 39, is: 'sign', x: 245, far: 66 }, { n: 41, is: 'line', x: 245, w: 150 }, { n: 43, is: 'sign', x: 245, far: 66 }, { n: 39, is: 'swirls', x: 218, count: 4 },
   door(36, 50, duster), door(38, 440, bug), door(40, 50, raccoon), shutter(42, 440),

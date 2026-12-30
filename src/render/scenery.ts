@@ -1,7 +1,7 @@
 import { FLOOR } from '../sim/rooms';
 import { BOOTH_DOORS, BOOTH_GUESTS, COVER, EXIT, LAST, POT, WRONG } from '../sim/scenes/booth';
 import { rattling, type Exit, type Guest } from '../sim/scenes/doors';
-import { HOT, KITCHEN_DOORS, PREP } from '../sim/scenes/kitchen';
+import { hatchOf, HOT, KITCHEN_DOORS, PREP } from '../sim/scenes/kitchen';
 import { FOE, MODE, ZONE, type Foe } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
@@ -40,6 +40,12 @@ export function boothSet(w: World, put: Put, clip: ClipOf): void {
 export function kitchenSet(w: World, put: Put, clip: ClipOf): void {
   const { part } = w.run;
   all(w, put, clip, KITCHEN_DOORS, part === 0 ? PREP : part === 1 ? HOT : null);
+  const hatch = hatchOf(w);
+  const d = KITCHEN_DOORS.find((o) => o.look === 'hatch');
+  if (hatch && d)
+    put('doors', frameAt(clip('doors', `hatch-${hatch}`), w.run.tick), d.x, d.y, {
+      rim: hatch === 'peek' ? (w.run.tick % 10 < 5 ? 0xff2a3c : 0xff8a6a) : undefined,
+    });
   if (part === 2) put('way', frameAt(clip('way', w.run.c === 2 ? 'loop' : 'dark'), w.run.tick), w.room.width - 40, FLOOR);
 }
 

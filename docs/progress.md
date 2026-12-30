@@ -1,7 +1,7 @@
 # Progress
 
 **Now:** Gate 2.6, second pass, Part A, on `gate-2.6/journey`. PR 5. The owner played the first rough: good ideas, too easy, too safe. The brief is
-`prompts/gate-2.6-refine.md`. Part B waits for his notes on Part A.
+`prompts/gate-2.6-refine.md`. Part A is built and reviewed. Part B waits for his notes on Part A.
 
 ## Roadmap
 
@@ -35,7 +35,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - The training room has a button for every enemy. Keys 1 and up do the same, 0 clears
 - `?scenes` plays any scene with any hero and any mix of robots. A card after each scene asks how fun it was, and one button copies the scores
 - `node tools/journey.mjs 1-8 8` has robots play it all, `node tools/shares.mjs` shows who does the damage
-- `tests/review.test.ts` holds everything the Gate 2.5 reviewer found
+- `tests/review.test.ts` and `tests/review26.test.ts` hold what the reviewers found
 - `?crowd` opens the fullest street there is, `?wide` shows it one step smaller
 - Meet the Crew: every move as a looping card. It turns pages with arrows, a swipe or the arrow keys. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code

@@ -42,7 +42,7 @@ const PUFF_SCHEMA: Schema<Puff> = {
 }; // prettier-ignore
 const RUN_SCHEMA: Schema<Run> = {
   tick: 'u32', room: 'u8', phase: 'u8', t: 'u32', wave: 'u16', spawned: 'u8', spawnT: 'f32', picked: 'u8', kills: 'u16',
-  made: 'u16', bestWave: 'u16', linkMask: 'u8', people: 'u8', linkT: 'u8', bigT: 'u8', robots: 'u8', bowls: 'u8', swirls: 'u16', spice: 'u8', mark: 'u8', firsts: 'u32',
+  made: 'u16', bestWave: 'u16', linkMask: 'u8', people: 'u8', linkT: 'u8', bigT: 'u8', robots: 'u8', bowls: 'u8', swirls: 'u16', spice: 'u8', mark: 'u8', last: 'u8', firsts: 'u32',
   part: 'u8', partT: 'u32', a: 'f32', b: 'f32', c: 'f32', d: 'f32',
 }; // prettier-ignore
 

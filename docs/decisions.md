@@ -210,3 +210,5 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.6 second pass: your own swing or dive cannot carry you off the roof. Walking off, or being knocked off, still can.
 - 2026-12-30, Gate 2.6 second pass: fruit flies only bite during their dart. Drifting into them is free, because nothing may hurt without a warning.
 - 2026-12-30, Gate 2.6 second pass, asked for by the owner: the punching bag stays in the Back Room, whoever you call in and after Clear.
+- 2026-12-30, Gate 2.6 second pass: on the street every enemy drops a swirl worth two, so bowls can fill in Late Night too.
+- 2026-12-30, Gate 2.6 second pass: two people at one screen can climb about three floors apart. Then the lower one gets the bubble, for free.

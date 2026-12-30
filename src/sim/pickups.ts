@@ -37,7 +37,7 @@ export function stepPickups(w: World): void {
 function take(w: World, i: number, p: Pickup): boolean {
   if ((w.run.robots >> i) & 1) return false;
   w.emit('swirl', p.x, p.y, i);
-  addSwirls(w, i, 1);
+  addSwirls(w, i, 1 + p.sub);
   return true;
 }
 
@@ -49,7 +49,7 @@ function eat(w: World, i: number, p: Pickup): boolean {
   const heals = p.sub === CHAI ? w.tune.chai.heals : w.tune.waves.foodHeals * twice;
   const full = statsOf(w.tune, h.kind).health;
   // food for somebody who is full is worth something too
-  if (w.room.scene && h.hp >= full - 1) addSwirls(w, i, w.tune.bowls.foodSwirls);
+  if (!w.room.practice && h.hp >= full - 1) addSwirls(w, i, w.tune.bowls.foodSwirls);
   h.hp = Math.min(full, h.hp + heals);
   h.gas = Math.min(100, h.gas + 12);
   w.emit('food', p.x, p.y - 10, i, twice);

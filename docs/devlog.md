@@ -291,3 +291,6 @@ six bowls and one game over. Four of the six went to the Stink.
 Another good one: the game did not start in the browser while every test was green, because two files loaded each other in the wrong order.
 
 ![The climb, from the first landing to the wreck](art/gate-2.6b/climb.png)
+
+**The review.** No blockers, seven majors. The best three: the Crop Duster sank through the roof while it was blowing at you, two people on one couch could
+climb out of each other's picture, and Late Night had no swirls at all, so the empty bowl was only decoration. All twelve findings are fixed, and most have a test.

@@ -29,6 +29,7 @@ export function spendBowl(w: World, i: number): void {
   const h = w.heroes[i];
   if (!h || w.run.phase === PHASE.over || w.run.phase === PHASE.done) return;
   if (!isRobot(w, i)) {
+    w.run.last = h.hitBy;
     w.run.bowls--;
     w.emit('bowl', h.x, h.y - 40, i, -Math.max(1, h.hitBy));
     if (w.run.bowls <= 0) return gameOver(w);

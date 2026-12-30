@@ -81,6 +81,7 @@ export class World {
       swirls: 0,
       spice: SPICE.spicy,
       mark: 0,
+      last: 0,
       firsts: 0,
       part: 0,
       partT: 0,
