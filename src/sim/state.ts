@@ -195,87 +195,10 @@ export interface Run {
   bestWave: number;
   /** Players whose signatures are linked, one bit each, how long a friend can still join, and when The Big One goes off. */
   linkMask: number;
+  /** Players who share one screen, one bit each. 0 when everybody has their own. */
+  people: number;
   linkT: number;
   bigT: number;
 }
 
-/** Everything the renderer, the sound and the phone's buzz need to know about this step. */
-export type EventType =
-  | 'jump'
-  | 'land'
-  | 'boost'
-  | 'free'
-  | 'grab'
-  | 'pull'
-  | 'turn'
-  | 'stop'
-  | 'toot'
-  | 'swing'
-  | 'hit'
-  | 'kill'
-  | 'shoot'
-  | 'roll'
-  | 'laugh'
-  | 'car'
-  | 'carhit'
-  | 'ride'
-  | 'ink'
-  | 'inkhit'
-  | 'charged'
-  | 'beat'
-  | 'bounce'
-  | 'chai'
-  | 'camp'
-  | 'bigone'
-  | 'ready'
-  | 'sign'
-  | 'hush'
-  | 'finish'
-  | 'link'
-  | 'hurt'
-  | 'shield'
-  | 'down'
-  | 'revived'
-  | 'getup'
-  | 'food'
-  | 'topping'
-  | 'cough'
-  | 'warn'
-  | 'hop'
-  | 'spray'
-  | 'rollhit'
-  | 'slam'
-  | 'split'
-  | 'print'
-  | 'wallbreak'
-  | 'whistle'
-  | 'blocked'
-  | 'wave'
-  | 'cleared'
-  | 'pick'
-  | 'restart'
-  | 'over'
-  | 'mixed'
-  | 'gasbite'
-  | 'shake'
-  | 'cling'
-  | 'poof'
-  | 'dodge'
-  | 'nat20'
-  | 'cardhit'
-  | 'wallhit'
-  | 'fullrun'
-  | 'crouch'
-  | 'emote'
-  | 'feast';
-
-export interface SimEvent {
-  type: EventType;
-  x: number;
-  y: number;
-  /** Player slot, or -1. */
-  who: number;
-  /** Meaning depends on the type: power, roll, wave number, topping. */
-  n: number;
-  dir: number;
-}
+export type { EventType, SimEvent } from './events';

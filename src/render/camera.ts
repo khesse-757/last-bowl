@@ -8,8 +8,6 @@ export class Camera {
   lift = 0;
   shakeX = 0;
   shakeY = 0;
-  /** The player this screen belongs to. */
-  seat = 0;
   private ahead = 0;
 
   snap(w: World, width: number, lift: number): void {
@@ -18,10 +16,13 @@ export class Camera {
     this.ahead = this.shakeX = this.shakeY = 0;
   }
 
-  /** Centers the crew, but your own hero never gets closer than a third of the screen to an edge. */
+  /** Centers the crew, but your own hero never gets closer than a third of the screen to an edge. People who share a screen all stay on it. */
   private limit(x: number, w: World, width: number): number {
-    const me = w.heroes[this.seat];
-    if (me?.on) x = Math.max(me.x - width * 0.68, Math.min(me.x - width * 0.32, x));
+    const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.x);
+    const [left, right] = [Math.min(...mine), Math.max(...mine)];
+    // a pair that stands far apart gets less room at the edges
+    const edge = Math.min(width * 0.32, (width - (right - left)) / 2);
+    if (mine.length) x = Math.max(right - width + edge, Math.min(left - edge, x));
     return Math.max(0, Math.min(w.room.width - width, x));
   }
 
@@ -32,8 +33,8 @@ export class Camera {
     this.ahead += (lead * 46 - this.ahead) * 0.03;
     const goal = this.limit(middle(w) + this.ahead - width / 2, w, width);
     this.x += (goal - this.x) * 0.12;
-    // up on the platforms the picture comes back down, so nobody loses his head
-    const top = Math.min(FLOOR, ...crew.map((h) => h.y));
+    // up on the platforms the picture comes back down, so nobody at this screen loses his head
+    const top = Math.min(FLOOR, ...w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y));
     const goalY = Math.max(0, Math.min(raise, raise - (FLOOR - 70 - top)));
     this.lift += (goalY - this.lift) * 0.08;
     this.shakeX = Math.abs(this.shakeX) < 0.5 ? 0 : -this.shakeX * 0.74;

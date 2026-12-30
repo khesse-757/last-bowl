@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { playWaves } from '../src/bot/playtest';
 import { hitFoe, hurtHero } from '../src/sim/combat';
-import { waveList } from '../src/sim/director';
+import { waveList } from '../src/sim/waves';
 import { spawnFoe } from '../src/sim/enemies';
 import { FLOOR } from '../src/sim/rooms';
 import { ACT, FOE, HERO, PHASE, PICKUP, TOPPING, type Hero } from '../src/sim/state';

@@ -2,6 +2,7 @@ import { readPads } from './gamepad';
 import { canTouch } from './glass';
 import { Keyboard } from './keyboard';
 import type { Device, Guide } from './layouts';
+import { shareOut } from './seats';
 import { TouchControls } from './touch';
 
 /** Every way to press a button, as one number. Also remembers which one was used last, so hints name the right keys. */
@@ -41,12 +42,15 @@ export class Controls {
     this.touch.clear();
   }
 
-  read(): number {
+  /** The buttons of everyone at this screen, first person first. */
+  read(people = 1): number[] {
     const pads = readPads();
-    if (pads.some((p) => p.bits || p.start)) this.use('pad');
+    const held = shareOut(people, pads.length);
+    const first = pads[held[0]?.pad ?? -1];
+    if (first && (first.bits || first.start)) this.use('pad');
     const start = pads.some((p) => p.start);
     if (start && !this.startHeld) this.pause();
     this.startHeld = start;
-    return this.keyboard.read() | this.touch.read() | (pads[0]?.bits ?? 0);
+    return held.map((h) => (h.keys ? this.keyboard.read() | this.touch.read() : 0) | (pads[h.pad]?.bits ?? 0));
   }
 }

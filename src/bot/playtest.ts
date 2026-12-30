@@ -72,5 +72,6 @@ export const CREWS: readonly { name: string; heroes: readonly number[] }[] = [
   { name: 'INK alone', heroes: [HERO.ink] },
   { name: 'COACH alone', heroes: [HERO.coach] },
   { name: 'two players', heroes: [HERO.jarl, HERO.coach] },
-  { name: 'four players', heroes: [HERO.jarl, HERO.coach, HERO.jarl, HERO.coach] },
+  { name: 'SPIDER and INK', heroes: [HERO.spider, HERO.ink] },
+  { name: 'four players', heroes: [HERO.jarl, HERO.spider, HERO.ink, HERO.coach] },
 ];

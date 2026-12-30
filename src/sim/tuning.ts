@@ -1,3 +1,4 @@
+import { foeTuning } from './foeTuning';
 import { defaultMoves } from './moves';
 
 /**
@@ -21,7 +22,7 @@ export const defaultTuning = () => ({
   },
   // JARL keeps gathering speed while he runs. `smallHit` is the most damage a swing of his shrugs off.
   jarl: {
-    health: 155,
+    health: 142,
     run: 118,
     runMax: 152,
     buildMs: 1300,
@@ -37,7 +38,7 @@ export const defaultTuning = () => ({
     smallHit: 16,
   },
   spider: {
-    health: 78,
+    health: 100,
     run: 176,
     runMax: 192,
     buildMs: 700,
@@ -51,7 +52,7 @@ export const defaultTuning = () => ({
     smallHit: 0,
   },
   ink: {
-    health: 98,
+    health: 110,
     run: 138,
     runMax: 138,
     buildMs: 0,
@@ -65,7 +66,7 @@ export const defaultTuning = () => ({
     smallHit: 0,
   },
   coach: {
-    health: 76,
+    health: 64,
     run: 158,
     runMax: 158,
     buildMs: 0,
@@ -127,7 +128,7 @@ export const defaultTuning = () => ({
     push: 25,
   },
   // a curling ball that goes looking for the next one
-  ball: { damage: 9, speed: 370, everyMs: 370, lifeMs: 1700, bounces: 3, range: 190, curl: 1.5, push: 60, stunMs: 200, freezeMs: 30 },
+  ball: { damage: 10.8, speed: 370, everyMs: 370, lifeMs: 1700, bounces: 3, range: 190, curl: 1.5, push: 60, stunMs: 200, freezeMs: 30 },
   // INK's three sizes: a tap, half a charge and a full one
   blast: {
     small: 6.5,
@@ -157,7 +158,7 @@ export const defaultTuning = () => ({
     petalsReach: 50,
     range: 240,
   },
-  chai: { everyMs: 13000, heals: 18, below: 0.65 },
+  chai: { everyMs: 8000, heals: 18, below: 0.65 },
   gas: {
     start: 60,
     trickle: 2,
@@ -181,10 +182,10 @@ export const defaultTuning = () => ({
   laugh: { damage: 9, radius: 150, push: 260, lift: 170, lastMs: 950, shieldMs: 5000, shake: 4 },
   camp: { radius: 74, lastMs: 7000, slow: 0.4, healPerSecond: 5 },
   // what fills the Special meter: per point of damage or health, or per kindness
-  special: { perDamage: 0.13, perHurt: 0.45, perHeal: 0.8, perWall: 0.4, revive: 40, shield: 9, ride: 14, card: 9, chai: 12, practice: 4 },
+  special: { perDamage: 0.09, perHurt: 0.3, perHeal: 0.8, perWall: 0.4, revive: 40, shield: 9, ride: 14, card: 9, chai: 12, practice: 4 },
   // damage is JARL, SPIDER, INK, COACH. Every friend in the link adds a quarter
   sign: {
-    damage: [95, 85, 90, 80] as readonly [number, number, number, number],
+    damage: [80, 110, 80, 65] as readonly [number, number, number, number],
     perLink: 0.25,
     linkMs: 2000,
     reach: 380,
@@ -201,53 +202,17 @@ export const defaultTuning = () => ({
   hurt: { stunMs: 260, safeMs: 950, freezeMs: 80, push: 150, lift: 120, shake: 4 },
   down: { reviveMs: 2000, reach: 30, getUpMs: 1700, healthBack: 0.5, lives: 3 },
   toppings: { burnDamage: 3, burnMs: 1600, eggRestMs: 9000, garlicSize: 0.22, garlicBite: 0.4, pickMs: 14000 },
-  sock: {
-    health: 24,
-    warnMs: 350,
-    restMs: 420,
-    hopSpeed: 132,
-    hopHeight: 34,
-    bite: 8,
-    clingBite: 5,
-    clingMs: 2600,
-    clingSlow: 0.72,
-    weight: 0.85,
-  },
-  cologne: { health: 62, warnMs: 650, restMs: 2100, walk: 48, near: 84, sprayDamage: 7, clearance: 36, sprayMs: 2100, weight: 1.3 },
-  cheese: {
-    health: 930,
-    warnMs: 750,
-    restMs: 600,
-    /** It only attacks from this close, so its warning is on screen. */
-    sight: 165,
-    roll: 205,
-    rollDamage: 31,
-    dazedMs: 1150,
-    slamHeight: 96,
-    slamDamage: 42,
-    slamReach: 62,
-    weight: 6,
-  },
-  halfCheese: {
-    health: 180,
-    warnMs: 560,
-    restMs: 620,
-    sight: 165,
-    roll: 225,
-    rollDamage: 20,
-    dazedMs: 800,
-    slamHeight: 74,
-    slamDamage: 29,
-    slamReach: 42,
-    weight: 2.6,
-  },
+  ...foeTuning(),
   waves: {
     healthPerLoop: 0.35,
     speedPerLoop: 0.08,
-    healthPerFriend: 0.45,
-    bossPerFriend: 2.2,
+    healthPerFriend: 0.6,
+    bossPerFriend: 1.9,
     hurtPerFriend: 0.42,
     spawnMs: 450,
+    // how many go for somebody at the same time
+    attackers: 3,
+    attackersPerFriend: 1,
     foodChance: 0.16,
     foodHeals: 22,
   },

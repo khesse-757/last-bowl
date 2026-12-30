@@ -1,0 +1,43 @@
+/** The numbers of everyone who wants to stop the crew. Same units as `tuning.ts`. */
+export const foeTuning = () => ({
+  sock: {
+    health: 24,
+    warnMs: 350,
+    restMs: 420,
+    hopSpeed: 132,
+    hopHeight: 34,
+    bite: 8,
+    clingBite: 5,
+    clingMs: 2600,
+    clingSlow: 0.72,
+    weight: 0.85,
+  },
+  cologne: { health: 62, warnMs: 650, restMs: 2100, walk: 48, near: 84, sprayDamage: 7, clearance: 36, sprayMs: 2100, weight: 1.3 },
+  cheese: {
+    health: 1130,
+    warnMs: 750,
+    restMs: 600,
+    /** It only attacks from this close, so its warning is on screen. */
+    sight: 165,
+    roll: 205,
+    rollDamage: 31,
+    dazedMs: 1150,
+    slamHeight: 96,
+    slamDamage: 42,
+    slamReach: 62,
+    weight: 6,
+  },
+  halfCheese: {
+    health: 180,
+    warnMs: 560,
+    restMs: 620,
+    sight: 165,
+    roll: 225,
+    rollDamage: 20,
+    dazedMs: 800,
+    slamHeight: 74,
+    slamDamage: 29,
+    slamReach: 42,
+    weight: 2.6,
+  },
+});

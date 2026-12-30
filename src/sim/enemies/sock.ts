@@ -2,6 +2,7 @@ import { FOE_SIZE, HERO_SIZE, heroHigh, toward } from '../body';
 import { hurtHero } from '../combat';
 import { MODE, type Foe, type Hero } from '../state';
 import { pps, steps } from '../tuning';
+import { mayAttack } from '../turns';
 import type { World } from '../world';
 import { FOE_GRAVITY } from './index';
 
@@ -31,7 +32,7 @@ export function sock(w: World, f: Foe, hero: Hero, slot: number, pace: number): 
   if (!f.grounded) return;
   f.vx = toward(f.vx, 0, 0.16);
   f.face = Math.sign(dx) || f.face;
-  if (Math.abs(dx) < 105 && Math.abs(hero.y - f.y) < 70 && f.rest <= 0) {
+  if (Math.abs(dx) < 105 && Math.abs(hero.y - f.y) < 70 && f.rest <= 0 && mayAttack(w)) {
     f.mode = MODE.warn;
     f.t = 0;
     w.emit('warn', f.x, f.y - 30);

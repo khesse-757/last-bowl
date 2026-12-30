@@ -150,3 +150,30 @@ now, and each page picks the largest pictures that still fit.
   sizes we wanted, and tested the refusal too.
 
 ![The first screen, upright](art/gate-2/start-upright.png)
+
+## Gate 2.5: the full crew
+
+- **One rig, four people.** SPIDER and INK share a skeleton and nothing else. JARL lands with everything he has, COACH with a nod.
+- **The second jump became a person.** JARL hits the air until it throws him up, SPIDER stamps on a ball, INK dashes in eight
+  directions, COACH stands on a card. The fart boost moved to the third press.
+- **Bricks, one by one.** JARL's axe is a grid of bricks that turns with the blade and is uncovered from the handle outward. The first
+  version had his arm across his own face for the whole show. Moving his hand 17 pixels fixed it.
+- **Half a second of nothing.** COACH taps the ground and the game turns its own sound off. It is the loudest moment in the build.
+- **A signature needs its own light.** Darkening the street and leaving the fighters lit did more than any drawing. With four at once
+  it was soup, so only one of them ever gets the whole screen.
+- **The robot that moved the camera.** With four on screen the street kept sinking behind the thumb buttons. A robot friend jumped,
+  and the camera made room for his head. Now only people at the screen can do that.
+- **Buttons on top of buttons.** The seats screen looked fine in a screenshot. An automatic tap could not press Add, because the hero
+  picture lay over it.
+- **Balance.** The new meter made the boss easy: first tries were 79 percent for JARL and 12 for SPIDER. After tuning, over 120 runs
+  each: JARL 57, SPIDER 48, INK 49, COACH 52. Four together 39. Pairs still differ a lot: JARL with COACH 79, SPIDER with INK 15.
+- **A test said no.** One balance pass made SPIDER's ball stronger than COACH's cards. The design says cards are the best from afar,
+  a test holds it, and the numbers went back.
+  The next pass made SPIDER tougher than INK, and another test said no: the roles were agreed long ago.
+
+![Thunderclap](art/gate-2.5/thunderclap.png)
+![Kickstart](art/gate-2.5/kickstart.png)
+![Full Send](art/gate-2.5/full-send.png)
+![Silent But Deadly](art/gate-2.5/silent-but-deadly.png)
+![The Big One](art/gate-2.5/the-big-one.png)
+![Who is playing](art/gate-2.5/who-is-playing.png)

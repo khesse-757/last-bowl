@@ -13,7 +13,7 @@ interface Glimpse {
 const REACTION = 15;
 
 /** How far from a foe each hero likes to stand, and how close he has to be to use his hands or feet. */
-const LIKES = [34, 84, 70, 120] as const;
+const LIKES = [34, 112, 84, 120] as const;
 const REACH = [48, 38, 38, 26] as const;
 
 /**

@@ -93,7 +93,7 @@ export class Hud {
     const { x: camX, lift: camY } = this.view.camera;
     const cards = this.inset.left + cardAt(w, w.crew);
     // the cards step aside for anyone flying behind them
-    g.globalAlpha = w.heroes.some((h) => h.on && h.y - camY < 100 && h.x - camX < cards + 16) ? 0.35 : 1;
+    g.globalAlpha = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === 0) && h.y - camY < 100 && h.x - camX < cards + 16) ? 0.35 : 1;
     w.heroes.forEach((h, i) => {
       if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
@@ -115,8 +115,10 @@ export class Hud {
       const { x, lift } = this.view.camera;
       const flying = w.heroes.some((h) => h.on && h.y - lift < 112 && Math.abs(h.x - x - mid) < 120);
       g.globalAlpha = flying && !solid ? 0.3 : 1;
-      drawText(g, text, mid, 30, color, 2, 'center');
-      if (small) drawText(g, small, mid, 49, '#fff6d8', 1, 'center');
+      // a boss keeps his name, the words go below it
+      const y = w.foes.some(isBoss) ? 70 : w.crew > 2 ? 46 : 30;
+      drawText(g, text, mid, y, color, 2, 'center');
+      if (small) drawText(g, small, mid, y + 19, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
     }
   }
@@ -167,12 +169,14 @@ export class Hud {
     const share = parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
     const width = 180;
     const x = Math.round((this.canvas.width - width) / 2);
-    this.paint.bar(x, 38, width, 7, share, '#ffc145', '#d98a2f');
+    // under the cards of a full crew, not on top of them
+    const y = w.crew > 2 ? 46 : 28;
+    this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
     drawText(
       this.g,
       parts.length > 1 || parts[0]?.kind === 4 ? 'Slightly Less Old Cheese' : 'The Old Cheese',
       this.canvas.width / 2,
-      28,
+      y,
       '#fff6d8',
       1,
       'center',

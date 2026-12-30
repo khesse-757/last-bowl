@@ -31,6 +31,8 @@ export class GameView {
   shakeScale = 1;
   /** World pixels the lane is raised by, for thumbs. */
   raise = 0;
+  /** `?wide`: one whole step smaller. */
+  wide = false;
   /** How far the stink reaches across the picture, from the left. */
   fogReach = 1;
   /** Set by `?debug` or a link to pin the quality. */
@@ -76,7 +78,7 @@ export class GameView {
   }
 
   resize(width: number, height: number): void {
-    this.view = fitView(width, height, devicePixelRatio || 1);
+    this.view = fitView(width, height, devicePixelRatio || 1, this.wide);
     this.renderer.resize(width, height, this.view.resolution);
     this.pipeline.resize(this.view);
   }
@@ -130,7 +132,7 @@ export class GameView {
     this.cast.draw(this.stage, w, x, lift);
     this.effects.draw(this.stage, x, lift);
     this.stage.end();
-    this.gas.update(w.gas.puffs, x, lift, low);
+    this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     const shake = [Math.round(this.camera.shakeX), Math.round(this.camera.shakeY)] as const;
     this.pipeline.render({

@@ -40,15 +40,16 @@ export class Cast {
     }
     behindSigns(w, put, clip);
     for (const f of w.foes) this.foe(f, w, put, clip);
-    w.heroes.forEach((h) => {
+    for (const { h, back, friend } of lineUp(w)) {
       const own = HERO_SHEETS[h.kind] ?? 'jarl';
       const name = h.act === ACT.signature ? `${own}sign` : own;
       const sheet = this.sheets[name];
-      if (!h.on || !sheet) return;
+      if (!h.on || !sheet) continue;
       const over = w.run.phase === PHASE.over;
       const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;
-      if (!blink || flash) put(name, heroFrame(w, h, sheet.info), h.x, h.y, { face: facing(w, h), flash });
+      if (!blink || flash)
+        put(name, heroFrame(w, h, sheet.info), h.x, h.y - back, { face: facing(w, h), flash, tint: friend ? FRIEND_TINT : undefined });
       if (h.charge > CHARGE_SHOWS)
         put('blast', frameAt(clip('blast', `glow${blastSize(w, h.charge)}`), time), h.x + h.face * 21, h.y - (h.crouch ? 13 : 22), {
           face: h.face,
@@ -57,7 +58,7 @@ export class Cast {
       if (h.shieldT > 0 && (h.shieldT > 60 || time % 8 < 4)) put('burst', frameAt(clip('burst', 'bubble'), time), h.x, h.y - 25);
       else if (h.eggReady)
         put('fx', frameAt(clip('fx', 'dizzy'), time), h.x + Math.cos(time * 0.08) * 22, h.y - 28 + Math.sin(time * 0.08) * 8);
-    });
+    }
     for (const z of w.zones) {
       if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
       else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
@@ -66,11 +67,11 @@ export class Cast {
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     for (const s of w.shots) {
       if (s.kind === SHOT.blast) {
-        put('blast', frameAt(clip('blast', `size${s.look}`), s.t), s.x, s.y, { face: Math.sign(s.vx) || 1 });
+        put('blast', frameAt(clip('blast', `size${s.look}`), s.t), s.x, s.y, { face: Math.sign(s.vx) || 1, alpha: shotAlpha(w, s.owner) });
         continue;
       }
       const name = s.kind === SHOT.brick ? `brick${s.look}` : (SHOTS[s.kind] ?? 'card');
-      put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y);
+      put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y, { alpha: shotAlpha(w, s.owner) });
     }
   }
 
@@ -121,6 +122,20 @@ export class Cast {
       put('fx', frameAt(clip('fx', 'dizzy'), t + i * 7), x + Math.cos(a) * 15, y + Math.sin(a) * 4);
     }
   }
+}
+
+/** Friends stand a step behind and a shade darker. Whoever plays at this screen is in front, at full brightness. */
+const FRIEND_TINT = 0xd0c8e4;
+const FRIEND_SHOT = 0.6;
+const BACK = [-2, 3, 6, 1] as const;
+
+const plays = (w: World, i: number): boolean => ((w.run.people || 1) >> i) % 2 === 1;
+const shotAlpha = (w: World, owner: number): number => (plays(w, owner) ? 1 : FRIEND_SHOT);
+
+/** Heroes from back to front, each on his own strip of the lane, so four of them never become one blob. */
+function lineUp(w: World): { h: Hero; back: number; friend: boolean }[] {
+  const many = w.crew > 1;
+  return w.heroes.map((h, i) => ({ h, back: many ? (BACK[i] ?? 0) : 0, friend: many && !plays(w, i) })).sort((a, b) => b.back - a.back);
 }
 
 /** Safe because of a move, not because he was just hit: no blinking, or he vanishes in the middle of it. */

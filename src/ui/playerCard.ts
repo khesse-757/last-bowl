@@ -4,7 +4,7 @@ import type { World } from '../sim/world';
 import { COLORS, FACE, type Painter } from './painter';
 import { drawText, textWidth } from './text';
 
-const NAMES = ['JARL', 'SPIDER', 'INK', 'COACH'];
+export const HERO_NAMES = ['JARL', 'SPIDER', 'INK', 'COACH'];
 
 const WIDE = 122;
 const SLIM = 82;
@@ -54,7 +54,7 @@ export function playerCard(
     g.fillRect(bx - 1, y + 15, long + 2, 8);
   }
   p.bar(bx, y + 16, long, 6, h.special / 100, full ? (beat ? '#fff3b8' : '#ffd34d') : '#5be3d8', full ? '#ffffff' : '#2b8f9c');
-  const label = full ? hint : w.crew > 1 ? `${i + 1} ${NAMES[h.kind]}` : '';
+  const label = full ? hint : w.crew > 1 ? `${i + 1} ${HERO_NAMES[h.kind]}` : '';
   if (label) drawText(g, label, bx, y + 25, full ? '#fff3b8' : color);
   if (small) return;
   let tx = bx + (label ? Math.max(textWidth(label) + 5, w.crew > 1 ? 50 : 0) : 0);

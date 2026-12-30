@@ -46,6 +46,8 @@ describe('damage per second', () => {
     for (const gap of [near, 100, 160, 220]) expect(dps(HERO.coach, BTN.shoot, gap)).toBeGreaterThan(dps(HERO.jarl, BTN.shoot, gap) * 1.8);
     expect(dps(HERO.coach, BTN.shoot, 160)).toBeGreaterThan(30);
     expect(gadget).toBeLessThan(cards * 0.7);
+    // SPIDER's ball comes close, and INK has to wait for his
+    for (const gap of [100, 160, 220]) expect(dps(HERO.spider, BTN.shoot, gap)).toBeLessThan(dps(HERO.coach, BTN.shoot, gap));
   });
 
   it('JARL can take twice what COACH can', () => {

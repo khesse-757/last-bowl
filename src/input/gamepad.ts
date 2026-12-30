@@ -25,6 +25,14 @@ export function readPad(pad: Pick<Gamepad, 'axes' | 'buttons'>): PadState {
   return { bits, start: down(9) };
 }
 
+/** Calls back whenever a gamepad shows up or goes away. Returns a way to stop listening. */
+export function onPads(change: (gone: boolean) => void): () => void {
+  const stop = new AbortController();
+  addEventListener('gamepadconnected', () => change(false), stop);
+  addEventListener('gamepaddisconnected', () => change(true), stop);
+  return () => stop.abort();
+}
+
 export function readPads(): PadState[] {
   if (typeof navigator.getGamepads !== 'function') return [];
   return navigator

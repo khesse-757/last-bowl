@@ -90,7 +90,7 @@ export class Backdrop {
     const b = new Backdrop(place);
     const add = async (to: Container, { art, speed, tint }: Layer, y = 0) => {
       const texture = await loadNearest(file(art));
-      const sprite = new TilingSprite({ texture, width: WORLD.maxWidth, height: texture.height });
+      const sprite = new TilingSprite({ texture, width: WORLD.widest, height: texture.height });
       sprite.y = y;
       sprite.tint = tint ?? 0xffffff;
       b.sliding.push({ sprite, speed });

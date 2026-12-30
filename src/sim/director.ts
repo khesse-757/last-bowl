@@ -8,27 +8,8 @@ import { helped } from './special';
 import { statsOf } from './stats';
 import { ACT, FOE, PHASE, PICKUP, TOPPING, type Hero } from './state';
 import { steps } from './tuning';
+import { waveList } from './waves';
 import type { World } from './world';
-
-/** Five waves make a loop. The fifth is the big cheese. Each loop comes back harder. */
-export function waveList(wave: number, crew: number): number[] {
-  const loop = Math.floor((wave - 1) / 5);
-  const extra = loop * 2 + (crew - 1) * 2;
-  const socks = (n: number) => Array.from({ length: n + extra }, () => FOE.sock as number);
-  const { cologne, cheese } = FOE;
-  switch ((wave - 1) % 5) {
-    case 0:
-      return socks(6);
-    case 1:
-      return [...socks(3), cologne, ...socks(3), cologne, ...(crew > 2 ? [cologne] : [])];
-    case 2:
-      return [cologne, ...socks(4), cologne, ...socks(4), cologne];
-    case 3:
-      return [cologne, ...socks(4), cologne, cologne, ...socks(5), cologne, ...(loop || crew > 2 ? [cologne] : [])];
-    default:
-      return [cheese, ...Array.from({ length: loop + 2 + Math.floor(crew / 2) }, () => FOE.sock as number)];
-  }
-}
 
 const sectionStart = (wave: number): number => wave - [0, 1, 0, 1, 0][(wave - 1) % 5]!;
 
@@ -107,7 +88,8 @@ function fight(w: World): void {
   if (run.spawned < list.length) {
     if (run.spawnT-- > 0 || live.length >= 5 + w.crew * 2) return;
     run.spawnT = steps(w.tune.waves.spawnMs);
-    const side = w.rng.next() < 0.5 ? -1 : 1;
+    // from both sides, one after the other, and which side starts changes with the wave
+    const side = (run.spawned + run.wave) % 2 ? -1 : 1;
     let x = middle(w) + side * 345;
     // near the end of the street everyone comes from the open side
     if (x < 10 || x > w.room.width - 10) x = middle(w) - side * 345;

@@ -187,6 +187,46 @@ button.main {
   line-height: 1.35;
   text-align: center;
 }
+.seats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.seat {
+  display: grid;
+  gap: 4px;
+}
+.seat button {
+  width: 100%;
+  margin: 0;
+}
+.seat-hero {
+  display: grid;
+  justify-items: center;
+  padding: 4px 4px 8px;
+}
+.seat-hero canvas {
+  position: static;
+  display: block;
+  height: auto;
+  width: 104px;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+.seat.off .seat-hero {
+  opacity: 0.45;
+}
+.seat-who {
+  font-size: 14px;
+}
+.seat-who:disabled {
+  opacity: 1;
+  color: var(--gold);
+}
+.seat-who.lost {
+  color: #ff8a92;
+}
 .settings {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -747,4 +787,52 @@ kbd {
   top: 4px;
   left: 50%;
   opacity: 0.7;
+}
+
+.short .seats {
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.short .seat-hero canvas {
+  width: 84px;
+}
+.short .seat .seat-hero {
+  padding: 2px 2px 5px;
+}
+.short .seat .seat-who {
+  padding: 7px 2px;
+  font-size: 13.5px;
+}
+
+.tiny .seat-hero canvas {
+  width: 62px;
+}
+.tiny .rooms .main {
+  font-size: 18px;
+  line-height: 20px;
+}
+
+.rooms-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.rooms-top h2,
+.short .rooms-top h2 {
+  margin: 0;
+}
+.rooms-top button {
+  justify-self: start;
+}
+.rooms-top .main {
+  justify-self: end;
+}
+
+.short .rooms-top {
+  margin-bottom: 2px;
+}
+.tiny .rooms p {
+  margin: 0;
+  font-size: 13.5px;
 }

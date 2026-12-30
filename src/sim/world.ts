@@ -58,6 +58,7 @@ export class World {
       made: 1,
       bestWave: 0,
       linkMask: 0,
+      people: 0,
       linkT: 0,
       bigT: 0,
     };

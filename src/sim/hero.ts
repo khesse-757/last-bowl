@@ -5,6 +5,7 @@ import { standTall, stepCrouch } from './crouch';
 import { stepEmote, tryEmote } from './emotes';
 import { fogThickness } from './gasRules';
 import { BTN, dirX, dirY } from './input';
+import { leash } from './leash';
 import { gravityOf, tryJump } from './jump';
 import { stepLedge, tryGrab } from './ledge';
 import { friendDown, stepPassive } from './passives';
@@ -152,6 +153,7 @@ function fall(w: World, i: number, h: Hero, s: HeroStats, bits: number): void {
     h.vy = Math.max(0, h.vy);
   }
   // a little room at both ends of the street, so nobody stands half off the screen
+  leash(w, i);
   h.x = Math.max(24, Math.min(w.room.width - 24, h.x));
   if (hit > 1) {
     h.landT = 0;
