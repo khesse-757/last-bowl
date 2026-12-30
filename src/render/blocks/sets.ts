@@ -1,3 +1,4 @@
+import { pieces } from '../../sim/body';
 import { FLOOR } from '../../sim/rooms';
 import { ROOF } from '../../sim/scenes/escapeMap';
 import { CHIMNEYS, LAST, PLATES, STAIRS } from '../../sim/scenes/rooftops';
@@ -19,9 +20,12 @@ const escape: Paint = (to, w) => {
   }
   // rails, so the landings look like a fire escape
   for (const p of w.room.platforms) {
-    if (Math.abs(p.y - eye) > 330 || p.look !== 'metal') continue;
-    for (let x = p.x + 4; x < p.x + p.w; x += 14) to.box(x, p.y - 15, 1, 15, 0x7a6a9a);
-    to.box(p.x, p.y - 16, p.w, 1, 0x7a6a9a);
+    if (Math.abs(p.y - eye) > 330 || (p.look !== 'metal' && p.look !== 'plate')) continue;
+    // the railing went down with the boards
+    for (const o of pieces(w, p)) {
+      for (let x = o.x + 4; x < o.x + o.w - 6; x += 14) to.box(x, p.y - 15, 1, 15, 0x7a6a9a);
+      to.box(o.x, p.y - 16, o.w - (o.x + o.w < p.x + p.w ? 8 : 0), 1, 0x7a6a9a);
+    }
   }
 };
 

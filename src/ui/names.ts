@@ -46,7 +46,7 @@ export const NAMES: readonly Names[] = [
   },
 ];
 
-const FREE_NAMES = ['Hammer Vault', 'Wall Kick', 'Flick Jump', 'Petal Dash', 'Card Flight'] as const;
+const FREE_NAMES = ['Hammer Vault', 'Wall Kick', 'Flick Jump', 'Petal Dash', 'Card Flight', 'Double Jump'] as const;
 const of = (kind: number): Names => NAMES[kind] ?? (NAMES[0] as Names);
 
 /** The name of the move behind an event, or nothing if it is not a move. */
@@ -87,7 +87,9 @@ export function checklist(kind: number): { name: string; keys: string }[] {
     { name: n.swings[2], keys: '{smash} x3' },
     { name: n.swings[SWING.air - 1] ?? '', keys: '{jump}, {smash}' },
     { name: n.shots.straight, keys: '{shoot}' },
-    { name: n.air, keys: '{jump}, {jump}' },
+    // COACH jumps twice like anybody else, and a long press is what makes him fly
+    ...(kind === 3 ? [{ name: 'Double Jump', keys: '{jump} x2' }] : []),
+    { name: n.air, keys: kind === 3 ? 'Hold {jump}' : '{jump}, {jump}' },
     { name: 'Gas Boost', keys: '{jump} x3' },
     kind === 0 ? { name: 'Brick Wall', keys: 'Hold {down}' } : { name: n.shots.low, keys: '{down} + {shoot}' },
     { name: n.support, keys: '{support}' },

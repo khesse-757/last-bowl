@@ -1,4 +1,4 @@
-import { HERO_SIZE } from './body';
+import { HERO_SIZE, pieces } from './body';
 import { BTN, dirX } from './input';
 import { gravityOf } from './jump';
 import { statsOf } from './stats';
@@ -15,9 +15,9 @@ export function tryGrab(w: World, i: number, bits: number): boolean {
   if (h.act !== ACT.free || h.grounded || h.vy < 1 || h.grabT || h.fly || h.drop || bits & BTN.down) return false;
   const { half } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
   const hands = h.y - reachOf(h);
-  for (const p of w.room.platforms) {
-    // the hands have to pass the edge on this very step
-    if (hands < p.y - 5 || hands - h.vy > p.y + 2) continue;
+  // the hands have to pass the edge on this very step
+  const near = w.room.platforms.filter((p) => hands >= p.y - 5 && hands - h.vy <= p.y + 2);
+  for (const p of near.flatMap((o) => pieces(w, o))) {
     for (const side of [-1, 1]) {
       const end = side < 0 ? p.x : p.x + p.w;
       const out = (h.x - end) * side;

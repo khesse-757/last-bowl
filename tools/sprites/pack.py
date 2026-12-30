@@ -10,6 +10,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import edges
 import numpy as np
 import spider_ball
 from PIL import Image
@@ -48,7 +49,9 @@ def pack(out, name, foot, anims, hits=None, balls=None):
             r, c = divmod(i, cols)
             sheet[r * h : r * h + h, c * w : c * w + w] = f[k][y0:y1, x0:x1]
         Image.fromarray(sheet).save(out / f"{name}{suffix}.png", optimize=True)
-    return {"w": w, "h": h, "cols": cols, "footX": int(foot[0] - x0), "footY": int(foot[1] - y0), "clips": clips, **({"balls": spots} if balls else {}),
+    # the smallest gap to the edge of the canvas. A test holds that nobody living ever has none
+    room = min(edges.room(f[0]) for f in store)
+    return {"w": w, "h": h, "room": room, "cols": cols, "footX": int(foot[0] - x0), "footY": int(foot[1] - y0), "clips": clips, **({"balls": spots} if balls else {}),
             **({"hands": [hands(f, foot, SKINS[name[:-3] if name == "jarlgod" else name], 1.35 if name == "jarlgod" else 1, name in ("jarlgod", "coach")) for f in store]} if name in (*SKINS, "jarlgod") else {})}
 
 
@@ -132,12 +135,18 @@ THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "livin
 }
 
 
+# groups that hold somebody with a face
+LIVING = {"bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop", "dummy", "sock", "cologne", "cheese", "half", "stinky"}
+
 BALLS = {"spider": spider_ball.SPOTS, "spidersign": spider_ball.SIGN}
 
 
 def job(task):
     group, folder, make, args = task
-    return group, folder, {name: pack(folder, name, foot, anims, hits, BALLS.get(name)) for name, (foot, anims, hits) in make(*args).items()}
+    made = make(*args)
+    living = folder.name == "heroes" or group in LIVING
+    wrong = [line for name, (_, anims, _) in made.items() for line in edges.check(name, anims, living)]
+    return group, folder, wrong, {name: pack(folder, name, foot, anims, hits, BALLS.get(name)) for name, (foot, anims, hits) in made.items()}
 
 
 def main():
@@ -145,9 +154,10 @@ def main():
     tasks = [(g, root / d, *how) for d, groups in (("heroes", HEROES), ("things", THINGS)) for g, how in groups.items() if not only or g in only]
     if len(only) > len(tasks):
         sys.exit(f"Groups are {', '.join([*HEROES, *THINGS])}")
-    made = {}
+    made, wrong = {}, []
     with ProcessPoolExecutor(max_workers=max(1, min(len(tasks), (os.cpu_count() or 4) - 2))) as pool:
-        for _, folder, book in pool.map(job, tasks):
+        for _, folder, bad, book in pool.map(job, tasks):
+            wrong += bad
             made.setdefault(folder, {}).update(book)
     for folder, book in made.items():
         file = folder / "book.json"
@@ -155,6 +165,8 @@ def main():
         # a drawing that was thrown away leaves the book too
         kept = {k: v for k, v in old.items() if (folder / f"{k}.png").exists()}
         file.write_text(json.dumps({**kept, **book}, separators=(",", ":")) + "\n")
+    if wrong:
+        sys.exit("These drawings are cut off:\n  " + "\n  ".join(wrong))
 
 
 if __name__ == "__main__":

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { startScene } from '../src/sim/scenes';
 import { ARM, armUp, LUNGE } from '../src/sim/scenes/escape';
 import { ESCAPE_PLATFORMS, FIXTURES, FLOORS, floorY, GRATES, MOODS, ROOF } from '../src/sim/scenes/escapeMap';
-import { BOARD, HOLDS, inBubble } from '../src/sim/scenes/escapeParts';
+import { BOARD, gapsAt, HOLDS, inBubble } from '../src/sim/scenes/escapeParts';
 import { RATTLE } from '../src/sim/scenes/doors';
-import { ACT, FOE, HERO, PHASE, ZONE, type EventType } from '../src/sim/state';
+import { ACT, FOE, HERO, MODE, PHASE, ZONE, type EventType } from '../src/sim/state';
 import type { World } from '../src/sim/world';
 import { FIRST_SCENE } from '../src/sim/scenes/rooms';
 import { BTN, world } from './helpers';
@@ -80,6 +80,46 @@ describe('the fire escape', () => {
       expect(h.grounded).toBe(1);
       expect(h.y).toBe(floorY(g.n - 1));
     }
+  });
+
+  it('a broken crate leaves a real hole: you fall through its middle, stand beside it, and climb out by its edge', () => {
+    for (const g of GRATES)
+      for (const x of g.crates) {
+        const w = climb(2, [HERO.spider]);
+        const y = floorY(g.n);
+        w.run.a = y + 400;
+        expect(gapsAt(w, y)).toEqual([]);
+        for (const f of w.foes) if (f.kind === FOE.crate && f.x === x && f.y === y + 24) f.mode = MODE.dying;
+        expect(gapsAt(w, y)).toEqual([x]);
+        const h = w.heroes[0]!;
+        Object.assign(h, { x, y: y - 6, vy: 0, grounded: 0, grabT: 99 });
+        for (let i = 0; i < 40; i++) w.step([0, 0, 0, 0]);
+        expect(h.y).toBeGreaterThan(y + 20);
+        Object.assign(h, { x: x + 40, y: y - 6, vy: 0, grounded: 0, act: ACT.free });
+        for (let i = 0; i < 20; i++) w.step([0, 0, 0, 0]);
+        expect(h.y).toBe(y);
+      }
+  });
+
+  it('is as it was on Spicy, and gentler on Mild', () => {
+    const rises = (spice: number) => {
+      const w = climb(1);
+      w.run.spice = spice;
+      const h = w.heroes[0]!;
+      const from = w.run.a;
+      let arms = 0;
+      for (let i = 0; i < 1900; i++) {
+        // he always stays the same way ahead of it
+        Object.assign(h, { y: w.run.a - 90, vy: 0, safe: 99, hp: 99 });
+        w.step([0, 0, 0, 0]);
+        arms += w.events.filter((e) => e.type === 'lunge').length;
+      }
+      return { up: from - w.run.a, arms };
+    };
+    const [mild, spicy, ring] = [0, 1, 2].map(rises) as [ReturnType<typeof rises>, ReturnType<typeof rises>, ReturnType<typeof rises>];
+    expect(mild.up / spicy.up).toBeCloseTo(0.7, 1);
+    expect(ring.up).toBeCloseTo(spicy.up, 0);
+    expect(mild.arms).toBeLessThan(spicy.arms);
   });
 
   it('nobody ducks through the roof', () => {

@@ -12,13 +12,14 @@ def bowl(k=1.0, t=0, crack=0):
     """The one bowl that is your lives: big, red, full and steaming. `k` is its size, `crack` breaks it."""
     p = Px(round(44 * k), round(48 * k))
     mid, cy = 22 * k, 26 * k
-    split = crack * 1.6 * k
+    # it falls apart as far as the picture is wide, and no further
+    split, drop = (0, 1.2, 2.2, 3, 3.6)[crack] * k, crack * crack * 0.28 * k
 
     def at(x, y):
         return x * k + mid, y * k + cy
 
     for side in (-1, 1):
-        dx, dy = side * split, crack * crack * 0.6 * k
+        dx, dy = side * split, drop
         half = [(0, 0), (side * 17, 0), (side * 15, 7), (side * 9, 14), (0, 15)]
         if crack:  # a crooked break
             half = [(side, 0), *half[1:4], (0, 15), (side * 2.5, 11), (-side, 6)]
@@ -51,7 +52,7 @@ def bowl(k=1.0, t=0, crack=0):
 
 def cake(t):
     """A thick slice of fish cake: white and scalloped, with a pink swirl. It hops, squashes and glints."""
-    p = Px(32, 40)
+    p = Px(34, 44)
     up = (0, 3, 6, 7, 7, 6, 3, 0)[t]
     rx, ry = ((9.6, 7.6), (8, 9.6), (8.6, 9), (8.8, 8.8), (8.8, 8.8), (8.6, 9), (8, 9.4), (9.6, 7.6))[t]
     cx, cy = 15, 31 - up - ry + 8.8

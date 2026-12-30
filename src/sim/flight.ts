@@ -4,7 +4,7 @@ import { BTN, dirX, dirY } from './input';
 import { batBack } from './missiles';
 import { gravityOf } from './jump';
 import { statsOf } from './stats';
-import { ACT, AIR, type Hero } from './state';
+import { ACT, AIR, FREE, HERO, type Hero } from './state';
 import { pps, steps, type Move } from './tuning';
 import type { World } from './world';
 
@@ -12,14 +12,23 @@ export const fullTank = (w: World): number => steps(w.tune.fly.lastMs);
 
 /** Steps between two taps of Down that make a dive. */
 const TAPS = 16;
-/** A fart under the cards lifts him for this long, then he floats on from there. */
-const LIFTED = 20;
+/** Slower than this on the way up is the top of a jump. */
+const TOP = -0.6;
+
+/** A long press on Jump, at the top of any jump or on the way down: the cards slide in under him. A tap never does. */
+function slideIn(w: World, i: number, h: Hero, bits: number): void {
+  if (h.kind !== HERO.coach || h.fly || h.grounded || h.act !== ACT.free || h.fuel <= 0 || h.vy < TOP || h.ledge > 0 || h.drop) return;
+  if (!(bits & BTN.jump) || bits & BTN.down || h.jumpT < steps(w.tune.fly.holdMs)) return;
+  Object.assign(h, { fly: 1, vy: h.vy * 0.4, airT: 0, airMove: FREE.fly, canCut: 0 });
+  w.emit('free', h.x, h.y, i, FREE.fly, h.face);
+}
 
 /**
- * COACH stands on his cards until he lands or runs out, with his thumbs free. The stick steers, holding Jump rises, and
- * a second tap of Down in a row is a dive. Returns true while he flies.
+ * COACH stands on his cards until he lands or runs out, with his thumbs free. The stick steers, a tap of Jump is the next
+ * jump he has left, with none left holding it rises, and a second tap of Down in a row is a dive. Returns true while he flies.
  */
-export function stepFly(w: World, h: Hero, bits: number): boolean {
+export function stepFly(w: World, i: number, h: Hero, bits: number): boolean {
+  slideIn(w, i, h, bits);
   if (!h.fly) return false;
   if (h.fuel <= 0 || h.grounded || h.act !== ACT.free) {
     h.fly = 0;
@@ -28,12 +37,13 @@ export function stepFly(w: World, h: Hero, bits: number): boolean {
   const t = w.tune.fly;
   h.fuel--;
   const x = dirX(bits);
-  const y = dirY(bits) || (bits & BTN.jump && !(bits & BTN.shoot) && !x ? -0.6 : 0);
+  // the press that called the cards does not lift him, only a new one
+  const y = dirY(bits) || (bits & BTN.jump && h.jumpT < h.airT && !(bits & BTN.shoot) && !x ? -0.6 : 0);
   const v = pps(t.speed) / (x && y ? Math.SQRT2 : 1);
   h.vx += (x * v - h.vx) * t.grip;
-  h.vy += (y * v - h.vy) * (h.boostT < LIFTED ? 0.07 : t.grip);
+  h.vy += (y * v - h.vy) * t.grip;
   // a small green trail, which bites nobody
-  if (h.fuel % 9 === 0) w.gas.emit(h.x - h.face * 5, h.y + 5, -h.vx * 0.2, 0.5, h.kind, 0.34, w.heroes.indexOf(h), 0);
+  if (h.fuel % 9 === 0) w.gas.emit(h.x - h.face * 5, h.y + 5, -h.vx * 0.2, 0.5, h.kind, 0.34, i, 0);
   return true;
 }
 
@@ -74,7 +84,8 @@ export function stepDive(w: World, i: number, m: Move): void {
       combo: 0,
       vx: h.face * 1.2,
       vy: -1.5,
-      airUsed: h.fuel > 0 ? h.airUsed & ~AIR.free : h.airUsed,
+      jumpBuf: h.fuel > 0 ? 0 : h.jumpBuf,
+      fly: h.fuel > 0 ? 1 : 0,
     });
     return;
   }

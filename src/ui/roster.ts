@@ -159,8 +159,9 @@ const coach = (t: Tuning): MoveCard[] => [
       { sheet: 'coachsign', clips: ['sign'] },
     ],
   }),
-  card('Card Flight', '{jump}, then {jump} again', 'Floats on a disc of cards by himself, and two quick taps of {down} dive.', FREE, {
-    layers: [{ sheet: 'coach', clips: ['fly', 'fly', 'fly', 'fly', 'fly', 'fly'], y: -20 }],
+  card('Double Jump', '{jump}, then {jump} again', 'One step on a card, and up he goes a second time.', FREE, air('coach', 'free', 14)),
+  card('Card Flight', 'Hold {jump}', 'A long press on any jump slides the cards in under him, and he stays up when you let go.', FREE, {
+    layers: [{ sheet: 'coach', clips: ['jump', 'fly', 'fly', 'fly', 'fly', 'fly'], y: -20 }],
   }),
   card('Card Rain', '{shoot} while flying', 'Throws cards down at an angle.', FREE, { layers: [{ sheet: 'coach', clips: ['flyshoot', 'flyshoot', 'flyshoot'], y: -24 }, ...flying('card', 3.4, -40)] }), // prettier-ignore
   card(
@@ -189,7 +190,7 @@ const coach = (t: Tuning): MoveCard[] => [
   ),
   card(
     'Dive Punch',
-    '{smash} in the air',
+    '{smash} in the air, or {down} {down}',
     'Crosses the screen fist first, and a hit bounces him back up with more flight.',
     FREE,
     act('coach', ['jump', 'dive', 'dive', 'jump', 'land']),

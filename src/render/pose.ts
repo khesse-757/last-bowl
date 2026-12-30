@@ -15,8 +15,8 @@ const LANDING = [15, 7, 10, 6] as const;
 const TURNING = [12, 9, 13, 6] as const;
 const STOPPING = [13, 14, 11, 7] as const;
 /** How long the drawing of each free air move lasts. */
-const FREE_STEPS = [24, 18, 22, 11, 8] as const;
-const FREE_CLIPS = ['free', 'wallkick', 'free', 'free', 'free'] as const;
+const FREE_STEPS = [24, 18, 22, 11, 8, 18] as const;
+const FREE_CLIPS = ['free', 'wallkick', 'free', 'free', 'free', 'free'] as const;
 
 /** Pixels a hero covers per running drawing, so feet never slide. */
 const STRIDE = [9.5, 10.5, 10.5, 10.5] as const;

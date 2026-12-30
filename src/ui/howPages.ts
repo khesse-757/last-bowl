@@ -29,7 +29,7 @@ export interface HowTile {
   screen?: 'lives' | 'cakes';
 }
 
-/** Everything a new player has to know, as twelve little moving pictures. */
+/** Everything a new player has to know, as fourteen little moving pictures. */
 export const HOW: readonly HowTile[] = [
   { words: 'Your health', demo: { hero: HERO.jarl, foe: FOE.sock, gap: 46, last: 130, play: () => 0, over: health, look: 14 } },
   {
@@ -66,6 +66,10 @@ export const HOW: readonly HowTile[] = [
     demo: { hero: HERO.jarl, gap: 0, last: 130, follow: true, begin: (_, __, h) => Object.assign(h, { gas: 100 }), play: (t) => tap(t, [16, 34, 52], BTN.jump), over: (g, w) => meter(g, me(w).gas / 100, COLORS[0] ?? '#ff7a2f') },
   },
   {
+    words: 'COACH: hold jump, float',
+    demo: { hero: HERO.coach, gap: 0, last: 170, follow: true, play: (t) => (t > 16 && t < 60 ? BTN.jump : 0) },
+  },
+  {
     words: 'Full? Special!',
     demo: {
       hero: HERO.ink, foe: FOE.sock, gap: 60, last: 250, look: 26,
@@ -77,6 +81,10 @@ export const HOW: readonly HowTile[] = [
   {
     words: 'Red: get away!',
     demo: { hero: HERO.spider, foe: FOE.cologne, gap: 40, last: 112, look: 14, begin: (_, f) => f && (f.rest = 8), play: (_, __, f) => (f && (f.mode === MODE.warn || f.mode === MODE.act) && f.t > 14 ? BTN.left : 0) },
+  },
+  {
+    words: 'Down: duck under it',
+    demo: { hero: HERO.jarl, foe: FOE.bug, gap: 74, last: 150, look: 30, begin: (_, f) => f && (f.rest = 8), play: (_, w, f) => (f?.mode === MODE.warn || w.missiles.length ? BTN.down : 0) },
   },
   {
     words: 'Gold stars: hit!',

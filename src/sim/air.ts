@@ -13,12 +13,12 @@ export function freeMove(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
   const wall = h.kind === HERO.spider ? wallSide(w, h) : 0;
   if (wall && h.airUsed < w.tune.air.kicks * AIR.kick) return wallKick(w, i, h, wall);
-  if (h.airUsed & AIR.free || (h.kind === HERO.coach && h.fuel <= 0)) return false;
+  if (h.airUsed & AIR.free) return false;
   h.airUsed |= AIR.free;
   if (h.kind === HERO.jarl) vault(w, i, h);
   else if (h.kind === HERO.spider) flick(w, i, h);
   else if (h.kind === HERO.ink) dash(w, i, h, bits);
-  else fly(w, i, h);
+  else hop(w, i, h);
   return true;
 }
 
@@ -45,11 +45,10 @@ function vault(w: World, i: number, h: Hero): void {
   }
 }
 
-/** His cards swirl into a disc, and he is standing on it before he has finished thinking about it. */
-function fly(w: World, i: number, h: Hero): void {
-  begin(w, i, h, FREE.fly);
-  h.fly = 1;
-  h.vy *= 0.4;
+/** COACH: a step on one card, and up. Nothing clever, it just always works. */
+function hop(w: World, i: number, h: Hero): void {
+  rise(w, h, w.tune.fly.hopHeight);
+  begin(w, i, h, FREE.hop);
 }
 
 function flick(w: World, i: number, h: Hero): void {

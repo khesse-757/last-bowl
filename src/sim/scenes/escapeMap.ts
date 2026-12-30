@@ -35,7 +35,8 @@ const LEAPS = Array.from({ length: 22 }, (_, i) => i + 22).flatMap((n) => {
 });
 /** The building pushes back: short steps between floors that are nailed shut. */
 const BLOCKED = Array.from({ length: 22 }, (_, i) => i + 44).flatMap((n) => {
-  if (n === 44 || barred.includes(n) || barred.includes(n + 1)) return [at(n, 0, 490)];
+  if (barred.includes(n)) return [at(n, 0, 490, 'plate')];
+  if (n === 44 || barred.includes(n + 1)) return [at(n, 0, 490)];
   return n % 2 ? [at(n, 30, 130), at(n, 330, 130)] : [at(n, 180, 130)];
 });
 export const ESCAPE_PLATFORMS: readonly Platform[] = [

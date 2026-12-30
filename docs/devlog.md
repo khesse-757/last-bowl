@@ -398,3 +398,16 @@ The review of Part B found no blockers and three majors. The best one: a Sock St
 closed the results after half a second. Now a press only counts after a short pause, and ten presses a second leave the numbers
 standing. NEW BEST showed up on runs that were no record. And Space on a button you had walked to with the keyboard was eaten by the
 game, because Space is also Jump. All three were invisible to robots, who never look at a menu.
+
+## Half a card
+
+COACH holds three cards, and for three gates the third one was half a card. His pose is copied from a smaller canvas into a bigger one,
+and the copy was eighteen columns too narrow. Nobody saw it until the owner did. So the art build now measures every drawing. The first
+run found more: JARL's giant axe lost its tip, his loose bricks fell out of the picture, a manhole lid was flat on one side, and INK's
+dash ran out through the floor of its canvas.
+
+## A hole you can see
+
+"Break the floor" worked and nobody could tell. The boards vanished and the floor behind them was still there, because it was still
+there: you flew up through it and stood on nothing. Now it is a hole. The floor in the sim has two new ends, so you fall through the
+middle, hang on the splinters and climb out. The moon falls in, the railing is gone, and three fish cakes float where you should go.

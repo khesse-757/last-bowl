@@ -178,7 +178,7 @@ function dying(w: World, f: Foe): void {
     const met = w.foes.some((o) => o !== f && alive(o) && o.kind < FOE.lever && Math.abs(o.x - f.x) < 20 && Math.abs(o.y - f.y) < 34);
     if (f.y < under && !met && f.t < 80) return;
     w.foes = w.foes.filter((o) => o !== f);
-    return blast(w, f.x, Math.min(under, f.y) - 8, 44, w.tune.duster.damage * 0.6, 200, CAUSE.blast);
+    return blast(w, f.x, Math.min(under, f.y) - 8, 44, w.tune.duster.damage * 0.6, -1, CAUSE.blast);
   }
   if (f.t < steps(260)) return;
   w.foes = w.foes.filter((o) => o !== f);

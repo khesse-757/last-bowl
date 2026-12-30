@@ -1277,7 +1277,7 @@ small.best {
 }
 .how-grid {
   display: grid;
-  grid-template-columns: repeat(6, auto);
+  grid-template-columns: repeat(7, auto);
   gap: 8px;
   justify-content: center;
 }

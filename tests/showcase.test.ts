@@ -52,7 +52,7 @@ it.each([HERO.jarl, HERO.spider, HERO.ink, HERO.coach])('every line of the check
     ...[1, 2, 3, 4, 5].map((n) => ev('swing', n)),
     ev('shoot'),
     ev('boost'),
-    ...[0, 1, 2, 3, 4].map((n) => ev('free', n)),
+    ...[0, 1, 2, 3, 4, 5].map((n) => ev('free', n)),
     ev('laugh'),
     ev('camp'),
     ev('sign'),

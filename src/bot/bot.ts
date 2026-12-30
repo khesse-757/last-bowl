@@ -113,7 +113,7 @@ export class Bot {
   private jump(presses: 1 | 2 | 3, long = false): void {
     if (this.holdFor || this.pause || this.presses) return;
     this.long = long;
-    this.holdFor = 12;
+    this.holdFor = presses === 1 && long ? 40 : 12;
     this.presses = presses - 1;
   }
 
@@ -208,7 +208,7 @@ export class Bot {
     const crowd = seen.foes.filter((f) => Math.abs(f.x - me.x) < 95).length;
     const riders = seen.foes.some((f) => f.riding);
     if (riders && this.lazy > 0.5 && me.gas > 22) this.jump(3);
-    if (me.kind === HERO.coach && !me.fly && this.lazy > 0.55 && gap < 170) this.jump(2);
+    if (me.kind === HERO.coach && !me.fly && this.lazy > 0.55 && gap < 170) this.jump(1, true);
     if (me.fly && this.holdFor && me.fuel > 12) this.holdFor = 9;
     if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
     // JARL wants to be close. COACH keeps his distance unless they come to him.

@@ -214,7 +214,7 @@ def poof():
             if r > 1:
                 p.ellipse(36 + math.cos(t) * d, 36 + math.sin(t) * d * 0.9 - i, r, r, ["8fa032", "b7c94a", "e9f59a"])
             if i > 1 and a % 2:
-                star(p, 36 + math.cos(t) * (d + 5), 36 + math.sin(t) * (d + 5), 4, (4.2 - i * 0.5,), 1.2, "fffbe6")
+                star(p, 36 + math.cos(t) * min(31, d + 5), 36 + math.sin(t) * min(31, d + 5), 4, (4.2 - i * 0.5,), 1.2, "fffbe6")
         out.append((bare(p), 1))
     return out
 

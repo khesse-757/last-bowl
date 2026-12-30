@@ -139,8 +139,9 @@ export const defaultTuning = () => ({
     burst: 8,
     burstReach: 46,
   },
-  // COACH on his cards. `backMs` is the flight a dive punch gives back, `towerMs` how long one lasts on the fire escape
-  fly: { lastMs: 2500, speed: 190, grip: 0.16, diveX: 400, diveY: 330, bounce: 62, backMs: 1100, towerMs: 300 },
+  // COACH on his cards. `holdMs` is how long a press has to be before it is a long one, `hopHeight` his second jump, `backMs` the flight a dive
+  // punch gives back, `towerMs` how long one lasts on the fire escape
+  fly: { lastMs: 2500, holdMs: 150, hopHeight: 60, speed: 190, grip: 0.16, diveX: 400, diveY: 330, bounce: 62, backMs: 1100, towerMs: 300 },
   // one ball. `windowMs` is how long he can strike it again after it comes back
   ball: {
     damage: 9.8,
@@ -238,12 +239,12 @@ export const defaultTuning = () => ({
   sky: { fall: 640, fullDrop: 150, reach: 62, reachMore: 78, speed: 420, damage: 11, damageMore: 9, push: 120, lift: 190, stunMs: 620 },
   // the three sizes of a hit: about a tenth, a fifth and a third of SPIDER
   hits: { small: 13, strong: 25, boss: 42 },
-  // Mild, Spicy, Ring of Fire. Never their health, only how hard and how fast
+  // Mild, Spicy, Ring of Fire. Never their health, only how hard and how fast. `climb` is how fast the Stink rises on the fire escape
   spice: [
-    { hits: 0.65, pace: 0.85, food: 2 },
-    { hits: 1, pace: 1, food: 1 },
-    { hits: 1.3, pace: 1.2, food: 0.3 },
-  ] as readonly { hits: number; pace: number; food: number }[],
+    { hits: 0.65, pace: 0.85, food: 2, climb: 0.7 },
+    { hits: 1, pace: 1, food: 1, climb: 1 },
+    { hits: 1.3, pace: 1.2, food: 0.3, climb: 1 },
+  ] as readonly { hits: number; pace: number; food: number; climb: number }[],
   down: { reviveMs: 2000, reach: 30, getUpMs: 1700, healthBack: 0.5 },
   toppings: { burnDamage: 5, burnMs: 1600, eggRestMs: 12000, garlicSize: 0.65, garlicBite: 0.8, pickMs: 14000 },
   bowls: { start: 3, cakes: 40, waitMs: 10000, climbMs: 3000, aloneMs: 1700, safeMs: 1900 },

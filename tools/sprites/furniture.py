@@ -2,6 +2,7 @@
 import numpy as np
 
 from px import Px
+from things import bare
 
 DARK = "1a1026"
 WOOD = ["5a3018", "9a5a2c", "d0904a", "f4c47a"]
@@ -32,6 +33,13 @@ def board(style):
             p.dots([(x + 1, y + 4), (x + 2, y + 5), (x + 1, y + 6)], RUST[0])
         for x in range(a + 2, b, 16):
             p.limb((x + 4, y + 9), (x + 10, y + 14), 0.9, 0.6, RUST[:2])
+    elif style == "plate":
+        # nailed shut: thick, dark, riveted, with one cold edge
+        rows(p, a, b, y, 3, ["8f82ac", "c9c0e8"], DARK)
+        rows(p, a, b, y + 3, 10, ["2c2844", "3f3a62", "57507f"], DARK)
+        for x in range(a, b, 16):
+            p.dots([(x + 4, y + 6), (x + 12, y + 6), (x + 4, y + 10), (x + 12, y + 10)], "a89fd0")
+            p.dots([(x, k) for k in range(y + 4, y + 12)], "1f1b34")
     elif style == "crumble":
         rows(p, a, b, y, 4, CREAM, DARK)
         rows(p, a + 1, b - 1, y + 4, 6, ["6a3a2c", "a8604a"], DARK)
@@ -65,6 +73,36 @@ def board(style):
         return tuple(out)
 
     return [(cut(0, 20, 0), 1), (cut(20, 36, 4), 1), (cut(52, 72, 4), 1)]
+
+
+def torn():
+    """Where a floor broke off: the hole is to the right of the foot, the last boards reach into it."""
+    p = Px(48, 48)
+    x, y = 20, 16
+    p.poly([(x - 12, y), (x + 1, y), (x - 1, y + 13), (x - 12, y + 13)], ["2c2844", "3f3a62", "57507f"], (0, -0.6, 0.8), edge=DARK)
+    # long pale splinters, no two alike, one of them hanging
+    for pts in ([(-8, -1), (9, -3), (3, 1), (-8, 3)], [(-8, 3), (6, 4), (12, 7), (-8, 7)], [(-8, 7), (4, 8), (1, 11), (7, 17), (-3, 12), (-8, 12)]):
+        p.poly([(x + a, y + b) for a, b in pts], WOOD[1:], (0, -0.6, 0.8), edge=DARK)
+    # the last of the railing, bent the way it went
+    p.limb((x - 9, y - 1), (x - 8, y - 9), 0.8, 0.8, ["a89fd0"])
+    p.limb((x - 8, y - 9), (x - 2, y - 6), 0.8, 0.6, ["a89fd0"])
+    return p.finish(DARK)
+
+
+def moon():
+    """What falls in where the boards were. Three hard steps of light, and a frayed end."""
+    p = Px(96, 80)
+    x, y = 48, 10
+    for half, out, col in ((20, 15, "5a86d8"), (15, 10, "8fc0ff"), (9, 5, "dff0ff")):
+        for k in range(-6, 58):
+            u = max(0, k) / 58
+            w = half + out * u
+            for i in range(-round(w), round(w)):
+                # it thins out on its way down
+                if u > 0.55 and (i + k) % 2 and u > 0.8 - (i * 7 % 5) * 0.05:
+                    continue
+                p.dots([(x + i, y + k)], col)
+    return bare(p)
 
 
 def house():
@@ -142,8 +180,8 @@ def van(doors=0):
 
 
 def hole(up=0):
-    p = Px(56, 40)
-    x, y = 28, 32
+    p = Px(80, 40)
+    x, y = 40, 32
     if up:
         p.ellipse(x, y, 17, 4.6, ["0c0614"], edge="5a5478")
         if up == 1:
@@ -157,9 +195,11 @@ def hole(up=0):
 
 
 SHEETS = {
-    "boards": ({s: board(s) for s in ("wood", "metal", "crumble", "brick", "awning", "line")}, (4, 8)),
+    "boards": ({s: board(s) for s in ("wood", "metal", "plate", "crumble", "brick", "awning", "line")}, (4, 8)),
+    "torn": ({"end": [(torn(), 1)]}, (20, 16)),
+    "moonfall": ({"loop": [(moon(), 1)]}, (48, 10)),
     "house": ({"loop": [(house(), 1)]}, (84, 132)),
     "lamp": ({"loop": [(lamp(), 1)]}, (32, 124)),
     "van": ({"shut": [(van(), 1)], "peek": [(van(3), 2), (van(5), 2)], "open": [(van(4), 1)]}, (64, 58)),
-    "manhole": ({"shut": [(hole(), 1)], "peek": [(hole(1), 2), (hole(0), 2)], "open": [(hole(2), 1)]}, (28, 32)),
+    "manhole": ({"shut": [(hole(), 1)], "peek": [(hole(1), 2), (hole(0), 2)], "open": [(hole(2), 1)]}, (40, 32)),
 }

@@ -1,5 +1,6 @@
-import { FLOOR } from './rooms';
+import { FLOOR, type Platform } from './rooms';
 import { sceneOf } from './scenes';
+import { HOLE } from './scenes/kit';
 import { HERO, ZONE, type Hero } from './state';
 import type { World } from './world';
 
@@ -56,10 +57,29 @@ export const FOE_SIZE = [
 /** The ground at this spot. Flat, unless the scene has other ideas. */
 export const floorAt = (w: World, x: number): number => sceneOf(w)?.floor?.(w, x) ?? FLOOR;
 
+/** The toes may still be on the splinters, like at any other edge. */
+const overHole = (w: World, x: number, y: number): boolean =>
+  sceneOf(w)
+    ?.gaps?.(w, y)
+    .some((s) => Math.abs(x - s) < HOLE - 5) ?? false;
+
+/** A platform without its holes: the pieces that are left, each with two ends. */
+export function pieces(w: World, p: Platform): { x: number; y: number; w: number }[] {
+  const holes = sceneOf(w)?.gaps?.(w, p.y) ?? [];
+  const left: { x: number; y: number; w: number }[] = [];
+  let from = p.x;
+  for (const s of [...holes].sort((a, b) => a - b)) {
+    left.push({ x: from, y: p.y, w: s - HOLE - from });
+    from = s + HOLE;
+  }
+  return [...left, { x: from, y: p.y, w: p.x + p.w - from }];
+}
+
 /** What the room itself puts under you: the lane or a platform. Things that stay, like a camp, belong here. */
 export function roomBelow(w: World, x: number, y: number): number {
   let best = floorAt(w, x);
-  for (const p of w.room.platforms) if (x > p.x - 5 && x < p.x + p.w + 5 && p.y >= y - 0.01 && p.y < best) best = p.y;
+  for (const p of w.room.platforms)
+    if (x > p.x - 5 && x < p.x + p.w + 5 && p.y >= y - 0.01 && p.y < best && !overHole(w, x, p.y)) best = p.y;
   return best;
 }
 

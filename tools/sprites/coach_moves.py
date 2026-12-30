@@ -156,7 +156,7 @@ def idle():
         big = [np.zeros((H, W, 4), np.uint8) for _ in range(2)]
         oy, ox = FY - KIT_FY, FX - KIT_FX
         for to, src in zip(big, (color, normal)):
-            to[oy : oy + 72, ox : ox + 62] = src[:, :62]
+            to[oy : oy + src.shape[0], ox : ox + src.shape[1]] = src
         out.append((tuple(big), 3))
     return out
 

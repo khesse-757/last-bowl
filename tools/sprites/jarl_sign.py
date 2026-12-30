@@ -92,7 +92,8 @@ def slam(k):
                 p.poly([(x - 6, FY), (x + math.cos(a) * ln, FY + math.sin(a) * ln * 1.25), (x + 6, FY)], [col])
         for i in range(10):
             a = math.pi * (0.08 + 0.84 * i / 9)
-            d = 26 + k * 16 + i * 7 % 13
+            # the ones that fly furthest still land in the picture
+            d = min(26 + k * 16 + i * 7 % 13, (p.w - 8 - x) / max(0.2, abs(math.cos(a))))
             p.stamp(x + math.cos(a) * d, FY - 4 - math.sin(a) * d * (1.1 - k * 0.12), poses.BRICK, BRICKS[i % 4])
 
     return draw
@@ -120,7 +121,7 @@ def sign():
     out.append((draw(size=1, dy=9, lean=-3, belly=5, face="effort", ham=(-12, -22, -140), far=(8, -26), hair=3, sag=3, feet=((-13, 0, 0), (12, 0, 0)), nod=(-1, 3)), 3))
     air = dict(size=1, front=False)
     out.append((draw(up=22, dy=-3, lean=3, face="roar", ham=(-6, -40, -118), far=(20, -36), hair=-3, sag=2, feet=((-12, -2, -8), (8, -10, 2)), **air), 2))
-    out.append((draw(up=42, dy=-3, lean=-2, belly=-1, face="roar", ham=(-8, -46, -128), far=(6, -48), hair=-1, feet=((-13, -10, -6), (8, -14, 2)), **air), 3))
+    out.append((draw(up=39, dy=-3, lean=-2, belly=-1, face="roar", ham=(-8, -46, -128), far=(6, -48), hair=-1, feet=((-13, -10, -6), (8, -14, 2)), **air), 3))
     out.append((draw(up=46, dy=-2, lean=4, belly=2, face="roar", ham=(8, -46, -80), far=(12, -44), hair=2, sag=-2, feet=((-14, -12, -6), (10, -13, 2)), **air), 2))
     out.append((draw(up=26, dy=0, lean=9, belly=3, face="roar", hot=True, size=1, front=True, two_hands=True, far=None, ham=(20, -30, -10), hair=4, sag=-3, feet=((-14, -11, -6), (8, -8, 2)), nod=(3, 1),
                      fx=lambda p: crescent(p, FX + 14, FY - 26, -130, 0, 66, 26, ["2c62e0", "5a7cff", "bcd4ff", "ffffff"])), 2))

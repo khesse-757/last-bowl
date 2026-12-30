@@ -1,5 +1,7 @@
+import { pieces } from '../sim/body';
+import { HOLE } from '../sim/scenes/kit';
 import { DOOR, DOORS } from '../sim/street';
-import { FLOOR } from '../sim/rooms';
+import { FLOOR, type Platform } from '../sim/rooms';
 import { PHASE } from '../sim/state';
 import { waveList } from '../sim/waves';
 import type { World } from '../sim/world';
@@ -16,7 +18,31 @@ export function board(put: Put, clip: ClipOf, look: string, x: number, y: number
 
 /** Everything flat in the room, in the look it asks for. */
 export function boards(w: World, put: Put, clip: ClipOf): void {
-  for (const p of w.room.platforms) if (p.look && clip('boards', p.look).frames.length === 3) board(put, clip, p.look, p.x, p.y, p.w);
+  for (const p of w.room.platforms) if (p.look && clip('boards', p.look).frames.length === 3) floor(w, put, clip, p, p.look);
+}
+
+/** A floor in one piece, or what is left of it: ends all splinters, and the moon falls in where the boards were. */
+function floor(w: World, put: Put, clip: ClipOf, p: Platform, look: string): void {
+  const left = pieces(w, p);
+  if (left.length === 1) return board(put, clip, look, p.x, p.y, p.w);
+  left.forEach((o, n) => {
+    const x = o.x + o.w;
+    if (o.w >= 32) board(put, clip, look, o.x, o.y, o.w);
+    if (n === left.length - 1) return;
+    const mid = x + HOLE;
+    const t = w.run.tick + n * 23;
+    put('moonfall', clip('moonfall', 'loop').frames[0] ?? 0, mid, p.y, { alpha: 0.62 + Math.sin(t * 0.05) * 0.06 });
+    for (const s of [-1, 1]) put('torn', clip('torn', 'end').frames[0] ?? 0, mid + s * HOLE, p.y, { face: -s });
+    for (let i = 0; i < 4; i++) {
+      const u = (t + i * 31) % 124;
+      put('fx', frameAt(clip('fx', 'dust'), 8 + Math.floor(u / 8)), mid - 12 + ((i * 17) % 25), p.y + 4 + u * 0.36, {
+        tint: 0xdff0ff,
+        alpha: 0.8 - u / 160,
+      });
+    }
+    // the arrow climbs through it, again and again
+    put('goarrow', frameAt(clip('goarrow', 'up'), t), mid, p.y + 34 - ((t * 0.7) % 26));
+  });
 }
 
 const SHEET_OF: Readonly<Record<number, string>> = { [DOOR.manhole]: 'manhole', [DOOR.bin]: 'bin', [DOOR.van]: 'van' };

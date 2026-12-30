@@ -50,7 +50,7 @@ export const GATE = { puff: 0, boxes: 1, slats: 2 } as const;
 export const MISSILE = { pellet: 0, egg: 1, bottle: 2, plate: 3, sneaker: 4, bag: 5, fork: 6 } as const;
 export const SHOT = { brick: 0, card: 1, ball: 2, blast: 3 } as const;
 /** The free air moves, by number. */
-export const FREE = { vault: 0, wallKick: 1, flick: 2, dash: 3, fly: 4 } as const;
+export const FREE = { vault: 0, wallKick: 1, flick: 2, dash: 3, fly: 4, hop: 5 } as const;
 /** What is spent until the next landing. Wall kicks count up in steps of `kick`. */
 export const AIR = { free: 1, boost: 2, kick: 4 } as const;
 export const ZONE = {
@@ -167,6 +167,8 @@ export interface Hero {
   /** 1 while COACH stands on his cards, and the steps of flight he has left. */
   fly: number;
   fuel: number;
+  /** Steps Jump has been held down, stops at 255. A long press is what calls COACH's cards. */
+  jumpT: number;
   /** COACH: steps left in which a second tap of Down is a dive. */
   tapT: number;
   /** Steps left as a thunder god. */

@@ -7,7 +7,7 @@ TIN = ["3b4260", "66708c", "a9b4d0", "eef3ff"]
 NIGHT = ["120a24", "241444"]
 GLOW = ["eda62c", "ffd34d", "fff3b8"]
 STINK = ["5f7426", "8fa032", "b7c94a", "d9e85c"]
-W, H, FX, FY = 80, 100, 40, 92
+W, H, FX, FY = 80, 112, 40, 92
 
 
 def eyes(p, x, y, on):

@@ -1,10 +1,11 @@
 import { isRobot, lose } from '../bowls';
+import { spiceOf } from '../combat';
 import { spawnFoe } from '../enemies';
 import { ACT, CAUSE, FOE, MODE, ZONE, type Hero, type Zone } from '../state';
 import type { World } from '../world';
-import { bar, BOARD, swingAt, bubble, bubbles, boards, furnish, grates, inBubble, opened, through, windows } from './escapeParts';
+import { bar, BOARD, swingAt, bubble, bubbles, boards, furnish, gapsAt, grates, inBubble, opened, through, windows } from './escapeParts';
 import { ESCAPE_PLATFORMS, FIXTURES, floorY, MOODS, ROOF, ROOF_AT } from './escapeMap';
-import { checkpoint, finish, lastHit, FIRST, first, might, next, say, up, zonesOf, type Goal, type Scene } from './kit';
+import { checkpoint, finish, HOLE, lastHit, FIRST, first, might, next, say, up, zonesOf, type Goal, type Scene } from './kit';
 
 /** How far below the crew it starts, how far it sinks back after a catch, and how high an arm reaches. */
 const START = 150;
@@ -56,6 +57,7 @@ export const escape: Scene = {
     next2(w);
   },
   killed: (w, f, who) => opened(w, f, who),
+  gaps: gapsAt,
   rescue(w, h) {
     const i = w.heroes.indexOf(h);
     if (w.crew > 1 && up(w).some((o, n) => o !== h && !inBubble(w, n))) return bubble(w, i);
@@ -89,7 +91,7 @@ function rise(w: World): void {
   const pace = run.t < 130 ? 0 : (PACE[run.part] ?? 0.5) * wake * (gap < 56 ? 0.55 : 1) + Math.max(0, (gap - 122) * 0.013) * wake * wake;
   // it can be heard before it can be touched, and faster the closer it is
   if (gap < 100 && run.t % (gap < 50 ? 18 : 36) === 0) w.emit('gurgle', run.d || 245, run.a, -1, Math.round(gap));
-  run.a -= w.crew > 1 ? pace * 0.9 : pace;
+  run.a -= (w.crew > 1 ? pace * 0.9 : pace) * spiceOf(w).climb;
   lunge(w, last);
 }
 
@@ -97,6 +99,8 @@ function rise(w: World): void {
 function lunge(w: World, last: number): void {
   const { run } = w;
   if (run.c < LUNGE.rest && (run.t < 300 || run.a - last > 240)) return;
+  // on Mild the arm needs longer to come back. How long it warns is the same for everybody
+  if (run.c < LUNGE.rest && spiceOf(w).climb < 1 && run.t % 2) return;
   run.c++;
   if (run.c === LUNGE.rest) {
     const low = up(w).sort((a, b) => b.y - a.y)[0];
@@ -133,7 +137,11 @@ function stink(w: World, i: number, h: Hero): void {
   if (h.act === ACT.ledge) h.act = ACT.free;
   lose(w, i, CAUSE.stink);
   // it swallows, burps and sinks back, so one mistake is one mistake
-  if (run.part < 3) run.a = Math.max(run.a, Math.min(...w.heroes.filter((o) => o.on).map((o) => o.y), h.y) + (isRobot(w, i) ? 60 : BURP));
+  if (run.part < 3)
+    run.a = Math.max(
+      run.a,
+      Math.min(...w.heroes.filter((o) => o.on).map((o) => o.y), h.y) + (isRobot(w, i) ? 60 : BURP / spiceOf(w).climb),
+    );
   run.c = Math.min(run.c, 100);
 }
 
@@ -215,6 +223,9 @@ export function climb(w: World, h: Hero, i: number, stood = h.homeY): Goal {
   let goal = above(from);
   if (goal && h.y < goal.y - 40) goal = above(h.y);
   if (!goal) return { x: h.x, y: h.y };
+  // up through a hole, and then off to the side of it before he comes down again
+  const hole = all.flatMap((p) => (p.y < h.y + 40 && p.y > h.y - 4 ? gapsAt(w, p.y).filter((s) => Math.abs(s - h.x) < HOLE + 10) : []))[0];
+  if (hole !== undefined && !h.grounded) return { x: hole + (hole > 300 ? -44 : 44), y: h.y, hurry: true };
   const shut = zonesOf(w, ZONE.grate).find((z) => Math.abs(z.y - goal.y) < 2);
   if (shut && h.y > shut.y + 8) {
     const way = through(w, shut, h.x);

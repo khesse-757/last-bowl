@@ -256,3 +256,10 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.6 last pass: the job line says what the Dishwasher does at that moment, and a small gold arrow hops over everything the job line means.
 - 2026-12-30, Gate 2.6 last pass: game over in Late Night shows your best and, if it is another one, the best ever on this device.
 - 2026-12-30, Gate 2.6 last pass: a lost life on the fire escape puts a good stretch of air between you and the Stink.
+- 2026-12-30, Part C: broken floors on the fire escape are real holes. You can fall back through the middle, and grab the splintered edge.
+- 2026-12-30, Part C: the floors that are nailed shut have their own look, dark riveted steel, so the wooden boards stand out.
+- 2026-12-30, Part C: on Mild the Stink rises at 0.7 of its speed, sinks back further after a catch, and its arm rests longer. Spicy is untouched.
+- 2026-12-30, Part C: with no jumps left, holding Jump lifts COACH a little while he floats, up to the height of his jump.
+- 2026-12-30, Part C: the art build stops when a drawing touches the edge of its canvas or ends in a bare straight line. Tiles, light and
+  swing arcs are on a short list of exceptions in `tools/sprites/edges.py`.
+- 2026-12-30, Part C: the commit hook runs types and tests at the same time. The same checks, less waiting.

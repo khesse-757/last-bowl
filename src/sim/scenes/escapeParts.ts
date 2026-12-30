@@ -69,6 +69,11 @@ const spots = (z: Zone): number[] => {
 const holeAt = (z: Zone, x: number): number | null => spots(z).find((s) => Math.abs(s - x) < 22) ?? null;
 const blockedAt = (w: World, z: Zone, x: number): boolean =>
   things(w, FOE.crate).some((f) => Math.abs(f.y - z.y - 24) < 2 && Math.abs(f.x - x) < 26);
+/** Holes in the floor at this height: every crate that is gone left one. */
+export function gapsAt(w: World, y: number): number[] {
+  const z = GRATES.some((g) => floorY(g.n) === y) ? w.zones.find((o) => o.kind === ZONE.grate && o.y === y) : undefined;
+  return z ? spots(z).filter((s) => !blockedAt(w, z, s)) : [];
+}
 /** For robots: a gap to go through, or the nearest thing to break. */
 export function through(w: World, z: Zone, x: number): { x: number; broken: boolean } {
   const near = (a: number, b: number) => Math.abs(a - x) - Math.abs(b - x);
@@ -131,6 +136,12 @@ export function opened(w: World, f: Foe, who: number): void {
   if (f.kind !== FOE.crate) return;
   w.emit('cratebreak', f.x, f.y - 14, who, f.tag);
   if (f.tag === 1 || f.tag > 100) return addCakes(w, Math.max(0, who), 14);
+  // the way on is up through the hole, and dinner shows it
+  if (f.tag >= 10)
+    return cakes(
+      w,
+      [-8, -36, -64].map((up) => [f.x, f.y - 24 - up - 16] as const),
+    );
   if (f.tag !== 2) return;
   w.run.bowls = Math.min(9, w.run.bowls + 1);
   w.emit('bowl', f.x, f.y - 30, who, 1);

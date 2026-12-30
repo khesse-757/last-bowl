@@ -81,6 +81,7 @@ export class Effects {
         if (n === FREE.wallKick) return this.dust(x - dir * 12, y - 6, 5, 1.2);
         if (n === FREE.dash) return this.chips('petal', x, y - 20, 5, 1.5);
         if (n === FREE.fly) return this.chips('card', x, y, 6, 1.4);
+        if (n === FREE.hop) return this.chips('card', x, y, 2, 1);
         return this.dust(x, y, 3, 0.7);
       case 'grab':
         return this.dust(x, y, 2, 0.4);

@@ -59,8 +59,8 @@ Three presses, three steps. Landing gives them all back.
 - Walls are the two ends of a room and JARL's brick wall.
 - **COACH's jumps:** three presses, three jumps. Jump, Jump again for a double jump, Jump again for the gas jump.
 - **Floating is a long press on any of them.** Still holding Jump near the top of a jump slides the cards in under him, and holding it while he falls
-  brings them at once. Then he can let go: the stick steers him in eight directions, holding Jump rises. A tap while he floats uses the next jump he has left,
-  and another long press floats again. A quick tap never floats by accident. Smash or a double tap of down dives. Landing or an empty tank ends it,
+  brings them at once. Then he can let go: the stick steers him in eight directions. A tap while he floats uses the next jump he has left,
+  and another long press floats again. With no jumps left, holding Jump rises. A quick tap never floats by accident. Smash or a double tap of down dives. Landing or an empty tank ends it,
   and the cards flicker before they give out. Only the gas jump costs gas. Shooting from up there
   rains cards down at an angle.
 - **Aim Help, for everybody:** shots bend toward the nearest target in a wide cone ahead, up or down, and a small mark shows which one. JARL's bricks and
@@ -194,6 +194,7 @@ black garlic (gas on kill), pickled ginger (faster revive).
 
 **Spice level**, in the menu and in Settings. It changes how hard hits land, how fast enemies come back for more and how much food there is.
 It never changes their health.
+On the fire escape, Mild also slows the rising Stink to seven tenths, lets it sink back further after a catch, and gives its arm longer rests.
 
 | | Hits | Pace | Food |
 | --- | --- | --- | --- |
