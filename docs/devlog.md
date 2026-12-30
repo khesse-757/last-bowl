@@ -224,10 +224,10 @@ that a robot could wait on the rooftops for ever while you lay on the ground.
 
 | Eight runs each, minutes   | JARL | SPIDER | INK | COACH |
 | -------------------------- | ---- | ------ | --- | ----- |
-| Alone                      | 5.4  | 5.4    | 5.2 | 5.0   |
-| With three robot friends   | 5.6  | 5.1    | 5.0 | 5.5   |
-| All four as people         | 5.2  |        |     |       |
-| Share of the crew's damage | 28%  | 21%    | 19% | 32%   |
+| Alone                      | 5.4  | 5.4    | 5.2 | 5.2   |
+| With three robot friends   | 5.6  | 5.1    | 5.1 | 5.1   |
+| All four as people         | 5.3  |        |     |       |
+| Share of the crew's damage | 29%  | 22%    | 19% | 31%   |
 
 ![The fire escape](art/gate-2.6/scene-3-one.png)
 ![The rooftops with four](art/gate-2.6/scene-4-four.png)
