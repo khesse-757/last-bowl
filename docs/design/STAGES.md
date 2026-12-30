@@ -11,6 +11,15 @@ and a sound. Every boss has a job for all four players and still works solo. Che
 About six minutes that tell the opening of the story by playing it. Built rough first in Gate 2.6. The scenes that were fun get real art
 in Gate 2.7, the rest are changed or thrown away.
 
+**Three chapters:** Dinner Time (1 to 3), The Getaway (4 to 7), The Big Cheese (8). A chapter ends with a results screen: the crew poses, the
+numbers roll up for each hero, and everybody gets one silly award that is never an insult. From there: Next, Play again, or **Sock Storm**.
+
+**Sock Storm** is 45 seconds of socks from everywhere. Nobody can go down, every hit pays a fish cake, the combo counter shakes the screen, and it
+ends in one huge explosion of laundry.
+
+**Every scene ends on purpose:** the last hit in slow motion, a sting, a beat of quiet, a pose. Then the crew leaves through a door you can see,
+and the next scene opens with its name in big letters.
+
 | # | Scene | Five words | What happens |
 | --- | --- | --- | --- |
 | 1 | The booth | Dinner goes very wrong | A smell. They check. It is not them. The Stink bursts in with a face, the toppings are swept away, JARL flips the table, and 40 seconds of real fighting follow. Then the crew runs straight into the kitchen |
@@ -22,11 +31,16 @@ in Gate 2.7, the rest are changed or thrown away.
 | 7 | The stoop | Everybody breathe | No enemies. A food cart, a place to sit, one line between friends |
 | 8 | The Old Cheese | Three fights, one cheese | Downhill, half and half, fondue |
 
-**The Dishwasher** has eaten too much. It fires plates high and low, sprays a floor of hot foam, and opens its door to swallow somebody. Plates hit back
-into its mouth make it choke. Then it hangs open, panting, and can be finished.
+**The Dishwasher** has eaten too much. It fires plates high and low and sprays a floor of hot foam. Plates or a pot in its mouth make it choke. Then it
+hangs open, panting, and can be finished. Shots from afar only tickle it while the door is shut. Nobody is safe in one place for more than three seconds:
 
-**The Crop Duster** is a rusty helicopter flown by a very proud raccoon. It strafes, drops pine freshener bombs and blows people toward the edge. Its engine
-opens after every dive. Hit bombs back, slam it from above, or hang from its skids. It crashes and the crew rides the wreck to the rooftops.
+- **Deep breath** pulls the whole room toward its mouth, shelves too. Crouch to hold on, dash away, or throw a pot in.
+- **Cutlery fan:** forks and spoons fly at anyone on a shelf, along lines you can see.
+- **Hot shelves:** steam makes a shelf glow red, then it drops for a while.
+- **Spin cycle:** at half health it breaks free and bounces across the room, then sits dizzy with its door open.
+
+**The Crop Duster** is a rusty helicopter flown by a very proud raccoon. It strafes, drops bulging garbage bags that burst, and blows people toward the edge. Its engine
+opens after every dive. Hit bags back, slam it from above, or hang from its skids. It crashes, the smoke clears, a neon arrow lights up, and the wreck is the way out.
 
 **The Old Cheese** laughs, sulks and shows off. No waves of helpers.
 
@@ -48,11 +62,11 @@ Every one asks one question. Alone each is simple. Two together make you think.
 | Gym Sock | Can you handle a rush? | Hops in packs, clings on, drops from above | Anything |
 | Too Much Cologne | Where will you stand? | Sprays a wall of scent, backs away, throws a bottle that bursts into a cloud | A rush between sprays |
 | Stink Bug | Can you dodge a shot? | Kneels, aims along a line you can see, three straight pellets, then ducks into his shell | Jump or duck, close in, or cards |
-| Compost Raccoon | Can you keep moving? | Pops out of bins and lobs rotten eggs. A shadow shows where. Steals swirls | Hit the egg back, or catch him |
-| Lid Rat | Can you get around it? | Marches behind a trash can lid that stops everything from the front, and shoves | From above, from behind, a bouncing ball, a big hammer |
-| Little Duster | Are you looking up? | A tiny helicopter that drops pine fresheners in a line and tilts to strafe | Shoot it, jump on it, crash it into others |
+| Compost Raccoon | Can you keep moving? | Pops out of bins and lobs rotten eggs. A shadow shows where. Steals fish cakes | Hit the egg back, or catch him |
+| Lid Rat | Can you get around it? | Marches behind a trash can lid that stops everything from the front, and shoves. A missed shove leaves him stumbling. After two clangs an arrow points over his head | Any swing in the air, from behind, or while he stumbles |
+| Little Duster | Are you looking up? | A tiny helicopter that drops old sneakers in a line and tilts to strafe | Shoot it, jump on it, crash it into others |
 | Bean Can | Will you panic? | Hisses, sprints and explodes. Hurts everybody | Knock it back at them |
-| Fruit Fly Cloud | Which attack do you use? | Splits around single shots and closes in | Gas, wide swings, blasts |
+| Fruit Fly Cloud | Which attack do you use? | Big flies with a banana peel. They split around single shots, which shows a MISS, and close in | Gas makes them cough and drop. Any swing works |
 | Wet Dog | | Later: shakes and soaks the lane. Crouch beside him and he joins you | |
 | Porta Potty | | Later: a turret. The door opens before it fires | |
 

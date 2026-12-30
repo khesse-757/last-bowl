@@ -52,13 +52,14 @@ Three presses, three steps. Landing gives them all back.
 | JARL | Hammer Vault | He strikes down and the shock throws him up. It hurts whatever is below |
 | SPIDER | Wall Kick, Flick Jump | Next to any wall he kicks off it, up to three times. In open air he jumps off his own ball, once |
 | INK | Petal Dash | A straight dash in one of eight directions, with a trail of petals. Nothing touches him during it |
-| COACH | Card Flight | Hold jump and his cards swirl into a disc under his feet. He steers in eight directions for 2.5 seconds |
+| COACH | Card Flight | His cards make a disc under his feet and he stays up by himself for 2.5 seconds, both hands free |
 
 - **Steering the dash:** jump or the up key starts it. Left, right or down held at that moment steer it. With nothing held it goes
   straight up. Holding up as well as pressing jump gives the two upper diagonals. On a stick, up only steers and Jump starts it.
 - Walls are the two ends of a room and JARL's brick wall.
-- **Flight:** letting go of jump drops him, landing refills it, and a small ring shows what is left. Shoot keeps him up too, so one
-  thumb can roll from Jump to Shoot. Pressing jump again is the gas boost. Shooting from up there rains cards down at an angle.
+- **Flight:** nothing has to be held. The stick steers him in eight directions, holding Jump rises. Pressing Jump again is a gas push upward. Smash
+  or a double tap of down dives. Landing or running out ends it, and the cards flicker before they give out. Shooting from up there
+  rains cards down at an angle.
 - **The dive punch:** Smash in the air crosses the screen diagonally, hits hard and bounces him back up with some flight returned. Jump pulls him out of it.
 - A press just above the ground is still a jump, never a wasted free move or a wasted boost.
 
@@ -75,11 +76,18 @@ When four different heroes play the same scene nobody should deal more than 35 p
 the least if his healing and marks make up for it. JARL is clearly the toughest hero. If he gets
 too strong, tune the wall or the enemies, never his health. `tests/balance.test.ts` holds these as numbers.
 
+## Learning the game
+
+- **How to Play**, from the title and the pause menu: one page of moving pictures with a few words each.
+- **Meet the Stink**, from the title: a page for every enemy and boss. What he looks like, what to watch for, what beats him, who is great at it, and
+  Try it, which opens the Back Room with him.
+
 ## Learning the moves
 
 - **Meet the Crew**, from the title and the pause menu: a page per hero with the role ratings and a looping card for every
   move, with its button, one sentence and its cost. Whole cards only, a page at a time: arrows, dots, a swipe or arrow keys. Try it opens the Back Room as that hero.
-- **The Back Room** names every move as you do it and has a short checklist.
+- **The Back Room** names every move as you do it and has a short checklist. Pick one or more enemies and they keep coming, from both sides, one, two or
+  three at a time, until you switch them off.
 - The first gas boost anywhere gets its name on screen, once.
 - Every hero has a full page. The Special and the links have cards too.
 
@@ -154,8 +162,9 @@ enemies blow it away, and it creeps back. Bosses use it to change the arena.
 
 ## Toppings
 
-Powers you can see. Walking into one shows its name and what it does in big letters for two seconds. Then your hero wears it, and its icon stays on your
-card. For that run only, and they stack. Playable now: chili oil (your hits burn, and so do your shots), soft egg (stops one hit, comes back), garlic
+Powers you can see. Walking into one says what it gave you in big words over your head: BURNING HITS, SHIELD, BIGGER GAS. Then your hero wears it, and its
+icon stays on your card. Chili oil makes his hands glow and puts the fire on what he hits. Flames on a body mean only that this body burns.
+For that run only, and they stack. Playable now: chili oil (your hits burn, and so do your shots), soft egg (stops one hit, comes back), garlic
 (farts twice the size). The full list:
 
 chili oil (burn), soft egg (shield), corn (bouncing shots), extra noodles (melee reach), nori (glide), garlic (bigger
@@ -164,6 +173,9 @@ black garlic (gas on kill), pickled ginger (faster revive).
 
 ## Danger, in one language
 
+- **Breakable** things are cracked planks with light in the gaps, nails popping and dust falling. **Pressable** things are chunky, gold rimmed and bob until used.
+- **One line at the top says the job**, with a count, and an arrow at the edge points to the next one.
+- **MISS** in big letters means that attack does not work on this one.
 - **Red glow** means do not touch. It is on every enemy, machine and boss for as long as it hurts to touch it or an attack is on its way.
 - **Gold stars and a panting tongue** mean hit me now.
 - Every attack that can take health is announced at least 450 milliseconds before it lands.
@@ -189,11 +201,13 @@ It never changes their health.
 At zero health you sit down, dazed. A friend standing close revives you for free in two seconds. After ten seconds down, or alone,
 getting up costs a bowl. Bowls are lives and the crew shares them.
 
-- **Start** with three, plus one for each friend. They are big, at the top of the screen, and a lost one cracks and falls apart there.
+- **Start** with three, plus one for each friend. At the top of the screen: one big ramen bowl and a big number, x3. It shakes and counts down when one is
+  lost, and counts up with a jingle when one is won. The ember of the old pot glows beside it.
 - **Two things cost a bowl at once:** falling off, and touching the rising Stink. You come back at the nearest safe spot, blinking.
 - **None left:** a game over screen with a joke, how far you got, and Try again from the last checkpoint with full bowls.
-- **Swirls**, the pink fish cake slices, fly into an empty bowl next to the others. It fills in five steps: noodles, broth, egg, greens, steam.
-  Forty fill it, and it slams down as an extra bowl. Food at full health turns into swirls.
+- **Fish cakes**, white slices with a pink swirl, hop and glint along the way. The count is beside the lives, 23/40. At forty they all jump into a bowl, it
+  slams down, and +1 LIFE fills the screen for a moment.
+- **Food is health** and nothing else. Whoever is full leaves it for somebody who needs it.
 - The first time you touch something new, one short line says what it is for.
 
 ## Food
@@ -229,5 +243,6 @@ Entering a stage word also unlocks that stage on that device for good. The host'
 
 The old street with height: porch roofs, a parked van, a lamp post to climb. Manholes, doors and rooftops let enemies in. Every wave has a title and one
 idea: BEANS. LOOK UP. LIDS AND EGGS. RUSH HOUR. A small boss every third wave, the Old Cheese every sixth. With more players the fight spreads over
-the street and the roofs. Bowls, swirls and toppings work as in Last Call. Later: a daily seed gives everyone the same run. The end screen makes a picture card with crew, wave, time and seed, for the group chat.
-Best runs are kept on the device.
+the street and the roofs. Bowls, fish cakes and toppings work as in Last Call. Later: a daily seed gives everyone the same run. The end screen makes a picture card with crew, wave, time and seed, for the group chat.
+Best waves are kept on the device: overall, for
+each hero alone, and for crews of two, three and four.

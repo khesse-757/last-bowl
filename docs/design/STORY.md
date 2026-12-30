@@ -9,17 +9,34 @@ Mostly silly, a little sincere. The jokes are dumb and the art is not. Nobody is
 own sake, and the crew are never the butt of the joke for how they look or where they come from.
 Never explain a joke. Places and landmarks are scenery and are never the point.
 
-## Opening, under 30 seconds, skippable
+## The rule of this world
 
-Closing time at the Dandelion, a tiny ramen shop. The crew orders the last four bowls of the night.
-Then a smell rolls in. Not theirs. They check. It is not theirs.
+**The last bowl is always shared.** Whoever finds one sets it in the middle of the table. Every chapter, and any sequel, can be about another
+last bowl.
 
-The Stink is so bad that the toppings do the sensible thing and leave. The broth, the katsu, the egg and the chili
-paste climb out of the kitchen and run for it. The cook faints. Customers dive out of windows.
+## Opening, about 25 seconds, one tap to skip
 
-The crew sniffs, shrugs, and stands up. Years of sharing one small car have prepared them for this.
+Few words, big pictures.
+
+1. Night. The Dandelion, one warm window on a cold street. One pot has been simmering there for a hundred years. It has never gone cold.
+2. Closing time. The cook scrapes the bottom and smiles. **"Last bowl."** She sets it in the middle of the table. Four friends, four pairs of
+   chopsticks.
+3. Somebody sniffs. Everybody looks at everybody. It was not them.
+4. The Stink comes through the roof. It takes the last bowl and scatters what was in it: the broth, the katsu, the egg and the chili paste.
+   The fire under the old pot sinks to one ember.
+5. The cook, from under the table: **"If it goes cold, it's gone for good."** The crew stands up. The table goes over. Fight.
+
+The first two pictures are drawn on their own. From the sniff on, it happens in the shop where the first fight is.
 
 > FIGHT STINK WITH STINK.
+
+## Small beats on the way
+
+- A trail of noodles on the ground, to follow.
+- The sign of the shop, glowing far behind and getting smaller.
+- Across the water, an old star shaped stone fort with a lighthouse. The Stink gathers there.
+- The ember sits beside the lives and gets a little dimmer after every scene.
+- One line between friends after a scene, then on. Then somebody farts.
 
 ## Stage frame
 

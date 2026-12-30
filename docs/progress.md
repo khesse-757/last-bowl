@@ -1,7 +1,7 @@
 # Progress
 
-**Now:** Gate 2.6, second pass, Part A, on `gate-2.6/journey`. PR 5. The owner played the first rough: good ideas, too easy, too safe. The brief is
-`prompts/gate-2.6-refine.md`. Part A is built and reviewed. Part B waits for his notes on Part A.
+**Now:** Gate 2.6, last pass, Part B, on `gate-2.6/journey`. PR 5. The owner played Part A: much better, but he often can't tell what a thing is, what it
+does for him, or that a scene is over. The brief is `prompts/gate-2.6-finish.md`. Part B makes the game clear. Part C waits for his notes on Part B.
 
 ## Roadmap
 

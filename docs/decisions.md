@@ -82,6 +82,21 @@
   - The rating card belongs only to `?scenes`. In the real game scenes flow into each other.
   - Six new enemies with real art, JARL's Sky Hammer, and exactly one ball for SPIDER at every moment.
   - Nothing important is a flat rectangle any more.
+- 2026-12-30, Gate 2.6 last pass: the brief is `prompts/gate-2.6-finish.md` and wins over anything older. Part B makes the game easy to
+  understand, then the owner plays. Part C is the rest of the stage and the big ending. In short:
+  - The test for everything: somebody who has never seen the game gets it in two seconds, without reading a sentence. Change the drawing
+    before adding words.
+  - Lives are one big ramen bowl and a number. The white and pink slices are called fish cakes everywhere, forty make a life.
+  - Every pickup says what it gave you in one or two big words. One drawing, one meaning.
+  - New screens: How to Play, and Meet the Stink with a page for every enemy and boss.
+  - The Back Room sends the enemies you picked for as long as you like, from both sides, one to three at a time.
+  - COACH floats without holding Jump. Flames on a body mean only one thing: that body is burning.
+  - Helicopters drop old sneakers and garbage bags, not trees.
+  - Things to break are one family of drawings, things to press are another. One line at the top says the job.
+  - The Dishwasher leaves nobody safe in one place for more than three seconds.
+  - The last bowl is always shared. That is the rule of this world. The pot has simmered for a hundred years and must never go cold.
+  - Every scene ends on purpose. Three chapters: Dinner Time, The Getaway, The Big Cheese. Each ends with a results screen.
+  - Sock Storm is a bonus round after a chapter. Late Night keeps best waves overall, for each hero alone and for crews of two, three and four.
 
 ## Defaults the owner can still change
 
