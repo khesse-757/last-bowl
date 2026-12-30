@@ -40,7 +40,8 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   if ((w.run.robots >> hit.who) & 1 && hit.who >= 0) {
     damage *= t.scenes.robot;
     if (f.kind === FOE.lever) return;
-    if (f.kind > FOE.sock) damage = Math.min(damage, Math.max(0, f.hp - 1));
+    // cutting strings is fine: that only hurts the cheese, and the last bite is still yours
+    if (f.kind > FOE.sock && f.kind !== FOE.string) damage = Math.min(damage, Math.max(0, f.hp - 1));
   }
   if (hit.from !== 'burn' && hit.from !== 'signature') addSpecial(w, hit.who, Math.min(damage, Math.max(0, f.hp)) * t.special.perDamage);
   f.hp -= damage;

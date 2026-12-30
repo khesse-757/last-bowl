@@ -1,6 +1,6 @@
 import { ACT, PHASE } from './state';
 import { standUp } from './director';
-import { restartScene } from './scenes';
+import { restartScene, sceneOf } from './scenes';
 import { FIRST, first } from './scenes/kit';
 import { helped } from './special';
 import { steps } from './tuning';
@@ -26,7 +26,7 @@ export function stepBowls(w: World): void {
   const standing = crew.filter((h) => h.act !== ACT.down);
   let lost = false;
   w.heroes.forEach((h, i) => {
-    if (!h.on || h.act !== ACT.down || lost) return;
+    if (!h.on || h.act !== ACT.down) return;
     const near = (o: (typeof crew)[number]) => standing.includes(o) && Math.hypot(o.x - h.x, o.y - h.y) < t.reach;
     h.revive = standing.some(near) ? h.revive + 1 : Math.max(0, h.revive - 2);
     if (h.revive >= steps(t.reviveMs)) {
@@ -43,9 +43,12 @@ export function stepBowls(w: World): void {
       standUp(w, i, 'getup');
       // a bowl fills you all the way up
       h.hp *= 1 / w.tune.down.healthBack;
+      sceneOf(w)?.rescue?.(w, h);
     } else lost = true;
   });
-  if (!lost || standing.length) return;
+  // robots alone do not carry on without you, and a person who still stands can go and help
+  const people = w.heroes.some((h, i) => standing.includes(h) && !((w.run.robots >> i) & 1));
+  if (!lost || people) return;
   w.run.bowls = b.start;
   w.run.phase = PHASE.fight;
   w.emit('bowl', 0, 0, -1, 0);

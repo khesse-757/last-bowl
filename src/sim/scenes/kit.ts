@@ -28,6 +28,8 @@ export interface Scene {
   killed?(w: World, f: Foe, who: number): void;
   /** How much of a hit counts. For bosses who want to be beaten their own way. */
   soak?(w: World, f: Foe, from: string): number;
+  /** Where a bowl puts you, if the spot you fell on is no place to stand. */
+  rescue?(w: World, h: Hero): void;
   /** True when losing starts the current part again and not the whole scene. */
   parts?: boolean;
 }
@@ -77,6 +79,8 @@ export function glide(w: World, z: Zone, dx: number, dy: number): void {
 }
 
 export const up = (w: World): Hero[] => w.heroes.filter((h) => h.on && h.act !== ACT.down);
+/** How strong the crew is. A robot counts for half, because it pulls its punches. */
+export const might = (w: World): number => w.heroes.reduce((n, h, i) => n + (h.on ? ((w.run.robots >> i) & 1 ? 0.5 : 1) : 0), 0);
 export const lead = (w: World): number => Math.max(0, ...up(w).map((h) => h.x));
 export const next = (w: World, part: number): void => void Object.assign(w.run, { part, partT: 0, a: 0, b: 0, c: 0, d: 0 });
 

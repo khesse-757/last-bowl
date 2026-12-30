@@ -26,7 +26,10 @@ export const stoop: Scene = {
       run.a = -170;
       say(w, (w.crew > 1 ? 19 : 23) + run.b++);
     }
-    if (lead(w) > 715 && (run.picked || run.t > 60 * 40)) finish(w);
+    // you can go without a topping, but somebody will say something
+    const leaving = lead(w) > 715;
+    if (leaving && !run.picked && run.c++ === 0) say(w, 34);
+    if (leaving && (run.picked || run.c > 200)) finish(w);
   },
   guide(w, i) {
     const h = w.heroes[i] as Hero;

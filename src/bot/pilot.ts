@@ -31,7 +31,7 @@ export class Pilot {
     } else if (high < -20 && me.grounded && Math.abs(dx) < 30) bits = BTN.down;
     else if (this.stuck > 14) presses = 2;
     // steering straight up under a ledge only finds its bottom
-    if (goal.hit && Math.abs(dx) < 46 && Math.abs(high) < 44) {
+    if (goal.hit && !(bits & BTN.down) && Math.abs(dx) < 46 && Math.abs(high) < 44) {
       if (dx * me.face < 0) bits |= dx > 0 ? BTN.right : BTN.left;
       if (tick % 9 < 2) bits |= BTN.smash;
     } else if (goal.hit && Math.abs(dx) < 200 && Math.abs(high) < 30 && me.kind !== HERO.jarl && tick % 24 < 14) bits |= BTN.shoot;

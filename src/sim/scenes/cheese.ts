@@ -5,14 +5,14 @@ import { ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import { fondueFloor, fondueGuide, fondueStart, fondueStep, snap, stretch } from './fondue';
 import { cracks, halvesGuide, halvesStart, halvesStep, halve } from './halves';
-import { FIRST, finish, first, glide, next, say, thing, up, zone, zonesOf, type Goal, type Scene } from './kit';
+import { FIRST, finish, might, first, glide, next, say, thing, up, zone, zonesOf, type Goal, type Scene } from './kit';
 
 /** The street in his first fight: this many pixels lower on the right than on the left. */
 const DROP = 96;
 const WALL = 728;
 export const hill = (x: number): number => FLOOR - DROP + (x / 760) * DROP;
 /** More friends, more cheese. */
-export const tough = (w: World, hp: number): number => hp * (1 + (w.crew - 1) * 1.1);
+export const tough = (w: World, hp: number): number => hp * (1 + (might(w) - 1) * 1.1);
 export const boss = (w: World): Foe | undefined => w.foes.find((f) => f.kind === FOE.cheese && f.mode !== MODE.dying);
 
 function begin(w: World, part: number): void {
@@ -62,7 +62,7 @@ export const cheeseFight: Scene = {
   soak(w, f, from) {
     if (f.kind !== FOE.cheese) return 1;
     // at the top of the hill he only laughs about it
-    if (w.run.part === 0) return f.mode === MODE.dazed ? 1 : (f.mode === MODE.act ? 0.45 : 0.12) / Math.sqrt(w.crew);
+    if (w.run.part === 0) return f.mode === MODE.dazed ? 1 : (f.mode === MODE.act ? 0.65 : 0.2) / Math.sqrt(Math.max(1, might(w)));
     if (w.run.part === 2) return from === 'snap' ? 1 : 0.22;
     return from === 'signature' ? 1 : 0;
   },

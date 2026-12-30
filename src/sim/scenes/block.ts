@@ -2,7 +2,7 @@ import { toward } from '../body';
 import { FLOOR } from '../rooms';
 import { FOE, MODE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
-import { arc, fighters, finish, FIRST, first, say, spawnIn, swirls, thing, things, up, type Scene } from './kit';
+import { arc, fighters, finish, FIRST, first, might, say, spawnIn, swirls, thing, things, up, type Scene } from './kit';
 
 /** What each vent is: guarded by perfume, breathing behind a shell, or on legs. */
 export const VENT = { guarded: 0, breathing: 1, legs: 2 } as const;
@@ -20,7 +20,7 @@ const SHUT = 120;
 /** Hunt the three vents, in any order. Each one is its own small puzzle. */
 export const block: Scene = {
   start(w) {
-    const hp = 240 + (w.crew - 1) * 300;
+    const hp = 240 + (might(w) - 1) * 300;
     thing(w, FOE.vent, 350, 72, hp, VENT.guarded);
     thing(w, FOE.vent, 760, FLOOR, hp, VENT.breathing);
     thing(w, FOE.vent, 1240, 126, hp * 0.6, VENT.legs);

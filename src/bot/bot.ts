@@ -2,6 +2,7 @@ import { BTN } from '../sim/input';
 import { Rng } from '../sim/rng';
 import { ACT, FOE, HERO, MODE, PHASE, PICKUP, ZONE, type Hero } from '../sim/state';
 import { goalFor } from '../sim/scenes';
+import type { Goal } from '../sim/scenes/kit';
 import type { World } from '../sim/world';
 import { Pilot } from './pilot';
 
@@ -137,22 +138,33 @@ export class Bot {
   private follow(w: World, me: Hero, foe: Glimpse['foes'][number] | undefined, seen: Glimpse): number | null {
     const goal = goalFor(w, this.seat);
     const friend = w.heroes.find((h) => h !== me && h.on && h.act === ACT.down);
-    if (friend && !w.room.top && Math.abs(friend.y - me.y) < 30 && Math.abs(friend.x - me.x) < 260) return null;
+    if (friend && !w.room.top) {
+      if (Math.abs(friend.y - me.y) < 30 && Math.abs(friend.x - me.x) < 260) return null;
+      // no bowls left: whoever is standing comes, from wherever he is
+      if (!w.run.bowls) return this.walk(w, me, { x: friend.x, y: friend.y, hurry: true });
+    }
     if (!goal) return foe ? null : 0;
     const close = foe && Math.abs(foe.x - me.x) < (goal.hurry ? 46 : 170) && Math.abs(foe.y - me.y) < 40;
     const danger = close && !goal.duck;
     if (danger && !goal.hurry) return null;
-    const { bits, presses, hold } = this.pilot.steer(me, goal, w.run.tick);
-    if (presses) this.jump(presses, hold);
+    const bits = this.walk(w, me, goal);
     if (me.fly && this.holdFor && me.y > goal.y - 6) this.holdFor = Math.max(this.holdFor, 6);
     // on the run he still swings at whatever stands in front of him
     return bits | (danger && foe && seen.foes.length ? this.punch(me, foe) : 0);
   }
 
+  private walk(w: World, me: Hero, goal: Goal): number {
+    const { bits, presses, hold } = this.pilot.steer(me, goal, w.run.tick);
+    if (presses) this.jump(presses, hold);
+    return bits;
+  }
+
   /** Joins a friend's signature at once. Starts one for a boss or a crowd, and waits a little for a friend who is nearly there. */
   private showtime(w: World, me: Hero, seen: Glimpse): boolean {
-    const ahead = seen.foes.filter((f) => Math.abs(f.x - me.x) < 280);
+    // a big one is worth walking up to first
+    const ahead = seen.foes.filter((f) => Math.abs(f.x - me.x) < (w.room.scene && f.kind >= FOE.cheese ? 130 : 280));
     if (!ahead.length || me.act === ACT.signature) return false;
+    if (w.room.scene && !ahead.some((f) => (f.x - me.x) * me.face > 0)) return false;
     if (w.run.linkT > 0 && w.run.linkT < 105) return true;
     const boss = ahead.some((f) => f.kind >= FOE.cheese);
     if (!boss && ahead.length < 4) return false;
@@ -174,6 +186,9 @@ export class Bot {
     const like = blocked ? 34 : (LIKES[me.kind] ?? 120);
     const open = foe.mode === MODE.dazed;
     const wanted = open ? 30 : boss ? Math.max(like, 80) : like;
+    // it is standing on something above him
+    const over = w.room.scene && gap < 70 && me.y - foe.y > 24;
+    if (over && me.grounded) this.jump(2);
     let bits = 0;
     if (gap > wanted + 16 + this.sloppy) bits |= go(foe.x, 0);
     else if (gap < wanted - 46 && foe.mode !== MODE.dazed && me.kind !== HERO.jarl && this.lazy > 0.3)

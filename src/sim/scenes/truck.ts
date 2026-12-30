@@ -36,7 +36,7 @@ export const truck: Scene = {
       if (run.t === s.at - 70) w.emit('beep', 700, s.low ? 176 : 130, -1, s.low ? 1 : 0);
       if (run.t !== s.at) continue;
       if (s.low) zone(w, ZONE.hazard, 800, DECK.y, 18, 20, { owner: 3, hp: -7, life: 150 });
-      else zone(w, ZONE.hazard, 800, DECK.y - 32, 34, 40, { owner: 2, hp: -7, life: 150 });
+      else zone(w, ZONE.hazard, 800, DECK.y - 37, 34, 36, { owner: 2, hp: -7, life: 150 });
       // something to grab for whoever is quick
       if (!s.low) swirls(w, [[430, 172], [450, 172], [470, 172]]); // prettier-ignore
     }
@@ -50,7 +50,7 @@ export const truck: Scene = {
     if (run.t === 20 * SECOND) zone(w, ZONE.plat, 40, 218, 34, 6, { owner: 9 });
     if (run.t === BRIDGE - 110) say(w, 12);
     if (run.t === BRIDGE - 60 || run.t === BRIDGE - 30) w.emit('beep', 700, 130, -1, 2);
-    if (run.t === BRIDGE) zone(w, ZONE.hazard, 1010, DECK.y - 32, 420, 150, { owner: 4, hp: -9, life: 170 });
+    if (run.t === BRIDGE) zone(w, ZONE.hazard, 1010, DECK.y - 37, 420, 150, { owner: 4, hp: -9, life: 170 });
     if (run.t === BRIDGE + 120) say(w, 13);
     signs(w);
     bike(w);

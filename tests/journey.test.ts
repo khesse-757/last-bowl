@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { playJourney } from '../src/bot/journey';
 import { Bot } from '../src/bot/bot';
-import type { Inputs } from '../src/sim/input';
+import { BTN, type Inputs } from '../src/sim/input';
 import { goalFor, startScene } from '../src/sim/scenes';
 import { fighters, limitOf, spawnIn } from '../src/sim/scenes/kit';
 import { FIRST_SCENE, SCENE_ROOMS } from '../src/sim/scenes/rooms';
@@ -32,6 +32,12 @@ describe.each(SCENES)('scene %i, %s', (n) => {
     const [r] = playJourney(5, crew, [n]);
     expect(r!.done).toBe(true);
     expect(r!.most).toBeLessThanOrEqual(limitOf(enter(n, crew)));
+  });
+
+  it('can be finished by one person with three robot friends', () => {
+    const [r] = playJourney(2, [0, 1, 2, 3], [n], 14);
+    expect(r!.done).toBe(true);
+    expect(r!.restarts).toBeLessThan(3);
   });
 
   it('plays the same twice, and carries on the same from a snapshot in the middle', () => {
@@ -65,4 +71,23 @@ it('the scene is over when it is over', () => {
   const [r] = playJourney(5, [3], [1]);
   expect(r!.seconds).toBeLessThan(20);
   expect(PHASE.done).toBe(5);
+});
+
+it.each([0, 1, 2, 3])('hero %i can duck every sign and the bridge on the truck', (hero) => {
+  const w = enter(5, [hero]);
+  const { hp } = w.heroes[0]!;
+  for (let t = 0; t < 60 * 53; t++) {
+    w.foes = [];
+    // barriers are for jumping, this is about heads
+    w.zones = w.zones.filter((z) => z.owner !== 3);
+    w.step([BTN.down, 0, 0, 0]);
+  }
+  expect(w.heroes[0]!.hp).toBe(hp);
+});
+
+it('nobody starts the fire escape in the Stink', () => {
+  const w = enter(3, [0, 1, 2, 3]);
+  const before = w.heroes.map((h) => h.hp);
+  for (let t = 0; t < 60; t++) w.step([0, 0, 0, 0]);
+  expect(w.heroes.map((h) => h.hp)).toEqual(before);
 });

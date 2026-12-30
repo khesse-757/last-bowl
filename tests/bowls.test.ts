@@ -99,3 +99,32 @@ describe('swirls', () => {
     }
   });
 });
+
+describe('with robot friends', () => {
+  it('a person down with no bowls is never left lying there', () => {
+    const w = new World(1, FIRST_SCENE + 3, [1, 3], defaultTuning());
+    w.run.robots = 2;
+    w.run.bowls = 0;
+    w.heroes[1]!.x = 800;
+    drop(w, 0);
+    idle(w, 60 * 11);
+    expect(w.heroes[0]!.act).not.toBe(ACT.down);
+    expect(w.run.bowls).toBe(3);
+  });
+
+  it('one far away on the ground does not stop another from being helped', () => {
+    const w = new World(1, FIRST_SCENE + 5, [0, 1, 2], defaultTuning());
+    w.run.bowls = 0;
+    w.heroes[0]!.x = 1400;
+    drop(w, 0);
+    w.heroes[0]!.t = 700;
+    drop(w, 1);
+    w.heroes[2]!.x = w.heroes[1]!.x;
+    let helped = false;
+    for (let i = 0; i < 60 * 3; i++) {
+      w.step([0, 0, 0, 0]);
+      helped ||= w.heroes[1]!.act !== ACT.down;
+    }
+    expect(helped).toBe(true);
+  });
+});

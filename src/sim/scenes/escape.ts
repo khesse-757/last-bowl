@@ -45,6 +45,11 @@ export const escape: Scene = {
     run.c = there.length ? run.c + 1 : 0;
     if (there.length && (there.length === up(w).length || run.c > 480)) finish(w);
   },
+  // a bowl lifts you out of the Stink, onto the first landing with some air under it
+  rescue(w, h) {
+    const p = w.room.platforms.filter((o) => o.y < w.run.a - 110).sort((a, b) => b.y - a.y)[0];
+    if (p) Object.assign(h, { x: p.x + p.w / 2, y: p.y, vx: 0, vy: 0, grounded: 1 });
+  },
   floor: () => 900,
   guide: (w, i) => climb(w, w.heroes[i] as Hero, i),
 };

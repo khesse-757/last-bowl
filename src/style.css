@@ -825,7 +825,7 @@ kbd {
 .rooms-top button {
   justify-self: start;
 }
-.rooms-top .main {
+.rooms-top button:last-child {
   justify-self: end;
 }
 

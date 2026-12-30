@@ -171,3 +171,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-29, Gate 2.6: with three or four players a trapdoor opens at the far end of the truck, so the crew has two places to be.
 - 2026-12-29, Gate 2.6: the truck, the block, the stoop and the cheese all stand in front of the old street picture. The brief wants no new
   backgrounds yet. Gate 2.7 has to give each its own.
+- 2026-12-29, Gate 2.6: a robot friend counts as half a person when the health of vents and the cheese is worked out. Robots may cut cheese strings.
+- 2026-12-29, Gate 2.6: with no bowls left and only robots standing, the scene starts again instead of leaving you on the ground.
+- 2026-12-29, Gate 2.6: a bowl on the fire escape puts you on the first landing well above the Stink.

@@ -216,10 +216,18 @@ Robots prove a scene can be finished. They say nothing about fun, so every idea 
 A trap worth remembering: a robot held Special down from a moment when it could not fire, so the press never counted, and JARL stood in front
 of a beaten cheese until the clock ran out. Robots now tap, like people.
 
-| Eight runs each            | JARL | SPIDER | INK | COACH | All four |
-| -------------------------- | ---- | ------ | --- | ----- | -------- |
-| Minutes, all eight scenes  | 5.2  | 5.1    | 5.0 | 5.3   | 5.1      |
-| Share of the crew's damage | 28%  | 21%    | 20% | 31%   |          |
+**What the reviewer caught.** My robot runs always played as four people. Nobody will play like that. With one person and three robot friends,
+who are not allowed the last hit, the fondue was lost nearly every time: the cheese had four people's worth of health and only one person could cut
+strings. Now robots cut strings too, and a robot counts as half a friend when health is worked out. The journey tool plays that crew as well.
+It also found that Escape closed the rating card and left everybody standing there, that JARL was two pixels too tall for the road signs, and
+that a robot could wait on the rooftops for ever while you lay on the ground.
+
+| Eight runs each, minutes   | JARL | SPIDER | INK | COACH |
+| -------------------------- | ---- | ------ | --- | ----- |
+| Alone                      | 5.4  | 5.4    | 5.2 | 5.0   |
+| With three robot friends   | 5.6  | 5.1    | 5.0 | 5.5   |
+| All four as people         | 5.2  |        |     |       |
+| Share of the crew's damage | 28%  | 21%    | 19% | 32%   |
 
 ![The fire escape](art/gate-2.6/scene-3-one.png)
 ![The rooftops with four](art/gate-2.6/scene-4-four.png)

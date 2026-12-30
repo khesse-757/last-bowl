@@ -50,7 +50,8 @@ const kitchen: Paint = (to, w) => {
 /** The back of a brick building at night, and the thing that is coming up it. */
 const escape: Paint = (to, w) => {
   // only the rows near somebody, the rest is off the screen anyway
-  const eye = Math.min(...w.heroes.filter((h) => h.on).map((h) => h.y));
+  const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) & 1).map((h) => h.y);
+  const eye = mine.reduce((a, b) => a + b, 0) / Math.max(1, mine.length);
   to.box(-200, eye - 400, 890, 900, 0x1a1230);
   to.box(0, Math.max(ROOF, eye - 400), 490, 900, 0x4a2c4e);
   for (let y = Math.floor((eye - 320) / 20) * 20; y < eye + 320; y += 20) {

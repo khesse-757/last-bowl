@@ -49,8 +49,10 @@ export function playScene(w: World, bots: readonly Bot[]): SceneResult {
 }
 
 /** The whole of Last Call, or some of it, with a robot in every seat. */
-export function playJourney(seed: number, heroes: readonly number[], scenes: readonly number[]): SceneResult[] {
+export function playJourney(seed: number, heroes: readonly number[], scenes: readonly number[], robots = 0): SceneResult[] {
   const w = new World(seed, FIRST_SCENE + scenes[0]! - 1, heroes, defaultTuning());
+  // seats in this mask are robot friends, who pull their punches. The rest count as people
+  w.run.robots = robots;
   const bots = heroes.map((_, i) => new Bot(i, seed + i * 101));
   const out: SceneResult[] = [];
   for (const s of scenes) {

@@ -33,6 +33,8 @@ export const LINES: readonly string[] = [
   'He is sulking.',
   'He is melting. Stay on what floats.',
   'Your Special is ready. Finish it.',
+  '',
+  'No topping? Really?',
 ];
 
 /** What a thing is for, the first time somebody touches it. */

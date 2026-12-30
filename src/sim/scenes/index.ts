@@ -1,6 +1,7 @@
 import { stepBowls } from '../bowls';
 import { floorAt } from '../body';
 import { newHero } from '../hero';
+import { FLOOR } from '../rooms';
 import { PHASE, type Foe } from '../state';
 import type { World } from '../world';
 import { block } from './block';
@@ -40,7 +41,8 @@ export function startScene(w: World, part = 0): void {
       y: 234,
       safe: 60,
     });
-    h.y = floorAt(w, h.x);
+    // the fire escape has no ground, only a first landing
+    h.y = Math.min(FLOOR, floorAt(w, h.x));
   });
   Object.assign(run, {
     phase: PHASE.fight,

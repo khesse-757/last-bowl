@@ -10,6 +10,11 @@ const CREWS = [
   ['INK', [2]],
   ['COACH', [3]],
   ['all four', [0, 1, 2, 3]],
+  // one person with three robot friends, which is how most people will play
+  ['JARL +3', [0, 1, 2, 3], 14],
+  ['SPIDER +3', [1, 2, 3, 0], 14],
+  ['INK +3', [2, 3, 0, 1], 14],
+  ['COACH +3', [3, 0, 1, 2], 14],
 ];
 
 if (process.send) {
@@ -23,14 +28,16 @@ if (process.send) {
   const { playJourney } = await vite.ssrLoadModule('/src/bot/journey.ts');
   process.on('message', (job) => {
     if (!job) return vite.close().then(() => process.exit(0));
-    process.send({ ...job, scenes: playJourney(job.seed, job.heroes, job.scenes) });
+    process.send({ ...job, scenes: playJourney(job.seed, job.heroes, job.scenes, job.robots) });
   });
   process.send('ready');
 } else {
   const [range = '1-8', count = '4'] = process.argv.slice(2);
   const [from, to = from] = range.split('-').map(Number);
   const scenes = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  const jobs = CREWS.flatMap(([name, heroes]) => Array.from({ length: Number(count) }, (_, i) => ({ name, heroes, scenes, seed: i + 1 })));
+  const jobs = CREWS.flatMap(([name, heroes, robots = 0]) =>
+    Array.from({ length: Number(count) }, (_, i) => ({ name, heroes, robots, scenes, seed: i + 1 })),
+  );
   // the crew of four takes longest, so it goes first and nobody waits for it at the end
   jobs.reverse();
   const done = [];

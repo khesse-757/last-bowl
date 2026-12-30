@@ -38,7 +38,7 @@ export class App {
   private readonly tune: Tuning;
   private readonly hud: Hud;
   private readonly controls: Controls;
-  private readonly choices: Choices = firstChoices();
+  private readonly choices: Choices = { ...firstChoices(), room: 2 };
   private readonly pauseButton = button('II', () => this.togglePause(), 'pause');
   private readonly probe = safeAreaProbe();
   private readonly debug: ReturnType<typeof debugPanel> | null;
@@ -220,9 +220,12 @@ export class App {
 
   private togglePause(): void {
     if (!this.session) return;
+    const { run } = this.session.world;
+    // the card after a scene has its own way on. Closing it would leave everybody standing there
+    if (this.screen && run.phase === PHASE.done && run.t >= 75) return;
     if (this.screen) return this.show(null);
     const again = () => (this.show(null), this.togglePause());
-    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showCrew(again), () => this.showSettings(again), () => void this.showTitle())); // prettier-ignore
+    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showCrew(again), () => this.showSettings(again), () => void (this.link.has('scenes') ? this.showScenes() : this.showTitle()))); // prettier-ignore
   }
 
   /** Whose gamepad went away, for the pause screen. */
