@@ -246,7 +246,7 @@ export const defaultTuning = () => ({
   ] as readonly { hits: number; pace: number; food: number }[],
   down: { reviveMs: 2000, reach: 30, getUpMs: 1700, healthBack: 0.5 },
   toppings: { burnDamage: 5, burnMs: 1600, eggRestMs: 12000, garlicSize: 0.65, garlicBite: 0.8, pickMs: 14000 },
-  bowls: { start: 3, swirls: 40, waitMs: 10000, climbMs: 3000, aloneMs: 1700, foodSwirls: 5, safeMs: 1900 },
+  bowls: { start: 3, cakes: 40, waitMs: 10000, climbMs: 3000, aloneMs: 1700, safeMs: 1900 },
   // enemies in Last Call fall fast: a sock in one or two hits. `robot` is what a robot friend's hits are worth next to people
   scenes: { sock: 15, cologne: 46, hazard: 20, shutter: 18, robot: 0.6 },
   ...foeTuning(),

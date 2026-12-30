@@ -58,7 +58,7 @@ function pigeon(to: Flat, f: Foe, t: number): void {
   to.disc(f.x + f.face * 6, f.y - 11, 3, 0x66d0b0);
   to.box(f.x + f.face * 9, f.y - 11, 3, 2, PAINT.gold);
   to.box(f.x - 6, up ? f.y - 17 : f.y - 7, 9, 5, 0x66708c);
-  swirl(to, f.x, f.y + 9);
+  cake(to, f.x, f.y + 9);
 }
 
 function vent(to: Flat, f: Foe, t: number, white: boolean): void {
@@ -96,7 +96,7 @@ function string(to: Flat, f: Foe, t: number, white: boolean): void {
 }
 
 /** A slice of fish cake: white, with a pink curl. */
-function swirl(to: Flat, x: number, y: number): void {
+function cake(to: Flat, x: number, y: number): void {
   to.disc(x, y - 5, 5, PAINT.ink);
   to.disc(x, y - 5, 4, 0xffffff);
   to.box(x - 2, y - 7, 4, 1, PAINT.pink);

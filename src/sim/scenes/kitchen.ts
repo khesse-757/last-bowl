@@ -16,7 +16,7 @@ import {
   might,
   next,
   say,
-  swirls,
+  cakes,
   thing,
   things,
   up,
@@ -73,8 +73,8 @@ export const kitchen: Scene = {
     if (part < 2) gate(w, part);
     if (part < 2) for (const x of [820, 880, 985]) thing(w, FOE.pot, x, HOOK, 9999);
     if (part === 1) buttons(w);
-    if (part === 0) swirls(w, [...arc(160, 166, 5), ...arc(304, 120, 6), ...arc(456, 166, 4)]);
-    if (part < 2) swirls(w, [[752, 136], [772, 136], [1030, 96], [1048, 96], [1066, 96]]); // prettier-ignore
+    if (part === 0) cakes(w, [...arc(160, 166, 5), ...arc(304, 120, 6), ...arc(456, 166, 4)]);
+    if (part < 2) cakes(w, [[752, 136], [772, 136], [1030, 96], [1048, 96], [1066, 96]]); // prettier-ignore
   },
   step(w) {
     const { run } = w;

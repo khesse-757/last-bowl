@@ -74,7 +74,7 @@ export const ZONE = {
   grate: 16,
   bubble: 17,
 } as const;
-export const PICKUP = { food: 0, topping: 1, swirl: 2 } as const;
+export const PICKUP = { food: 0, topping: 1, cake: 2 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;
 export const PHASE = { practice: 0, ready: 1, fight: 2, pick: 3, over: 4, done: 5 } as const;
 
@@ -285,9 +285,9 @@ export interface Run {
   bigT: number;
   /** Seats played by a robot while people are around, one bit each. They help and never hog. */
   robots: number;
-  /** Last Call: ramen bowls the crew shares as lives, and swirls on the way to the next one. */
+  /** Last Call: ramen bowls the crew shares as lives, and cakes on the way to the next one. */
   bowls: number;
-  swirls: number;
+  cakes: number;
   /** See SPICE. */
   spice: number;
   /** The last checkpoint of this scene. Try again starts here. */

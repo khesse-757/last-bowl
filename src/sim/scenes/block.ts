@@ -2,7 +2,7 @@ import { toward } from '../body';
 import { FLOOR } from '../rooms';
 import { FOE, MODE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
-import { arc, fighters, finish, FIRST, first, might, say, spawnIn, swirls, thing, things, up, type Scene } from './kit';
+import { arc, fighters, finish, FIRST, first, might, say, spawnIn, cakes, thing, things, up, type Scene } from './kit';
 
 /** What each vent is: guarded by perfume, breathing behind a shell, or on legs. */
 export const VENT = { guarded: 0, breathing: 1, legs: 2 } as const;
@@ -26,7 +26,7 @@ export const block: Scene = {
     thing(w, FOE.vent, 1240, 126, hp * 0.6, VENT.legs);
     spawnIn(w, FOE.cologne, 230, 72, 0.4, -1);
     spawnIn(w, FOE.cologne, 280, 72, 0.4, -1);
-    swirls(w, [
+    cakes(w, [
       ...arc(100, 106, 5),
       ...arc(180, 52, 6),
       ...arc(430, 132, 4, 14, 8),

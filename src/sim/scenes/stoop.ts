@@ -1,7 +1,7 @@
 import { offerToppings } from '../pickups';
 import { FLOOR } from '../rooms';
 import { ACT, PICKUP, type Hero } from '../state';
-import { arc, finish, lead, say, swirls, up, type Scene } from './kit';
+import { arc, finish, lead, say, cakes, up, type Scene } from './kit';
 
 export const CART = 205;
 export const STEPS = 490;
@@ -15,7 +15,7 @@ export const stoop: Scene = {
   start(w) {
     w.heroes.forEach((h, i) => h.on && w.pickups.push({ id: w.id(), kind: PICKUP.food, sub: i % 4, x: CART - 34 + i * 24, y: FLOOR - 30, vx: 0, vy: 0, t: 0, life: PATIENT })); // prettier-ignore
     offerToppings(w, 340, FLOOR - 74, PATIENT);
-    swirls(w, arc(590, 190, 6, 20, 30));
+    cakes(w, arc(590, 190, 6, 20, 30));
   },
   step(w) {
     const { run } = w;

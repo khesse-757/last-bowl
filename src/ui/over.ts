@@ -46,11 +46,15 @@ export function overScreen(
     ? `You reached wave ${w.run.wave}. Best run: wave ${Math.max(best, w.run.wave)}.`
     : `${w.room.title}, ${Math.round(farOf(w) * 100)} percent of the way.`;
   const pic = el('canvas', 'broken');
-  Object.assign(pic, { width: 40, height: 30 });
-  const sheet = sheets.bigbowl;
+  const sheet = sheets.hugebowl;
   const frame = sheet?.color[sheet.info.clips.crack?.frames[1] ?? 0]?.frame;
   const image = sheet?.color[0]?.source.resource as CanvasImageSource | undefined;
-  if (sheet && frame && image) pic.getContext('2d')?.drawImage(image, frame.x, frame.y + sheet.info.h - 30, sheet.info.w, 30, 0, 0, sheet.info.w, 30); // prettier-ignore
+  if (sheet && frame && image) {
+    // the lower part, where the pieces are
+    const high = 88;
+    Object.assign(pic, { width: sheet.info.w, height: high });
+    pic.getContext('2d')?.drawImage(image, frame.x, frame.y + sheet.info.h - high, sheet.info.w, high, 0, 0, sheet.info.w, high);
+  }
   const go = button(night ? 'Go again' : 'Try again', again, 'main');
   const panel = el('div', 'panel over', '', el('h2', '', 'OUT OF RAMEN'), pic, el('h3', '', joke), el('p', '', `Last seen near: ${name}.`), el('p', 'far', far)); // prettier-ignore
   panel.append(el('div', 'row', '', go, button('Leave', leave)));

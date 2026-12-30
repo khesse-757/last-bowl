@@ -6,7 +6,7 @@ import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { waveOf } from '../sim/waves';
-import { BowlShow } from './bowls';
+import { BowlShow, LIVES_WIDE } from './bowls';
 import { FOE_NAMES } from './foes';
 import { Dice } from './dice';
 import { COLORS, Painter } from './painter';
@@ -15,10 +15,9 @@ import { heroMarks } from './heroMarks';
 import { Teacher } from './teacher';
 import { FIRSTS, LINES } from './lines';
 import { drawText } from './text';
+import { Words } from './words';
 
 export const TOPPING_NAMES = ['Chili Oil', 'Soft Egg', 'Garlic'] as const;
-/** What each one does, in words big enough to read while running. */
-const TOPPING_NOTES = ['YOUR HITS BURN', 'STOPS ONE HIT', 'FARTS TWICE THE SIZE'] as const;
 
 /** Meters and messages, drawn over the finished picture on the same pixel grid. */
 export class Hud {
@@ -26,9 +25,10 @@ export class Hud {
   private readonly g: CanvasRenderingContext2D;
   private readonly paint: Painter;
   private readonly dice = new Dice();
+  private readonly words = new Words();
   private readonly teacher: Teacher;
   private readonly bowls: BowlShow;
-  private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false, big: false };
+  private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false };
   /** `?scenes` names every scene, the real game only the first. */
   titles = false;
   /** Screen edges to keep clear, in world pixels. */
@@ -65,20 +65,21 @@ export class Hud {
 
   clear(): void {
     this.dice.clear();
+    this.words.clear();
     this.teacher.clear();
     this.bowls.clear();
     this.banner.t = 0;
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
-  /** `big` writes the small line large as well. */
-  say(text: string, small = '', seconds = 1.5, color = '#ffd34d', solid = false, big = false): void {
-    this.banner = { text, small, t: Math.round(seconds * 60), color, solid, big };
+  say(text: string, small = '', seconds = 1.5, color = '#ffd34d', solid = false): void {
+    this.banner = { text, small, t: Math.round(seconds * 60), color, solid };
   }
 
   on(e: SimEvent, w: World): void {
     this.teacher.on(e, w);
     this.bowls.on(e);
+    this.words.on(e);
     switch (e.type) {
       case 'roll':
         return this.dice.add(e);
@@ -100,17 +101,14 @@ export class Hud {
         return this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
       case 'first':
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
-      case 'bowl':
-        return e.n > 0 ? this.say('EXTRA BOWL!', '', 1.8, '#ff8fb8', true) : undefined;
       case 'checkpoint':
         return this.say('', 'Checkpoint. Nobody can take that away.', 1.8, '#8affb0', true);
-      case 'topping':
-        return this.say(TOPPING_NAMES[e.n]?.toUpperCase() ?? '', TOPPING_NOTES[e.n], 2, '#ff9a4a', true, true);
     }
   }
 
-  step(w: World): void {
-    this.bowls.step(w);
+  step(): void {
+    this.bowls.step();
+    this.words.step();
     this.dice.step();
     this.teacher.step();
     if (this.banner.t > 0) this.banner.t--;
@@ -135,20 +133,20 @@ export class Hud {
     if (!w.room.practice) {
       const right = this.canvas.width - this.inset.right - this.corner;
       // a full crew's cards need the whole first row
-      const row = this.inset.top + (w.crew > 2 && cards + w.run.bowls * 22 + 50 > right ? 34 : 0);
+      const row = this.inset.top + (w.crew > 2 && cards + LIVES_WIDE > right ? 34 : 0);
       this.bowls.draw(w, right, row, mid);
-      if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 42, '#fff6d8', 1, 'right');
+      if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 62, '#fff6d8', 1, 'right');
     }
-    if (w.run.phase !== PHASE.over && this.banner.t > 0) {
-      const { text, small, color, solid, big } = this.banner;
+    if (w.run.phase !== PHASE.over && this.banner.t > 0 && !this.bowls.busy) {
+      const { text, small, color, solid } = this.banner;
       // step aside for anyone flying through the words
       const { x, lift } = this.view.camera;
       const flying = w.heroes.some((h) => h.on && h.y - lift < 112 && Math.abs(h.x - x - mid) < 120);
       g.globalAlpha = flying && !solid ? 0.3 : 1;
       // a boss keeps his name, the words go below it
       const y = w.foes.some(isBoss) || w.crew > 2 ? 74 : 54;
-      drawText(g, text, mid, y, color, big ? 3 : 2, 'center');
-      if (small) drawText(g, small, mid, y + (big ? 27 : 19), '#fff6d8', big ? 2 : 1, 'center');
+      drawText(g, text, mid, y, color, 2, 'center');
+      if (small) drawText(g, small, mid, y + 19, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
     }
   }
@@ -174,6 +172,7 @@ export class Hud {
       } else if (w.crew > 1) drawText(g, String(i + 1), x, y - (h.kind === 0 ? 68 : 62), COLORS[h.kind] ?? '#fff', 1, 'center');
     });
     this.teacher.draw(g, w, cx, cy, this.canvas.width - this.inset.right - 6);
+    this.words.draw(g, w, cx, cy);
     this.dice.draw(g, this.paint, this.view.sheets.fx, cx, cy);
   }
 

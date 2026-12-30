@@ -82,7 +82,7 @@ export function stepScene(w: World): void {
 /** How much of the scene is behind the crew, 0 to 1. */
 export const farOf = (w: World): number => Math.max(0, Math.min(1, sceneOf(w)?.far?.(w) ?? lead(w) / w.room.width));
 
-/** On to the next one. Toppings, gas, Special, bowls and swirls come along. */
+/** On to the next one. Toppings, gas, Special, bowls and cakes come along. */
 export function enterRoom(w: World, room: number): void {
   w.run.room = room;
   w.run.mark = 0;

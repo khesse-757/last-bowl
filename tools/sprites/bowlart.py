@@ -1,4 +1,4 @@
-"""The bowls that are lives, the swirls that fill them, and the marks of the danger language."""
+"""The bowl that is your lives, the fish cakes that earn one, and the marks of the danger language."""
 import math
 
 from px import Px
@@ -8,67 +8,75 @@ DARK = "1a1026"
 CLAY = ["8f1c34", "c9283f", "ff5f6b"]
 
 
-def bowl(fill, t=0, crack=0):
-    """A big red ramen bowl. `fill` counts noodles, broth, egg, greens and steam. `crack` breaks it."""
-    p = Px(40, 44)
-    split = crack * 1.5
-    cy = 22
-    empty = fill == 0
-    clay = ["3a2f55", "574a78", "7d6fa6"] if empty else CLAY
+def bowl(k=1.0, t=0, crack=0):
+    """The one bowl that is your lives: big, red, full and steaming. `k` is its size, `crack` breaks it."""
+    p = Px(round(44 * k), round(48 * k))
+    mid, cy = 22 * k, 26 * k
+    split = crack * 1.6 * k
+
+    def at(x, y):
+        return x * k + mid, y * k + cy
+
     for side in (-1, 1):
-        dx, dy = side * split, crack * crack * 0.7
-        half = [(20, cy), (20 + side * 15, cy), (20 + side * 13, cy + 7), (20 + side * 8, cy + 13), (20, cy + 14)]
+        dx, dy = side * split, crack * crack * 0.6 * k
+        half = [(0, 0), (side * 17, 0), (side * 15, 7), (side * 9, 14), (0, 15)]
         if crack:  # a crooked break
-            half = [(20 + side, cy), *half[1:4], (20, cy + 14), (20 + side * 2, cy + 10), (20 - side, cy + 6)]
-        p.poly([(x + dx, y + dy) for x, y in half], clay, (side * 0.4, -0.2, 0.9), edge=DARK if crack else None)
-        p.poly([(20 + dx + side * 2, cy + 13 + dy), (20 + dx + side * 6, cy + 13 + dy), (20 + dx + side * 5, cy + 16 + dy), (20 + dx + side, cy + 16 + dy)], [clay[0]])
-        if not empty:
-            for i in range(3):  # the key pattern every ramen bowl has
-                x = 20 + side * (3 + i * 4) + dx
-                p.dots([(x, cy + 6 + dy), (x + 1, cy + 6 + dy), (x + 1, cy + 7 + dy), (x, cy + 8 + dy)], "ffe27a")
+            half = [(side, 0), *half[1:4], (0, 15), (side * 2.5, 11), (-side, 6)]
+        p.poly([(x + dx, y + dy) for x, y in (at(*q) for q in half)], CLAY, (side * 0.4, -0.2, 0.9), edge=DARK if crack else None)
+        p.poly([(x + dx, y + dy) for x, y in (at(side * 1, 14), at(side * 7, 14), at(side * 6, 17), at(side * 1, 17))], [CLAY[0]])
+        for i in range(3):  # the key pattern every ramen bowl has
+            x, y = at(side * (3.5 + i * 4.2), 6)
+            p.poly([(x + dx - k, y + dy), (x + dx + k, y + dy), (x + dx + k, y + dy + 3 * k), (x + dx, y + dy + 3 * k), (x + dx, y + dy + 1.4 * k), (x + dx - k, y + dy + 1.4 * k)], ["ffe27a"])
     if crack:
+        # what was in it, on its way down
+        for i, (x, y) in enumerate(((-7, -4), (4, -7), (9, -2))):
+            q = at(x * (1 + crack * 0.25), y + crack * crack * 1.1 - crack * 3)
+            p.ellipse(*q, 2.6 * k, 2 * k, (["f08a1c", "ffb52c"], ["d8cbb8", "ffffff"], ["2f7a34", "a8f06a"])[i], edge=DARK)
         return p.finish(DARK)
-    p.ellipse(20, cy, 15.6, 4.6, ["574a78" if empty else "f7eedd"])
-    p.ellipse(20, cy, 13.4, 3.5, ["241a3c"])
-    if fill >= 1:
-        for i in range(6):
-            x = 9.5 + i * 3.9
-            p.limb((x, cy + 1 - (i % 2)), (x + 3.4, cy - 1 + (i % 2)), 1.3, 1.3, ["d9a066", "ffe08a"])
-    if fill >= 2:
-        p.ellipse(20, cy, 13.4, 3.5, ["d98a2f", "ffb84a"])
-        p.dots([(11 + i * 3, cy + (i % 3) - 1) for i in range(7)] + [(12 + i * 3, cy + (i % 3) - 1) for i in range(7)], "fff0b0")
-    if fill >= 3:
-        p.ellipse(14.5, cy - 2, 4.6, 3.2, ["d8cbb8", "ffffff"], edge="a8641a")
-        p.ellipse(14.8, cy - 1.8, 2.2, 1.6, ["f08a1c", "ffb52c"])
-    if fill >= 4:
-        for x, h in ((22, 7), (25, 9), (28, 6)):
-            p.limb((x, cy), (x + 1, cy - h), 1.6, 1.1, ["2f7a34", "5fbf3c", "a8f06a"], edge="1c4a24")
-    if fill >= 5:
-        for k, x in enumerate((13, 20, 27)):
-            for s in range(5):
-                y = cy - 9 - s * 2 - (t + k) % 3
-                p.dots([(x + round(math.sin((s + t + k * 2) * 1.1) * 1.6), y), (x + round(math.sin((s + t + k * 2) * 1.1) * 1.6), y - 1)], "ffffff" if s < 3 else "d8cdec")
+    p.ellipse(mid, cy, 17.6 * k, 5.4 * k, ["f7eedd"], edge=DARK)
+    p.ellipse(mid, cy, 15 * k, 4.2 * k, ["d98a2f", "ffb84a"])
+    for i in range(6):
+        x = -10 + i * 3.9
+        p.limb(at(x, 1.4 - i % 2), at(x + 3, -0.4 + i % 2), 0.9 * k, 0.9 * k, ["e8a83c", "ffe9a0"])
+    p.ellipse(*at(-6.5, -2.4), 5.4 * k, 3.8 * k, ["d8cbb8", "ffffff"], edge="a8641a")
+    p.ellipse(*at(-6.2, -2.2), 2.7 * k, 2 * k, ["f08a1c", "ffb52c"])
+    for x, h in ((3, 8), (6.5, 11), (10, 7)):
+        p.limb(at(x, 0), at(x + 1, -h), 1.9 * k, 1.3 * k, ["2f7a34", "5fbf3c", "a8f06a"], edge="1c4a24")
+    for n, x in enumerate((-9, -1, 8)):
+        for s in range(5):
+            q = at(x + math.sin((s + t + n * 2) * 1.1) * 1.8, -11 - s * 2.4 - (t + n) % 3)
+            p.dots([q, (q[0], q[1] - 1)], "ffffff" if s < 3 else "d8cdec")
     return p.finish(DARK)
 
 
-def swirl(t):
-    """A slice of fish cake as big as a fist, white with a hot pink spiral, turning."""
-    p = Px(32, 32)
-    turn = t / 8 * math.tau
-    rim = [(16 + math.cos(a / 24 * math.tau) * (10.6 + 1.2 * (a % 3 == 0)), 16 + math.sin(a / 24 * math.tau) * (10.6 + 1.2 * (a % 3 == 0))) for a in range(24)]
-    p.poly(rim, ["ffffff"])
-    for y in range(32):
-        for x in range(32):
-            dx, dy = x + 0.5 - 16, y + 0.5 - 16
+def cake(t):
+    """A thick slice of fish cake: white and scalloped, with a pink swirl. It hops, squashes and glints."""
+    p = Px(32, 40)
+    up = (0, 3, 6, 7, 7, 6, 3, 0)[t]
+    rx, ry = ((9.6, 7.6), (8, 9.6), (8.6, 9), (8.8, 8.8), (8.8, 8.8), (8.6, 9), (8, 9.4), (9.6, 7.6))[t]
+    cx, cy = 15, 31 - up - ry + 8.8
+
+    def rim(dx, grow=0.0):
+        return [(cx + dx + math.cos(a / 24 * math.tau) * (rx + grow + (a % 3 == 0)), cy + math.sin(a / 24 * math.tau) * (ry + grow + (a % 3 == 0))) for a in range(24)]
+
+    for dx in (5, 4, 3, 2, 1):  # the thickness, so it is a slice and not a coin
+        p.poly(rim(dx), ["d9a5c4" if dx > 3 else "f0cfe0"])
+    p.poly(rim(0), ["ffffff"], edge="c98ab0")
+    for y in range(p.h):
+        for x in range(p.w):
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
             r = math.hypot(dx, dy)
-            if r > 9.2:
+            if r > 0.78:
                 continue
-            a = math.atan2(dy, dx) + turn
-            band = (a / math.tau + r / 5.2) % 1
-            if band < 0.46 and r > 1.2:
-                p.dots([(x, y)], "ff3f8e" if band < 0.32 else "ff8fc0")
-    p.dots([(11, 8), (12, 7), (13, 7), (10, 9)], "ffffff")
-    return p.finish("8f1c5a")
+            a = math.atan2(dy, dx)
+            if (a / math.tau + r * 1.75) % 1 < 0.42 and r > 0.08:
+                p.dots([(x, y)], "ff3f8e")
+    if t in (3, 4):  # the glint
+        gx, gy = cx - 5, cy - 6
+        n = 3 if t == 3 else 2
+        p.dots([(gx + i, gy) for i in range(-n, n + 1)] + [(gx, gy + i) for i in range(-n, n + 1)], "ffd34d")
+        p.dots([(gx, gy), (gx + 1, gy), (gx - 1, gy), (gx, gy - 1), (gx, gy + 1)], "ffffff")
+    return p.finish("7a1a4c")
 
 
 def flame(t):
@@ -126,8 +134,9 @@ def shadow(k):
 
 
 SHEETS = {
-    "bigbowl": ({**{f"fill{n}": [(bowl(n, t), 2) for t in range(3 if n == 5 else 1)] for n in range(6)}, "crack": [(bowl(5, 0, c), 1) for c in (1, 2, 3, 4)]}, (20, 38)),
-    "swirl": ({"spin": [(swirl(t), 1) for t in range(8)]}, (16, 26)),
+    "bigbowl": ({"full": [(bowl(1, t), 9) for t in range(3)]}, (22, 44)),
+    "hugebowl": ({"full": [(bowl(3, t), 9) for t in range(3)], "crack": [(bowl(3, 0, c), 1) for c in (1, 2, 3, 4)]}, (66, 132)),
+    "cake": ({"hop": [(cake(t), h) for t, h in enumerate((5, 3, 4, 6, 6, 4, 3, 5))]}, (15, 36)),
     "marks": ({"flame": [(flame(t), 1) for t in range(4)], "egg": [(egg_half(), 1)], "clove": [(clove(t), 3) for t in range(2)], "tongue": [(tongue(t), 1) for t in range(4)],
                "gold": [(gold(t), 1) for t in range(4)]}, (12, 14)),
     "target": ({"close": [(shadow(k), 1) for k in range(5)]}, (24, 8)),

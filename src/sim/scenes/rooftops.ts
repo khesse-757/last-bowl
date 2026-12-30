@@ -11,7 +11,7 @@ import {
   next,
   say,
   spawnIn,
-  swirls,
+  cakes,
   thing,
   things,
   up,
@@ -52,7 +52,7 @@ export const rooftops: Scene = {
     thing(w, FOE.lever, 860, FLOOR - 10, 1, 12);
     thing(w, FOE.lever, 1150, HIGH, 1, 13);
     for (let n = 0; n < 5; n++) bird(w, 300 + n * 240, n);
-    swirls(w, [
+    cakes(w, [
       ...arc(255, 116, 4, 14, 8),
       ...arc(360, 78, 5),
       ...arc(640, 212, 6),
@@ -89,7 +89,7 @@ export const rooftops: Scene = {
     // it was carrying lunch
     if (f.kind === FOE.pigeon)
       for (let n = 0; n < 3; n++)
-        w.pickups.push({ id: w.id(), kind: PICKUP.swirl, sub: 0, x: f.x + (n - 1) * 16, y: f.y + 10, vx: 0, vy: 0, t: 0, life: 1e7 });
+        w.pickups.push({ id: w.id(), kind: PICKUP.cake, sub: 0, x: f.x + (n - 1) * 16, y: f.y + 10, vx: 0, vy: 0, t: 0, life: 1e7 });
   },
   guide,
 };

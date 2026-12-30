@@ -294,3 +294,11 @@ Another good one: the game did not start in the browser while every test was gre
 
 **The review.** No blockers, seven majors. The best three: the Crop Duster sank through the roof while it was blowing at you, two people on one couch could
 climb out of each other's picture, and Late Night had no swirls at all, so the empty bowl was only decoration. All twelve findings are fixed, and most have a test.
+
+## Gate 2.6, the last pass: lives you can count from across the room
+
+Three small bowls and a fourth one filling up needed a sentence to explain them. Now there is one big bowl with one big
+number, and the slices of fish cake have a counter of their own. The loss happens in the middle of the screen: the bowl
+shakes, breaks, and the number drops. Forty slices jump into the same bowl from both sides, it slams down, and +1 LIFE
+is as wide as the kitchen. Food used to turn into fish cakes for anybody who was full, which gave one drawing two
+meanings. Now food is health, and a full hero leaves it on the floor for later.

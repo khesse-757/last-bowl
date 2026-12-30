@@ -12,13 +12,13 @@ import type { World } from './world';
 export const fullBowls = (w: World): number => w.tune.bowls.start + Math.max(0, w.crew - 1);
 export const isRobot = (w: World, i: number): boolean => ((w.run.robots >> i) & 1) === 1;
 
-/** Swirls count for the whole crew. Enough of them fill a bowl. */
-export function addSwirls(w: World, i: number, count: number): void {
+/** Fish cakes count for the whole crew. Enough of them fill a bowl. */
+export function addCakes(w: World, i: number, count: number): void {
   const { run } = w;
-  first(w, FIRST.swirl, i);
-  run.swirls += count;
-  if (run.swirls < w.tune.bowls.swirls) return;
-  run.swirls -= w.tune.bowls.swirls;
+  first(w, FIRST.cake, i);
+  run.cakes += count;
+  if (run.cakes < w.tune.bowls.cakes) return;
+  run.cakes -= w.tune.bowls.cakes;
   run.bowls = Math.min(9, run.bowls + 1);
   const h = w.heroes[i];
   w.emit('bowl', h?.x ?? 0, (h?.y ?? 0) - 40, i, 1);

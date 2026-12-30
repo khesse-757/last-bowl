@@ -86,10 +86,10 @@ export const might = (w: World): number => w.heroes.reduce((n, h, i) => n + (h.o
 export const lead = (w: World): number => Math.max(0, ...up(w).map((h) => h.x));
 export const next = (w: World, part: number): void => void Object.assign(w.run, { part, partT: 0, a: 0, b: 0, c: 0, d: 0 });
 
-export function swirls(w: World, spots: readonly (readonly [number, number])[]): void {
-  for (const [x, y] of spots) w.pickups.push({ id: w.id(), kind: PICKUP.swirl, sub: 0, x, y, vx: 0, vy: 0, t: 0, life: 1e7 });
+export function cakes(w: World, spots: readonly (readonly [number, number])[]): void {
+  for (const [x, y] of spots) w.pickups.push({ id: w.id(), kind: PICKUP.cake, sub: 0, x, y, vx: 0, vy: 0, t: 0, life: 1e7 });
 }
-/** A curve of swirls, the shape of a jump. */
+/** A curve of fish cakes, the shape of a jump. */
 export const arc = (x: number, y: number, count: number, gap = 18, high = 26): [number, number][] =>
   Array.from({ length: count }, (_, i) => [x + i * gap, y - Math.sin((i / (count - 1)) * Math.PI) * high]);
 
@@ -109,7 +109,7 @@ export function first(w: World, what: number, i: number, type: EventType = 'firs
   w.emit(type, h?.x ?? 0, (h?.y ?? 0) - 50, i, what);
 }
 export const FIRST = {
-  swirl: 0,
+  cake: 0,
   bowl: 1,
   lever: 2,
   spring: 3,

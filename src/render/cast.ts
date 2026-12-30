@@ -68,10 +68,9 @@ export class Cast {
     campRings(w, put);
     for (const p of w.pickups) {
       if (p.t < 0) continue;
-      if (p.kind === PICKUP.swirl) {
-        put('swirl', frameAt(clip('swirl', 'spin'), time + Math.round(p.x)), p.x, p.y + Math.sin(time * 0.06 + p.x) * 2, {
-          rim: time % 40 < 20 ? 0xffb0dc : undefined,
-        });
+      if (p.kind === PICKUP.cake) {
+        // they hop one after the other, so a row of them is a wave
+        put('cake', frameAt(clip('cake', 'hop'), time + 9999 - Math.round(p.x * 0.5)), p.x, p.y + 6);
         continue;
       }
       const fading = p.life - p.t < 120 && p.t % 8 < 4;

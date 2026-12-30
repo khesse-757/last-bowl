@@ -3,7 +3,7 @@ import { hitFoe, hurtHero } from '../combat';
 import { dirX } from '../input';
 import { ACT, FOE, HERO, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
-import { arc, fighters, finish, FIRST, first, glide, say, spawnIn, swirls, thing, things, up, zone, zonesOf, type Scene } from './kit';
+import { arc, fighters, finish, FIRST, first, glide, say, spawnIn, cakes, thing, things, up, zone, zonesOf, type Scene } from './kit';
 
 /** The truck stands still in the picture and the world runs past it. */
 export const DECK = { x: 262, end: 700, y: 188, cab: 630 } as const;
@@ -24,7 +24,7 @@ export function comingSoon(w: World): number {
 
 export const truck: Scene = {
   start(w) {
-    swirls(w, [...arc(330, 150, 5), ...arc(480, 130, 5)]);
+    cakes(w, [...arc(330, 150, 5), ...arc(480, 130, 5)]);
   },
   step(w) {
     const { run } = w;
@@ -38,7 +38,7 @@ export const truck: Scene = {
       if (s.low) zone(w, ZONE.hazard, 800, DECK.y, 18, 20, { owner: 3, hp: -7, life: 150 });
       else zone(w, ZONE.hazard, 800, DECK.y - 37, 34, 36, { owner: 2, hp: -7, life: 150 });
       // something to grab for whoever is quick
-      if (!s.low) swirls(w, [[430, 172], [450, 172], [470, 172]]); // prettier-ignore
+      if (!s.low) cakes(w, [[430, 172], [450, 172], [470, 172]]); // prettier-ignore
     }
     if (GANGS.includes(run.t)) {
       thing(w, FOE.scooter, 6, ROAD, 34, 0).face = 1;

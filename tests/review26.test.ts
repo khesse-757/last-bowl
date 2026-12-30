@@ -40,12 +40,12 @@ describe('the second review', () => {
     expect(inBubble(w, 0)).toBe(true);
   });
 
-  it('drops swirls on the street, from everybody', () => {
+  it('drops cakes on the street, from everybody', () => {
     const w = world(STREET, [HERO.jarl]);
     const f = spawnFoe(w, FOE.sock, 600, FLOOR);
     hitFoe(w, f, { damage: 999, dir: 1, who: 0, from: 'melee', push: 0, lift: 0, stunMs: 0 });
     // one that counts for two, so a busy street still fits in a small snapshot
-    expect(w.pickups.filter((p) => p.kind === PICKUP.swirl).map((p) => p.sub)).toEqual([1]);
+    expect(w.pickups.filter((p) => p.kind === PICKUP.cake).map((p) => p.sub)).toEqual([1]);
   });
 
   it('remembers a long Dishwasher fight and a falling hammer in a snapshot', () => {

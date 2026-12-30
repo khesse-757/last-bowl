@@ -111,7 +111,7 @@ export class Effects {
       case 'gate':
         this.add('burst', 'poof', x, y);
         return this.dust(x, y + 36, 6, 2);
-      case 'swirl':
+      case 'cake':
         return this.add('fx', 'spark', x, y - 5);
       case 'splash':
         return this.chips('petal', x, y, 9, 3.4);

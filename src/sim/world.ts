@@ -78,7 +78,7 @@ export class World {
       bigT: 0,
       robots: 0,
       bowls: tune.bowls.start,
-      swirls: 0,
+      cakes: 0,
       spice: SPICE.spicy,
       mark: 0,
       last: 0,

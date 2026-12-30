@@ -177,7 +177,7 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     chord(s, [392, 523, 659], 0.06, 0.14);
   },
   spring: (s) => s.tone({ wave: 'sine', from: 180, to: 720, seconds: 0.22, gain: 0.35 }),
-  swirl: (s) => s.tone({ from: 1320, to: 1760, seconds: 0.07, gain: 0.09 }),
+  cake: (s) => s.tone({ from: 1320, to: 1760, seconds: 0.07, gain: 0.09 }),
   bowl: (s, e) => {
     if (e.n > 0) {
       s.tone({ wave: 'sine', from: 120, to: 40, seconds: 0.3, gain: 0.8, delay: 0.36 });

@@ -39,8 +39,8 @@ export const LINES: readonly string[] = [
 
 /** What a thing is for, the first time somebody touches it. */
 export const FIRSTS: readonly string[] = [
-  'Forty swirls fill the empty bowl. A full bowl is a life.',
-  'Every bowl is a life. No bowls, no dinner.',
+  '40 fish cakes make a life.',
+  'That was a life. No lives, no dinner.',
   'Something opened.',
   'Bouncy.',
   'Warm air lifts you.',

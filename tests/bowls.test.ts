@@ -1,8 +1,12 @@
+import type { GameView } from '../src/render/gameView';
+import { BowlShow } from '../src/ui/bowls';
+import type { Painter } from '../src/ui/painter';
+import { wordFor } from '../src/ui/words';
 import { describe, expect, it } from 'vitest';
-import { addSwirls, lose, tryAgain } from '../src/sim/bowls';
+import { addCakes, lose, tryAgain } from '../src/sim/bowls';
 import { BTN } from '../src/sim/input';
 import { FIRST_SCENE } from '../src/sim/scenes/rooms';
-import { ACT, CAUSE, PHASE, PICKUP } from '../src/sim/state';
+import { ACT, CAUSE, PHASE, PICKUP, type SimEvent } from '../src/sim/state';
 import { defaultTuning } from '../src/sim/tuning';
 import { World } from '../src/sim/world';
 
@@ -95,25 +99,25 @@ describe('bowls', () => {
   });
 });
 
-describe('swirls', () => {
+describe('fish cakes', () => {
   it('forty make a bowl and the rest stays', () => {
     const w = kitchen(0);
-    addSwirls(w, 0, 39);
-    expect(w.run).toMatchObject({ bowls: 3, swirls: 39 });
-    addSwirls(w, 0, 4);
-    expect(w.run).toMatchObject({ bowls: 4, swirls: 3 });
+    addCakes(w, 0, 39);
+    expect(w.run).toMatchObject({ bowls: 3, cakes: 39 });
+    addCakes(w, 0, 4);
+    expect(w.run).toMatchObject({ bowls: 4, cakes: 3 });
   });
 
   it('are picked up by walking into them, once', () => {
     const w = kitchen(0);
     const h = w.heroes[0]!;
-    w.pickups = [{ id: 900, kind: PICKUP.swirl, sub: 0, x: h.x, y: h.y - 10, vx: 0, vy: 0, t: 0, life: 1e7 }];
+    w.pickups = [{ id: 900, kind: PICKUP.cake, sub: 0, x: h.x, y: h.y - 10, vx: 0, vy: 0, t: 0, life: 1e7 }];
     idle(w, 30);
-    expect(w.run.swirls).toBe(1);
+    expect(w.run.cakes).toBe(1);
     expect(w.pickups).toHaveLength(0);
   });
 
-  it('food at full health turns into swirls, and a hurt hero just eats it', () => {
+  it('food is health and nothing else: whoever is full leaves it lying there', () => {
     for (const hurt of [0, 50]) {
       const w = kitchen(0);
       const h = w.heroes[0]!;
@@ -121,9 +125,54 @@ describe('swirls', () => {
       const { hp } = h;
       w.pickups = [{ id: 900, kind: PICKUP.food, sub: 0, x: h.x, y: h.y - 4, vx: 0, vy: 0, t: 0, life: 9000 }];
       idle(w, 60);
-      expect(w.run.swirls).toBe(hurt ? 0 : defaultTuning().bowls.foodSwirls);
+      expect(w.run.cakes).toBe(0);
       expect(h.hp > hp).toBe(!!hurt);
+      expect(w.pickups).toHaveLength(hurt ? 0 : 1);
     }
+  });
+});
+
+describe('the number beside the bowl', () => {
+  const camera = { x: 0, lift: 0 };
+  const show = () => new BowlShow({} as Painter, { camera, sheets: {} } as unknown as GameView);
+  const both = (s: BowlShow, w: World) => {
+    for (const e of w.events) s.on(e);
+    s.step();
+  };
+
+  it('counts down when the bowl breaks and never says anything the game does not', () => {
+    const w = kitchen(0);
+    const s = show();
+    expect(s.shown(w)).toEqual({ lives: 3, cakes: 0 });
+    w.events = [];
+    lose(w, 0, 1);
+    both(s, w);
+    expect(w.run.bowls).toBe(2);
+    expect(s.shown(w).lives).toBe(3);
+    for (let i = 0; i < 40; i++) s.step();
+    expect(s.shown(w).lives).toBe(2);
+  });
+
+  it('goes up when the bowl slams down, and the slices start over', () => {
+    const w = kitchen(0);
+    const s = show();
+    addCakes(w, 0, 39);
+    w.events = [];
+    addCakes(w, 0, 1);
+    both(s, w);
+    expect(s.shown(w)).toEqual({ lives: 3, cakes: 40 });
+    for (let i = 0; i < 60; i++) s.step();
+    expect(s.shown(w)).toEqual({ lives: 4, cakes: 0 });
+  });
+
+  it('every pickup says what it gave, each with words of its own', () => {
+    const word = (type: string, n = 0) => wordFor({ type, x: 0, y: 0, who: 0, n, dir: 0 } as SimEvent)?.[0];
+    expect([word('food', 1), word('topping', 0), word('topping', 1), word('topping', 2)]).toEqual([
+      'HEALTH',
+      'BURNING HITS',
+      'SHIELD',
+      'BIGGER GAS',
+    ]);
   });
 });
 

@@ -53,7 +53,7 @@ export type Fixture =
   | { n: number; is: 'crumble' | 'line'; x: number; w: number }
   | { n: number; is: 'sign' | 'washers'; x: number; far: number }
   | { n: number; is: 'awning' | 'fan'; x: number }
-  | { n: number; is: 'swirls'; x: number; count: number }
+  | { n: number; is: 'cakes'; x: number; count: number }
   | { n: number; is: 'gold'; x: number; bowl?: boolean };
 
 const { sock, cologne, bug, raccoon, can, duster } = FOE;
@@ -62,26 +62,26 @@ const shutter = (n: number, x: number): Fixture => ({ n, is: 'door', x, look: 1,
 
 const list: Fixture[] = [
   // the sprint
-  { n: 1, is: 'awning', x: 440 }, { n: 2, is: 'swirls', x: 400, count: 4 }, door(3, 262, sock, true), { n: 4, is: 'fan', x: 450 },
-  { n: 5, is: 'awning', x: 36 }, door(6, 430, sock, true), { n: 7, is: 'swirls', x: 30, count: 4 }, shutter(8, 60),
+  { n: 1, is: 'awning', x: 440 }, { n: 2, is: 'cakes', x: 400, count: 4 }, door(3, 262, sock, true), { n: 4, is: 'fan', x: 450 },
+  { n: 5, is: 'awning', x: 36 }, door(6, 430, sock, true), { n: 7, is: 'cakes', x: 30, count: 4 }, shutter(8, 60),
   // the fork: stairs on the left, and on the right a ladder of old ledges with something golden at the end
-  { n: 9, is: 'crumble', x: 330, w: 64 }, { n: 10, is: 'crumble', x: 420, w: 64 }, { n: 10, is: 'swirls', x: 396, count: 4 },
-  { n: 11, is: 'crumble', x: 330, w: 64 }, { n: 12, is: 'crumble', x: 420, w: 64 }, { n: 12, is: 'swirls', x: 396, count: 4 },
+  { n: 9, is: 'crumble', x: 330, w: 64 }, { n: 10, is: 'crumble', x: 420, w: 64 }, { n: 10, is: 'cakes', x: 396, count: 4 },
+  { n: 11, is: 'crumble', x: 330, w: 64 }, { n: 12, is: 'crumble', x: 420, w: 64 }, { n: 12, is: 'cakes', x: 396, count: 4 },
   { n: 13, is: 'crumble', x: 340, w: 64 }, { n: 14, is: 'crumble', x: 430, w: 64 }, { n: 14, is: 'gold', x: 436 },
   door(11, 60, sock), door(13, 56, bug), door(16, 90, raccoon), { n: 17, is: 'awning', x: 36 }, shutter(18, 380), door(20, 60, sock, true), { n: 20, is: 'fan', x: 450 },
   // the leaps
   { n: 23, is: 'sign', x: 245, far: 66 }, { n: 25, is: 'sign', x: 245, far: 66 }, { n: 27, is: 'washers', x: 245, far: 76 }, { n: 29, is: 'line', x: 245, w: 150 },
-  { n: 31, is: 'sign', x: 245, far: 66 }, { n: 25, is: 'swirls', x: 218, count: 4 }, { n: 29, is: 'swirls', x: 218, count: 4 },
+  { n: 31, is: 'sign', x: 245, far: 66 }, { n: 25, is: 'cakes', x: 218, count: 4 }, { n: 29, is: 'cakes', x: 218, count: 4 },
   door(24, 50, sock), door(26, 440, bug), door(28, 50, raccoon), door(30, 440, sock, true), door(32, 50, cologne),
   // the second fork: the washers take their time on the left, the right crumbles and hides a bowl
   { n: 34, is: 'washers', x: 130, far: 50 }, { n: 35, is: 'washers', x: 170, far: 80 }, { n: 35, is: 'crumble', x: 440, w: 60 },
   { n: 36, is: 'crumble', x: 370, w: 60 }, { n: 37, is: 'crumble', x: 330, w: 60 }, { n: 37, is: 'gold', x: 330, bowl: true }, { n: 37, is: 'sign', x: 200, far: 90 },
-  { n: 39, is: 'sign', x: 245, far: 66 }, { n: 41, is: 'line', x: 245, w: 150 }, { n: 43, is: 'sign', x: 245, far: 66 }, { n: 39, is: 'swirls', x: 218, count: 4 },
+  { n: 39, is: 'sign', x: 245, far: 66 }, { n: 41, is: 'line', x: 245, w: 150 }, { n: 43, is: 'sign', x: 245, far: 66 }, { n: 39, is: 'cakes', x: 218, count: 4 },
   door(36, 50, duster), door(38, 440, bug), door(40, 50, raccoon), shutter(42, 440),
   // the part where the building is in the way
   door(45, 60, can), door(46, 245, sock, true), { n: 49, is: 'awning', x: 40 }, door(50, 245, raccoon), shutter(51, 95), door(52, 245, can),
   { n: 55, is: 'awning', x: 450 }, door(55, 95, bug), door(56, 245, sock, true), shutter(57, 395), door(58, 245, can), door(61, 395, raccoon), shutter(62, 245),
-  { n: 63, is: 'swirls', x: 60, count: 4 }, door(63, 395, sock, true),
+  { n: 63, is: 'cakes', x: 60, count: 4 }, door(63, 395, sock, true),
 ]; // prettier-ignore
 /** In the order the climb meets them. */
 export const FIXTURES: readonly Fixture[] = list.sort((a, b) => a.n - b.n);

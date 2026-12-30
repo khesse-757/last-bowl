@@ -120,13 +120,13 @@ describe('Compost Raccoon', () => {
     expect(f.hp).toBeLessThan(f.max);
   });
 
-  it('steals swirls and gives them all back when he goes', () => {
+  it('steals cakes and gives them all back when he goes', () => {
     const { w, f } = set(FOE.raccoon, 200);
     f.rest = 9999;
-    for (const x of [620, 640]) w.pickups.push({ id: x, kind: PICKUP.swirl, sub: 0, x, y: FLOOR - 16, vx: 0, vy: 0, t: 30, life: 9000 });
+    for (const x of [620, 640]) w.pickups.push({ id: x, kind: PICKUP.cake, sub: 0, x, y: FLOOR - 16, vx: 0, vy: 0, t: 30, life: 9000 });
     expect(until(w, () => f.tag === 2)).toBeLessThan(400);
     hitFoe(w, f, { ...swing, damage: 99 });
-    expect(w.pickups.filter((p) => p.kind === PICKUP.swirl)).toHaveLength(2);
+    expect(w.pickups.filter((p) => p.kind === PICKUP.cake)).toHaveLength(2);
   });
 });
 

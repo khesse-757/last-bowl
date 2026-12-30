@@ -7,7 +7,7 @@ import { go, keepAway, rest, warned, warnIf, type Brain } from './kit';
 
 const POCKETS = 6;
 
-/** Compost Raccoon: eggs in an arc from a safe distance, and he helps himself to swirls. `tag` is how many he has on him. */
+/** Compost Raccoon: eggs in an arc from a safe distance, and he helps himself to cakes. `tag` is how many he has on him. */
 export const raccoon: Brain = (w, f, hero, _slot, pace) => {
   const t = w.tune.raccoon;
   const dx = hero.x - f.x;
@@ -33,7 +33,7 @@ export const raccoon: Brain = (w, f, hero, _slot, pace) => {
 
 function steal(w: World, f: Foe, pace: number): boolean {
   if (f.tag >= POCKETS || f.rest < 20) return false;
-  const loot = w.pickups.find((p) => p.kind === PICKUP.swirl && p.t >= 0 && Math.abs(p.x - f.x) < 150 && Math.abs(p.y - f.y) < 46);
+  const loot = w.pickups.find((p) => p.kind === PICKUP.cake && p.t >= 0 && Math.abs(p.x - f.x) < 150 && Math.abs(p.y - f.y) < 46);
   if (!loot) return false;
   f.face = Math.sign(loot.x - f.x) || f.face;
   f.vx = f.face * pps(w.tune.raccoon.run) * pace;
@@ -50,7 +50,7 @@ export function spill(w: World, f: Foe, count: number, extra = 0): void {
   for (let n = 0; n < count; n++)
     w.pickups.push({
       id: w.id(),
-      kind: PICKUP.swirl,
+      kind: PICKUP.cake,
       sub: extra,
       x: f.x + (n - count / 2) * 14,
       y: f.y - 26 - (n % 2) * 12,

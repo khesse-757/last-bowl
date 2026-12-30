@@ -68,7 +68,7 @@ export class Session {
     if (w.room.scene) this.music.play(this.synth, w.room.scene);
     this.buzz();
     this.view.step(w);
-    this.hud.step(w);
+    this.hud.step();
   }
 
   /** The first words of a scene, which it said before anybody was listening. */

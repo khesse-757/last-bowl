@@ -1,4 +1,4 @@
-import { addSwirls } from '../bowls';
+import { addCakes } from '../bowls';
 import { HERO_SIZE } from '../body';
 import { hurtHero } from '../combat';
 import { flier } from '../enemies';
@@ -6,7 +6,7 @@ import { ACT, CAUSE, FOE, ZONE, type Foe, type Hero, type Zone } from '../state'
 import type { World } from '../world';
 import { RATTLE } from './doors';
 import { FIXTURES, floorY, GRATES, LOOKS, type Fixture } from './escapeMap';
-import { glide, spawnIn, swirls, thing, things, up, zone, zonesOf } from './kit';
+import { glide, spawnIn, cakes, thing, things, up, zone, zonesOf } from './kit';
 
 /** What a floating board is, by its owner number. */
 export const BOARD = { sign: 6, crumble: 7, washers: 5 } as const;
@@ -29,8 +29,8 @@ function put(w: World, f: Fixture): void {
   else if (f.is === 'washers') zone(w, ZONE.plat, f.x, y, 92, f.far, { owner: BOARD.washers, hp: f.x });
   else if (f.is === 'awning') zone(w, ZONE.spring, f.x, y + 6, 60, 9, { hp: 9.4, owner: 0 });
   else if (f.is === 'fan') zone(w, ZONE.fan, f.x, y, 40, 150, { hp: 5.4 });
-  else if (f.is === 'swirls')
-    swirls(
+  else if (f.is === 'cakes')
+    cakes(
       w,
       Array.from({ length: f.count }, (_, i) => [f.x + i * 17, y - 34 - (i % 2) * 8] as const),
     );
@@ -130,7 +130,7 @@ function slap(w: World, z: Zone): void {
 export function opened(w: World, f: Foe, who: number): void {
   if (f.kind !== FOE.crate) return;
   w.emit('cratebreak', f.x, f.y - 14, who, f.tag);
-  if (f.tag === 1 || f.tag > 100) return addSwirls(w, Math.max(0, who), 14);
+  if (f.tag === 1 || f.tag > 100) return addCakes(w, Math.max(0, who), 14);
   if (f.tag !== 2) return;
   w.run.bowls = Math.min(9, w.run.bowls + 1);
   w.emit('bowl', f.x, f.y - 30, who, 1);

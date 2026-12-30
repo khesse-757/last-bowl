@@ -1,7 +1,8 @@
-import type { Painter } from './painter';
 import type { GameView } from '../render/gameView';
 import type { SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
+import type { Painter } from './painter';
+import { drawText, textWidth } from './text';
 
 interface Flying {
   x: number;
@@ -10,17 +11,21 @@ interface Flying {
 }
 
 const FLY = 34;
-const BIG = 58;
-const SLAM = 26;
-const WIDE = 40;
+/** A life lost: the bowl shakes, breaks, and the number under it counts down. */
+const LOST = 92;
+const BREAKS = 26;
+/** A life won: forty slices jump in, it slams down, and the words fill the screen. */
+const WON = 124;
+const SLAMS = 44;
+/** Room the lives need at the top right. */
+export const LIVES_WIDE = 92;
 
-/** The bowls that are lives, big, at the top. Swirls fly into the empty one, and a lost one breaks where everybody can see it. */
+/** Your lives: one big bowl and one big number, with the fish cakes on the way to the next one below. */
 export class BowlShow {
   private flying: Flying[] = [];
-  private shown = 0;
   private bump = 0;
   private lost = 0;
-  private slam = 0;
+  private won = 0;
 
   constructor(
     private readonly paint: Painter,
@@ -29,65 +34,108 @@ export class BowlShow {
 
   clear(): void {
     this.flying = [];
-    this.lost = this.slam = this.bump = 0;
+    this.lost = this.won = this.bump = 0;
+  }
+
+  /** Something big is in the middle of the screen, so words can wait. */
+  get busy(): boolean {
+    return this.lost > 0 || this.won > 0;
   }
 
   on(e: SimEvent): void {
-    if (e.type === 'swirl') this.flying.push({ x: e.x - this.view.camera.x, y: e.y - this.view.camera.lift, t: 0 });
-    else if (e.type === 'bowl' && e.n < 0) this.lost = BIG;
-    else if (e.type === 'bowl' && e.n > 0) this.slam = SLAM;
+    if (e.type === 'cake') this.flying.push({ x: e.x - this.view.camera.x, y: e.y - this.view.camera.lift, t: 0 });
+    else if (e.type === 'bowl' && e.n < 0) [this.lost, this.won] = [LOST, 0];
+    else if (e.type === 'bowl' && e.n > 0) [this.lost, this.won] = [0, WON];
   }
 
-  step(w: World): void {
+  step(): void {
     if (this.lost) this.lost--;
-    if (this.slam) this.slam--;
+    if (this.won) this.won--;
     if (this.bump) this.bump--;
     this.flying = this.flying.filter((f) => {
       if (++f.t < FLY) return true;
-      this.bump = 6;
+      this.bump = 8;
       return false;
     });
-    this.shown = Math.max(0, w.run.swirls - this.flying.length);
+  }
+
+  /** What the counter says right now. It changes at the moment the show gets there. */
+  shown(w: World): { lives: number; cakes: number } {
+    const { bowls, cakes } = w.run;
+    const waiting = this.lost > LOST - BREAKS ? 1 : this.won > WON - SLAMS ? -1 : 0;
+    return { lives: bowls + waiting, cakes: Math.max(0, waiting < 0 ? w.tune.bowls.cakes : cakes - this.flying.length) };
   }
 
   /** `right` is the free edge of the screen, `y` the top of the row. */
   draw(w: World, right: number, y: number, middle: number): void {
-    const { bowls, swirls } = w.run;
-    const sheet = this.view.sheets.bigbowl;
-    if (!sheet) return;
-    const { w: fw, h: fh, clips } = sheet.info;
-    const put = (clip: string, n: number, x: number, top: number, scale = 1) => {
-      const c = clips[clip];
-      this.paint.blit(sheet, c?.frames[n % c.frames.length] ?? 0, 0, 0, fw, fh, x, top, scale);
-    };
-    const gap = bowls > 6 ? 21 : bowls > 4 ? 26 : 33;
+    const { g } = this.paint;
+    const { lives, cakes } = this.shown(w);
     const time = w.run.tick;
-    // the empty one, filling up
-    const need = w.tune.bowls.swirls;
-    const level = Math.min(4, Math.floor((this.shown / need) * 5));
-    const ex = right - WIDE;
-    put(`fill${this.shown || swirls ? level : 0}`, 0, ex, y - (this.bump > 3 ? 2 : 0));
-    this.paint.bar(ex + 5, y + 34, 30, 4, this.shown / need, '#ff8fc0', '#c2305a');
-    for (let i = 0; i < bowls; i++) {
-      const fresh = i === bowls - 1 && this.slam > 0;
-      const u = this.slam / SLAM;
-      const x = ex - 6 - (i + 1) * gap;
-      if (fresh && u > 0.3) put('fill5', 0, x - fw * u, y - 8 - fh * u * 0.4, 1 + Math.ceil(u * 2));
-      else put('fill5', Math.floor(time / 9 + i), x, y + (fresh ? 2 : 0));
-    }
+    const low = lives <= 1;
+    const jolt = this.lost > 40 && this.lost < LOST - BREAKS + 14 ? (this.lost % 4 < 2 ? 2 : -2) : 0;
+    const pop = this.won > 40 && this.won < WON - SLAMS ? -(this.won % 8 < 4 ? 3 : 0) : 0;
+    const x = right - LIVES_WIDE;
+    this.blit('bigbowl', 'full', time, x + jolt, y - 2 + pop);
+    const color = jolt || (low && time % 40 < 20) ? '#ff5f6b' : pop ? '#ffd34d' : '#ffffff';
+    drawText(g, `x${lives}`, x + 45 + jolt, y + 14 + pop, color, 3);
+    // the slices on the way to the next one
+    const words = `${cakes}/${w.tune.bowls.cakes}`;
+    const at = right - 4 - textWidth(words, 1);
+    this.slice(time, at - 31, y + 36 - (this.bump > 4 ? 3 : 0));
+    drawText(g, words, at, y + 47, this.bump ? '#ffd34d' : '#ffc4de');
     for (const f of this.flying) {
       const u = (f.t / FLY) ** 2;
-      const swirl = this.view.sheets.swirl;
-      const x = f.x + (ex + 20 - f.x) * u;
-      const at = f.y + (y + 14 - f.y) * u - Math.sin(u * Math.PI) * 26;
-      if (swirl) this.paint.blit(swirl, Math.floor(f.t / 3) % 8, 0, 0, swirl.info.w, swirl.info.h, x - 13, at - 13);
+      this.slice(f.t * 3, f.x + (at - 19 - f.x) * u - 12, f.y + (y + 44 - f.y) * u - Math.sin(u * Math.PI) * 26 - 14);
     }
-    if (!this.lost) return;
-    // it holds for a moment, then it is in pieces
-    const t = BIG - this.lost;
-    const shake = t < 14 ? (t % 4 < 2 ? 3 : -3) : 0;
-    const clip = t < 14 ? ['fill5', 0] : ['crack', Math.min(3, Math.floor((t - 14) / 6))];
-    if (t > 40 && t % 4 < 2) return;
-    put(String(clip[0]), Number(clip[1]), middle - (fw * 3) / 2 + shake, 62 + Math.max(0, t - 30) * 1.4, 3);
+    if (this.lost) this.loss(middle, lives);
+    if (this.won) this.win(middle);
+  }
+
+  private loss(middle: number, lives: number): void {
+    const t = LOST - this.lost;
+    const x = middle - 66;
+    if (t < BREAKS) return this.blit('hugebowl', 'full', 0, x + (t > 6 ? (t % 4 < 2 ? 3 : -3) : 0), 48);
+    if (t < BREAKS + 30)
+      this.blit('hugebowl', 'crack', Math.min(3, Math.floor((t - BREAKS) / 5)), x, 48 + Math.max(0, t - BREAKS - 14) * 1.6);
+    if (t > LOST - 14 && t % 4 < 2) return;
+    if (lives > 0) drawText(this.paint.g, `x${lives}`, middle, 52, t < BREAKS + 6 ? '#ffffff' : '#ff5f6b', 6, 'center');
+  }
+
+  private win(middle: number): void {
+    const t = WON - this.won;
+    const x = middle - 66;
+    if (t < SLAMS) {
+      // from both sides, one after the other, into the bowl
+      this.blit('hugebowl', 'full', 0, x, 40 - (t % 6 < 3 ? 2 : 0));
+      for (let i = 0; i < 40; i++) {
+        const u = (t - i * 0.6) / 20;
+        if (u <= 0 || u >= 1) continue;
+        const side = i % 2 ? 1 : -1;
+        const from = middle + side * (150 + ((i * 37) % 70));
+        this.slice(
+          t * 2 + i * 5,
+          from + (middle + side * 14 - from) * u - 13,
+          210 - 90 * u - Math.sin(u * Math.PI) * (70 + (i % 5) * 9) - 20,
+        );
+      }
+      return;
+    }
+    const s = t - SLAMS;
+    const drop = s < 5 ? -40 + s * 10 : s < 10 ? (s % 2 ? 4 : 0) : 0;
+    if (t > WON - 14 && t % 4 < 2) return;
+    this.blit('hugebowl', 'full', t, x, 26 + drop);
+    if (s >= 5) drawText(this.paint.g, '+1 LIFE', middle, 158, s % 10 < 5 ? '#ffffff' : '#ffd34d', s < 9 ? 7 : 6, 'center');
+  }
+
+  private slice(t: number, x: number, y: number): void {
+    this.blit('cake', 'hop', t, x, y);
+  }
+
+  private blit(sheet: string, clip: string, t: number, x: number, y: number): void {
+    const s = this.view.sheets[sheet];
+    const c = s?.info.clips[clip];
+    if (!s || !c) return;
+    const frame = clip === 'crack' ? c.frames[t] : c.frames[Math.floor(t / (sheet === 'cake' ? 5 : 9)) % c.frames.length];
+    this.paint.blit(s, frame ?? 0, 0, 0, s.info.w, s.info.h, x, y);
   }
 }

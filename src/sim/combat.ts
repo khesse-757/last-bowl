@@ -129,7 +129,7 @@ function kill(w: World, f: Foe, hit: Hit): void {
   w.emit('kill', f.x, f.y - 12, hit.who, f.kind, hit.dir);
   w.fog.punch(f.x, f.y - 14, isBoss(f) ? 110 : 62, 0.95);
   if (f.kind === FOE.raccoon) spill(w, f, f.tag);
-  // Last Call lays its swirls out along the way. On the street everybody drops some
+  // Last Call lays its cakes out along the way. On the street everybody drops some
   else if (!w.room.scene && !w.room.practice && f.kind < FOE.lever) spill(w, f, isBoss(f) ? 4 : 1, 1);
   const hanging = f.kind === FOE.crop ? w.heroes[f.cling - 1] : undefined;
   if (hanging) Object.assign(hanging, { act: ACT.free, t: 0, vy: -4, grounded: 0, safe: 90 });

@@ -5,7 +5,7 @@ import { FLOOR } from '../rooms';
 import { ACT, FOE, HERO, ZONE, type Foe } from '../state';
 import type { World } from '../world';
 import { ambush, type Exit, type Party } from './doors';
-import { arc, fighters, finish, lead, next, say, swirls, thing, zone, type Scene } from './kit';
+import { arc, fighters, finish, lead, next, say, cakes, thing, zone, type Scene } from './kit';
 
 export const POT = 372;
 export const EXIT = 812;
@@ -38,7 +38,7 @@ export const booth: Scene = {
   parts: false,
   start(w, part) {
     for (const x of [140, 300, 520, 690]) thing(w, FOE.lantern, x, 128, 1);
-    swirls(w, arc(666, 120, 5, 16, 14));
+    cakes(w, arc(666, 120, 5, 16, 14));
     if (part) return flip(w);
     const n = Math.max(2, w.crew);
     zone(w, ZONE.table, 250, 234, 0, 0, { hp: n, life: 60000 });
