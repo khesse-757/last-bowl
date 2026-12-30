@@ -241,12 +241,12 @@ describe('the training room', () => {
   it('brings in every one of them on request, and sends them home', () => {
     const w = world(KITCHEN, [HERO.jarl]);
     for (const kind of PARTNERS) summon(w, kind);
-    expect(new Set(w.foes.map((f) => f.kind))).toEqual(new Set(PARTNERS));
+    expect(new Set(w.foes.map((f) => f.kind))).toEqual(new Set([FOE.dummy, ...PARTNERS]));
     summon(w, FOE.sock);
-    expect(w.foes).toHaveLength(PARTNERS.length);
+    expect(w.foes).toHaveLength(PARTNERS.length + 1);
     clearOut(w);
     hold(w, 0, 400);
-    expect(w.foes).toHaveLength(0);
+    expect(w.foes.map((f) => f.kind)).toEqual([FOE.dummy]);
     expect(w.heroes[0]!.act).toBe(ACT.free);
   });
 });

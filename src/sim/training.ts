@@ -18,11 +18,15 @@ export const PARTNERS = [
   FOE.crop,
 ] as const;
 
+/** The punching bag of the Back Room. Always there, never in the way. */
+export function hangBag(w: World): void {
+  if (w.room.name === 'kitchen' && !w.foes.some((f) => f.kind === FOE.dummy)) spawnFoe(w, FOE.dummy, w.room.start + 130, FLOOR);
+}
+
 /** One more of them, please, from the far side. The usual partners stay away until `clearOut`. */
 export function summon(w: World, kind: number): void {
-  if (!w.room.practice || fighters(w).length >= PARTNERS.length) return;
+  if (!w.room.practice || fighters(w).filter((f) => f.kind !== FOE.dummy).length >= PARTNERS.length) return;
   w.run.a = 1;
-  w.foes = w.foes.filter((f) => f.kind !== FOE.dummy);
   const { x } = w.heroes.find((h) => h.on) ?? { x: 0 };
   const side = x > w.room.width / 2 ? -1 : 1;
   const f = spawnFoe(w, kind, Math.max(14, Math.min(w.room.width - 14, x + side * 210)), FLOOR);
@@ -31,7 +35,9 @@ export function summon(w: World, kind: number): void {
   w.emit('rustle', f.x, f.y - 10);
 }
 
+/** Everybody goes home, except the punching bag. It lives here. */
 export function clearOut(w: World): void {
-  w.foes = [];
+  w.foes = w.foes.filter((f) => f.kind === FOE.dummy);
   w.missiles = [];
+  hangBag(w);
 }
