@@ -161,7 +161,7 @@ export class Hud {
         g,
         w,
         fits ? (free[0] + free[1]) / 2 : mid,
-        this.inset.top + (fits ? 8 : 38),
+        this.inset.top + (fits ? 8 : w.crew > 2 ? 50 : 38),
         this.view.camera.x,
         this.view.camera.lift,
       );

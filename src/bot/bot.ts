@@ -76,6 +76,8 @@ export class Bot {
     if (this.memory.length > REACTION + 1) this.memory.shift();
     const seen = this.memory[0];
     if (!me || !seen || me.act === ACT.down) return 0;
+    // nobody hangs around on a ledge
+    if (me.act === ACT.ledge && me.t > 50) return w.run.tick % 12 < 3 ? BTN.jump : 0;
     if (w.run.tick % 40 === 0) {
       this.sloppy = (this.rng.next() - 0.5) * 26;
       this.lazy = this.rng.next();

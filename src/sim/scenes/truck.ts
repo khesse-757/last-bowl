@@ -3,6 +3,7 @@ import { hitFoe } from '../combat';
 import { dirX } from '../input';
 import { ACT, FOE, HERO, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
+import { peace } from './peace';
 import { arc, cakes, checkpoint, fighters, finish, first, FIRST, glide, lastHit, say, zone, zonesOf, type Goal, type Scene } from './kit';
 import { board, escorts, WAVES } from './boarding';
 import { add, ahead, asphalt, deckOf, drive, givesUp, HOME, left, ORDER, rails, RIDE, rideOf, right, ROAD, traffic } from './convoy';
@@ -57,6 +58,7 @@ export const truck: Scene = {
     asphalt(w);
     // whoever falls off a truck at this speed is not coming back
     w.foes = w.foes.filter((f) => f.kind === FOE.hog || f.y < ROAD - 6 || !f.grounded);
+    if (braking) peace(w);
     if (braking && run.partT > STOPS) finish(w);
   },
   floor: () => ROAD,

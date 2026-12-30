@@ -21,7 +21,7 @@ import { startScreen } from '../ui/start';
 import { firstChoices, seated, type Choices } from '../ui/choices';
 import { showcaseScreen } from '../ui/showcase';
 import { crowdSeats, fillCrowd, keepCrowd } from './crowd';
-import { knowsWay, learnWay, loadSettings, loadWaves, saveSettings, saveWave, type Settings } from './settings';
+import { ENDING, knowsWay, learnWay, loadSettings, loadWaves, saveSettings, saveWave, type Settings } from './settings';
 import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
@@ -226,7 +226,7 @@ export class App {
 
   /** Dinner, at last, and somebody across the water. */
   private showPayoff(s: Session, then: () => void): void {
-    learnWay(SCENE_ROOMS.length);
+    learnWay(ENDING);
     const story = storyScreen(
       (shot, beat) => payoffCue(this.synth, shot, beat),
       () => {
@@ -257,7 +257,7 @@ export class App {
 
   /** Whoever has seen the ending may tap through its changes. */
   private seenIt(s: Session, scene: number): void {
-    if (scene === SCENE_ROOMS.length && knowsWay(scene)) s.world.run.firsts |= 1 << KNOWS;
+    if (scene === SCENE_ROOMS.length && knowsWay(ENDING)) s.world.run.firsts |= 1 << KNOWS;
   }
 
   private leave(): void {

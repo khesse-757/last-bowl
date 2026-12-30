@@ -4,7 +4,7 @@ import type { World } from '../world';
 import { EXIT, LAST, WRONG } from './booth';
 import { ROOF, ROOF_AT } from './escapeMap';
 import { lead } from './kit';
-import { BECOMES, OLD, OVER } from './changes';
+import { BECOMES, halfAt, OLD, OVER, potUp, SPLITS } from './changes';
 import { POT, STEP } from './finale';
 import { deckOf, HOME, right } from './convoy';
 
@@ -102,8 +102,13 @@ function finale(w: World): Sighting | null {
     const u = Math.min(1, t / BECOMES.pour);
     return t < BECOMES.pour ? see('fly', 330 + (OLD - 330) * u, 116 - Math.sin(u * Math.PI) * 40 + 10 * u) : null;
   }
-  if (part === STEP.over) return t > OVER.glow && t < OVER.dark ? see('held', POT, FLOOR - 84 - Math.max(0, t - OVER.float) * 0.5) : null;
+  if (part === STEP.over) return t > OVER.glow && t < OVER.rise + 20 ? see('held', POT, FLOOR - 84 + potUp(part, t)) : null;
   if (part > STEP.over) return null;
+  const whole = part === STEP.splits && t >= SPLITS.fall ? w.foes.find((o) => o.kind === FOE.cheese) : undefined;
+  if (whole) {
+    const at = halfAt(t, whole, 1);
+    return see('belly', at.x + (t > SPLITS.off ? 6 : -6), at.y - 7);
+  }
   const f = w.foes
     .filter((o) => (o.kind === FOE.cheese || o.kind === FOE.halfCheese) && o.mode !== MODE.dying)
     .sort((a, b) => b.tag - a.tag)[0];

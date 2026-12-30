@@ -3,9 +3,10 @@ import { spawnFoe } from '../enemies';
 import { FLOOR } from '../rooms';
 import { ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
+import { peace } from './peace';
 import { champ, champSoak, CHAMP, MIDDLE, RING, theChamp, WAVE } from './champ';
 import { guards, litter, lung, pump, VENT } from './guards';
-import { arc, cakes, checkpoint, fighters, finish, first, FIRST, lastHit, might, next, say, SHOOK, spawnIn, thing, things, up, zonesOf, type Goal, type Scene } from './kit'; // prettier-ignore
+import {  arc, cakes, checkpoint, fighters, finish, first, FIRST, lastHit, might, next, say, SHOOK, spawnIn, thing, things, up, zonesOf, type Goal, type Scene } from './kit'; // prettier-ignore
 
 /** Hunt, the dark walk, the match, and shaking hands. */
 export const PART = { hunt: 0, dark: 1, match: 2, friend: 3 } as const;
@@ -151,6 +152,7 @@ function friend(w: World): void {
   const f = theChamp(w);
   const { partT } = w.run;
   ropes(w);
+  peace(w);
   if (!f) return finish(w);
   f.hp = 1;
   const h = up(w).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0];

@@ -2,16 +2,36 @@ import { HERO_SIZE } from '../body';
 import { FLOOR } from '../rooms';
 import { ACT, FOE, MODE, PICKUP } from '../state';
 import type { World } from '../world';
-import { LONG, POT } from './finale';
+import { TOP } from './ascent';
+import { DOWN, LONG, POT, STEP } from './finale';
+import { ROOF_Y } from './halves';
+import { streetFurniture } from './moon';
 import { say, things, up } from './kit';
 
 /** Where the old wheel has been leaning since before anybody can remember. */
 export const OLD = 560;
 /** Beats of each change, in steps. The drawing and the sound read the same numbers. */
 export const BECOMES = { pour: 70, eyes: 170, teeth: 205, belly: 240, roar: 275 } as const;
-export const SPLITS = { crash: 34, crack: 70, look: 120, fall: 160, blame: 185 } as const;
+export const SPLITS = { crash: 34, crack: 70, look: 120, fall: 160, blame: 185, pot: 200, lands: 228, off: 250 } as const;
 export const MELTS = { chase: 0, crash: 72, bubble: 150, warm: 185 } as const;
 export const OVER = { sink: 90, cheer: 130, glow: 170, walk: 200, float: 300, dark: 350, rise: 370, eyes: 440, name: 462 } as const;
+
+const share = (t: number, from: number, to: number): number => Math.max(0, Math.min(1, (t - from) / (to - from)));
+const ease = (u: number): number => u * u * (3 - 2 * u);
+/** How far the pot is off the street: it drops in from the sky, and floats away when everything does. */
+export const potUp = (part: number, t: number): number =>
+  part === STEP.splits
+    ? (share(t, SPLITS.pot, SPLITS.lands) ** 2 - 1) * 320
+    : part === STEP.over
+      ? share(t, OVER.float, OVER.rise + 20) ** 2 * -340
+      : 0;
+/** Where each half is. First they fall apart, and then one goes along the street and the one with the bowl goes up on the roof, to where the next fight finds them. */
+export function halfAt(t: number, f: { x: number; face: number }, side: number): { x: number; y: number } {
+  const u = ease(share(t, SPLITS.fall, SPLITS.fall + 24));
+  const off = ease(share(t, SPLITS.off, LONG.splits));
+  const x = f.x + side * 34 * u - f.face * 20 * u;
+  return { x: x + ((side < 0 ? 300 : 560) - x) * off, y: side < 0 ? FLOOR : FLOOR - (FLOOR - ROOF_Y) * off - Math.sin(off * Math.PI) * 50 };
+}
 
 /** The Stink pours into the old wheel. It was only waiting for a body. */
 export function becomes(w: World): void {
@@ -46,6 +66,10 @@ export function splits(w: World): void {
   }
   if (run.partT === SPLITS.blame) say(w, 50);
   if (run.partT === SPLITS.blame + 40) say(w, 51);
+  // the next course: a pot out of the sky, and something to climb on
+  if (run.partT === SPLITS.pot) streetFurniture(w);
+  if (run.partT === SPLITS.lands) w.emit('slam', POT, FLOOR, -1, 5);
+  if (run.partT === SPLITS.off) w.emit('hop', 560, FLOOR, -1, 2);
 }
 
 /** Both of them after the same crew, from both sides. There is a pot in the way. */
@@ -100,24 +124,23 @@ export function over(w: World): void {
 }
 
 /** One slow golden thing out of a clear sky, and eight hands. */
-export const CATCH = 250;
-export const bowlAt = (t: number): number => Math.min(FLOOR - 58, -40 + (FLOOR - 18) * Math.min(1, t / CATCH) ** 1.15);
+export const CATCH = 380;
+export const bowlAt = (t: number): number =>
+  Math.min(FLOOR - 58, -60 + (FLOOR + 2) * Math.max(0, Math.min(1, (t - DOWN.lands) / (CATCH - DOWN.lands))) ** 1.15);
 export function dinner(w: World): void {
   const { run } = w;
   const crew = w.heroes.filter((h) => h.on);
-  if (run.partT === 1) {
-    w.pickups = w.pickups.filter((p) => p.kind === PICKUP.cake);
-    crew.forEach((h, n) =>
-      Object.assign(h, {
-        x: POT + (n - (crew.length - 1) / 2) * 44 - (crew.length === 1 ? 14 : 0),
-        y: FLOOR - 120,
-        vx: 0,
-        vy: 0,
-        grounded: 0,
-        fly: 0,
-        act: ACT.free,
-      }),
-    );
+  if (run.partT === 1) w.pickups = w.pickups.filter((p) => p.kind === PICKUP.cake);
+  // the moon goes first, then the roof, and then it is a long way down for everybody, side by side
+  if (run.partT <= DOWN.lands) {
+    const u = Math.max(0, (run.partT - DOWN.breaks) / (DOWN.lands - DOWN.breaks));
+    crew.forEach((h, n) => {
+      const x = POT + (n - (crew.length - 1) / 2) * 44 - (crew.length === 1 ? 14 : 0);
+      const y = TOP.y + (FLOOR - TOP.y) * u ** 1.7;
+      Object.assign(h, { x: h.x + (x - h.x) * 0.06, y, vx: 0, vy: u ? 4 : 0, grounded: u > 0 && u < 1 ? 0 : 1, fly: 0, act: ACT.free });
+    });
+    if (run.partT === DOWN.breaks) w.emit('cratebreak', POT, TOP.y);
+    if (run.partT === DOWN.lands) for (const h of crew) w.emit('slam', h.x, FLOOR, -1, 2);
   }
   // they look up, and get under it
   for (const h of crew) {

@@ -2,6 +2,7 @@ import { FLOOR } from '../rooms';
 import { coo, cooGuide, cooSoak, GAP, HERS, hangBell, NEST, nestStep, rungHers, theCoo } from './bigCoo';
 import { FOE, GATE, MODE, PICKUP, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
+import { peace } from './peace';
 import {
   arc,
   checkpoint,
@@ -219,6 +220,7 @@ function after(w: World): void {
     look(w);
     const f = theCoo(w);
     if (!f) return finish(w);
+    peace(w);
     f.y += (FLOOR - f.y) * 0.2;
     // very slowly, to the only warm thing on this roof
     if (t > 60 && Math.abs(f.x - HERS.x) > 4) Object.assign(f, { mode: MODE.calm, x: f.x + Math.sign(HERS.x - f.x) * 2.2 });

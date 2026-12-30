@@ -6,7 +6,7 @@ import { ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import { ascent, ascentGuide, ascentStart, lastStart, lastStep, lifted, TOP } from './ascent';
 import { becomes, dinner, LENGTHS, melts, OLD, over, splits } from './changes';
-import { FIGHTS, POT, STEP, SUMMIT, WALLS, watch } from './finale';
+import { DOWN, FIGHTS, POT, STEP, SUMMIT, WALLS, watch } from './finale';
 import { fondueFloor, fondueGuide, fondueStart, fondueStep, snap, stretch } from './fondue';
 import { friends, waiting } from './friends';
 import { cracks, halvesGuide, halvesStart, halvesStep, halve } from './halves';
@@ -20,14 +20,19 @@ export const boss = (w: World): Foe | undefined => w.foes.find((f) => f.kind ===
 
 /** Clears the table and sets it for the next course. What the crew looks at stays where it is. */
 function begin(w: World, part: number): void {
+  const bell = w.foes.some((f) => f.kind === FOE.lever);
   const moon = theMoon(w);
   const keep = part === STEP.splits || part === STEP.melts || (moon && part > STEP.sky);
   w.foes = w.foes.filter(
     (f) => f.mode === MODE.dying || (keep && f.kind !== FOE.lever && (f.kind === FOE.moon || !moon) && f.kind !== FOE.string),
   );
-  w.zones = w.zones.filter((z) => z.kind < ZONE.solid && z.kind !== ZONE.plat);
+  // the roofs hold until the moon has come through them
+  const roofs = part === STEP.falls;
+  const { b, c } = w.run;
+  w.zones = w.zones.filter((z) => z.kind < ZONE.solid && (roofs || z.kind !== ZONE.plat));
   w.missiles = [];
   next(w, part);
+  if (roofs) Object.assign(w.run, { a: bell ? 1 : 0, b, c });
   if (FIGHTS.includes(part)) checkpoint(w, part);
   if (part === STEP.wheel) Object.assign(thing(w, FOE.cheese, OLD, FLOOR, tough(w, 340)), { mode: MODE.calm, face: -1, rest: 40 });
   else if (part === STEP.halves) halvesStart(w);
@@ -76,6 +81,7 @@ function falls(w: World): void {
   else if (partT < 54) f.y = Math.min(FLOOR, f.y + (partT - 25) * 0.42);
   if (partT !== 54) return;
   f.y = FLOOR;
+  w.zones = w.zones.filter((z) => z.kind !== ZONE.plat || z.y > 150);
   w.emit('slam', f.x, FLOOR, -1, 6);
   for (const x of [210, 560]) w.emit('cratebreak', x, 122);
 }
@@ -106,7 +112,7 @@ export const cheeseFight: Scene = {
       if (watch(w, LENGTHS[run.part] ?? 0)) begin(w, run.part + 1);
     } else if (run.part === STEP.dinner) {
       dinner(w);
-      if (watch(w, LENGTHS[STEP.dinner] ?? 0)) finish(w);
+      if (watch(w, LENGTHS[STEP.dinner] ?? 0, DOWN.camera)) finish(w);
     } else if (run.part === STEP.wheel) {
       for (const h of w.heroes) if (h.on) h.x = Math.max(WALLS.left + 8, Math.min(WALLS.right - 8, h.x));
     } else if (run.part === STEP.halves) halvesStep(w, () => begin(w, STEP.melts));
@@ -121,7 +127,8 @@ export const cheeseFight: Scene = {
     else if (run.part === STEP.last && f) lastStep(w);
   },
   floor: (w) => (w.run.part === STEP.pot ? fondueFloor() : w.run.part === STEP.climb || w.run.part === STEP.last ? 900 : FLOOR),
-  gaps: (w, y) => (w.run.part === STEP.sky && Math.abs(y - 122) < 3 ? [w.run.b, w.run.c].filter(Boolean) : []),
+  gaps: (w, y) =>
+    (w.run.part === STEP.sky || w.run.part === STEP.falls) && Math.abs(y - 122) < 3 ? [w.run.b, w.run.c].filter(Boolean) : [],
   brain(w, f) {
     if (f.kind === FOE.string) return (stretch(w, f), true);
     if (f.kind === FOE.halfCheese) return (w.run.part === STEP.halves && halve(w, f), true);

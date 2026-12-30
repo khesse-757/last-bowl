@@ -94,6 +94,10 @@ export function lastStep(w: World): void {
   // nobody falls off now
   for (const h of w.heroes)
     if (h.on && h.y > TOP.y + 20) Object.assign(h, { x: TOP.x - 80, y: TOP.y, vy: 0, vx: 0, grounded: 1, safe: 60 });
+  // it is over all of you, so there is no wrong way to turn
+  const big = w.heroes.find((h) => h.on && h.act === ACT.signature);
+  const f = theMoon(w);
+  if (big && f) f.x = big.x + big.face * 50;
   // somebody missed with the last one. There is always another
   if (run.partT % 150 === 0) for (const h of up(w)) if (h.act !== ACT.signature) h.special = 100;
 }

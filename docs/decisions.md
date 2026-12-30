@@ -303,3 +303,8 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: a count at the top only counts what is really done. Alone, the stoop has no count. The truck scene says DO NOT FALL OFF, because the first thing you stand on is a bus.
 - 2026-12-30, Part C: Big Coo has a little less health and the Dishwasher hits a little softer. With real keys those two took more lives than most.
 - 2026-12-30, Part C: only the three machines have a gold edge, and an arrow that has no room above a thing comes from its side. The stoop says three small jobs in a row: pick a topping, sit down, go on.
+- 2026-12-30, Part C, after the review: a won boss fight stands everybody up and nobody can be hurt after it (`peace.ts`), so winning never ends in OUT OF RAMEN.
+- 2026-12-30, Part C, after the review: the last Special hits the moon wherever you look. It fills the whole sky, so there is no wrong way to turn.
+- 2026-12-30, Part C, after the review: the finale has no cuts. The pot drops in from the sky and floats away again, the bell comes down on its post, the roofs hold until the moon breaks them, and after the last fart everybody falls home next to the roof.
+- 2026-12-30, Part C, after the review: only somebody who has seen the ending may skip its changes. Getting to the last scene is not enough.
+- 2026-12-30, Part C: Meet the Stink still has eleven pages. The six new ones (Porta Potty, Wet Dog, Road Hog, Champ, Big Coo, Blue Moon) are for Gate 2.7, with the real Stink Report.

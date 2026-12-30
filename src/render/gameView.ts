@@ -114,6 +114,8 @@ export class GameView {
   }
 
   async enter(room: Room['name'] | NonNullable<Room['place']>, far = 0): Promise<void> {
+    // whoever leaves in the middle of a passage has left it
+    this.passage.stop();
     const next = await Backdrop.load(room, far);
     const { scene, normals, gas } = this.pipeline;
     scene.removeChildren();

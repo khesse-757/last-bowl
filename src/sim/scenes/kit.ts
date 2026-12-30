@@ -2,6 +2,7 @@ import { alive } from '../combat';
 import { spawnFoe } from '../enemies';
 import { ACT, FOE, PHASE, PICKUP, ZONE, type EventType, type Foe, type Hero, type Zone } from '../state';
 import type { World } from '../world';
+import { peace } from './peace';
 
 /** Where a robot should be, and whether there is something to hit. */
 export interface Goal {
@@ -119,7 +120,10 @@ export function finish(w: World): void {
 }
 
 /** The last hit of a scene. Everything that watches slows down for it. */
-export const lastHit = (w: World, x: number, y: number): void => w.emit('lasthit', x, y, -1, w.room.scene ?? 0);
+export const lastHit = (w: World, x: number, y: number): void => {
+  peace(w);
+  w.emit('lasthit', x, y, -1, w.room.scene ?? 0);
+};
 
 export const say = (w: World, line: number, x = 0, y = 0): void => w.emit('line', x, y, -1, line);
 

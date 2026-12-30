@@ -1,4 +1,4 @@
-import { topOf } from '../sim/scenes/finale';
+import { STEP, topOf } from '../sim/scenes/finale';
 import { FLOOR } from '../sim/rooms';
 import { middle } from '../sim/director';
 import { finaleFocus } from './finaleSet';
@@ -62,7 +62,9 @@ export class Camera {
     // up on the platforms the picture comes back down, so nobody at this screen loses his head
     const top = Math.min(FLOOR, ...w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y));
     const goalY = Math.max(0, Math.min(raise, raise - (FLOOR - 70 - top)));
-    this.lift += ((topOf(w) ? this.height(w, raise) : goalY) - this.lift) * 0.08;
+    // a long fall is faster than any climb
+    const falls = w.room.scene === 8 && w.run.part === STEP.dinner;
+    this.lift += ((topOf(w) ? this.height(w, raise) : goalY) - this.lift) * (falls ? 0.24 : 0.08);
     this.shakeX = Math.abs(this.shakeX) < 0.5 ? 0 : -this.shakeX * 0.74;
     this.shakeY = Math.abs(this.shakeY) < 0.5 ? 0 : -this.shakeY * 0.74;
   }

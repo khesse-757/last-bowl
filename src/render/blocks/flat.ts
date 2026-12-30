@@ -19,10 +19,10 @@ export class Flat {
   }
 
   /** A box with a lighter top edge and a darker foot, so it reads as something solid. */
-  block(x: number, y: number, w: number, h: number, color: number, top: number, foot = 0x120a20): void {
-    this.box(x - 1, y - 1, w + 2, h + 2, foot);
-    this.box(x, y, w, h, color);
-    this.box(x, y, w, Math.min(3, h), top);
+  block(x: number, y: number, w: number, h: number, color: number, top: number, foot = 0x120a20, alpha = 1): void {
+    this.box(x - 1, y - 1, w + 2, h + 2, foot, alpha);
+    this.box(x, y, w, h, color, alpha);
+    this.box(x, y, w, Math.min(3, h), top, alpha);
   }
 
   disc(x: number, y: number, r: number, color: number, alpha = 1): void {

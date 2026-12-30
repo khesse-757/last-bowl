@@ -492,3 +492,11 @@ So we watched the opening without touching anything, ten pictures in a row, and 
 bowl is taken in second eight. The hero stood up, the table vanished, and the bowl flew out of an empty floor. We had looked at that scene many times,
 but always with a finger on a button. Now they sit at the table until it goes over, a very big mouth closes around the bowl, and it leaves through
 the roof with it.
+
+## The biggest moment was a black screen
+
+A reviewer who had never seen the build found five real problems. The best one: when Blue Moon burst, everything was gone on the next step, and for
+half a second there was nothing but black and the words THE BIG ONE. We had looked at that change as a strip, but one frame too late. Now the moon
+cracks, it rains cheese, and four friends fall past the roof they stood on, all the way home, with the bowl coming down after them.
+
+The second best: JARL and SPIDER could miss a moon that fills the whole sky, because the thing to hit was a small spot on the right of it.

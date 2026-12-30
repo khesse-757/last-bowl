@@ -4,13 +4,34 @@ import type { Flat } from './flat';
 
 export const PAINT = { wood: 0x8a5a3c, woodTop: 0xd9a066, steel: 0x66708c, steelTop: 0xb9c4da, red: 0xe5384f, gold: 0xffd34d, cream: 0xfff6d8, ink: 0x120a20, green: 0x9be12f, pink: 0xff8fb8 } as const; // prettier-ignore
 
+/** The boards of the finale come and go between two fights. They never blink in or out: the drawing remembers them for a moment. */
+const shown = new Map<string, { x: number; y: number; w: number; u: number }>();
+let last = 0;
+function boards(to: Flat, w: World): void {
+  const { tick } = w.run;
+  const by = tick - last;
+  last = tick;
+  const now = w.zones.filter((z) => z.kind === ZONE.plat && z.owner === 1);
+  const key = (z: { x: number; y: number }) => `${Math.round(z.x)} ${Math.round(z.y)}`;
+  const fresh = by < 0 || by > 60;
+  if (fresh) shown.clear();
+  for (const z of now) if (!shown.has(key(z))) shown.set(key(z), { x: z.x, y: z.y, w: z.w, u: fresh ? 1 : 0 });
+  const here = new Set(now.map(key));
+  for (const [k, z] of shown) {
+    z.u = Math.max(0, Math.min(1, z.u + ((here.has(k) ? 1 : -1) * Math.max(0, by)) / 22));
+    if (!z.u && !here.has(k)) shown.delete(k);
+    else to.block(z.x - z.w / 2, z.y + (1 - z.u) * 10, z.w, 8, 0xd98a2f, 0xffe08a, 0x120a20, z.u);
+  }
+}
+
 /** The furniture everybody stands on or bumps into. The same look in every scene, so it reads at once. */
 export function props(to: Flat, w: World): void {
+  if (w.room.scene === 8) boards(to, w);
   for (const p of w.room.platforms) if (!p.look) to.block(p.x, p.y, p.w, 7, 0x5a4378, 0xc9a0dc);
   for (const z of w.zones) {
     const x = z.x - z.w / 2;
     if (z.kind === ZONE.plat && w.room.scene !== 3 && w.room.scene !== 2 && z.owner !== 9 && z.owner !== 8)
-      to.block(x, z.y, z.w, 8, 0xd98a2f, 0xffe08a);
+      if (w.room.scene !== 8 || z.owner !== 1) to.block(x, z.y, z.w, 8, 0xd98a2f, 0xffe08a);
     if (z.kind === ZONE.solid && z.owner === 2) fridge(to, z.x, z.y, z.w, z.h);
     if (z.kind === ZONE.spring && z.owner !== 0 && w.room.scene !== 3) {
       const n = Math.max(3, Math.round(z.w / 10));

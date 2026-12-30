@@ -99,11 +99,12 @@ export class BigShow {
       );
       return drawText(g, `LONGEST CHAIN ${c}`, mid, top + (won ? 50 : 36), '#ffffff', 2, 'center');
     }
-    if (partT < 420) {
+    // up here, because thumbs and buttons cover the street on a phone
+    if (partT < 600 && a < 2) {
       const words = 'JUMP, JUMP AGAIN, FART. DO NOT LAND!';
       g.fillStyle = 'rgba(18, 10, 32, 0.72)';
-      g.fillRect(mid - textWidth(words, 1) / 2 - 6, g.canvas.height - 26, textWidth(words, 1) + 12, 15);
-      drawText(g, words, mid, g.canvas.height - 23, tick % 30 < 15 ? '#8affb0' : '#ffffff', 1, 'center');
+      g.fillRect(mid - textWidth(words, 1) / 2 - 6, top + 26, textWidth(words, 1) + 12, 15);
+      drawText(g, words, mid, top + 29, tick % 30 < 15 ? '#8affb0' : '#ffffff', 1, 'center');
     }
     const goal = MEDALS[medalOf(c)];
     if (goal) drawText(g, `NEXT MEDAL ${goal}`, mid, top + 12, '#c9b8e8', 1, 'center');
