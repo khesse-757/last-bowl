@@ -26,7 +26,7 @@ export interface SceneResult {
 }
 
 /** Twice as long as the longest scene should take. Whoever is not done by then is stuck. */
-const LIMIT = 60 * 150;
+const LIMIT = 60 * 240;
 
 const causeName = (n: number): string => Object.entries({ ...CAUSE, ...FOE }).find(([, v]) => v === n)?.[0] ?? String(n);
 

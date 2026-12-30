@@ -278,3 +278,12 @@ The kitchen got the same idea: nothing appears from nothing. The vent drips, the
 It ends with a dishwasher that chokes on its own plates.
 
 ![The shop and the kitchen](art/gate-2.6b/shop.png)
+
+**Sixty six floors.** The fire escape is written as a list, floor by floor, and only what is close to the climbers exists at any time.
+The first version cost the robots about thirty bowls each. It looked like it was far too hard. It was three mistakes: a robot on a swinging sign never looked up again,
+JARL was two pixels too tall to land under a nailed floor, and pressing Down on the roof dropped you through it to your death. The last two would have hit
+every player too. With those gone, two wide landings and wider signs brought it to one or two bowls.
+
+Another good one: the game did not start in the browser while every test was green, because two files loaded each other in the wrong order.
+
+![The climb, from the first landing to the wreck](art/gate-2.6b/climb.png)

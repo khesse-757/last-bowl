@@ -5,8 +5,25 @@ import { FOE, MISSILE, MODE, ZONE, type Foe } from '../state';
 import { spawnFoe } from '../enemies';
 import type { World } from '../world';
 import { ambush, type Exit, type Guest } from './doors';
-import { checkpoint } from './index';
-import { arc, fighters, finish, FIRST, first, lead, might, next, say, swirls, thing, things, up, zone, zonesOf, type Scene } from './kit';
+import {
+  checkpoint,
+  arc,
+  fighters,
+  finish,
+  FIRST,
+  first,
+  lead,
+  might,
+  next,
+  say,
+  swirls,
+  thing,
+  things,
+  up,
+  zone,
+  zonesOf,
+  type Scene,
+} from './kit';
 
 const GATES = [725, 1140] as const;
 /** Behind the last door: a room with one machine in it. */

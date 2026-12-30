@@ -12,7 +12,9 @@ export const flies: Brain = (w, f, hero, slot, pace) => {
   const dx = hero.x - f.x;
   const dy = hero.y - 12 - f.y;
   if (f.tag > 0) f.tag--;
-  if (touches(w, f, hero) && hurtHero(w, slot, t.damage, Math.sign(dx) || 1, true, f.kind)) hero.safe = Math.max(hero.safe, 26);
+  // only the dart bites, and a dart always gathers itself first
+  if (f.mode === MODE.act && touches(w, f, hero) && hurtHero(w, slot, t.damage, Math.sign(dx) || 1, true, f.kind))
+    hero.safe = Math.max(hero.safe, 26);
   f.face = Math.sign(dx) || f.face;
   if (f.mode === MODE.warn) {
     f.vx = toward(f.vx, -f.face * 0.4, 0.1);

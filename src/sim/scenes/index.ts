@@ -14,10 +14,11 @@ import { stoop } from './stoop';
 import { truck } from './truck';
 import { lead, type Goal, type Scene } from './kit';
 
-const SCENES: readonly (Scene | undefined)[] = [undefined, booth, kitchen, escape, rooftops, truck, block, stoop, cheeseFight];
+/** Looked up when asked, not when loaded: enemies and scenes know each other, so whichever loads first must not matter. */
+const at = (n: number): Scene | undefined => [undefined, booth, kitchen, escape, rooftops, truck, block, stoop, cheeseFight][n];
 
-export const sceneOf = (w: World): Scene | undefined => SCENES[w.room.scene ?? 0];
-export const goalFor = (w: World, i: number): Goal | null => sceneOf(w)?.guide(w, i) ?? null;
+export const sceneOf = (w: World): Scene | undefined => at(w.room.scene ?? 0);
+export const goalFor = (w: World, i: number, stood?: number): Goal | null => sceneOf(w)?.guide(w, i, stood) ?? null;
 export const sceneBrain = (w: World, f: Foe): boolean => sceneOf(w)?.brain?.(w, f) ?? false;
 
 /** What a hero carries from one scene to the next. */
@@ -76,13 +77,6 @@ export function stepScene(w: World): void {
   if (run.phase === PHASE.done) return;
   stepBowls(w);
   sceneOf(w)?.step(w);
-}
-
-/** From here on, losing only costs you what comes after this. */
-export function checkpoint(w: World, mark: number): void {
-  if (mark <= w.run.mark) return;
-  w.run.mark = mark;
-  w.emit('checkpoint', 0, 0, -1, mark);
 }
 
 /** How much of the scene is behind the crew, 0 to 1. */

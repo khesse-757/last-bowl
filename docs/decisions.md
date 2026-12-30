@@ -205,3 +205,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.6 second pass: the fridge door you pushed against the plates is gone. Plates that can be hit back do the same job and are more fun.
 - 2026-12-30, Gate 2.6 second pass: the flipped table is cover for you only. Their shots break on it, yours fly over it.
 - 2026-12-30, Gate 2.6 second pass: only what is in Part A has new drawings. The truck, the block, the stoop and the last fight keep flat shapes until Part B rebuilds them.
+- 2026-12-30, Gate 2.6 second pass: the Stink on the fire escape speeds up when you get far ahead, so it stays in the picture, and slows a little when it is right under you.
+- 2026-12-30, Gate 2.6 second pass: brick floors are solid. Ducking on the roof no longer drops you through it.
+- 2026-12-30, Gate 2.6 second pass: your own swing or dive cannot carry you off the roof. Walking off, or being knocked off, still can.
+- 2026-12-30, Gate 2.6 second pass: fruit flies only bite during their dart. Drifting into them is free, because nothing may hurt without a warning.

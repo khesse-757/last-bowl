@@ -250,6 +250,31 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   },
   bossin: (s) =>
     [92, 92, 69].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 0.96, seconds: 0.24, gain: 0.34, delay: i * 0.27 })),
+  crumble: (s) => [0, 0.06, 0.13].forEach((delay) => s.hiss({ from: 700, seconds: 0.04, gain: 0.2, delay })),
+  crumbled: (s) => s.hiss({ from: 900, to: 200, seconds: 0.35, gain: 0.3 }),
+  shutter: (s) => {
+    s.tone({ wave: 'square', from: 300, to: 120, seconds: 0.07, gain: 0.3 });
+    s.hiss({ from: 2200, seconds: 0.07, gain: 0.34 });
+  },
+  cratebreak: (s) => {
+    s.hiss({ from: 1500, to: 400, seconds: 0.2, gain: 0.34 });
+    s.tone({ wave: 'triangle', from: 240, to: 110, seconds: 0.12, gain: 0.3 });
+  },
+  bubble: (s) => s.tone({ wave: 'sine', from: 300, to: 900, seconds: 0.35, gain: 0.2 }),
+  pop: (s) => s.tone({ wave: 'sine', from: 1300, to: 500, seconds: 0.06, gain: 0.3 }),
+  boil: (s) =>
+    [0, 0.14, 0.26, 0.36, 0.44].forEach((delay, i) =>
+      s.tone({ wave: 'sine', from: 130 + i * 34, to: 210 + i * 40, seconds: 0.09, gain: 0.3, delay }),
+    ),
+  gurgle: (s, e) => {
+    const near = 1 - Math.min(100, Math.max(0, e.n ?? 100)) / 100;
+    s.tone({ wave: 'sine', from: 70 + near * 40, to: 130 + near * 90, seconds: 0.13, gain: 0.14 + near * 0.2 });
+    s.tone({ wave: 'sine', from: 52, seconds: 0.09, gain: 0.12 + near * 0.2, delay: 0.07 });
+  },
+  lunge: (s) => {
+    s.tone({ wave: 'sawtooth', from: 90, to: 330, seconds: 0.28, gain: 0.32 });
+    s.hiss({ from: 400, to: 2200, seconds: 0.3, gain: 0.26 });
+  },
   pinedrop: (s) => s.tone({ wave: 'sine', from: 1300, to: 700, seconds: 0.09, gain: 0.1 }),
   stomp: (s) => s.tone({ wave: 'square', from: 200, to: 620, seconds: 0.1, gain: 0.18 }),
   // it whistles higher and higher, like a kettle that has made up its mind

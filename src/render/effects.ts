@@ -185,6 +185,15 @@ export class Effects {
       case 'flip':
       case 'bossin':
         return this.dust(x, y + 20, 10, 2);
+      case 'cratebreak':
+      case 'crumbled':
+        this.dust(x, y, 8, 1.8);
+        return this.chips('brick', x, y, 8, 3);
+      case 'shutter':
+      case 'pop':
+        return this.add('burst', 'pop', x, y);
+      case 'boil':
+        return this.dust(x, y, 6, 1);
       case 'lidsplit':
         for (const s of [-1, 1]) this.add('missiles', 'lidhalf', x, y, { vx: s * 2.4, vy: -3.4, pull: 0.2, life: 44 });
         return this.add('burst', 'bang', x, y);

@@ -1,6 +1,7 @@
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { COVER } from '../sim/scenes/booth';
+import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
 import { drawMissiles } from './missiles';
 import { ballOn } from './ball';
@@ -59,6 +60,7 @@ export class Cast {
     if (w.room.name === 'street') street(w, put, clip);
     if (w.room.scene === 1) boothSet(w, put, clip);
     if (w.room.scene === 2) kitchenSet(w, put, clip);
+    if (w.room.scene === 3) climbSet(w, put, clip);
     boards(w, put, clip);
     gear(w, put, clip);
     if (w.room.scene === 1) boothStink(w, put, clip, camera, this.width);
@@ -114,6 +116,7 @@ export class Cast {
     inFrontSigns(w, put, clip);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     drawMissiles(w, put, clip);
+    if (w.room.scene === 3) climbFront(w, put, clip, camera, this.width, lift + 270);
     for (const s of w.shots) {
       // chili on everything he throws, kicks or shoots
       if (w.heroes[s.owner]?.chili)

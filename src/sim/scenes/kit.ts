@@ -20,7 +20,7 @@ export interface Scene {
   /** Sets everything up. `part` is where the crew starts again after losing. */
   start(w: World, part: number): void;
   step(w: World): void;
-  guide(w: World, i: number): Goal | null;
+  guide(w: World, i: number, stood?: number): Goal | null;
   /** Moves the scene's own creatures. False leaves one to its usual brain. */
   brain?(w: World, f: Foe): boolean;
   /** The ground, where it is not flat. */
@@ -123,3 +123,10 @@ export const FIRST = {
   string: 11,
   pull: 12,
 } as const;
+
+/** From here on, losing only costs you what comes after this. */
+export function checkpoint(w: World, mark: number): void {
+  if (mark <= w.run.mark) return;
+  w.run.mark = mark;
+  w.emit('checkpoint', 0, 0, -1, mark);
+}

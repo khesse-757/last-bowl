@@ -1,15 +1,12 @@
 import { FLOOR } from '../../sim/rooms';
-import { WINDOWS } from '../../sim/scenes/escape';
-import { ROOF } from '../../sim/scenes/rooms';
+import { ROOF } from '../../sim/scenes/escapeMap';
 import { CHIMNEYS, LAST, PLATES, STAIRS } from '../../sim/scenes/rooftops';
 import { block, truck } from './setsRoad';
 import { cheese, stoop } from './setsLate';
-import type { World } from '../../sim/world';
-import type { Flat } from './flat';
 import { PAINT } from './props';
 import { exit, seen, type Paint } from './setKit';
 
-/** The back of a brick building at night, and the thing that is coming up it. */
+/** The back of a brick building at night. */
 const escape: Paint = (to, w) => {
   // only the rows near somebody, the rest is off the screen anyway
   const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) & 1).map((h) => h.y);
@@ -20,28 +17,13 @@ const escape: Paint = (to, w) => {
     if (y < ROOF) continue;
     for (let x = (y / 20) % 2 ? 10 : 34; x < 480; x += 48) to.box(x, y, 26, 2, 0x5c3a5e);
   }
-  for (const [x, y] of WINDOWS) {
-    if (Math.abs(y - eye) > 360) continue;
-    const lit = seen(w, x) || y > w.run.a - 300;
-    to.block(x - 20, y - 46, 40, 44, 0x2a1c44, PAINT.woodTop);
-    to.box(x - 16, y - 41, 32, 36, lit ? PAINT.gold : 0x3a2860);
-  }
   // rails, so the landings look like a fire escape
   for (const p of w.room.platforms) {
-    if (Math.abs(p.y - eye) > 330) continue;
+    if (Math.abs(p.y - eye) > 330 || p.look !== 'metal') continue;
     for (let x = p.x + 4; x < p.x + p.w; x += 14) to.box(x, p.y - 15, 1, 15, 0x7a6a9a);
     to.box(p.x, p.y - 16, p.w, 1, 0x7a6a9a);
   }
 };
-
-/** The Stink itself, in front of everybody it catches. */
-export function rising(to: Flat, w: World): void {
-  const t = w.run.tick;
-  const { a } = w.run;
-  to.box(-200, a + 4, 890, 500, 0x5f8f1c, 0.9);
-  for (let x = -200; x < 690; x += 14) to.disc(x, a + 6 + Math.sin(t * 0.06 + x * 0.05) * 4, 10, PAINT.green, 0.95);
-  for (let i = 0; i < 9; i++) to.disc(30 + i * 54, a + 40 - ((t + i * 37) % 60), 4, 0xd8ff7a, 0.6);
-}
 
 const rooftops: Paint = (to, w) => {
   for (const x of STAIRS) {

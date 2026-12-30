@@ -69,6 +69,10 @@ export const ZONE = {
   quake: 13,
   /** Hot, and all over the floor. */
   foam: 14,
+  /** The fire escape: windows, floors that are nailed shut, and a ride back up. */
+  door: 15,
+  grate: 16,
+  bubble: 17,
 } as const;
 export const PICKUP = { food: 0, topping: 1, swirl: 2 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;

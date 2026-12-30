@@ -42,6 +42,8 @@ export class Bot {
   private tapped = false;
   private sloppy = 0;
   private lazy = 0;
+  /** The height he last stood on. */
+  private stood = 0;
   private wish: number;
   private readonly pilot = new Pilot();
 
@@ -76,7 +78,13 @@ export class Bot {
       const aside = this.makeRoom(w, me);
       if (aside) bits = (bits & ~(BTN.left | BTN.right)) | aside;
     }
-    return bits;
+    return w.room.top && w.run.part === 3 && w.run.c < 2 ? this.edge(me, bits) : bits;
+  }
+
+  /** Nobody walks off a roof to chase a helicopter. */
+  private edge(me: Hero, bits: number): number {
+    const back = me.x < 84 ? BTN.right : me.x > 406 ? BTN.left : 0;
+    return back ? (bits & ~(BTN.left | BTN.right)) | back : bits;
   }
 
   /** Two heroes on one spot are one blob. Whoever sits further down the row takes a step aside. */
@@ -148,7 +156,8 @@ export class Bot {
 
   /** In a scene there is somewhere to be. Fights what is in the way, then goes on. Null means fight as usual. */
   private follow(w: World, me: Hero, foe: Glimpse['foes'][number] | undefined, seen: Glimpse): number | null {
-    const goal = goalFor(w, this.seat);
+    if (me.grounded) this.stood = me.y;
+    const goal = goalFor(w, this.seat, this.stood);
     const friend = w.heroes.find((h) => h !== me && h.on && h.act === ACT.down);
     if (friend && !w.room.top) {
       if (Math.abs(friend.y - me.y) < 30 && Math.abs(friend.x - me.x) < 260) return null;
@@ -200,7 +209,7 @@ export class Bot {
     if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
     // JARL wants to be close. COACH keeps his distance unless they come to him.
     const blocked = seen.scents.some((x) => (x - me.x) * (x - foe.x) < 0);
-    const like = blocked ? 34 : (LIKES[me.kind] ?? 120);
+    const like = blocked || foe.kind === FOE.flies ? 34 : (LIKES[me.kind] ?? 120);
     const open = foe.mode === MODE.dazed;
     const wanted = open ? 30 : boss ? Math.max(like, 80) : like;
     // he is standing on something above it: down there is where the fight is
@@ -223,6 +232,8 @@ export class Bot {
     if (this.lazy >= 0.75 && !this.tapped) return 0;
     const reach = (REACH[me.kind] ?? 26) + (big(foe.kind) ? 16 : 6);
     const gap = Math.abs(foe.x - me.x);
+    // shots go right through a cloud of flies
+    if (foe.kind === FOE.flies && (me.kind === HERO.spider || me.kind === HERO.coach)) return gap < 60 ? BTN.smash : 0;
     const near = gap < reach + this.sloppy * 0.3;
     // INK holds a shot until it glows, and dances when they get close
     if (me.kind === HERO.ink && !near) return me.charge < 52 ? BTN.shoot : 0;

@@ -108,3 +108,7 @@ function solids(w: World, b: Body, half: number, was: number): void {
 }
 
 export const toward = (v: number, goal: number, by: number): number => (v < goal ? Math.min(goal, v + by) : Math.max(goal, v - by));
+
+/** Brick is solid. Nobody drops through a roof by ducking on it. */
+export const solidUnder = (w: World, h: Hero): boolean =>
+  w.room.platforms.some((p) => p.look === 'brick' && Math.abs(p.y - h.y) < 2 && h.x > p.x - 5 && h.x < p.x + p.w + 5);

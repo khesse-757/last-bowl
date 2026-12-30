@@ -1,3 +1,4 @@
+import { closeness } from './climbSet';
 import { WebGLRenderer, type Texture } from 'pixi.js';
 import { FogHoles } from '../sim/fog';
 import { Rng } from '../sim/rng';
@@ -11,7 +12,7 @@ import { Drift } from './drift';
 import { Effects } from './effects';
 import { Flat } from './blocks/flat';
 import { gadgets, props } from './blocks/props';
-import { rising, SETS } from './blocks/sets';
+import { SETS } from './blocks/sets';
 import { melted } from './blocks/setsLate';
 import { danger, pointers } from './blocks/setsRoad';
 import { GasView } from './gasView';
@@ -112,6 +113,16 @@ export class GameView {
 
   /** The lamps fail, come back, and fail again. The last light of the shop goes out through the kitchen door. */
   private dim(w: World): void {
+    const near = closeness(w);
+    if (near) {
+      const { width } = this.view;
+      const [left, top] = [this.camera.x, this.camera.lift];
+      const beat = near * (this.cast.reduceFlash ? 0.2 : 0.17 + 0.07 * Math.sin(w.run.tick * (0.1 + near * 0.14)));
+      for (let i = 0; i < 4; i++) {
+        this.over.box(left - 4, top - 4, 12 + i * 12, 280, 0xb7c94a, beat);
+        this.over.box(left + width - 8 - i * 12, top - 4, 14 + i * 12, 280, 0xb7c94a, beat);
+      }
+    }
     if (w.room.scene !== 1) return;
     const { part, partT } = w.run;
     const flicker = this.cast.reduceFlash ? 0.35 : partT % 13 < 6 ? 0.5 : 0.15;
@@ -169,7 +180,6 @@ export class GameView {
     this.over.begin(x, lift);
     this.dim(w);
     this.thunder.draw(this.over, w);
-    if (w.room.scene === 3) rising(this.over, w);
     danger(this.over, w, x, this.view.width);
     melted(this.over, w);
     pointers(this.over, w, x, this.view.width);

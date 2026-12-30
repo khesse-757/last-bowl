@@ -750,5 +750,15 @@
   "aircon": { "w": 44, "h": 31, "cols": 3, "footX": 22, "footY": 1, "clips": { "loop": { "frames": [0, 1, 2], "holds": [1, 1, 1] } } },
   "gust": { "w": 7, "h": 27, "cols": 4, "footX": 3, "footY": 25, "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } } },
   "stinkhang": { "w": 40, "h": 135, "cols": 3, "footX": 20, "footY": 4, "clips": { "reach": { "frames": [0, 1, 2], "holds": [2, 2, 2] } } },
-  "goohang": { "w": 32, "h": 32, "cols": 4, "footX": 0, "footY": 0, "clips": { "edge": { "frames": [0, 1, 2, 3], "holds": [2, 2, 2, 2] } } }
+  "goohang": {
+    "w": 32,
+    "h": 32,
+    "cols": 4,
+    "footX": 0,
+    "footY": 0,
+    "clips": { "edge": { "frames": [0, 1, 2, 3], "holds": [2, 2, 2, 2] } }
+  },
+  "sign": { "w": 80, "h": 95, "cols": 2, "footX": 40, "footY": 72, "clips": { "loop": { "frames": [0, 1], "holds": [9, 9] } } },
+  "washers": { "w": 94, "h": 103, "cols": 2, "footX": 47, "footY": 90, "clips": { "loop": { "frames": [0, 1], "holds": [6, 6] } } },
+  "wreck": { "w": 96, "h": 70, "cols": 4, "footX": 41, "footY": 67, "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [3, 3, 3, 3] } } }
 }
