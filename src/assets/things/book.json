@@ -15,12 +15,13 @@
       "d20": { "frames": [21], "holds": [1] },
       "gold20": { "frames": [22], "holds": [1] },
       "warn": { "frames": [23, 24], "holds": [1, 1] },
-      "mark": { "frames": [25, 26], "holds": [3, 3] },
-      "note": { "frames": [27], "holds": [1] },
-      "brick0": { "frames": [28], "holds": [1] },
-      "brick1": { "frames": [29], "holds": [1] },
-      "brick2": { "frames": [30], "holds": [1] },
-      "brick3": { "frames": [31], "holds": [1] }
+      "ball": { "frames": [25, 26, 27, 28], "holds": [2, 2, 2, 2] },
+      "mark": { "frames": [29, 30], "holds": [3, 3] },
+      "note": { "frames": [31], "holds": [1] },
+      "brick0": { "frames": [32], "holds": [1] },
+      "brick1": { "frames": [33], "holds": [1] },
+      "brick2": { "frames": [34], "holds": [1] },
+      "brick3": { "frames": [35], "holds": [1] }
     }
   },
   "burst": {
@@ -49,7 +50,8 @@
       "food0": { "frames": [6], "holds": [1] },
       "food1": { "frames": [7], "holds": [1] },
       "food2": { "frames": [8], "holds": [1] },
-      "food3": { "frames": [9], "holds": [1] }
+      "food3": { "frames": [9], "holds": [1] },
+      "food4": { "frames": [10, 11, 12, 13], "holds": [2, 2, 2, 2] }
     }
   },
   "ha": { "w": 23, "h": 17, "cols": 3, "footX": 11, "footY": 8, "clips": { "ha": { "frames": [0, 1, 2], "holds": [1, 1, 1] } } },
@@ -114,6 +116,14 @@
     "footX": 50,
     "footY": 14,
     "clips": { "shock": { "frames": [0, 1, 2, 3, 4], "holds": [1, 1, 1, 1, 1] } }
+  },
+  "car": {
+    "w": 122,
+    "h": 44,
+    "cols": 8,
+    "footX": 61,
+    "footY": 41,
+    "clips": { "loop": { "frames": [0, 1, 2, 3, 4, 5, 0, 6, 2, 7, 4, 8], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } }
   },
   "dummy": {
     "w": 44,

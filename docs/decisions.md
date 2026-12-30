@@ -103,6 +103,13 @@
 - 2026-12-29, Gate 2: no music yet. Gate 4 has the budget for loops. Sound effects are all made in code.
 - 2026-12-29, Gate 2: the `?look` viewer is gone. The real game shows the same things now. It is in git history.
 - 2026-12-29, Gate 2: a landing press never spends gas. A jump pressed just before landing jumps again instead of boosting.
+- 2026-12-29, Gate 2.5: one free move and one gas boost per time in the air. SPIDER also gets up to three wall kicks, because a wall
+  is a place you have to go to. See `air` in `tuning.ts`.
+- 2026-12-29, Gate 2.5: INK's dash starts with Jump only. The stick or the up key steers it, so pointing up never dashes by accident.
+- 2026-12-29, Gate 2.5: COACH's own card does not give him his air moves back, or he could climb forever. A friend's card does.
+- 2026-12-29, Gate 2.5: SPIDER's car is drawn in code like everyone else. It is 120 pixels long, too small for Blender to help.
+- 2026-12-29, Gate 2.5: nobody drives the car. It keeps every seat free for friends.
+- 2026-12-29, Gate 2.5: SPIDER's ball would rather fly on than back, so one kick reaches a whole row.
 
 Newest first: date, choice, reason, how to undo it.
 

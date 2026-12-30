@@ -9,7 +9,10 @@ import type { Sheet, Stage } from './sheet';
 
 export const HERO_SHEETS = ['jarl', 'spider', 'ink', 'coach'] as const;
 const FOE_SHEETS = ['dummy', 'sock', 'cologne', 'cheese', 'half'] as const;
-const ZONE_SHEETS = ['scent', 'camp', 'wall', 'table', 'step'] as const;
+const ZONE_SHEETS = ['scent', 'camp', 'wall', 'table', 'step', 'car', 'crane', 'tiger', 'petals'] as const;
+/** Things that go in front of everybody: a table hides knees, a car door hides more. */
+const FRONT: readonly number[] = [ZONE.table, ZONE.car, ZONE.petals];
+const SHOTS = ['', 'card', 'ball'] as const;
 
 /** Draws everyone from the sim's state alone. Back to front: scenery props, foes, heroes, shots. */
 export class Cast {
@@ -24,7 +27,7 @@ export class Cast {
     };
     const clip = (sheet: string, name: string): Clip => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     const time = w.run.tick;
-    for (const z of w.zones) if (z.kind !== ZONE.table) this.zone(z, w, put, clip);
+    for (const z of w.zones) if (!FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     campRings(w, put);
     for (const p of w.pickups) {
       if (p.t < 0) continue;
@@ -47,11 +50,17 @@ export class Cast {
       else if (h.eggReady)
         put('fx', frameAt(clip('fx', 'dizzy'), time), h.x + Math.cos(time * 0.08) * 22, h.y - 28 + Math.sin(time * 0.08) * 8);
     });
-    // the ramen table goes in front of everybody's knees
-    for (const z of w.zones) if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
+    for (const z of w.zones) {
+      if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
+      else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
+    }
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     for (const s of w.shots) {
-      const name = s.kind === SHOT.brick ? `brick${s.look}` : 'card';
+      if (s.kind === SHOT.blast) {
+        put('blast', frameAt(clip('blast', `size${s.look}`), s.t), s.x, s.y, { face: Math.sign(s.vx) || 1 });
+        continue;
+      }
+      const name = s.kind === SHOT.brick ? `brick${s.look}` : (SHOTS[s.kind] ?? 'card');
       put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y);
     }
   }
@@ -59,8 +68,17 @@ export class Cast {
   private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {
     const name = ZONE_SHEETS[z.kind] ?? 'wall';
     if (z.kind === ZONE.wall) return put(name, this.wall(z, w, clip), z.x, z.y);
+    if (z.kind === ZONE.car) return put(name, frameAt(clip(name, 'loop'), z.t), z.x, z.y, { face: z.hp });
+    if (z.kind >= ZONE.crane) return this.living(name, z, put, clip);
     if (z.life - z.t < (z.kind === ZONE.step ? 30 : 50) && z.t % 6 < 3) return;
     put(name, z.t < 20 && z.kind === ZONE.scent ? frameOver(clip(name, 'open'), z.t, 20) : frameAt(clip(name, 'loop'), z.t), z.x, z.y);
+  }
+
+  /** INK's tattoos: up off the skin, about their business, and gone in petals. */
+  private living(name: string, z: Zone, put: Put, clip: ClipOf): void {
+    if (z.life - z.t < 40 && z.t % 6 < 3) return;
+    const frame = z.t < 20 ? frameOver(clip(name, 'open'), z.t, 20) : frameAt(clip(name, z.h > 0 ? 'strike' : 'loop'), z.t);
+    put(name, frame, z.x, z.y, { face: z.hp });
   }
 
   /** Built row by row, then cracked by what is left of its health. */

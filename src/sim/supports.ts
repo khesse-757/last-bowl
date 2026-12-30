@@ -1,5 +1,7 @@
 import { alive, hitFoe } from './combat';
+import { wakeInk } from './ink';
 import { BTN } from './input';
+import { callCar } from './spider';
 import { ACT, HERO, ZONE, type Hero } from './state';
 import { steps } from './tuning';
 import type { World } from './world';
@@ -35,6 +37,8 @@ export function stepSupport(w: World, i: number, bits: number): void {
   const h = w.heroes[i] as Hero;
   if (h.act === ACT.charge) return charge(w, i, bits);
   if (h.kind === HERO.jarl) laugh(w, i, h);
+  else if (h.kind === HERO.spider) callCar(w, i, h);
+  else if (h.kind === HERO.ink) wakeInk(w, i, h);
   else camp(w, i, h);
 }
 

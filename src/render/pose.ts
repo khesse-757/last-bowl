@@ -1,4 +1,5 @@
 import { moveOf } from '../sim/attack';
+import { shotEvery } from '../sim/shots';
 import { emoteSteps } from '../sim/emotes';
 import { ACT, FREE, type Hero } from '../sim/state';
 import { steps } from '../sim/tuning';
@@ -60,6 +61,11 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
     case ACT.ledge: {
       const c = clip(h.combo ? 'pull' : 'hang');
       if (c) return h.combo ? frameOver(c, h.t, steps(w.tune.air.pullMs)) : frameAt(c, h.t);
+      break;
+    }
+    case ACT.ride: {
+      const c = clip('sit');
+      if (c) return frameAt(c, h.t);
       break;
     }
     case ACT.getUp: {
@@ -130,7 +136,7 @@ function lowFrame(w: World, h: Hero, info: SheetInfo): number | null {
 }
 
 function shootFrame(w: World, h: Hero, info: SheetInfo, name: string): number {
-  const every = steps(h.kind === 0 ? w.tune.bricks.everyMs : w.tune.cards.everyMs) + 10;
+  const every = shotEvery(w, h.kind) + 10;
   const up = h.aimY < 0 ? info.clips[`${name}up`] : undefined;
   return frameOver(up ?? info.clips[name] ?? { frames: [0], holds: [1] }, every - h.shootT, every);
 }

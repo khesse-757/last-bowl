@@ -7,10 +7,11 @@ import { fogThickness } from './gasRules';
 import { BTN, dirX, dirY } from './input';
 import { gravityOf, tryJump } from './jump';
 import { stepLedge, tryGrab } from './ledge';
-import { stepPassive } from './passives';
+import { friendDown, stepPassive } from './passives';
 import { statsOf } from './stats';
+import { stepRide } from './spider';
 import { stepSupport, trySupport } from './supports';
-import { ACT, FREE, ZONE, type Hero } from './state';
+import { ACT, FREE, HERO, ZONE, type Hero } from './state';
 import { pps, steps, type HeroStats, type Tuning } from './tuning';
 import type { World } from './world';
 
@@ -19,7 +20,7 @@ export function newHero(kind: number, tune: Tuning): Hero {
   return {
     on: kind >= 0 ? 1 : 0, kind: Math.max(0, kind), act: ACT.free, t: 0, x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: 1, drop: 0,
     hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, smashBuf: 0, shootBuf: 0, runT: 0, supportBuf: 0, canCut: 0, freeze: 0, safe: 0,
-    combo: 0, comboT: 0, shootT: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255,
+    combo: 0, comboT: 0, shootT: 0, charge: 0, beat: 0, ride: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255,
     airUsed: 0, airT: 255, airMove: 0, dashX: 0, dashY: 0, grabT: 0, ledgeY: 0, turnT: 255, stopT: 255, passiveT: 0, shieldT: 0,
     revive: 0, usedUp: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
   }; // prettier-ignore
@@ -53,8 +54,11 @@ export function stepHero(w: World, i: number, bits: number): void {
   refill(w, h);
   if ((h.act === ACT.emote || h.act === ACT.feast) && stepEmote(w, i, bits)) h.jumpBuf = h.smashBuf = h.shootBuf = h.supportBuf = 0;
   else act(w, i, h, s, bits, pressed);
-  if (h.act !== ACT.free && h.act !== ACT.melee) standTall(h);
-  if (h.act !== ACT.ledge) fall(w, i, h, s, bits);
+  if (h.act !== ACT.free && h.act !== ACT.melee) {
+    standTall(h);
+    h.charge = 0;
+  }
+  if (h.act !== ACT.ledge && h.act !== ACT.ride) fall(w, i, h, s, bits);
   tryGrab(w, i, bits);
   stepPassive(w, i);
 }
@@ -77,6 +81,9 @@ function act(w: World, i: number, h: Hero, s: HeroStats, bits: number, pressed: 
     case ACT.hurt:
       h.vx = toward(h.vx, 0, 0.06);
       if (h.t >= steps(w.tune.hurt.stunMs)) h.act = ACT.free;
+      break;
+    case ACT.ride:
+      stepRide(w, i, bits);
       break;
     case ACT.ledge:
       stepLedge(w, i, bits);
@@ -109,6 +116,7 @@ export function walk(w: World, i: number, h: Hero, s: HeroStats, bits: number, s
   let top = pps(s.run + (s.runMax - s.run) * Math.min(1, h.runT / Math.max(1, steps(s.buildMs)))) * share;
   for (const f of w.foes) if (f.cling === i + 1) top *= w.tune.sock.clingSlow;
   for (const z of w.zones) if (z.kind === ZONE.scent && Math.abs(z.x - h.x) < z.w / 2 + 6 && h.y > z.y - z.h) top *= 0.62;
+  if (h.kind === HERO.ink && friendDown(w)) top *= w.tune.ink2.rush;
   const air = h.grounded ? 1 : c.airControl;
   if (dir) {
     const speed = h.vx * dir;

@@ -55,6 +55,10 @@ export function moveName(e: SimEvent, kind: number, aim: 'low' | 'up' | ''): str
     case 'boost': return 'Gas Boost';
     case 'laugh': return e.n ? '' : 'Belly Laugh';
     case 'camp': return 'Cozy Camp';
+    case 'car': return 'Spider Run';
+    case 'chai': return 'Chai Thermos';
+    case 'ink': return 'Living Ink';
+    case 'charged': return 'Full Charge';
     case 'bigone': return 'The Big One';
     case 'print': return 'Brick Wall';
     case 'whistle': return 'Whistle';

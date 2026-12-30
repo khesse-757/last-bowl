@@ -126,6 +126,38 @@ export const defaultTuning = () => ({
     critShake: 7,
     push: 25,
   },
+  // a curling ball that goes looking for the next one
+  ball: { damage: 9, speed: 370, everyMs: 370, lifeMs: 1700, bounces: 3, range: 190, curl: 1.5, push: 60, stunMs: 200, freezeMs: 30 },
+  // INK's three sizes: a tap, half a charge and a full one
+  blast: {
+    small: 6.5,
+    medium: 14,
+    full: 32,
+    mediumMs: 380,
+    fullMs: 850,
+    everyMs: 230,
+    speed: 430,
+    lifeMs: 1100,
+    /** How many foes a full one goes through. */
+    pierce: 4,
+    push: 70,
+    fullPush: 210,
+  },
+  ink2: { beats: 5, perBeat: 0.08, rush: 1.35 },
+  car: { speed: 350, damage: 34, push: 280, lift: 260, width: 104, height: 34, seat: 20, rideMs: 1500 },
+  living: {
+    lastMs: 6000,
+    crane: 9,
+    craneMs: 900,
+    tiger: 11,
+    tigerMs: 700,
+    tigerSpeed: 215,
+    petals: 3,
+    petalsMs: 330,
+    petalsReach: 50,
+    range: 240,
+  },
+  chai: { everyMs: 13000, heals: 18, below: 0.65 },
   gas: {
     start: 60,
     trickle: 2,

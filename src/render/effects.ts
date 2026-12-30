@@ -93,6 +93,20 @@ export class Effects {
         this.add('burst', 'pop', x, y + 6);
         this.add('burst', 'bang', x, y);
         return this.chips('dizzy', x, y, 14, 3.4);
+      case 'bounce':
+        return this.add('fx', 'spark', x, y);
+      case 'chai':
+      case 'ride':
+      case 'charged':
+        return this.chips('dizzy', x, y, 4, 1.6);
+      case 'carhit':
+        this.add('burst', 'bang', x, y);
+        return this.chips('dizzy', x, y, 5, 3, dir);
+      case 'ink':
+        this.add('burst', 'pop', x, y + 20);
+        return this.chips('petal', x, y, 12, 2.4);
+      case 'inkhit':
+        return this.chips('petal', x, y, 4, 1.8, dir);
       case 'wallhit':
         return this.chips('brick', x, y, 2, 1.4);
       case 'fullrun':

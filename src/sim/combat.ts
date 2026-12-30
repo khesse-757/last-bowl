@@ -93,7 +93,7 @@ function kill(w: World, f: Foe, hit: Hit): void {
 }
 
 export function dropFood(w: World, x: number, y: number): void {
-  w.pickups.push({ id: w.id(), kind: PICKUP.food, sub: w.rng.int(0, 3), x, y, vy: -2.6, t: 0, life: 900 });
+  w.pickups.push({ id: w.id(), kind: PICKUP.food, sub: w.rng.int(0, 3), x, y, vx: 0, vy: -2.6, t: 0, life: 900 });
 }
 
 /** Knocks a hero about. `soft` damage nibbles without a stagger. Returns true if it landed. */

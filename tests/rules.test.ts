@@ -94,7 +94,7 @@ describe('toppings', () => {
   const touch = (sub: number) => {
     const w = world(STREET);
     Object.assign(w.run, { phase: PHASE.pick, t: 0 });
-    w.pickups.push({ id: 9, kind: PICKUP.topping, sub, x: me(w).x, y: FLOOR - 20, vy: 0, t: 30, life: 900 });
+    w.pickups.push({ id: 9, kind: PICKUP.topping, sub, x: me(w).x, y: FLOOR - 20, vx: 0, vy: 0, t: 30, life: 900 });
     w.step([0, 0, 0, 0]);
     return w;
   };
@@ -130,7 +130,7 @@ describe('toppings', () => {
   it('a full heal from food stops at the top', () => {
     const w = world(KITCHEN);
     me(w).hp = t.jarl.health - 3;
-    w.pickups.push({ id: 9, kind: PICKUP.food, sub: 0, x: me(w).x, y: FLOOR - 4, vy: 0, t: 0, life: 900 });
+    w.pickups.push({ id: 9, kind: PICKUP.food, sub: 0, x: me(w).x, y: FLOOR - 4, vx: 0, vy: 0, t: 0, life: 900 });
     expect(hold(w, 0, 2)).toContain('food');
     expect(me(w).hp).toBe(t.jarl.health);
   });

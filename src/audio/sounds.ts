@@ -62,8 +62,33 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     if (kind === HERO.jarl) {
       for (let i = 0; i < 3; i++) s.tone({ from: 520 - i * 90, to: 240, seconds: 0.05, gain: 0.12, delay: i * 0.018 });
       s.tone({ wave: 'triangle', from: 170, to: 60, seconds: 0.1, gain: 0.4 });
+    } else if (kind === HERO.spider) {
+      s.tone({ wave: 'triangle', from: 240, to: 80, seconds: 0.08, gain: 0.45 });
+      s.hiss({ from: 1800, to: 700, seconds: 0.05, gain: 0.14 });
+    } else if (kind === HERO.ink) {
+      s.tone({ wave: 'sine', from: 760, to: 180, seconds: 0.16, gain: 0.3 });
+      s.hiss({ from: 1200, to: 3000, seconds: 0.1, gain: 0.1 });
     } else s.hiss({ from: 3200, to: 1500, seconds: 0.05, gain: 0.16, q: 2 });
   },
+  bounce: (s, e) => s.tone({ wave: 'triangle', from: 300 + (3 - e.n) * 70, to: 150, seconds: 0.07, gain: 0.3 }),
+  car: (s) => {
+    s.tone({ wave: 'sine', from: 1900, to: 2500, seconds: 0.2, gain: 0.1 });
+    for (const i of [0, 1]) s.tone({ from: 392, seconds: 0.1, gain: 0.14, delay: 0.4 + i * 0.16 });
+    s.tone({ wave: 'sawtooth', from: 60, to: 190, seconds: 0.9, gain: 0.16, delay: 0.35 });
+  },
+  carhit: (s) => {
+    s.tone({ wave: 'sine', from: 130, to: 38, seconds: 0.2, gain: 0.55 });
+    s.hiss({ from: 1600, to: 300, seconds: 0.12, gain: 0.28 });
+  },
+  ride: (s) => chord(s, [523, 659, 880], 0.05, 0.12),
+  chai: (s) => chord(s, [440, 587], 0.07, 0.1),
+  charged: (s) => chord(s, [659, 988, 1319], 0.04, 0.14),
+  beat: (s, e) => s.tone({ wave: 'triangle', from: 330 * 2 ** (([0, 0, 3, 7, 10, 12][e.n] ?? 12) / 12), seconds: 0.09, gain: 0.16 }),
+  ink: (s) => {
+    chord(s, [294, 370, 440, 587], 0.08, 0.12);
+    s.hiss({ from: 600, to: 2800, seconds: 0.5, gain: 0.12, q: 2 });
+  },
+  inkhit: (s) => s.hiss({ from: 2600, to: 700, seconds: 0.08, gain: 0.18, q: 2 }),
   roll: (s, e) => {
     if (e.n === 20) {
       chord(s, [523, 659, 784, 1047, 1319, 1568], 0.06, 0.2);

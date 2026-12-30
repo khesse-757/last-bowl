@@ -5,6 +5,8 @@ import type { World } from './world';
 
 /** The bowl each hero loves, by hero kind. It is also the food number. */
 export const FAVORITE = [3, 0, 1, 2] as const;
+/** SPIDER's thermos, as a food number. */
+export const CHAI = 4;
 
 export function stepPickups(w: World): void {
   w.pickups = w.pickups.filter((p) => {
@@ -13,8 +15,12 @@ export function stepPickups(w: World): void {
       p.vy = Math.min(4, p.vy + 0.18);
       const ground = groundBelow(w, p.x, p.y);
       p.y = Math.min(ground, p.y + p.vy);
+      p.x += p.vx;
+      p.vx *= p.y >= ground ? 0.7 : 0.99;
     }
     if (p.t > p.life) return false;
+    // a thermos has to leave his hand first
+    if (p.sub === CHAI && p.kind === PICKUP.food && p.t < 26) return true;
     return !w.heroes.some((h, i) => {
       if (!h.on || h.act === ACT.down) return false;
       const { half, high } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
@@ -28,7 +34,8 @@ function eat(w: World, i: number, p: Pickup): boolean {
   const h = w.heroes[i];
   if (!h) return false;
   const twice = FAVORITE[h.kind] === p.sub ? 2 : 1;
-  h.hp = Math.min(statsOf(w.tune, h.kind).health, h.hp + w.tune.waves.foodHeals * twice);
+  const heals = p.sub === CHAI ? w.tune.chai.heals : w.tune.waves.foodHeals * twice;
+  h.hp = Math.min(statsOf(w.tune, h.kind).health, h.hp + heals);
   h.gas = Math.min(100, h.gas + 12);
   w.emit('food', p.x, p.y - 10, i, twice);
   return true;
@@ -59,6 +66,6 @@ function top(w: World, i: number, p: Pickup): boolean {
 export function offerToppings(w: World, middle: number, y: number, life: number): void {
   const x = Math.max(130, Math.min(w.room.width - 130, middle));
   [TOPPING.chili, TOPPING.egg, TOPPING.garlic].forEach((sub, n) => {
-    w.pickups.push({ id: w.id(), kind: PICKUP.topping, sub, x: x + (n - 1) * 88, y, vy: 0, t: 0, life });
+    w.pickups.push({ id: w.id(), kind: PICKUP.topping, sub, x: x + (n - 1) * 88, y, vx: 0, vy: 0, t: 0, life });
   });
 }

@@ -20,7 +20,7 @@ describe('Meet the Crew', () => {
   it.each(PAGES.filter(isReady).map((p) => [p.name, p] as const))('%s has a drawn, named, priced card for every move', (_, page) => {
     const cards = page.moves(defaultTuning());
     const names = cards.map((c) => c.name).join(' ');
-    for (const word of ['Gas Boost', 'Ledge Grab', 'Crouch', 'Ramen', page.name === 'JARL' ? 'Brick Wall' : 'Whistle'])
+    for (const word of ['Gas Boost', 'Ledge Grab', 'Crouch', 'Ramen', ['Brick Wall', 'Chai Thermos', 'Rush', 'Whistle'][page.kind]!])
       expect(names).toContain(word);
     for (const c of cards) {
       expect(c.text.match(/[.!?]/g), c.name).toHaveLength(1);
@@ -38,7 +38,7 @@ describe('Meet the Crew', () => {
   });
 });
 
-it.each([HERO.jarl, HERO.coach])('every line of the checklist can be ticked off, hero %i', (kind) => {
+it.each([HERO.jarl, HERO.spider, HERO.ink, HERO.coach])('every line of the checklist can be ticked off, hero %i', (kind) => {
   const ev = (type: SimEvent['type'], n = 0): SimEvent => ({ type, n, x: 0, y: 0, who: 0, dir: 1 });
   const all = [
     ...[1, 2, 3, 4, 5].map((n) => ev('swing', n)),
@@ -47,6 +47,8 @@ it.each([HERO.jarl, HERO.coach])('every line of the checklist can be ticked off,
     ...[0, 1, 2, 3, 4].map((n) => ev('free', n)),
     ev('laugh'),
     ev('camp'),
+    ev('car'),
+    ev('ink'),
     ev('print'),
     ev('crouch'),
     ev('emote'),

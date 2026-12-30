@@ -12,6 +12,10 @@ interface Glimpse {
 /** Steps between something happening and the robot knowing. */
 const REACTION = 15;
 
+/** How far from a foe each hero likes to stand, and how close he has to be to use his hands or feet. */
+const LIKES = [34, 84, 70, 120] as const;
+const REACH = [48, 38, 38, 26] as const;
+
 /**
  * Plays about as well as a friend on the couch: 250 ms late, a bit sloppy with distance, and prone to button mashing.
  * It only presses buttons, so it can sit in any seat.
@@ -122,7 +126,7 @@ export class Bot {
     if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
     // JARL wants to be close. COACH keeps his distance unless they come to him.
     const blocked = seen.scents.some((x) => (x - me.x) * (x - foe.x) < 0);
-    const like = me.kind === HERO.jarl || blocked ? 34 : 120;
+    const like = blocked ? 34 : (LIKES[me.kind] ?? 120);
     const open = foe.mode === MODE.dazed;
     const wanted = open ? 30 : boss ? Math.max(like, 80) : like;
     let bits = 0;
@@ -138,8 +142,10 @@ export class Bot {
     this.tapped = !this.tapped;
     if (this.lazy >= 0.75 && !this.tapped) return 0;
     const jarl = me.kind === HERO.jarl;
-    const reach = (jarl ? 48 : 26) + (foe.kind >= FOE.cheese ? 16 : 6);
+    const reach = (REACH[me.kind] ?? 26) + (foe.kind >= FOE.cheese ? 16 : 6);
     const near = Math.abs(foe.x - me.x) < reach + this.sloppy * 0.3;
+    // INK holds a shot until it glows, and dances when they get close
+    if (me.kind === HERO.ink && !near) return me.charge < 52 ? BTN.shoot : 0;
     if (near) return BTN.smash;
     return !jarl || Math.abs(foe.x - me.x) < 110 ? BTN.shoot : 0;
   }

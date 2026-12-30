@@ -47,7 +47,7 @@ export function startRoom(w: World): void {
       [TOPPING.egg, 487, 58],
       [TOPPING.garlic, 638, 104],
     ] as const;
-    for (const [sub, x, y] of spots) w.pickups.push({ id: w.id(), kind: PICKUP.topping, sub, x, y, vy: 0, t: 0, life: 60000 });
+    for (const [sub, x, y] of spots) w.pickups.push({ id: w.id(), kind: PICKUP.topping, sub, x, y, vx: 0, vy: 0, t: 0, life: 60000 });
   }
 }
 

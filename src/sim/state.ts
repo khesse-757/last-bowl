@@ -1,15 +1,27 @@
 /** Plain numbers only, so every record packs into a snapshot. See snapshot.ts. */
 export const HERO = { jarl: 0, spider: 1, ink: 2, coach: 3 } as const;
-export const ACT = { free: 0, melee: 1, support: 2, hurt: 3, down: 4, charge: 5, getUp: 6, emote: 7, feast: 8, ledge: 9 } as const;
+export const ACT = {
+  free: 0,
+  melee: 1,
+  support: 2,
+  hurt: 3,
+  down: 4,
+  charge: 5,
+  getUp: 6,
+  emote: 7,
+  feast: 8,
+  ledge: 9,
+  ride: 10,
+} as const;
 export const SWING = { air: 4, low: 5 } as const;
 export const FOE = { dummy: 0, sock: 1, cologne: 2, cheese: 3, halfCheese: 4 } as const;
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;
-export const SHOT = { brick: 0, card: 1 } as const;
+export const SHOT = { brick: 0, card: 1, ball: 2, blast: 3 } as const;
 /** The free air moves, by number. */
 export const FREE = { vault: 0, wallKick: 1, flick: 2, dash: 3, card: 4 } as const;
 /** What is spent until the next landing. Wall kicks count up in steps of `kick`. */
 export const AIR = { free: 1, boost: 2, kick: 4 } as const;
-export const ZONE = { scent: 0, camp: 1, wall: 2, table: 3, step: 4 } as const;
+export const ZONE = { scent: 0, camp: 1, wall: 2, table: 3, step: 4, car: 5, crane: 6, tiger: 7, petals: 8 } as const;
 export const PICKUP = { food: 0, topping: 1 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;
 export const PHASE = { practice: 0, ready: 1, fight: 2, pick: 3, over: 4 } as const;
@@ -46,6 +58,12 @@ export interface Hero {
   combo: number;
   comboT: number;
   shootT: number;
+  /** Steps INK has been holding Shoot, stops at 255. */
+  charge: number;
+  /** How many kicks in a row INK has pressed in rhythm. */
+  beat: number;
+  /** The id of the last car he rode in. */
+  ride: number;
   aimX: number;
   aimY: number;
   /** Steps since the last gas boost, stops at 255. */
@@ -120,10 +138,14 @@ export interface Shot {
   vx: number;
   vy: number;
   t: number;
+  /** A card's die. For a ball or a blast, how many more foes it can hit. */
   roll: number;
+  /** Which drawing. For a blast it is the size, 0 to 2. */
   look: number;
   /** 1 when fired from a crouch, so it stays under the perfume. */
   low: number;
+  /** The foe it hit last, so nothing is hit twice in a row. */
+  last: number;
 }
 
 export interface Zone {
@@ -136,6 +158,7 @@ export interface Zone {
   h: number;
   t: number;
   life: number;
+  /** Health of a wall, seats at a table, and which way a car, a crane or a tiger is going. */
   hp: number;
 }
 
@@ -145,6 +168,7 @@ export interface Pickup {
   sub: number;
   x: number;
   y: number;
+  vx: number;
   vy: number;
   t: number;
   life: number;
@@ -183,6 +207,15 @@ export type EventType =
   | 'shoot'
   | 'roll'
   | 'laugh'
+  | 'car'
+  | 'carhit'
+  | 'ride'
+  | 'ink'
+  | 'inkhit'
+  | 'charged'
+  | 'beat'
+  | 'bounce'
+  | 'chai'
   | 'camp'
   | 'bigone'
   | 'charge'
