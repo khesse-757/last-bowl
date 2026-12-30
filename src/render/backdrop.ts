@@ -106,7 +106,7 @@ export class Backdrop {
     if (place.ground) jobs.push(add(b.back, { art: place.ground, speed: 1 }, place.groundY, 2));
     if (place.front) jobs.push(add(b.front, place.front));
     const far =
-      scene > 3
+      scene > 3 && scene < 9
         ? await Promise.all([
             b.distant(`far-sign${scene - 4}`, 214 - scene * 6, 140, 0.05),
             b.distant('far-fort', 296 + scene * 8, 168, 0.13),

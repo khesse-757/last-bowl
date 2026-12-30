@@ -1,9 +1,9 @@
 import { FLOOR } from '../../sim/rooms';
-import { ZONE, type Zone } from '../../sim/state';
+import { PHASE, ZONE, type Zone } from '../../sim/state';
 import type { World } from '../../sim/world';
 import type { Flat } from './flat';
 import { PAINT } from './props';
-import { seen, type Paint } from './setKit';
+import { exit, seen, type Paint } from './setKit';
 import { HOLES } from '../../sim/scenes/block';
 import { BRIDGE, comingSoon, DECK, TRAPDOOR } from '../../sim/scenes/truck';
 
@@ -31,6 +31,8 @@ export const truck: Paint = (to, w, t) => {
   to.box(cab + 38, y - (flat ? 3 : 12), 20, flat ? 10 : 18, 0xd98a2f);
   to.box(cab + 44, y - (flat ? 1 : 8), 3, 3, PAINT.ink);
   to.box(cab + 52, y - (flat ? 1 : 8), 3, 3, PAINT.ink);
+  // it stopped, so the door to the cab opens
+  if (w.run.t > BRIDGE + 200 || w.run.phase === PHASE.done) exit(to, cab - 26, y);
   for (const z of w.zones) {
     if (z.kind === ZONE.plat && z.owner === 9) bike(to, z.x, z.y);
     if (z.kind === ZONE.hazard) sign(to, z);
@@ -71,6 +73,7 @@ export const block: Paint = (to, w) => {
     to.box(x - 8, top - 26, width + 16, 7, 0x8f1c34);
     for (let y = top - 6; y < FLOOR - 40; y += 54) for (let k = x + 60; k < x + width - 40; k += 96) to.box(k, y, 24, 26, 0x6a4a8a);
   }
+  if (w.run.a) exit(to, w.run.a);
   for (const h of HOLES) {
     const busy = seen(w, h.x);
     if (h.y === FLOOR) {

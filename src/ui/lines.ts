@@ -36,6 +36,15 @@ export const LINES: readonly string[] = [
   '',
   'No topping? Really?',
   "If it goes cold, it's gone for good.",
+  'Dinner never ran from us before.',
+  'Nobody is doing those dishes.',
+  'You all looked down, right?',
+  'Glad you came.',
+  'Best seat I ever had.',
+  'Same time next week?',
+  'Everybody in? Good.',
+  'We won. I am still hungry.',
+  'That was a lot of laundry.',
 ];
 
 /** What a thing is for, the first time somebody touches it. */

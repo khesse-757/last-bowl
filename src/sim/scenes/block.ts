@@ -2,7 +2,7 @@ import { toward } from '../body';
 import { FLOOR } from '../rooms';
 import { FOE, MODE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
-import { arc, fighters, finish, FIRST, first, might, say, spawnIn, cakes, thing, things, up, type Scene } from './kit';
+import { arc, fighters, finish, lastHit, lead, FIRST, first, might, say, spawnIn, cakes, thing, things, up, type Scene } from './kit';
 
 /** What each vent is: guarded by perfume, breathing behind a shell, or on legs. */
 export const VENT = { guarded: 0, breathing: 1, legs: 2 } as const;
@@ -42,7 +42,9 @@ export const block: Scene = {
     if (run.t === 100) say(w, 14);
     const left = things(w, FOE.vent);
     if (!left.length) {
-      if (++run.d === 70) finish(w);
+      // the gap between the houses that is closest to whoever did it
+      if (!run.a) run.a = [485, 935, 1450].sort((x, y) => Math.abs(x - lead(w)) - Math.abs(y - lead(w)))[0] ?? 935;
+      if (++run.d === 40) finish(w);
       return;
     }
     // only the holes next to a living vent let anybody out, and only when somebody is around to meet them
@@ -64,6 +66,7 @@ export const block: Scene = {
     first(w, FIRST.vent, Math.max(0, who));
     w.emit('crack', f.x, f.y - 20);
     const left = things(w, FOE.vent).filter((v) => v !== f).length;
+    if (!left) lastHit(w, f.x, f.y - 20);
     say(w, left ? 14 + 3 - left : 17);
   },
   guide(w, i) {

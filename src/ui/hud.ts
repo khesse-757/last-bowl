@@ -17,6 +17,8 @@ import { Teacher } from './teacher';
 import { FIRSTS, LINES } from './lines';
 import { drawText } from './text';
 import { Words } from './words';
+import { BigShow } from './bigShow';
+import { Wipe } from './wipe';
 
 export const TOPPING_NAMES = ['Chili Oil', 'Soft Egg', 'Garlic'] as const;
 
@@ -30,9 +32,9 @@ export class Hud {
   private readonly job = new JobLine();
   private readonly teacher: Teacher;
   private readonly bowls: BowlShow;
-  private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false };
-  /** `?scenes` names every scene, the real game only the first. */
-  titles = false;
+  private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false, scale: 2 };
+  readonly wipe = new Wipe();
+  readonly big = new BigShow();
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
   /** Room for the pause button, which does not shrink with the picture. */
@@ -71,18 +73,20 @@ export class Hud {
     this.job.clear();
     this.teacher.clear();
     this.bowls.clear();
+    this.big.clear();
     this.banner.t = 0;
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
-  say(text: string, small = '', seconds = 1.5, color = '#ffd34d', solid = false): void {
-    this.banner = { text, small, t: Math.round(seconds * 60), color, solid };
+  say(text: string, small = '', seconds = 1.5, color = '#ffd34d', solid = false, scale = 2): void {
+    this.banner = { text, small, t: Math.round(seconds * 60), color, solid, scale };
   }
 
   on(e: SimEvent, w: World): void {
     this.teacher.on(e, w);
     this.bowls.on(e);
     this.words.on(e);
+    this.big.on(e);
     switch (e.type) {
       case 'roll':
         return this.dice.add(e);
@@ -98,10 +102,11 @@ export class Hud {
         return this.say('CLEARED!', 'It gets worse from here', 2.4, '#8affb0');
       case 'scene':
         this.banner.t = 0;
-        // scenes run into each other, so only the first one has a title
-        return this.titles || w.room.scene === 1 ? this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.7) : undefined;
+        this.wipe.begin();
+        return this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.9, '#ffd34d', true, 4);
       case 'line':
-        return this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
+        // what friends say to each other at the end is bigger than what somebody mumbles in a fight
+        return e.n >= 36 ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true) : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
       case 'first':
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
       case 'checkpoint':
@@ -115,6 +120,7 @@ export class Hud {
     this.words.step();
     this.dice.step();
     this.teacher.step();
+    this.big.step();
     if (this.banner.t > 0) this.banner.t--;
   }
 
@@ -152,18 +158,29 @@ export class Hud {
       );
       if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 62, '#fff6d8', 1, 'right');
     }
-    if (w.run.phase !== PHASE.over && this.banner.t > 0 && !this.bowls.busy) {
-      const { text, small, color, solid } = this.banner;
+    if (w.run.phase !== PHASE.over && this.banner.t > 0 && !this.bowls.busy && !this.big.busy) {
+      const { text, small, color, solid, scale } = this.banner;
       // step aside for anyone flying through the words
       const { x, lift } = this.view.camera;
       const flying = w.heroes.some((h) => h.on && h.y - lift < 112 && Math.abs(h.x - x - mid) < 120);
       g.globalAlpha = flying && !solid ? 0.3 : 1;
       // a boss keeps his name, the words go below it
       const y = w.foes.some(isBoss) || w.crew > 2 ? 74 : 54;
-      drawText(g, text, mid, y, color, 2, 'center');
-      if (small) drawText(g, small, mid, y + 19, '#fff6d8', 1, 'center');
+      drawText(g, text, mid, y, color, scale, 'center');
+      if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
     }
+    this.big.draw(g, w);
+    this.wipe.draw(g);
+  }
+
+  /** Runs even while the world stands still. */
+  curtain(w: World): void {
+    const at = w.heroes.filter((h) => h.on);
+    const n = Math.max(1, at.length);
+    const mean = (key: 'x' | 'y') => at.reduce((a, h) => a + h[key], 0) / n;
+    this.wipe.look(mean('x') - this.view.camera.x, mean('y') - this.view.camera.lift - 24);
+    this.wipe.step();
   }
 
   /** Labels that live in the world: dice, topping names, revive rings, player numbers. */

@@ -1066,3 +1066,239 @@ button .early {
   opacity: 0.8;
   text-shadow: 0 2px 0 var(--ink);
 }
+
+small.best {
+  display: block;
+  font-size: 13px;
+  line-height: 14px;
+  color: var(--gold);
+}
+.panel .crew-best {
+  margin: 0;
+  min-height: 0;
+  font-size: 15px;
+  color: var(--gold);
+}
+.crew-best:empty {
+  display: none;
+}
+.over .fresh {
+  font-size: 32px;
+  animation: fresh 0.5s steps(2) infinite;
+}
+@keyframes fresh {
+  50% {
+    color: #ffffff;
+  }
+}
+
+/* ---- results */
+.results {
+  gap: 8px;
+  background: rgba(10, 5, 22, 0.94);
+}
+.results header {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 16px;
+}
+.results h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 32px;
+  line-height: 32px;
+  color: var(--gold);
+}
+.results header p {
+  margin: 0;
+  font-size: 16px;
+  color: #c9b8e8;
+}
+.results .huge {
+  font-weight: 400;
+  font-size: 27px;
+  color: #8affb0;
+}
+.result-cards {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: min(860px, 100%);
+}
+.result {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 230px;
+  padding: 4px 10px 8px;
+  background: #1c1230;
+  border: 4px solid var(--hero, var(--line));
+  text-align: center;
+}
+.result.hero-0 {
+  --hero: #ff7a2f;
+}
+.result.hero-1 {
+  --hero: #ff3b4e;
+}
+.result.hero-2 {
+  --hero: #a066ff;
+}
+.result.hero-3 {
+  --hero: #3bd671;
+}
+.result canvas {
+  position: static;
+  display: block;
+  margin: 0 auto;
+  width: 92px;
+  height: 66px;
+}
+.result h3 {
+  margin: 2px 0;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 18px;
+  color: var(--cream);
+}
+.result h3 small {
+  margin-left: 6px;
+  font-size: 13px;
+  color: #c9b8e8;
+}
+.result ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.result li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  line-height: 17px;
+  color: #c9b8e8;
+}
+.result b {
+  font-weight: 400;
+  color: #ffffff;
+}
+.prize {
+  min-height: 34px;
+  margin-top: 4px;
+  opacity: 0;
+}
+.prize.on {
+  opacity: 1;
+}
+.prize strong {
+  display: block;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 18px;
+  color: var(--gold);
+}
+.prize span {
+  font-size: 12px;
+  line-height: 13px;
+  color: var(--cream);
+}
+.short .results {
+  gap: 2px;
+  padding-top: 4px;
+  padding-bottom: 6px;
+}
+.short .results header p {
+  font-size: 13px;
+}
+.short .prize span {
+  font-size: 11px;
+  line-height: 11px;
+}
+.short .prize {
+  margin-top: 2px;
+}
+.short .results h2 {
+  font-size: 22px;
+  line-height: 22px;
+}
+.short .results button {
+  padding: 6px 14px;
+}
+.short .result {
+  padding: 2px 8px 4px;
+}
+.short .result canvas {
+  width: 62px;
+  height: 44px;
+}
+.short .result li {
+  font-size: 12px;
+  line-height: 13px;
+}
+.short .prize strong {
+  font-size: 15px;
+  line-height: 15px;
+}
+
+/* ---- the main screen */
+.ways {
+  display: grid;
+  gap: 10px;
+}
+.ways .small button {
+  font-size: 16px;
+  padding: 8px 12px;
+}
+
+/* ---- how to play */
+.how {
+  gap: 8px;
+  background: rgba(10, 5, 22, 0.94);
+}
+.how header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(960px, 100%);
+}
+.how h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 27px;
+  line-height: 27px;
+  color: var(--gold);
+}
+.how .keys {
+  margin: 0;
+  font-size: 14px;
+}
+.how-grid {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  gap: 8px;
+  justify-content: center;
+}
+.how figure {
+  margin: 0;
+  text-align: center;
+}
+.how canvas {
+  position: static;
+  display: block;
+}
+.how figcaption {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 15px;
+  color: var(--cream);
+}
+.short .how figcaption {
+  font-size: 11px;
+}
+.short .how h2 {
+  font-size: 20px;
+}
+.short .how .keys {
+  font-size: 11px;
+}

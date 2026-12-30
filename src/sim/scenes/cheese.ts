@@ -5,7 +5,7 @@ import { ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import { fondueFloor, fondueGuide, fondueStart, fondueStep, snap, stretch } from './fondue';
 import { cracks, halvesGuide, halvesStart, halvesStep, halve } from './halves';
-import { FIRST, finish, might, first, glide, next, say, thing, up, zone, zonesOf, type Goal, type Scene } from './kit';
+import { FIRST, finish, lastHit, might, first, glide, next, say, thing, up, zone, zonesOf, type Goal, type Scene } from './kit';
 
 /** The street in his first fight: this many pixels lower on the right than on the left. */
 const DROP = 96;
@@ -72,6 +72,7 @@ export const cheeseFight: Scene = {
     w.emit('crack', f.x, f.y - 24);
     if (w.run.part === 0) begin(w, 1);
     else if (w.run.part === 2) begin(w, 3);
+    else lastHit(w, f.x, f.y - 24);
   },
   guide(w, i) {
     const h = w.heroes[i] as Hero;

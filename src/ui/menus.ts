@@ -1,4 +1,5 @@
 import type { Settings } from '../game/settings';
+import { bestFor, type Waves } from '../game/waves';
 import { onPads, readPads } from '../input/gamepad';
 import type { Sheet } from '../render/sheet';
 import { ROOMS } from '../sim/rooms';
@@ -12,24 +13,31 @@ import type { Choices } from './choices';
 export interface TitleWays {
   play: () => void;
   night: () => void;
+  how: () => void;
   crew: () => void;
   stink: () => void;
   settings: () => void;
 }
-export function titleScreen({ play, night, crew, stink, settings }: TitleWays, best: number): HTMLElement {
+export function titleScreen({ play, night, how, crew, stink, settings }: TitleWays, waves: Waves): HTMLElement {
   const late = button('Late Night', night);
-  late.append(el('small', 'early', 'early'));
+  // the best wave there ever was, right where you can go and beat it
+  late.append(waves.all ? el('small', 'best', `Best wave ${waves.all}`) : el('small', 'early', 'early'));
+  // two ways to play, big. Everything to look at, small, below
   const row = el(
     'div',
-    'row',
+    'ways',
     '',
-    button('Play', play, 'main'),
-    late,
-    button('Meet the Crew', crew),
-    button('Meet the Stink', stink),
-    button('Settings', settings),
+    el('div', 'row', '', button('Play', play, 'main'), late),
+    el(
+      'div',
+      'row small',
+      '',
+      button('How to Play', how),
+      button('Meet the Crew', crew),
+      button('Meet the Stink', stink),
+      button('Settings', settings),
+    ),
   );
-  if (best) row.append(el('span', '', `Best wave ${best}`));
   return el('section', 'screen title', '', logo(), row);
 }
 
@@ -46,9 +54,18 @@ export function roomScreen(
   back: () => void,
   spice: HTMLElement,
   rooms = true,
+  waves?: Waves,
 ): HTMLElement {
   const blurb = el('p', '', rooms ? BLURBS[now.room] : 'Last Call: eight small scenes and one large cheese.');
-  const seats = seatRow(now.seats, sheets, () => readPads().length);
+  const seats = seatRow(now.seats, sheets, () => readPads().length, waves && ((hero) => waves.hero[hero] ?? 0));
+  const crew = waves && el('p', 'crew-best');
+  const tell = () => {
+    const heroes = now.seats.filter((s) => s.who !== 'off').map((s) => s.hero);
+    const best = waves && heroes.length > 1 ? bestFor(waves, heroes) : 0;
+    if (crew) crew.textContent = best ? `Best wave as a crew of ${heroes.length}: ${best}` : '';
+  };
+  tell();
+  seats.root.addEventListener('click', tell);
   const quiet = onPads(() => seats.refresh());
   const start = () => {
     if (seatsReady(now.seats, readPads().length)) {
@@ -80,6 +97,7 @@ export function roomScreen(
     blurb,
   );
   if (!rooms) panel.children[2]?.remove();
+  if (crew) seats.root.after(crew);
   blurb.before(spice);
   return el('section', 'screen shade', '', panel);
 }
@@ -93,6 +111,7 @@ export function pauseScreen(
   guide: Guide,
   news: () => string,
   resume: () => void,
+  how: () => void,
   crew: () => void,
   settings: () => void,
   leave: () => void,
@@ -104,6 +123,7 @@ export function pauseScreen(
       'row',
       '',
       button('Resume', resume, 'main'),
+      button('How to Play', how),
       button('Meet the Crew', crew),
       button('Settings', settings),
       button('Leave', leave),

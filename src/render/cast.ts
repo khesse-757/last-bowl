@@ -2,6 +2,7 @@ import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { mustdo } from './mustdo';
 import { sharedTable, trail } from './storyBits';
+import { isOut } from '../sim/scenes/outro';
 import { LAST_BOWL } from '../sim/scenes/booth';
 import { washerSigns } from './washRoom';
 import { COVER } from '../sim/scenes/booth';
@@ -92,7 +93,7 @@ export class Cast {
       const own = HERO_SHEETS[h.kind] ?? 'jarl';
       const name = h.act === ACT.signature ? `${own}sign` : big(h) ? 'jarlgod' : own;
       const sheet = this.sheets[name];
-      if (!h.on || !sheet) continue;
+      if (!h.on || !sheet || isOut(w, h)) continue;
       const over = w.run.phase === PHASE.over;
       const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;

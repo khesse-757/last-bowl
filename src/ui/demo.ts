@@ -24,6 +24,12 @@ export interface Demo {
   play: (t: number, w: World, f: Foe | undefined, h: Hero) => number;
   /** The middle of the picture, ahead of the hero. */
   look?: number;
+  /** Friends who are in the picture too. */
+  friends?: readonly number[];
+  /** The picture goes up with him. */
+  follow?: boolean;
+  /** Meters and the like, over the finished picture. */
+  over?: (g: CanvasRenderingContext2D, w: World, t: number) => void;
 }
 
 /** The little fight itself, without a picture. */
@@ -39,8 +45,8 @@ export class DemoFight {
   }
 
   restart(): void {
-    const { hero, foe, x = 400, gap, begin } = this.demo;
-    const w = new World(5, 0, [hero], defaultTuning());
+    const { hero, foe, x = 400, gap, begin, friends = [] } = this.demo;
+    const w = new World(5, 0, [hero, ...friends], defaultTuning());
     this.world = w;
     w.foes = [];
     Object.assign(w.run, { a: 1, c: 0 });
@@ -68,7 +74,7 @@ export class DemoFight {
 }
 
 /** The same fight on a canvas in a menu. */
-export class DemoShow {
+export class DemoShow implements Show {
   private readonly fight: DemoFight;
   private readonly g: CanvasRenderingContext2D;
   private readonly cast: Cast;
@@ -76,6 +82,7 @@ export class DemoShow {
   private readonly words = new Words();
   /** Where the picture looks. It follows the two of them, slowly. */
   private middle = 0;
+  private lift = 0;
 
   constructor(canvas: HTMLCanvasElement, sheets: Readonly<Record<string, Sheet>>, demo: Demo) {
     this.fight = new DemoFight(demo);
@@ -119,16 +126,20 @@ export class DemoShow {
     const { width, height } = g.canvas;
     const w = this.fight.world;
     const camera = Math.round(this.middle - width / 2);
-    const lift = FLOOR - (height - 12);
+    const low = FLOOR - (height - 12);
+    const want = this.fight.demo.follow ? Math.min(low, (w.heroes[0] as Hero).y - height * 0.72) : low;
+    this.lift = this.lift ? this.lift + (want - this.lift) * 0.2 : low;
+    const lift = Math.round(this.lift);
+    const ground = FLOOR - lift - 2;
     g.imageSmoothingEnabled = false;
     g.fillStyle = '#2c2050';
     g.fillRect(0, 0, width, height);
     g.fillStyle = '#352a60';
     for (let x = -(((camera % 32) + 32) % 32); x < width; x += 32) g.fillRect(x, 0, 16, height);
     g.fillStyle = '#4a2f52';
-    g.fillRect(0, height - 14, width, 14);
+    g.fillRect(0, ground, width, height);
     g.fillStyle = '#6a4468';
-    g.fillRect(0, height - 14, width, 2);
+    g.fillRect(0, ground, width, 2);
     const stage = new FlatStage(g);
     this.cast.draw(stage, w, camera, lift);
     this.effects.draw(stage, camera, lift);
@@ -144,11 +155,18 @@ export class DemoShow {
     }
     g.globalAlpha = 1;
     this.words.draw(g, w, camera, lift);
+    this.fight.demo.over?.(g, w, this.fight.t);
   }
 }
 
+/** Anything that moves in a menu. */
+export interface Show {
+  step(): void;
+  draw(): void;
+}
+
 /** Runs moving pictures for as long as their screen is up. */
-export function runShows(root: HTMLElement, shows: () => readonly DemoShow[]): void {
+export function runShows(root: HTMLElement, shows: () => readonly Show[]): void {
   let begun = false;
   let last = 0;
   const tick = (now: number) => {

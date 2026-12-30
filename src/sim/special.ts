@@ -16,7 +16,9 @@ export type Help = 'revive' | 'shield' | 'ride' | 'chai';
 
 /** `i` did something nice for `friend`. Being nice to yourself does not count. */
 export function helped(w: World, i: number, friend: number, how: Help): void {
-  if (i !== friend) addSpecial(w, i, w.tune.special[how]);
+  if (i === friend) return;
+  addSpecial(w, i, w.tune.special[how]);
+  w.emit('helped', w.heroes[i]?.x ?? 0, w.heroes[i]?.y ?? 0, i, friend);
 }
 
 export const isFull = (h: Hero): boolean => h.special >= 100;

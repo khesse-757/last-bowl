@@ -1,7 +1,7 @@
 import { toward } from './body';
 import { BTN } from './input';
 import { FLOOR } from './rooms';
-import { ACT, HERO, ZONE, type Hero } from './state';
+import { ACT, HERO, PHASE, ZONE, type Hero } from './state';
 import { steps } from './tuning';
 import type { World } from './world';
 
@@ -45,7 +45,8 @@ export function stepFeast(w: World): void {
     });
     return;
   }
-  if (crew.length < 2 || crew.some((h) => h.act !== ACT.emote)) return;
+  // at the end of a scene everybody poses, and dinner is still out there
+  if (w.run.phase === PHASE.done || crew.length < 2 || crew.some((h) => h.act !== ACT.emote)) return;
   const middle = crew.reduce((n, h) => n + h.x, 0) / crew.length;
   const y = crew[0]?.y ?? FLOOR;
   if (crew.some((h) => Math.abs(h.x - middle) > t.feastRange || Math.abs(h.y - y) > 1)) return;

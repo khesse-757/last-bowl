@@ -20,7 +20,7 @@ import { startScreen } from '../ui/start';
 import { firstChoices, seated, type Choices } from '../ui/choices';
 import { showcaseScreen } from '../ui/showcase';
 import { crowdSeats, fillCrowd, keepCrowd } from './crowd';
-import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } from './settings';
+import { loadSettings, loadWaves, saveSettings, saveWave, type Settings } from './settings';
 import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
@@ -28,12 +28,17 @@ import { PARTNER_KEYS, trainingRow } from '../ui/training';
 import { storyScreen } from '../ui/story';
 import { storyCue } from '../audio/stings';
 import { toFight } from '../sim/scenes/booth';
+import { howToScreen } from '../ui/howTo';
 import { stinkScreen } from '../ui/stink';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
 import { enterRoom } from '../sim/scenes';
-import { FIRST_SCENE, SCENE_ROOMS } from '../sim/scenes/rooms';
+import { OUTRO, outroOver } from '../sim/scenes/outro';
+import { resultsScreen } from '../ui/results';
+import { Tally } from './tally';
+import { bestFor, crewOf } from './waves';
+import { CHAPTERS, FIRST_SCENE, SCENE_ROOMS, STORM } from '../sim/scenes/rooms';
 import { Session } from './session';
 import { TitleLife } from './titleLife';
 
@@ -62,6 +67,12 @@ export class App {
   /** While the game over screen is up: how to go on, how long it has been there, and what was held. */
   private again: (() => void) | null = null;
   private waited = 0;
+  /** Somebody pressed a button while the crew was still posing. */
+  private hurry = false;
+  /** The scene that comes after the results, or after a Sock Storm. */
+  private after = 1;
+  /** This run has already had its NEW BEST. */
+  private toldBest = false;
   /** What a press on a gamepad does while a picture is up. */
   private confirm: (() => void) | null = null;
   private training: ReturnType<typeof trainingRow> | null = null;
@@ -159,8 +170,7 @@ export class App {
     this.hud.clear();
     await this.view.enter('street');
     this.resize();
-    const best = loadSave().bestWave ?? 0;
-    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), settings: () => this.showSettings(() => void this.showTitle()) }, best)); // prettier-ignore
+    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves())); // prettier-ignore
   }
 
   private spice(): HTMLElement {
@@ -205,30 +215,66 @@ export class App {
     this.confirm = story.skip;
   }
 
-  /** The scene is over: how was it, then on to the next one with the same crew. */
+  /** The scene is over and the picture is shut: how was it, and on, or first the results of a chapter. */
   private sceneDone(): void {
     const s = this.session;
     const scene = s?.world.room.scene;
-    if (!s || !scene || this.moving) return;
-    const last = scene === SCENE_ROOMS.length;
-    const rated = this.link.has('scenes');
-    const back = () => void (this.link.has('scenes') ? this.showScenes() : this.showTitle());
-    const on = async () => {
-      if (last) return back();
-      // the pictures take a moment to load, and this is asked again every frame until they are there
-      this.moving = true;
-      this.hud.clear();
-      const room = ROOMS[FIRST_SCENE + scene];
-      await this.view.enter(room?.place ?? 'street', room?.scene).finally(() => (this.moving = false));
-      if (this.session !== s) return;
-      enterRoom(s.world, FIRST_SCENE + scene);
-      s.opened();
-      this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
-      this.show(null);
-    };
+    if (!s || !scene || this.moving || this.screen) return;
+    if (scene === STORM) return this.showResults(s, this.after, true);
+    const chapter = CHAPTERS.find((c) => c.to === scene);
+    const on = () => (chapter ? this.showResults(s, scene + 1) : void this.goTo(s, scene + 1));
     // the real game never stops to ask
-    if (!rated) return void on();
-    this.show(ratingScreen(scene, s.crew, last, () => void on()));
+    if (!this.link.has('scenes')) return on();
+    this.show(ratingScreen(scene, s.crew, scene === SCENE_ROOMS.length, on));
+  }
+
+  private leave(): void {
+    void (this.link.has('scenes') ? this.showScenes() : this.showTitle());
+  }
+
+  /** The same crew, with everything it has, in the next room. */
+  private async goTo(s: Session, scene: number): Promise<void> {
+    if (scene === SCENE_ROOMS.length + 1 && scene !== STORM) return this.leave();
+    // the pictures take a moment to load, and this is asked again every frame until they are there
+    this.moving = true;
+    const at = FIRST_SCENE + scene - 1;
+    const room = ROOMS[at];
+    await this.view.enter(room?.place ?? 'street', room?.scene).finally(() => (this.moving = false));
+    if (this.session !== s) return;
+    this.hud.clear();
+    if (scene === STORM || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
+    enterRoom(s.world, at);
+    s.opened();
+    this.hurry = false;
+    this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
+    this.show(null);
+  }
+
+  /** `next` is the scene that comes after it. A Sock Storm has the same screen, and the story goes on where it was. */
+  private showResults(s: Session, next: number, storm = false): void {
+    this.after = next;
+    const n = CHAPTERS.findIndex((c) => c.to === next - 1);
+    const chapter = CHAPTERS[n];
+    const last = next > SCENE_ROOMS.length;
+    const again = () => void (storm ? this.goTo(s, STORM) : this.playScene(chapter?.from ?? 1));
+    const w = s.world;
+    const { root, press } = resultsScreen({
+      title: storm ? 'Sock Storm' : (chapter?.name ?? ''),
+      small: storm ? 'That was all the laundry.' : last ? 'The end. For now.' : `Chapter ${n + 1} of ${CHAPTERS.length}`,
+      big: storm ? `${w.run.c} hits in a row` : undefined,
+      crew: s.members,
+      sheets: this.view.sheets,
+      tick: () => this.synth.tone({ wave: 'triangle', from: 660, to: 880, seconds: 0.06, gain: 0.2 }),
+      ways: [
+        { text: last ? 'Done' : 'Next', go: () => void (last ? this.leave() : this.goTo(s, next)) },
+        { text: 'Play again', go: again },
+        ...(storm ? [] : [{ text: 'Sock Storm', go: () => void this.goTo(s, STORM) }]),
+      ],
+    });
+    this.show(root);
+    this.waited = 0;
+    this.confirm = press;
+    this.controls.enable(true);
   }
 
   /** No bowls left. */
@@ -241,14 +287,22 @@ export class App {
       this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
       this.show(null);
     };
-    const leave = () => void (this.link.has('scenes') ? this.showScenes() : this.showTitle());
+    const leave = () => this.leave();
     this.waited = 0;
     this.again = again;
-    this.show(overScreen(s.world, this.view.sheets, loadSave().bestWave ?? 0, again, leave));
+    this.show(
+      overScreen(
+        s.world,
+        this.view.sheets,
+        { best: bestFor(loadWaves(), crewOf(s.world)), fresh: this.toldBest },
+        () => ((this.toldBest = false), again()),
+        leave,
+      ),
+    );
   }
 
   private showRooms(): void {
-    this.show(roomScreen(this.choices, this.view.sheets, () => void this.play(), () => void this.showTitle(), this.spice())); // prettier-ignore
+    this.show(roomScreen(this.choices, this.view.sheets, () => void this.play(), () => void this.showTitle(), this.spice(), true, loadWaves())); // prettier-ignore
   }
 
   private showCrew(back: () => void): void {
@@ -282,6 +336,10 @@ export class App {
     this.show(stinkScreen({ sheets: this.view.sheets, tryIt: (kind) => void tryIt(kind), back, first }));
   }
 
+  private showHow(back: () => void): void {
+    this.show(howToScreen(this.view.sheets, this.controls.guide, back));
+  }
+
   private showSettings(back: () => void): void {
     const changed = (key: keyof Settings) => {
       this.applySettings();
@@ -300,7 +358,7 @@ export class App {
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
     this.session = new Session(seed, room, seated(seats), this.tune, this.view, this.hud, this.synth, this.settings.spice);
-    this.hud.titles = this.link.has('scenes');
+    this.toldBest = this.hurry = false;
     this.controls.deal(this.session.people.length);
     this.resize();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
@@ -315,10 +373,10 @@ export class App {
     if (!this.session) return;
     const { run } = this.session.world;
     // the card after a scene has its own way on. Closing it would leave everybody standing there
-    if (this.screen && (run.phase === PHASE.over || (run.phase === PHASE.done && run.t >= 75))) return;
+    if (this.screen && (run.phase === PHASE.over || (run.phase === PHASE.done && !!this.screen))) return;
     if (this.screen) return this.show(null);
     const again = () => (this.show(null), this.togglePause());
-    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showCrew(again), () => this.showSettings(again), () => void (this.link.has('scenes') ? this.showScenes() : this.showTitle()))); // prettier-ignore
+    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showHow(again), () => this.showCrew(again), () => this.showSettings(again), () => this.leave())); // prettier-ignore
   }
 
   /** Whose gamepad went away, for the pause screen. */
@@ -353,6 +411,8 @@ export class App {
     this.view.resize(glass.width, glass.height);
     // the title keeps its buttons under everyone's feet too
     this.view.raise = !this.session || canTouch() ? (glass.height < 340 ? SHORT_RAISE : TOUCH_RAISE) : 0;
+    // two rows of buttons
+    if (!this.session && glass.height >= 340) this.view.raise += 16;
     this.view.fogReach = this.session ? 1 : 0.42;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
@@ -394,10 +454,22 @@ export class App {
     const { world } = this.session;
     const [me] = world.heroes;
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
-    const pause = this.link.has('scenes') ? 75 : (world.room.scene ?? 0) > 3 ? 60 : 14;
-    if (world.run.phase === PHASE.done && world.run.t >= pause) return this.sceneDone();
+    if (world.run.phase === PHASE.done) {
+      // anybody in a hurry may press something
+      const now = people.reduce((all, bits) => all | bits, 0) & (BTN.jump | BTN.smash | BTN.shoot);
+      if (world.run.t > OUTRO.pose + 20 && now & ~this.was) this.hurry = true;
+      this.was = now;
+      if (outroOver(world) || this.hurry) this.hud.wipe.shut();
+      return this.hud.wipe.closed ? this.sceneDone() : undefined;
+    }
     if (world.run.phase === PHASE.over && world.run.t === 50) return this.gameOver();
     // every new wave and every ending starts a fresh count
-    if (world.run.t === 1) saveBestWave(world.run.bestWave);
+    if (world.run.t !== 1 || world.room.scene) return;
+    const crew = crewOf(world);
+    const had = bestFor(loadWaves(), crew);
+    if (!saveWave(world.run.bestWave, crew) || !had || this.toldBest) return;
+    this.toldBest = true;
+    this.hud.big.record(`Wave ${world.run.wave}`);
+    storyCue(this.synth, 3, 2);
   }
 }

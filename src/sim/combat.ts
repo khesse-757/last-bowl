@@ -31,6 +31,9 @@ export const FOE_KEYS = ['sock', 'sock', 'cologne', 'cheese', 'halfCheese', 'bug
 export const weightOf = (t: Tuning, f: Foe): number => (f.kind === FOE.dummy ? 3 : t[FOE_KEYS[f.kind] ?? 'sock'].weight);
 export const isBoss = (f: Foe): boolean =>
   f.kind === FOE.cheese || f.kind === FOE.halfCheese || f.kind === FOE.washer || f.kind === FOE.crop;
+/** Beating him is worth something: enemies, bosses, and the few things that fight back. */
+export const counts = (f: { kind: number }): boolean =>
+  f.kind !== FOE.dummy && (f.kind < FOE.lever || f.kind === FOE.vent || f.kind === FOE.scooter || f.kind === FOE.string);
 export const alive = (f: Foe): boolean => f.mode !== MODE.dying;
 
 /** One place where foes get hurt, so every hit freezes, shakes and throws by the same rules. */
@@ -61,6 +64,8 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
       damage = Math.min(damage, Math.max(0, f.hp - 1));
   }
   if (hit.from !== 'burn' && hit.from !== 'signature') addSpecial(w, hit.who, Math.min(damage, Math.max(0, f.hp)) * t.special.perDamage);
+  // what it really cost him, for the results. Pots, lamps and the dummy do not count
+  if (f.hp > 0 && counts(f)) w.emit('dealt', f.x, f.y, hit.who, Math.min(damage, f.hp));
   f.hp -= damage;
   f.flash = hit.from === 'gas' || hit.from === 'burn' ? 1 : 3;
   const freeze = steps(hit.freezeMs ?? 0);
@@ -160,7 +165,7 @@ export function bite(w: World, h: Hero, damage: number): number {
 export function hurtHero(w: World, i: number, damage: number, dir: number, soft = false, by = 0): boolean {
   const h = w.heroes[i] as Hero;
   const t = w.tune.hurt;
-  if (h.act === ACT.down || h.act === ACT.signature || h.act === ACT.getUp || w.safeMode) return false;
+  if (h.act === ACT.down || h.act === ACT.signature || h.act === ACT.getUp || w.safeMode || w.room.safe) return false;
   if (!soft && h.safe > 0) return false;
   if (!soft && (h.shieldT > 0 || h.eggReady)) {
     if (h.shieldT > 0) h.shieldT = 0;

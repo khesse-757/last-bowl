@@ -3,7 +3,24 @@ import { hitFoe, hurtHero } from '../combat';
 import { dirX } from '../input';
 import { ACT, FOE, HERO, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
-import { arc, fighters, finish, FIRST, first, glide, say, spawnIn, cakes, thing, things, up, zone, zonesOf, type Scene } from './kit';
+import {
+  arc,
+  fighters,
+  finish,
+  lastHit,
+  FIRST,
+  first,
+  glide,
+  say,
+  spawnIn,
+  cakes,
+  thing,
+  things,
+  up,
+  zone,
+  zonesOf,
+  type Scene,
+} from './kit';
 
 /** The truck stands still in the picture and the world runs past it. */
 export const DECK = { x: 262, end: 700, y: 188, cab: 630 } as const;
@@ -51,6 +68,7 @@ export const truck: Scene = {
     if (run.t === BRIDGE - 110) say(w, 12);
     if (run.t === BRIDGE - 60 || run.t === BRIDGE - 30) w.emit('beep', 700, 130, -1, 2);
     if (run.t === BRIDGE) zone(w, ZONE.hazard, 1010, DECK.y - 37, 420, 150, { owner: 4, hp: -9, life: 170 });
+    if (run.t === BRIDGE + 30) lastHit(w, DECK.cab + 40, DECK.y - 20);
     if (run.t === BRIDGE + 120) say(w, 13);
     signs(w);
     bike(w);

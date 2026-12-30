@@ -1,14 +1,17 @@
 import { playEvents } from '../audio/sounds';
 import type { Synth } from '../audio/synth';
 import { Music } from '../audio/music';
-import { boss as bossAlive } from '../sim/scenes/cheese';
-import { PHASE } from '../sim/state';
+import { NOTHING, Tally, type Line } from './tally';
 import { Bot } from '../bot/bot';
+import { PHASE } from '../sim/state';
 import type { GameView } from '../render/gameView';
 import type { Inputs } from '../sim/input';
 import type { Tuning } from '../sim/tuning';
 import { World } from '../sim/world';
 import type { Hud } from '../ui/hud';
+
+/** The last hit, at a third of the speed, for a bit over a second. */
+const SLOW = 72;
 
 export interface Seats {
   /** Hero kind per seat, or -1. */
@@ -23,7 +26,10 @@ export class Session {
   private readonly bots = new Map<number, Bot>();
   private readonly seats: readonly number[];
   private readonly music = new Music();
+  /** Steps of slow motion left. */
   private slow = 0;
+  /** Everything the results screen wants to know. A chapter starts a new one. */
+  tally = new Tally();
 
   constructor(
     seed: number,
@@ -53,19 +59,23 @@ export class Session {
   /** `people` holds the buttons of the seats without a robot, in order. */
   step(people: readonly number[]): void {
     const w = this.world;
-    // the last hit on the cheese takes its time
-    if (w.room.scene === 8 && w.run.part === 3 && !bossAlive(w) && w.run.phase !== PHASE.done && ++this.slow % 3) return;
+    this.hud.curtain(w);
+    // the last hit of a scene takes its time
+    if (this.slow > 0 && --this.slow % 3) return;
     const hands = [...people];
     const inputs = [0, 1, 2, 3].map(
       (i) => this.bots.get(i)?.think(w) ?? (this.seats.includes(i) ? hands.shift() : 0) ?? 0,
     ) as unknown as Inputs;
     w.step(inputs);
+    this.tally.step(w);
     for (const e of w.events) {
+      if (e.type === 'lasthit') this.slow = SLOW;
       this.view.on(e);
       this.hud.on(e, w);
     }
     playEvents(this.synth, w);
-    if (w.room.scene) this.music.play(this.synth, w.room.scene);
+    // a beat of quiet when it is over
+    if (w.room.scene && w.run.phase !== PHASE.done) this.music.play(this.synth, w.room.scene);
     this.buzz();
     this.view.step(w);
     this.hud.step(this.world);
@@ -79,6 +89,15 @@ export class Session {
   draw(): void {
     this.view.draw(this.world);
     this.hud.draw(this.world);
+  }
+
+  /** Everybody in the crew with what he did, for the results. */
+  get members(): { kind: number; robot: boolean; line: Line }[] {
+    return this.seats.map((i) => ({
+      kind: this.world.heroes[i]?.kind ?? 0,
+      robot: this.bots.has(i),
+      line: this.tally.lines[i] ?? NOTHING,
+    }));
   }
 
   /** Who plays, for the rating card: J, S, I or C, and a small r for a robot. */

@@ -5,7 +5,7 @@ import { FLOOR } from '../rooms';
 import { ACT, FOE, HERO, ZONE, type Foe } from '../state';
 import type { World } from '../world';
 import { ambush, type Exit, type Party } from './doors';
-import { arc, fighters, finish, lead, next, say, cakes, thing, zone, type Scene } from './kit';
+import { arc, fighters, finish, lastHit, lead, next, say, cakes, thing, zone, type Scene } from './kit';
 
 export const POT = 372;
 export const EXIT = 812;
@@ -58,6 +58,7 @@ export const booth: Scene = {
     if (run.part === 1) return wrong(w);
     if (run.part === 2) {
       if (ambush(w, BOOTH_GUESTS, BOOTH_DOORS, 300)) {
+        lastHit(w, lead(w), 180);
         next(w, 3);
         w.missiles = [];
       }

@@ -11,6 +11,7 @@ import {
   checkpoint,
   arc,
   fighters,
+  lastHit,
   finish,
   FIRST,
   first,
@@ -178,6 +179,7 @@ function fightWasher(w: World): void {
     for (const h of w.heroes) if (h.on) h.x = Math.max(ARENA.from + 18, h.x);
     if (!it || it.mode === MODE.dying) {
       Object.assign(run, { c: 2, d: 0 });
+      lastHit(w, it?.x ?? ARENA.washer, FLOOR - 40);
       return;
     }
     // it calls for help twice, and never while it is choking

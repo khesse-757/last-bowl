@@ -4,7 +4,7 @@ import { ACT, CAUSE, FOE, MODE, ZONE, type Hero, type Zone } from '../state';
 import type { World } from '../world';
 import { bar, BOARD, swingAt, bubble, bubbles, boards, furnish, grates, inBubble, opened, through, windows } from './escapeParts';
 import { ESCAPE_PLATFORMS, FIXTURES, floorY, MOODS, ROOF, ROOF_AT } from './escapeMap';
-import { checkpoint, finish, FIRST, first, might, next, say, up, zonesOf, type Goal, type Scene } from './kit';
+import { checkpoint, finish, lastHit, FIRST, first, might, next, say, up, zonesOf, type Goal, type Scene } from './kit';
 
 /** How far below the crew it starts, how far it sinks back after a catch, and how high an arm reaches. */
 const START = 150;
@@ -152,6 +152,7 @@ function roof(w: World): void {
   }
   if (run.c === 1 && !it) {
     Object.assign(run, { c: 2, partT: WRECKED });
+    lastHit(w, 245, ROOF - 60);
     w.missiles = [];
   }
   // over the wreck and onto the next roof

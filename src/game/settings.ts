@@ -1,3 +1,5 @@
+import { readWaves, record, type Waves } from './waves';
+
 export interface Settings {
   buttonSize: number;
   leftHanded: boolean;
@@ -25,7 +27,9 @@ const KEY = 'lastbowl.save.v1';
 
 interface Save {
   settings?: Partial<Settings>;
+  /** From before there was a list. */
   bestWave?: number;
+  waves?: Partial<Waves>;
   /** The gas boost has been introduced. */
   knowsBoost?: boolean;
 }
@@ -58,6 +62,14 @@ export function loadSettings(): Settings {
 
 export const saveSettings = (settings: Settings): void => store({ settings });
 export const saveKnowsBoost = (): void => store({ knowsBoost: true });
-export const saveBestWave = (bestWave: number): void => {
-  if (bestWave > (loadSave().bestWave ?? 0)) store({ bestWave });
-};
+export function loadWaves(): Waves {
+  const { waves, bestWave } = loadSave();
+  return readWaves(waves, bestWave);
+}
+/** Keeps a wave if it is a record. Says which one it broke. */
+export function saveWave(wave: number, heroes: readonly number[]): 'all' | 'hero' | 'crew' | null {
+  if (!wave) return null;
+  const { waves, broke } = record(loadWaves(), wave, heroes);
+  if (broke) store({ waves });
+  return broke;
+}

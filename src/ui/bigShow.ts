@@ -1,0 +1,83 @@
+import { STORM } from '../sim/scenes/rooms';
+import { COMBO_LIVES, STORM_TIME } from '../sim/scenes/storm';
+import type { SimEvent } from '../sim/state';
+import type { World } from '../sim/world';
+import { drawText, textWidth } from './text';
+
+const BEST = 150;
+const HEAT = ['#fff6d8', '#ffd34d', '#ff9a4a', '#ff5f6b', '#ff6fd0'] as const;
+
+/** The two loudest things the screen can say: a record, and the counter of a Sock Storm. */
+export class BigShow {
+  private best = { t: 0, text: '' };
+  private pop = 0;
+
+  clear(): void {
+    this.best.t = this.pop = 0;
+  }
+  on(e: SimEvent): void {
+    if (e.type === 'cake') this.pop = 6;
+  }
+  /** NEW BEST gets a moment of its own. */
+  record(text: string): void {
+    this.best = { t: BEST, text };
+  }
+  get busy(): boolean {
+    return this.best.t > 0;
+  }
+  step(): void {
+    if (this.best.t) this.best.t--;
+    if (this.pop) this.pop--;
+  }
+
+  draw(g: CanvasRenderingContext2D, w: World): void {
+    const mid = g.canvas.width / 2;
+    if (w.room.scene === STORM) this.storm(g, w, mid);
+    if (this.best.t) this.star(g, w, mid);
+  }
+
+  private star(g: CanvasRenderingContext2D, w: World, mid: number): void {
+    const t = BEST - this.best.t;
+    if (this.best.t < 16 && this.best.t % 4 < 2) return;
+    const grow = Math.min(1, t / 10);
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2 + w.run.tick * 0.02;
+      const far = (60 + (i % 2) * 34) * grow + (w.run.tick % 10 < 5 ? 3 : 0);
+      g.fillStyle = i % 2 ? '#ffd34d' : '#ff9a4a';
+      for (let k = 0; k < 7; k++)
+        g.fillRect(Math.round(mid + Math.cos(a) * (far + k * 9) * 1.5), Math.round(112 + Math.sin(a) * (far + k * 9) * 0.6), 5, 5);
+    }
+    drawText(g, 'NEW BEST!', mid, 92 + (t < 8 ? (8 - t) * 6 : 0), w.run.tick % 16 < 8 ? '#ffd34d' : '#ffffff', 5, 'center');
+    drawText(g, this.best.text, mid, 138, '#fff6d8', 2, 'center');
+  }
+
+  private storm(g: CanvasRenderingContext2D, w: World, mid: number): void {
+    const { a, b, c, part, partT, tick } = w.run;
+    const wide = 200;
+    // under the cards of a full crew
+    const top = w.crew > 2 ? 40 : 8;
+    if (!part) {
+      const left = 1 - partT / STORM_TIME;
+      g.fillStyle = '#120a20';
+      g.fillRect(mid - wide / 2 - 1, top, wide + 2, 8);
+      g.fillStyle = left < 0.2 && tick % 20 < 10 ? '#ff5f6b' : '#ffd34d';
+      g.fillRect(mid - wide / 2, top + 1, Math.round(wide * left), 6);
+    }
+    const n = part ? c : a;
+    if (n < 2) return;
+    const size = Math.min(8, 4 + Math.floor(n / 25)) + (this.pop > 3 ? 1 : 0);
+    const color = HEAT[Math.min(HEAT.length - 1, Math.floor(n / 20))] ?? HEAT[0];
+    const wild = this.pop ? Math.min(5, 1 + n / 25) : 0;
+    const x = mid + Math.round(Math.sin(tick * 2.3) * wild);
+    const y = top + 16 + Math.round(Math.cos(tick * 1.7) * wild);
+    if (part && tick % 10 < 2) return;
+    drawText(g, String(n), x, y, color, size, 'center');
+    const words = part ? 'BIGGEST COMBO' : 'COMBO';
+    drawText(g, words, mid, y + size * 8 + 5, '#ffffff', 2, 'center');
+    // how long it still lives
+    if (part) return;
+    const share = Math.round(textWidth(words, 2) * (b / COMBO_LIVES));
+    g.fillStyle = color;
+    g.fillRect(Math.round(mid - share / 2), y + size * 8 + 24, share, 3);
+  }
+}

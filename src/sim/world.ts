@@ -1,3 +1,4 @@
+import { outroInputs } from './scenes/outro';
 import { fullBowls } from './bowls';
 import { stepMissiles } from './missiles';
 import { stepDirector, startRoom } from './director';
@@ -112,7 +113,8 @@ export class World {
     this.events.push({ type, x, y, who, n, dir });
   }
 
-  step(inputs: Inputs): void {
+  step(given: Inputs): void {
+    const inputs = this.room.scene && this.run.phase === PHASE.done ? outroInputs(this) : given;
     this.events = [];
     this.run.tick++;
     const pressed = inputs.map((bits, i) => bits & ~(this.heroes[i]?.held ?? 0));

@@ -24,6 +24,7 @@ const SONGS: readonly (Song | undefined)[] = [
   { bpm: 112, gain: 0.75, kick: 'x..x....x..x....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx', bass: '0.....3.5.....a.', lead: '....3..5....7...', root: 87 },
   { bpm: 66, gain: 0.32, kick: '................', snare: '................', hat: '................', bass: '0...............', lead: '....7.......c...', root: 131 },
   { bpm: 144, gain: 1, kick: 'x..xx...x..xx...', snare: '....x.......x.x.', hat: 'x.x.x.x.x.x.x.x.', bass: '0.0.6.5.0.0.8.6.', lead: 'c.....b.a.....8.', root: 73 },
+  { bpm: 176, gain: 1, kick: 'x.x.x.x.x.x.x.x.', snare: '..x...x...x..xxx', hat: 'xxxxxxxxxxxxxxxx', bass: '0.0.5.5.7.7.5.5.', lead: 'c.a.7.a.c.e.c.a.', root: 98 },
 ]; // prettier-ignore
 
 const digit = (c: string | undefined): number => (!c || c === '.' ? -1 : parseInt(c, 16));

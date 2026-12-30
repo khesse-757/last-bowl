@@ -360,3 +360,19 @@ to sit through dinner twice after losing.
 Small things that came with it: an ember under the lives that gets dimmer after every scene, a trail of noodles, the shop's sign
 shrinking behind the crew, and a star shaped fort with a lighthouse across the water. The first noodles looked like wrapped candy, so
 everybody would have tried to pick them up. Now they are a wet strand on the floor.
+
+## A scene that knows it is over
+
+The owner often could not tell that a scene had ended. Now the last hit runs at a third of the speed with a loud sting. Then it is
+quiet, the crew poses, somebody says one line and somebody farts. Everybody walks out through a green door by himself, and the
+picture closes to a round hole. The next scene opens with its name in big letters.
+
+Three chapters end on a results screen. The numbers come from a listener that never touches the game, and a test counts the same
+fight a second way. The first run was 38 percent off: breaking pots counted as damage, and so did lanterns that belong to nobody.
+Everybody gets one silly prize, matched greedily, so no two are the same.
+
+Sock Storm is forty five seconds in which nothing can hurt you. Every hit pays a fish cake, and the counter grows until it covers the
+moon.
+
+How to Play is twelve little fights that play themselves, with four words each at most. They are the real game, so they can never
+show something untrue, and a test checks that each one shows what its words say.

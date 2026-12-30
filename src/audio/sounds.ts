@@ -275,6 +275,25 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     s.tone({ wave: 'sawtooth', from: 90, to: 330, seconds: 0.28, gain: 0.32 });
     s.hiss({ from: 400, to: 2200, seconds: 0.3, gain: 0.26 });
   },
+  lasthit: (s) => {
+    s.duck(0.5);
+    s.tone({ wave: 'sine', from: 110, to: 30, seconds: 1.3, gain: 0.95 });
+    s.hiss({ from: 5200, to: 140, seconds: 0.9, gain: 0.45 });
+    chord(s, [196, 294, 392, 587], 0.02, 0.16);
+  },
+  storm: (s, e) =>
+    chord(
+      s,
+      [523, 659, 784, 1047].map((f) => f * (1 + Math.min(1, e.n / 200))),
+      0.04,
+      0.13,
+    ),
+  laundry: (s) => {
+    s.duck(0.6);
+    s.tone({ wave: 'sine', from: 140, to: 24, seconds: 1.6, gain: 1 });
+    s.hiss({ from: 6000, to: 100, seconds: 1.4, gain: 0.6 });
+    for (let i = 0; i < 10; i++) s.fart(i % 4, 0.5, 0.3);
+  },
   forks: (s) => {
     for (let n = 0; n < 4; n++)
       s.tone({ wave: 'triangle', from: 1900 + n * 340, to: 1300 + n * 200, seconds: 0.07, gain: 0.12, delay: n * 0.03 });

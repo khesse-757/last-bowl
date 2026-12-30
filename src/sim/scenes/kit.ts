@@ -96,8 +96,15 @@ export const arc = (x: number, y: number, count: number, gap = 18, high = 26): [
 export function finish(w: World): void {
   if (w.run.phase === PHASE.done) return;
   Object.assign(w.run, { phase: PHASE.done, t: 0 });
+  // whoever is still standing around has seen enough
+  for (const f of fighters(w)) w.emit('poof', f.x, f.y - 14);
+  w.foes = w.foes.filter((f) => !fighters(w).includes(f));
+  w.missiles = [];
   w.emit('sceneend', lead(w), 100, -1, w.room.scene ?? 0);
 }
+
+/** The last hit of a scene. Everything that watches slows down for it. */
+export const lastHit = (w: World, x: number, y: number): void => w.emit('lasthit', x, y, -1, w.room.scene ?? 0);
 
 export const say = (w: World, line: number, x = 0, y = 0): void => w.emit('line', x, y, -1, line);
 

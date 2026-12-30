@@ -54,3 +54,17 @@ export const SCENE_ROOMS: readonly Room[] = [
     platforms: [],
   },
 ]; // prettier-ignore
+
+/** Not a scene of the story: forty five seconds of laundry, for whoever just finished a chapter. */
+export const STORM = 9;
+export const STORM_ROOM: Room = {
+  name: 'scene', scene: STORM, place: 'street', title: 'Sock Storm', words: 'Hit everything. Nobody can go down', width: 640, fog: 0, practice: false, start: 300, safe: true,
+  platforms: [{ ...step(70, 172, 110), look: 'wood' }, { ...step(460, 172, 110), look: 'wood' }, { ...step(270, 128, 100), look: 'wood' }],
+}; // prettier-ignore
+
+/** Three chapters, and the scenes in them. After the last scene of each there is a results screen. */
+export const CHAPTERS = [
+  { name: 'Dinner Time', from: 1, to: 3 },
+  { name: 'The Getaway', from: 4, to: 7 },
+  { name: 'The Big Cheese', from: 8, to: 8 },
+] as const;

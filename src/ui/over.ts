@@ -37,7 +37,7 @@ export const endOf = (cause: number): readonly [string, string] => ENDS[cause] ?
 export function overScreen(
   w: World,
   sheets: Readonly<Record<string, Sheet>>,
-  best: number,
+  { best, fresh }: { best: number; fresh: boolean },
   again: () => void,
   leave: () => void,
 ): HTMLElement {
@@ -58,6 +58,7 @@ export function overScreen(
   }
   const go = button(night ? 'Go again' : 'Try again', again, 'main');
   const panel = el('div', 'panel over', '', el('h2', '', 'OUT OF RAMEN'), pic, el('h3', '', joke), el('p', '', `Last seen near: ${name}.`), el('p', 'far', far)); // prettier-ignore
+  if (night && fresh) panel.querySelector('h2')?.replaceWith(el('h2', 'fresh', `NEW BEST! WAVE ${w.run.wave}`));
   panel.append(el('div', 'row', '', go, button('Leave', leave)));
   return el('section', 'screen shade', '', panel);
 }

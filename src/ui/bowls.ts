@@ -77,7 +77,7 @@ export class BowlShow {
     const x = right - LIVES_WIDE;
     this.blit('bigbowl', 'full', time, x + jolt, y - 2 + pop);
     // what is left of the fire under the old pot: a little less after every scene
-    if (w.room.scene) this.blit('ember', `at${Math.max(1, 9 - w.room.scene)}`, time, x + 6, y + 40);
+    if (w.room.scene && w.room.scene < 9) this.blit('ember', `at${Math.max(1, 9 - w.room.scene)}`, time, x + 6, y + 40);
     const color = jolt || (low && time % 40 < 20) ? '#ff5f6b' : pop ? '#ffd34d' : '#ffffff';
     drawText(g, `x${lives}`, x + 45 + jolt, y + 14 + pop, color, 3);
     // the slices on the way to the next one
@@ -90,7 +90,8 @@ export class BowlShow {
       this.slice(f.t * 3, f.x + (at - 19 - f.x) * u - 12, f.y + (y + 44 - f.y) * u - Math.sin(u * Math.PI) * 26 - 14);
     }
     if (this.lost) this.loss(middle, lives);
-    if (this.won) this.win(middle);
+    // in a Sock Storm the counter is the loudest thing there is
+    if (this.won && !w.room.safe) this.win(middle);
   }
 
   private loss(middle: number, lives: number): void {
