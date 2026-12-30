@@ -31,7 +31,7 @@ export class Teacher {
       this.knowsBoost = true;
       saveKnowsBoost();
       this.t = 0;
-      this.say('GAS BOOST!', 'The third jump. It costs a little gas.', 2.6, '#ff9a4a');
+      this.say('', 'GAS BOOST! The third jump costs gas.', 2.2, '#ff9a4a');
     }
     if (w.room.name !== 'kitchen') return;
     const name = e.type === 'feast' ? 'Ramen for Everyone' : moveName(e, me.kind, me.crouch ? 'low' : me.aimY < 0 ? 'up' : '');

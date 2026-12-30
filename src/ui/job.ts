@@ -36,7 +36,7 @@ const booth = (w: World): Job | null =>
 
 const DODGE: Partial<Record<number, string>> = {
   [TRICK.foam]: 'JUMP THE FOAM',
-  [TRICK.breath]: 'DUCK AND HOLD ON',
+  [TRICK.breath]: 'IT BREATHES IN! DUCK',
   [TRICK.forks]: 'DODGE THE FORKS',
   [TRICK.spin]: 'IT IS LOOSE! DODGE',
 };

@@ -106,6 +106,14 @@ describe('the results', () => {
     expect(PRIZES.length).toBeGreaterThanOrEqual(4);
   });
 
+  it('alone, the prize still depends on how it was played', () => {
+    // what the real key press runs of JARL and INK ended with
+    const jarl = { damage: 2148, beaten: 51, combo: 24, lives: 6, helped: 0, farts: 22 };
+    const ink = { damage: 2124, beaten: 47, combo: 40, lives: 7, helped: 0, farts: 27 };
+    expect(awards([jarl])[0]!.name).toBe('Laundry Day');
+    expect(awards([ink])[0]!.name).toBe('Wind Section');
+  });
+
   it('the numbers start at nothing and end on the truth', () => {
     expect(rolled(1234.4, 0, 0)).toBe(0);
     for (let row = 0; row < 6; row++) expect(rolled(1234.4, row, ROLLED)).toBe(1234);

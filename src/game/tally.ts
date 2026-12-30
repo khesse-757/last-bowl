@@ -53,10 +53,18 @@ interface Prize extends Award {
 const sum = (all: readonly Line[], key: keyof Line): number => all.reduce((n, l) => n + l[key], 0) || 1;
 /** Silly, and never an insult. */
 export const PRIZES: readonly Prize[] = [
-  { name: 'Heavy Hands', why: 'The furniture remembers.', worth: (l, all) => (l.damage / sum(all, 'damage')) * all.length * 0.9 },
-  { name: 'Laundry Day', why: 'Folded all of them.', worth: (l, all) => (l.beaten / sum(all, 'beaten')) * all.length * 0.88 },
-  { name: 'Cannot Stop', why: 'Somebody take the snacks away.', worth: (l) => l.combo / 30 },
-  { name: 'Wind Section', why: 'Every solo a masterpiece.', worth: (l) => l.farts / 14 },
+  {
+    name: 'Heavy Hands',
+    why: 'The furniture remembers.',
+    worth: (l, all) => (all.length < 2 ? l.damage / 2600 : (l.damage / sum(all, 'damage')) * all.length * 0.9),
+  },
+  {
+    name: 'Laundry Day',
+    why: 'Folded all of them.',
+    worth: (l, all) => (all.length < 2 ? l.beaten / 55 : (l.beaten / sum(all, 'beaten')) * all.length * 0.88),
+  },
+  { name: 'Cannot Stop', why: 'Somebody take the snacks away.', worth: (l) => l.combo / 50 },
+  { name: 'Wind Section', why: 'Every solo a masterpiece.', worth: (l) => l.farts / 30 },
   { name: 'Good Friend', why: 'Gets the first bite.', worth: (l) => l.helped / 2.5 },
   { name: 'Clean Plate', why: 'Not one life lost.', worth: (l) => (l.lives ? 0 : 0.95) },
   { name: 'Tried Everything', why: 'Very brave. Very hungry.', worth: (l) => (l.lives > 2 ? 0.8 : 0.1) },

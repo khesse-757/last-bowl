@@ -63,6 +63,13 @@ export class BigShow {
       g.fillStyle = left < 0.2 && tick % 20 < 10 ? '#ff5f6b' : '#ffd34d';
       g.fillRect(mid - wide / 2, top + 1, Math.round(wide * left), 6);
     }
+    // a dark strip on the street, where nobody is looking up
+    if (!part && partT < 420) {
+      const words = 'HIT EVERYTHING! YOU CANNOT LOSE';
+      g.fillStyle = 'rgba(18, 10, 32, 0.72)';
+      g.fillRect(mid - textWidth(words, 1) / 2 - 6, g.canvas.height - 26, textWidth(words, 1) + 12, 15);
+      drawText(g, words, mid, g.canvas.height - 23, tick % 30 < 15 ? '#ffd34d' : '#ffffff', 1, 'center');
+    }
     const n = part ? c : a;
     if (n < 2) return;
     const size = Math.min(8, 4 + Math.floor(n / 25)) + (this.pop > 3 ? 1 : 0);
