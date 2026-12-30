@@ -171,6 +171,7 @@ export function settingsScreen(s: Settings, changed: (key: keyof Settings) => vo
     slider('Button size', s.buttonSize, [0.8, 1.25, 0.05], (v) => set('buttonSize', v)),
     el('div', 'field', 'Stick side', choice('Stick side', [[false, 'Left'], [true, 'Right']] as const, s.leftHanded, (v) => set('leftHanded', v))), // prettier-ignore
     el('div', 'field', 'Flashes', choice('Flashes', [[false, 'Full'], [true, 'Less']] as const, s.reduceFlash, (v) => set('reduceFlash', v))), // prettier-ignore
+    el('div', 'field', 'Aim Help', choice('Aim Help', [[true, 'On'], [false, 'Off']] as const, s.aimHelp, (v) => set('aimHelp', v))), // prettier-ignore
   );
   const keys = LAYOUTS.map((l, i) => [i, l.name] as const);
   const last = el(

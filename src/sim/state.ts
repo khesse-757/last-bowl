@@ -291,6 +291,8 @@ export interface Run {
   bigT: number;
   /** Seats played by a robot while people are around, one bit each. They help and never hog. */
   robots: number;
+  /** Seats with Aim Help on, one bit each. */
+  aim: number;
   /** Last Call: ramen bowls the crew shares as lives, and cakes on the way to the next one. */
   bowls: number;
   cakes: number;

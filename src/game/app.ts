@@ -378,7 +378,17 @@ export class App {
     await this.view.enter(ROOMS[room]?.place ?? ROOMS[room]?.name ?? 'street', ROOMS[room]?.scene);
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
-    this.session = new Session(seed, room, seated(seats), this.tune, this.view, this.hud, this.synth, this.settings.spice);
+    this.session = new Session(
+      seed,
+      room,
+      seated(seats),
+      this.tune,
+      this.view,
+      this.hud,
+      this.synth,
+      this.settings.spice,
+      this.settings.aimHelp,
+    );
     this.toldBest = this.hurry = false;
     this.toBeat = -1;
     this.controls.deal(this.session.people.length);
@@ -420,6 +430,7 @@ export class App {
     this.view.cast.reduceFlash = reduceFlash;
     this.synth.volumes(effects, farts);
     this.controls.layout = keys;
+    this.session?.aimHelp(this.settings.aimHelp);
     this.placeTouch();
   }
 

@@ -11,6 +11,8 @@ export interface Settings {
   keys: number;
   /** How hard it hits back, see SPICE. */
   spice: number;
+  /** Shots bend to the nearest one in front of you. */
+  aimHelp: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -22,6 +24,7 @@ export const DEFAULTS: Settings = {
   farts: 1,
   keys: 0,
   spice: 1,
+  aimHelp: true,
 };
 const KEY = 'lastbowl.save.v1';
 

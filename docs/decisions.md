@@ -266,3 +266,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: scenes are joined by a passage of 2.2 seconds. The old picture slides off, the next slides in, a piece of town lies between,
   and the crew runs in front of both. The world waits meanwhile, so robots, replays and tests do not know about it. The curtain is only for menus.
 - 2026-12-30, Part C: the Stink is one drawing with the bowl in its belly. `src/sim/scenes/chase.ts` says where it is in every scene.
+- 2026-12-30, Part C: Aim Help looks 40 degrees to each side of where you aim, 300 pixels far, 135 for JARL's bricks. It is off while crouching, because low shots are low on purpose. Robots always have it.

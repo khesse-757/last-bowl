@@ -160,6 +160,8 @@ export const defaultTuning = () => ({
     missMs: 900,
     rollSpeed: 150,
   },
+  // Aim Help: how wide it looks around the way he aims, how far, how far for bricks, and how hard a blast leans on the way
+  aim: { coneDeg: 40, reach: 300, brickReach: 135, leanReach: 130, lean: 0.09 },
   // INK's three sizes: a tap, half a charge and a full one
   blast: {
     small: 4.6,

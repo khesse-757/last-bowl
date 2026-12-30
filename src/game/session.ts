@@ -40,6 +40,7 @@ export class Session {
     private readonly hud: Hud,
     private readonly synth: Synth,
     spice: number,
+    aimHelp: boolean,
   ) {
     this.seats = [0, 1, 2, 3].filter((i) => (seats.heroes[i] ?? -1) >= 0);
     this.world = new World(seed, room, seats.heroes, tune);
@@ -49,6 +50,13 @@ export class Session {
     this.world.run.spice = spice;
     this.world.run.robots = seats.robots.reduce((n, i) => n | (1 << i), 0);
     for (const seat of seats.robots) this.bots.set(seat, new Bot(seat, seed + seat));
+    this.aimHelp(aimHelp);
+  }
+
+  /** On or off for the people here. Robots always have it. */
+  aimHelp(on: boolean): void {
+    const mask = this.people.reduce((n, i) => n | (1 << i), 0);
+    this.world.run.aim = on ? 15 : 15 & ~mask;
   }
 
   /** The seats of the people at this screen, in order. */

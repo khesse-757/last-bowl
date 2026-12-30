@@ -1,3 +1,4 @@
+import { aimMarks } from './aimMark';
 import { closeness } from './climbSet';
 import { WebGLRenderer, type Texture } from 'pixi.js';
 import { FogHoles } from '../sim/fog';
@@ -218,6 +219,7 @@ export class GameView {
     this.over.begin(x, lift);
     this.dim(w);
     this.thunder.draw(this.over, w);
+    if (!travels) aimMarks(this.over, w);
     danger(this.over, w, x, this.view.width);
     melted(this.over, w);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);

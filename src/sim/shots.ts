@@ -1,6 +1,6 @@
 import { FOE_SIZE, floorAt } from './body';
 import { alive, hitFoe } from './combat';
-import { dirX, dirY } from './input';
+import { aimAngle, lean } from './aim';
 import { blastSize, burst } from './ink';
 import { bounceFloor, bounceOff, stepBall, strike as strikeBall, TRIP, turnBack } from './ball';
 import { shotDown } from './missiles';
@@ -29,12 +29,7 @@ export function shoot(w: World, i: number, bits: number): void {
   const fresh = h.shootBuf > 0;
   h.shootBuf = 0;
   h.shootT = every + 10;
-  // from up on his cards COACH throws them down at an angle
-  const up = dirY(bits) || (h.fly ? 1 : 0);
-  const side = dirX(bits) || (up && !h.fly ? 0 : h.face);
-  // aiming down only makes sense in the air
-  const aimY = up > 0 && h.grounded ? 0 : up;
-  const angle = Math.atan2(aimY, aimY ? side : h.face);
+  const angle = aimAngle(w, i, bits);
   const [x, y] = [h.x + Math.cos(angle) * 20, h.y - (h.crouch ? 13 : 24) + Math.sin(angle) * 18];
   const low = h.crouch ? 1 : 0;
   if (h.kind === HERO.jarl) {
@@ -81,6 +76,7 @@ export function stepShots(w: World): void {
     const ball = s.kind === SHOT.ball;
     if (s.kind === SHOT.card) home(w, s);
     else if (ball && stepBall(w, s)) return false;
+    else if (s.kind === SHOT.blast && !s.low) lean(w, s);
     s.x += s.vx;
     s.y += s.vy;
     const floor = floorAt(w, s.x);

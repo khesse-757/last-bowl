@@ -78,6 +78,7 @@ export class World {
       linkT: 0,
       bigT: 0,
       robots: 0,
+      aim: 15,
       bowls: tune.bowls.start,
       cakes: 0,
       spice: SPICE.spicy,
