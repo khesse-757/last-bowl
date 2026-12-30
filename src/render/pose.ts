@@ -2,7 +2,7 @@ import { moveOf } from '../sim/attack';
 import { signOf } from '../sim/signatures';
 import { shotEvery } from '../sim/shots';
 import { emoteSteps } from '../sim/emotes';
-import { ACT, FREE, type Hero } from '../sim/state';
+import { ACT, FREE, HERO, type Hero } from '../sim/state';
 import { isSky, skyPart } from '../sim/skyhammer';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
@@ -132,6 +132,8 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   const rise = clip('rise');
   if (h.riseT < 10 && rise) return frameOver(rise, h.riseT, 10);
   if (h.coughT > 60 && clip('cough')) return frameAt(clip('cough') ?? idle, 100 - h.coughT);
+  // his ball is out there somewhere, and he is waiting for it
+  if (h.kind === HERO.spider && !h.ammo && info.clips.waiting) return frameAt(info.clips.waiting, time);
   return frameAt(idle, time);
 }
 

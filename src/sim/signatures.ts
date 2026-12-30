@@ -3,7 +3,7 @@ import { alive, hitFoe } from './combat';
 import { bigOneSoon, inLink, joinLink, linkCount } from './links';
 import { isFull } from './special';
 import { becomeGod } from './thunder';
-import { ACT, HERO, MODE, ZONE, type Hero } from './state';
+import { ACT, HERO, MODE, SHOT, ZONE, type Hero } from './state';
 import { steps } from './tuning';
 import type { World } from './world';
 
@@ -41,6 +41,11 @@ export function trySignature(w: World, i: number): boolean {
     crouch: 0,
     shieldT: 0,
   });
+  // wherever his ball was, he has it now
+  if (h.kind === HERO.spider) {
+    w.shots = w.shots.filter((s) => s.kind !== SHOT.ball || s.owner !== i);
+    Object.assign(h, { ammo: 1, heat: 0, reloadT: 0 });
+  }
   for (const f of w.foes) {
     f.signs &= ~(1 << i);
     if (f.cling === i + 1) Object.assign(f, { cling: 0, mode: MODE.stunned, stun: 40, vy: -3, vx: -h.face * 2 });
@@ -115,14 +120,22 @@ function kickstart(w: World, i: number, h: Hero): void {
   if (h.t < hit) return;
   const ball = blazing(w, h);
   if (ball.back) strike(w, i, h, ball.ahead - 20, reach);
-  else strike(w, i, h, -20, ball.ahead + 10);
+  else if (ball.ahead >= 0 && !ball.home) strike(w, i, h, -20, ball.ahead + 10);
 }
 
+/** How far it overshoots on its way home. */
+const BEHIND = 90;
+
 /** Where the blazing ball is, ahead of SPIDER. The renderer asks too. */
-export function blazing(w: World, h: Hero): { ahead: number; back: boolean } {
+export function blazing(w: World, h: Hero): { ahead: number; back: boolean; home: boolean } {
   const { reach } = w.tune.sign;
   const flown = Math.max(0, h.t - SIGN[1].hit - 5) * 17;
-  return flown < reach ? { ahead: flown, back: false } : { ahead: Math.max(-reach * 0.6, reach * 2 - flown), back: true };
+  if (flown < reach) return { ahead: flown, back: false, home: false };
+  const ahead = reach * 2 - flown;
+  // past him, round, and under his foot again
+  if (ahead > -BEHIND) return { ahead, back: true, home: false };
+  const last = -BEHIND * 2 - ahead;
+  return { ahead: Math.min(12, last), back: false, home: last >= 12 };
 }
 
 /** INK sprints, plants his feet, breathes, and lets go of everything at once. */

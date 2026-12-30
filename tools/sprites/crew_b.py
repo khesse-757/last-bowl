@@ -39,14 +39,15 @@ WAVES = [
 ]
 
 
-def spider(t=0):
+def spider(t=0, ball=True):
     p = Px(W, H)
     dy = (0, 0, 1, 1)[t]
     arm(p, (FX + 9, FY - 25 + dy), (FX + 14, FY - 19 + dy), (FX + 17, FY - 26 + dy), 3.3, SAGE[:3], BROWN, "33493c")
     p.dots([(FX + 15, FY - 24 + dy), (FX + 16, FY - 23 + dy), (FX + 17, FY - 23 + dy), (FX + 18, FY - 23 + dy)], "10101c")
     p.dots([(FX + 17, FY - 24 + dy)], "8fd8ff")
     p.dots([(FX + 17, FY - 28 + dy)], "ffd34d")
-    p.stamp(FX + 9, FY - 8, BALL, {"w": "ffffff", "d": "a4aac6", "k": "1b1a2e"})
+    if ball:
+        p.stamp(FX + 9, FY - 8, BALL, {"w": "ffffff", "d": "a4aac6", "k": "1b1a2e"})
     legs(p, ((-5, 0), (9, -8)), dy, JEANS, trainer)
     torso(p, dy, 10, SAGE, "33493c", waist=0.76)
     p.dots([(FX - 7 + i, FY - 15 + dy - i % 3 // 2) for i in range(6)], SAGE[0])

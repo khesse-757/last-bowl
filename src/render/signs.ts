@@ -1,3 +1,4 @@
+import { ablaze, LEAVES } from './ball';
 import { blazing, HUSH, SIGN, signOf } from '../sim/signatures';
 import { FLOOR } from '../sim/rooms';
 import { ACT, HERO, type Hero } from '../sim/state';
@@ -59,10 +60,10 @@ export function inFrontSigns(w: World, put: Put, clip: ClipOf): void {
     const { t, x, face } = h;
     if (h.kind === HERO.coach) cards(h, put, clip, alpha, true);
     const flown = t - SIGN[1].hit;
-    if (h.kind === HERO.spider && flown > 5) {
+    if (h.kind === HERO.spider && ablaze(w, h)) {
       const ball = blazing(w, h);
       // leaves his boot high up, and is at chest height by the time it reaches anybody
-      const drop = Math.min(1, (flown - 5) / 6);
+      const drop = Math.min(1, (flown - LEAVES) / 6);
       put('fireball', frameAt(clip('fireball', 'loop'), t * 2), x + face * ball.ahead * drop, h.y - 137 + drop * 111, {
         face: ball.back ? -face : face,
         alpha,

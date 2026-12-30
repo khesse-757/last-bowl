@@ -252,3 +252,9 @@ passed the last one, and steered off the edge they were about to stand on. Now t
 he fell. The price is a quarter second with the hammer stuck in the floor.
 
 ![The Sky Hammer as thunder god](art/gate-2.6b/sky-hammer.png)
+
+**One ball.** SPIDER's ball used to vanish when he jumped and was there twice when he stopped, because some drawings had a ball in them and the game drew
+another. Now no drawing has one. Each says where the ball belongs, the game draws the one real ball there, and a test counts it through a minute of
+mashing every button. It is always exactly one. Without it he stands with a hand over his eyes, tapping a toe.
+
+![Every move, and the ball in it](art/gate-2.6b/one-ball.png)

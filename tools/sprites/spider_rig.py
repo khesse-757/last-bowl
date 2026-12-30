@@ -45,12 +45,3 @@ def neutral():
 
 RIG = Rig(neutral(), head, SAGE, "33493c", BROWN, JEANS, shoe, RED)
 pose = RIG.pose
-
-
-def ball(p, x, y, turn=0):
-    """The middle of the ball, from the point between his feet."""
-    p.stamp(FX + x - 4, FY + y - 4, BALLS[turn % 4], BALL_PAL)
-
-
-def with_ball(x, y, turn=0):
-    return lambda p: ball(p, x, y, turn)

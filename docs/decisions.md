@@ -195,3 +195,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.6 second pass: when the Stink catches somebody it burps and sinks back a little, so one mistake costs one bowl and not three.
 - 2026-12-30, Gate 2.6 second pass: helping and riding along no longer protect you, but hits do not interrupt them either.
 - 2026-12-30, Gate 2.6 second pass: spice changes how hard and how fast they are and how much food there is. It never changes their health.
+- 2026-12-30, Gate 2.6 second pass: when SPIDER starts Kickstart while his ball is away, it is under his foot at once. Two balls would be worse than a small lie.

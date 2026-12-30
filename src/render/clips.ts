@@ -13,6 +13,8 @@ export interface SheetInfo {
   footX: number;
   footY: number;
   clips: Readonly<Record<string, Clip>>;
+  /** For SPIDER: where his ball is in each drawing, ahead and up from his feet, and how far it has turned. */
+  balls?: readonly (readonly number[])[];
 }
 
 /** Sim steps per drawing: 60 steps and 12 drawings a second. */

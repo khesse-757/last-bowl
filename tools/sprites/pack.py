@@ -11,21 +11,26 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+import spider_ball
 from PIL import Image
 
 COLS = 8
 
 
-def pack(out, name, foot, anims, hits=None):
-    """`anims` maps a clip name to [(frame, hold), ...]. Drawings used twice are stored once."""
-    store, index, clips = [], {}, {}
+def pack(out, name, foot, anims, hits=None, balls=None):
+    """`anims` maps a clip name to [(frame, hold), ...]. Drawings used twice are stored once. `balls` says where the ball belongs."""
+    store, index, clips, spots = [], {}, {}, []
     for clip, items in anims.items():
         order = []
-        for f, _ in items:
-            key = f[0].tobytes()
+        if balls:
+            assert len(balls[clip]) == len(items), f"{name} {clip}: {len(items)} drawings, {len(balls[clip])} balls"
+        for n, (f, _) in enumerate(items):
+            spot = balls[clip][n] if balls else None
+            key = (f[0].tobytes(), spot)
             if key not in index:
                 index[key] = len(store)
                 store.append(f)
+                spots.append(spot)
             order.append(index[key])
         clips[clip] = {"frames": order, "holds": [hold for _, hold in items]}
         if hits and clip in hits:
@@ -43,7 +48,7 @@ def pack(out, name, foot, anims, hits=None):
             r, c = divmod(i, cols)
             sheet[r * h : r * h + h, c * w : c * w + w] = f[k][y0:y1, x0:x1]
         Image.fromarray(sheet).save(out / f"{name}{suffix}.png", optimize=True)
-    return {"w": w, "h": h, "cols": cols, "footX": int(foot[0] - x0), "footY": int(foot[1] - y0), "clips": clips}
+    return {"w": w, "h": h, "cols": cols, "footX": int(foot[0] - x0), "footY": int(foot[1] - y0), "clips": clips, **({"balls": spots} if balls else {})}
 
 
 def load(name):
@@ -89,9 +94,12 @@ THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "livin
 }
 
 
+BALLS = {"spider": spider_ball.SPOTS, "spidersign": spider_ball.SIGN}
+
+
 def job(task):
     group, folder, make, args = task
-    return group, folder, {name: pack(folder, name, foot, anims, hits) for name, (foot, anims, hits) in make(*args).items()}
+    return group, folder, {name: pack(folder, name, foot, anims, hits, BALLS.get(name)) for name, (foot, anims, hits) in make(*args).items()}
 
 
 def main():

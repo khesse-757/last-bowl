@@ -1,3 +1,4 @@
+import { ballOn } from './ball';
 import { blastSize } from '../sim/ink';
 import { BRIGHT } from '../sim/shots';
 import { ACT, FOE, FREE, HERO, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
@@ -64,9 +65,16 @@ export class Cast {
         put('blast', frameAt(clip('blast', `glow${blastSize(w, h.charge)}`), time), h.x + h.face * 21, h.y - (h.crouch ? 13 : 22), {
           face: h.face,
         });
-      // his ball waits at his feet
-      if (h.kind === HERO.spider && h.ammo && h.act === ACT.free && h.grounded && !friend)
-        put('fx', frameAt(clip('fx', 'ball'), Math.floor(h.x * 0.6)), h.x + h.face * 13, h.y - 5 - back);
+      const ball = ballOn(w, h, sheet.info);
+      if (ball) {
+        const balls = clip('fx', 'ball').frames;
+        const face = facing(w, h);
+        const spin = ((ball.turn % balls.length) + balls.length) % balls.length;
+        put('fx', balls[spin] ?? 0, h.x + face * ball.x, h.y - back + ball.y, {
+          rim: ball.hot ? 0xff7a2f : undefined,
+          tint: friend ? FRIEND_TINT : undefined,
+        });
+      }
       if (h.act === ACT.down) this.stars(put, clip, h.x, h.y - 48, time);
       if (h.shieldT > 0 && (h.shieldT > 60 || time % 8 < 4)) put('burst', frameAt(clip('burst', 'bubble'), time), h.x, h.y - 25);
       powers(h, time, h.y - back, put, clip);
