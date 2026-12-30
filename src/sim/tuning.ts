@@ -234,6 +234,8 @@ export const defaultTuning = () => ({
   whistle: { everyMs: 5000, lastMs: 3500, times: 1.35, range: 260 },
   // `most` is the cap on any single hit, in health points. It is just under half of what COACH has
   hurt: { stunMs: 260, safeMs: 750, freezeMs: 80, push: 150, lift: 120, shake: 5, most: 50 },
+  // JARL's Sky Hammer: `fullDrop` pixels of falling give the whole wave
+  sky: { fall: 640, fullDrop: 150, reach: 62, reachMore: 78, speed: 420, damage: 11, damageMore: 9, push: 120, lift: 190, stunMs: 620 },
   // the three sizes of a hit: about a tenth, a fifth and a third of SPIDER
   hits: { small: 13, strong: 25, boss: 42 },
   // Mild, Spicy, Ring of Fire. Never their health, only how hard and how fast

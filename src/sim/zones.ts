@@ -2,6 +2,7 @@ import { HERO_SIZE, heroHigh } from './body';
 import { hurtHero } from './combat';
 import { stepLiving } from './ink';
 import { stepProp } from './props';
+import { stepQuake } from './skyhammer';
 import { addSpecial } from './special';
 import { stepCar } from './spider';
 import { statsOf } from './stats';
@@ -16,6 +17,7 @@ export function stepZones(w: World): void {
     if (z.kind === ZONE.scent) scent(w, z);
     else if (z.kind === ZONE.camp) camp(w, z);
     else if (z.kind === ZONE.car) stepCar(w, z);
+    else if (z.kind === ZONE.quake) stepQuake(w, z);
     else if (z.kind >= ZONE.spring) stepProp(w, z);
     else if (z.kind >= ZONE.crane && z.kind <= ZONE.petals) stepLiving(w, z);
   }

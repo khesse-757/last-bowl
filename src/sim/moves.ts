@@ -132,7 +132,7 @@ export const defaultMoves = () => ({
     startMs: 50, hitMs: 34, endMs: 120, damage: 4, freezeMs: 60, shake: 1, push: 40, lift: 0, stunMs: 420, reach: 38, high: 28, lunge: 0,
   }, // prettier-ignore
   hammerAir: {
-    startMs: 100, hitMs: 84, endMs: 190, damage: 17, freezeMs: 75, shake: 3, push: 110, lift: 60, stunMs: 420, reach: 48, high: 52, lunge: 0,
+    startMs: 210, hitMs: 0, endMs: 260, damage: 28, freezeMs: 60, shake: 4, push: 170, lift: 60, stunMs: 620, reach: 20, high: 44, lunge: 0,
   }, // prettier-ignore
   /** COACH's dive punch. `hitMs` is the longest it can last. */
   dive: {

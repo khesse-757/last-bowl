@@ -25,23 +25,25 @@ class Px:
         """Shade a mask with a dark to light ramp. `edge` draws a line where the part overlaps something."""
         if only is not None:
             mask = mask & only
-        lit = normal @ LIGHT + bias
+        ys, xs = np.flatnonzero(mask.any(1)), np.flatnonzero(mask.any(0))
+        if not len(ys):
+            return mask
+        # only the box around the part, with one pixel to spare for the edge
+        box = np.s_[max(0, ys[0] - 1) : ys[-1] + 2, max(0, xs[0] - 1) : xs[-1] + 2]
+        m, n, a, c = mask[box], normal[box], self.a[box], self.c[box]
+        lit = n @ LIGHT + bias
         cols = np.array([rgb(r) for r in ramp], np.uint8)
         cuts = np.linspace(0.18, 0.92, len(ramp) + 1)[1:-1] if len(ramp) > 1 else []
-        idx = np.zeros(mask.shape, int)
+        idx = np.zeros(m.shape, int)
         for cut in cuts:
             idx += lit > cut
-        under = self.a.copy()
-        self.c[mask] = cols[idx][mask]
-        self.n[mask] = normal[mask]
-        self.a |= mask
+        u = np.pad(a & ~m, 1)
+        c[m] = cols[idx][m]
+        self.n[box][m] = n[m]
+        a |= m
         if edge:
-            m = np.pad(mask, 1)
-            u = np.pad(under & ~mask, 1)
-            near = np.zeros_like(m)
-            for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-                near |= np.roll(u, (dy, dx), (0, 1))
-            self.c[(m & near)[1:-1, 1:-1]] = rgb(edge)
+            near = u[:-2, 1:-1] | u[2:, 1:-1] | u[1:-1, :-2] | u[1:-1, 2:]
+            c[m & near] = rgb(edge)
         return mask
 
     # ---- shapes

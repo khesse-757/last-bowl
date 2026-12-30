@@ -301,6 +301,7 @@
     "footY": 6,
     "clips": { "close": { "frames": [0, 1, 2, 3, 4], "holds": [1, 1, 1, 1, 1] } }
   },
+  "quake": { "w": 42, "h": 34, "cols": 4, "footX": 22, "footY": 32, "clips": { "run": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } } },
   "dummy": {
     "w": 44,
     "h": 48,

@@ -83,7 +83,7 @@ def one(name, module, clips="CLIPS"):
 
 
 HEROES = {n: (hero, (n,)) for n in ("jarl", "jarlgod", "coach", "spider", "ink")} | {f"{n}sign": (sign, (n,)) for n in ("jarl", "spider", "ink", "coach")}
-THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "living", "signs", "bowlart")} | {
+THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "living", "signs", "bowlart", "impact")} | {
     "dummy": (one, ("dummy", "dummy")), "sock": (one, ("sock", "sock")), "cologne": (one, ("cologne", "cologne")),
     "cheese": (one, ("cheese", "cheese", "WHOLE")), "half": (one, ("half", "cheese", "HALF")),
 }

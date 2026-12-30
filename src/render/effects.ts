@@ -163,6 +163,12 @@ export class Effects {
       case 'slam':
         this.dust(x, y, 6 + n * 2, 1.4 + n * 0.5);
         return this.add('burst', 'bang', x, y - 6);
+      case 'skyfall':
+        return this.dust(x, y - 20, 4, 0.8);
+      case 'skyhammer':
+        this.dust(x, y, 6 + n * 3, 1.6 + n * 0.5);
+        this.chips('brick', x, y - 4, 2 + n * 2, 1.8 + n * 0.4);
+        return this.add('burst', 'bang', x, y - 8);
       case 'poof':
         this.add('burst', 'poof', x, y);
         return n === FOE.cheese ? this.chips('dizzy', x, y, 10, 3) : undefined;

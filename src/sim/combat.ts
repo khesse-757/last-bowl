@@ -14,7 +14,7 @@ export interface Hit {
   lift: number;
   stunMs: number;
   who: number;
-  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap';
+  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap' | 'sky';
   freezeMs?: number;
   shake?: number;
 }
@@ -50,10 +50,11 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   f.flash = hit.from === 'gas' || hit.from === 'burn' ? 1 : 3;
   const freeze = steps(hit.freezeMs ?? 0);
   f.freeze = Math.max(f.freeze, freeze);
-  if (hero && hit.from === 'melee') hero.freeze = Math.max(hero.freeze, freeze);
+  if (hero && (hit.from === 'melee' || (hit.from === 'sky' && !hero.grounded))) hero.freeze = Math.max(hero.freeze, freeze);
   if (hero && hit.from !== 'gas' && hit.from !== 'burn') {
     const { perHit, perBrick, perCard } = t.gas;
-    const gain = hit.from === 'melee' ? perHit : hit.from === 'shot' ? (hero.kind === HERO.jarl ? perBrick : perCard) : 0;
+    const gain =
+      hit.from === 'melee' || hit.from === 'sky' ? perHit : hit.from === 'shot' ? (hero.kind === HERO.jarl ? perBrick : perCard) : 0;
     hero.gas = Math.min(100, hero.gas + gain);
     if (hero.chili) {
       f.burn = steps(t.toppings.burnMs);
@@ -155,7 +156,7 @@ export function hurtHero(w: World, i: number, damage: number, dir: number, soft 
     // helping hurts, but nothing stops it
     const busy = h.act === ACT.support || h.act === ACT.ride;
     const armored =
-      busy || (h.kind === HERO.jarl && (h.godT > 0 || (h.act === ACT.melee && (h.combo === 3 || damage <= w.tune.jarl.smallHit))));
+      busy || (h.kind === HERO.jarl && (h.godT > 0 || (h.act === ACT.melee && (h.combo >= 3 || damage <= w.tune.jarl.smallHit))));
     if (armored) h.freeze = 0;
     w.emit('hurt', h.x, h.y - (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).high / 2, i, damage, dir);
     w.emit('shake', h.x, h.y, i, t.shake, dir);

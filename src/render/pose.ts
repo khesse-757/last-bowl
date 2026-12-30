@@ -3,6 +3,7 @@ import { signOf } from '../sim/signatures';
 import { shotEvery } from '../sim/shots';
 import { emoteSteps } from '../sim/emotes';
 import { ACT, FREE, type Hero } from '../sim/state';
+import { isSky, skyPart } from '../sim/skyhammer';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { campAt } from '../sim/zones';
@@ -42,6 +43,8 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
       break;
     }
     case ACT.melee: {
+      const sky = h.kind === 0 && isSky(h) ? skyFrame(h, info) : null;
+      if (sky !== null) return sky;
       const m = moveOf(w, h);
       const c = clip(COMBOS[h.kind === 0 ? 0 : h.kind === 3 ? 2 : 1][h.combo - 1] ?? '');
       if (c) return attackFrame(c, h.t, steps(m.startMs), Math.min(40, steps(m.hitMs) + steps(m.endMs)));
@@ -130,6 +133,14 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   if (h.riseT < 10 && rise) return frameOver(rise, h.riseT, 10);
   if (h.coughT > 60 && clip('cough')) return frameAt(clip('cough') ?? idle, 100 - h.coughT);
   return frameAt(idle, time);
+}
+
+/** Hammer high, hammer first, hammer stuck. */
+function skyFrame(h: Hero, info: SheetInfo): number | null {
+  const { hammerair, skystuck } = info.clips;
+  const part = skyPart(h);
+  if (part === 2) return skystuck ? frameOver(skystuck, h.t, 16) : null;
+  return hammerair?.frames[part ? 2 + (h.t % 6 < 3 ? 0 : 1) : h.t < 5 ? 0 : 1] ?? null;
 }
 
 /** The free move of the last few steps. INK has a drawing per direction. */

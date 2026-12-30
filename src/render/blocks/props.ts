@@ -48,16 +48,6 @@ function solid(to: Flat, x: number, y: number, w: number, h: number, owner: numb
   for (let i = 8; i < h; i += 16) to.box(x - w / 2 + 2, y - h + i, w - 4, 6, PAINT.gold);
 }
 
-/** A slice of fish cake: white, with a pink curl. */
-export function swirl(to: Flat, x: number, y: number): void {
-  to.disc(x, y - 5, 5, PAINT.ink);
-  to.disc(x, y - 5, 4, 0xffffff);
-  to.box(x - 2, y - 7, 4, 1, PAINT.pink);
-  to.box(x + 1, y - 6, 1, 3, PAINT.pink);
-  to.box(x - 2, y - 4, 3, 1, PAINT.pink);
-  to.box(x - 2, y - 5, 1, 1, PAINT.pink);
-}
-
 /** Things that can be hit. A lever glows until somebody does. */
 export function gadgets(to: Flat, w: World): void {
   const t = w.run.tick;
@@ -144,4 +134,14 @@ function string(to: Flat, f: Foe, t: number, white: boolean): void {
   for (let i = 0; i < 8; i++)
     to.box(f.x - 5 + Math.sin(t * 0.1 + i * 0.7) * 3, f.y - 70 + i * 9, 10 - i * 0.4, 10, white ? 0xffffff : i % 2 ? 0xffc145 : 0xffe27a);
   to.disc(f.x + Math.sin(t * 0.1) * 3, f.y - 70, 8, white ? 0xffffff : 0xffe27a);
+}
+
+/** A slice of fish cake: white, with a pink curl. */
+function swirl(to: Flat, x: number, y: number): void {
+  to.disc(x, y - 5, 5, PAINT.ink);
+  to.disc(x, y - 5, 4, 0xffffff);
+  to.box(x - 2, y - 7, 4, 1, PAINT.pink);
+  to.box(x + 1, y - 6, 1, 3, PAINT.pink);
+  to.box(x - 2, y - 4, 3, 1, PAINT.pink);
+  to.box(x - 2, y - 5, 1, 1, PAINT.pink);
 }

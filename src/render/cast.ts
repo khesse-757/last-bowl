@@ -4,6 +4,7 @@ import { ACT, FOE, FREE, HERO, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type H
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { FOE_SIZE } from '../sim/body';
+import { pps } from '../sim/tuning';
 import { MOOD, moodOf } from '../sim/danger';
 import { calmAt, campAt } from '../sim/zones';
 import { frameAt, frameOver, type Clip } from './clips';
@@ -90,6 +91,11 @@ export class Cast {
   }
 
   private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {
+    if (z.kind === ZONE.quake) {
+      const far = Math.min(z.w, z.t * pps(w.tune.sky.speed));
+      for (const s of [-1, 1]) put('quake', frameAt(clip('quake', 'run'), z.t), z.x + s * far, z.y + 2, { face: s });
+      return;
+    }
     // flat shapes, see blocks/
     if (z.kind === ZONE.plat || z.kind >= ZONE.solid) return;
     const name = ZONE_SHEETS[z.kind] ?? 'wall';

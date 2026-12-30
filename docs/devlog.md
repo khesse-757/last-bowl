@@ -247,3 +247,8 @@ like the laundry lines were too weak. Four bounce strengths later nothing had ch
 passed the last one, and steered off the edge they were about to stand on. Now the last thing you stood on decides what comes next. 22 became 2.
 
 **Drawing faster.** Rebuilding every sprite took 30 seconds in one process. Now each group has its own, and one group alone takes less than half a second.
+
+**The Sky Hammer.** Smash in the air: JARL hangs for a beat, then drops. A wave of broken road runs both ways, and it is longer and stronger the further
+he fell. The price is a quarter second with the hammer stuck in the floor.
+
+![The Sky Hammer as thunder god](art/gate-2.6b/sky-hammer.png)

@@ -269,6 +269,13 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     s.tone({ wave: 'sine', from: 120, to: 30, seconds: 0.2 + e.n * 0.1, gain: 0.5 + e.n * 0.1 });
     s.hiss({ from: 700, to: 90, seconds: 0.2 + e.n * 0.05, gain: 0.3, type: 'lowpass' });
   },
+  skyhang: (s) => s.tone({ wave: 'triangle', from: 240, to: 760, seconds: 0.2, gain: 0.16 }),
+  skyfall: (s) => s.tone({ wave: 'sine', from: 900, to: 160, seconds: 0.22, gain: 0.18 }),
+  skyhammer: (s, e) => {
+    s.tone({ wave: 'sine', from: 150, to: 26, seconds: 0.3 + e.n * 0.08, gain: 0.8 });
+    s.tone({ wave: 'triangle', from: 1900, to: 700, seconds: 0.12, gain: 0.22 });
+    s.hiss({ from: 900, to: 80, seconds: 0.35 + e.n * 0.05, gain: 0.45, type: 'lowpass' });
+  },
   split: (s) => s.hiss({ from: 300, to: 2200, seconds: 0.3, gain: 0.4 }),
   print: (s) => chord(s, [220, 247, 277, 294, 330], 0.09, 0.06),
   wallbreak: (s) => {

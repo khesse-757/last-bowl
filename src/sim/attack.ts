@@ -6,6 +6,7 @@ import { BTN, dirX } from './input';
 import { tryJump } from './jump';
 import { chargeShot } from './ink';
 import { stepDive } from './flight';
+import { stepSkyHammer } from './skyhammer';
 import { shoot } from './shots';
 import { snapOne } from './shotgun';
 import { crackle } from './thunder';
@@ -55,6 +56,7 @@ function startMelee(w: World, i: number): void {
   h.combo = !h.grounded ? SWING.air : h.crouch ? SWING.low : next;
   h.act = ACT.melee;
   h.t = h.smashBuf = h.shootT = h.charge = 0;
+  if (h.kind === HERO.jarl && !h.grounded) w.emit('skyhang', h.x, h.y - 40, i);
   const bit = 1 << i;
   for (const f of w.foes) f.hits &= ~bit;
   const m = moveOf(w, h);
@@ -77,6 +79,7 @@ export function stepAttack(w: World, i: number, bits: number): void {
   const low = h.combo === SWING.low;
   const m = moveOf(w, h);
   if (h.kind === HERO.coach && h.combo === SWING.air) return stepDive(w, i, m);
+  if (h.kind === HERO.jarl && h.combo === SWING.air) return stepSkyHammer(w, i, m);
   const [start, hit, end] = [steps(m.startMs), steps(m.hitMs), steps(m.endMs)];
   if (low) h.vx = toward(h.vx, 0, 0.3);
   else if (!h.grounded || h.t > start * 0.7) walk(w, i, h, statsOf(w.tune, h.kind), bits, h.grounded ? w.tune.melee.moveWhileSwinging : 1);

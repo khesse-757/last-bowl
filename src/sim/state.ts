@@ -62,6 +62,8 @@ export const ZONE = {
   spring: 10,
   fan: 11,
   hazard: 12,
+  /** JARL's shockwave, running both ways. */
+  quake: 13,
 } as const;
 export const PICKUP = { food: 0, topping: 1, swirl: 2 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;
