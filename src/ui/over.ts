@@ -24,6 +24,8 @@ const ENDS: Readonly<Record<number, readonly [string, string]>> = {
   [FOE.moon]: ['Blue Moon', 'It only happens once in a while.'],
   [CAUSE.roll]: ['A roll of paper', 'Two ply. Still hurts.'],
   [CAUSE.gas]: ['The Champ, from behind', 'He winked. You saw him wink.'],
+  [CAUSE.wheel]: ['A small cheese', 'It rolled a twenty.'],
+  [CAUSE.grater]: ['A cheese grater', 'You looked better in one piece.'],
   [CAUSE.junk]: ['Something he ran over', 'It used to be a traffic cone.'],
   [CAUSE.stink]: ['The Stink', 'It was not you this time.'],
   [CAUSE.sign]: ['A sign', 'It said to look up.'],

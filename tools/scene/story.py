@@ -56,7 +56,7 @@ def dandelion(p, x, y, k=1.0, col="ffe9a0"):
         p.line(x + dx * k, y + dy * k + 2, x + (dx - 2) * k, y + dy * k + 5, col)
 
 
-def street(t):
+def street(t, lit=True):
     p = Paint(W, H, 5)
     p.bands([(0, "0b0d2c"), (70, "131743"), (140, "232763"), (214, "3a3d86")])
     for i in range(70):
@@ -87,16 +87,17 @@ def street(t):
     # letters come from the game's own font, drawn by the game
     # the window
     p.rect(226, 122, 112, 62, "2a1326")
-    p.rect(229, 125, 106, 56, "ffb648")
-    p.rect(229, 125, 106, 16, "ffd36e")
-    p.rect(229, 165, 106, 16, "f0902c")
+    p.rect(229, 125, 106, 56, "ffb648" if lit else "3a2a5e")
+    p.rect(229, 125, 106, 16, "ffd36e" if lit else "443470")
+    p.rect(229, 165, 106, 16, "f0902c" if lit else "30224e")
     # inside: a shelf, the old pot, and somebody stirring it
     p.rect(233, 139, 40, 2, "a8541c")
     for i in range(5):
         p.rect(235 + i * 8, 132, 5, 7, ("c2451c", "8a3a16", "d9772a")[i % 3])
     p.blob(304, 168, 17, 13, "5a1f1a")
     p.rect(286, 156, 36, 5, "7a2c1e")
-    steam(p, 304, 154, t, 3, "fff0c2", 4, 8)
+    if lit:
+        steam(p, 304, 154, t, 3, "fff0c2", 4, 8)
     bob = t % 2
     p.blob(274, 153 + bob, 7, 7, "7a2c1e")
     p.blob(274, 146 + bob, 5, 4, "5a1f1a")
@@ -106,15 +107,15 @@ def street(t):
     p.rect(229, 151, 106, 2, "6a2c1a")
     # the door and its curtain
     p.rect(356, 128, 50, FLOOR - 128, "2a1326")
-    p.rect(360, 132, 42, FLOOR - 132, "c86a24")
+    p.rect(360, 132, 42, FLOOR - 132, "c86a24" if lit else "3a2448")
     for i in range(3):
         p.rect(360 + i * 14, 132, 13, 26 + (i % 2) * 2, "8f1c34")
         p.rect(360 + i * 14, 132, 13, 3, "c9283f")
     # two lanterns
     for lx in (216, 420):
         p.line(lx, 108, lx, 118, "1a1026")
-        p.blob(lx, 129, 9, 11, "ff5a3a")
-        p.blob(lx - 2, 127, 5, 8, "ffb060")
+        p.blob(lx, 129, 9, 11, "ff5a3a" if lit else "6a3050")
+        p.blob(lx - 2, 127, 5, 8, "ffb060" if lit else "7a3c5c")
         p.rect(lx - 5, 117, 10, 2, "2a1326")
         p.rect(lx - 5, 139, 10, 2, "2a1326")
     # snow on the street, and nobody's footprints but four pairs going in
@@ -128,6 +129,8 @@ def street(t):
         for i in range(7):
             u = i / 6
             p.rect(384 + (n - 1.5) * (7 + u * 11) + (i % 2) * 3, FLOOR + 6 + u * 48, 3 + u * 2, 2, "3a3d86")
+    if not lit:
+        return p
     glow(p, 282, 170, 200 + (t % 2) * 4, 130, "ff8a2a", 0.34)
     glow(p, 381, 190, 96, 90, "ff8a2a", 0.22)
     return p
@@ -144,7 +147,8 @@ def fire(p, cx, y, w, h, t, small=False):
             p.poly([(bx - half, y), (bx - half * 0.7, y - tall * 0.5), (bx + math.sin(t * 1.57 + i) * 3, y - tall), (bx + half * 0.7, y - tall * 0.5), (bx + half, y)], col)
 
 
-def pot(t):
+def pot(t, heat=3):
+    """`heat` 3 is every night for a hundred years. 0 is one ember, 1 a spark, 2 a small fire."""
     p = Paint(W, H, 9)
     p.rect(0, 0, W, H, "2a1830")
     for y in range(0, H, 22):  # old bricks
@@ -171,7 +175,12 @@ def pot(t):
     p.poly([(214, 262), (214, 214), (240, 196), (400, 196), (426, 214), (426, 262)], "170a18")
     for i in range(4):
         p.line(246 + i * 40, 258, 276 + i * 34, 248, "5a2c1a", 7)
-    fire(p, 320, 258, 84, 56 + (t % 2) * 5, t)
+    if heat > 1:
+        fire(p, 320, 258, 84 if heat > 2 else 44, (56 if heat > 2 else 34) + (t % 2) * 5, t)
+    else:
+        p.blob(320, 252, 9 + heat * 5, 5 + heat * 2, "8f1c34")
+        p.blob(320, 251, 6 + heat * 5, 3 + heat * 2, "ff7a2f")
+        p.blob(319, 250, 3 + heat * 4, 1 + heat * 2, "ffe27a")
     # the pot, big, black and dented, with a repair for every generation
     p.blob(320, 142, 112, 66, "1a1020")
     p.blob(320, 140, 108, 62, "4a3a56")
@@ -188,17 +197,18 @@ def pot(t):
         p.blob(320 + s * 116, 112, 8, 7, "2a1830")
     p.blob(320, 84, 102, 21, "1a1020")
     p.blob(320, 82, 98, 18, "8a7499")
-    p.blob(320, 84, 88, 14, "a8541c")
-    p.blob(320, 86, 82, 11, "f0a03c")
-    for i in range(7):  # it simmers
+    p.blob(320, 84, 88, 14, "a8541c" if heat > 1 else "241628")
+    if heat > 1:
+        p.blob(320, 86, 82, 11, "f0a03c")
+    for i in range(7 if heat > 1 else 0):  # it simmers
         a = i * 2.4
         r = 2 + (i + t) % 4
         p.blob(320 + math.cos(a) * 58, 86 + math.sin(a) * 6, r + 1, r * 0.6 + 1, "ffe9a0")
         p.blob(320 + math.cos(a) * 58, 86 + math.sin(a) * 6, r, r * 0.6, "f7b850")
-    for dx in (-44, 6, 52):
+    for dx in (-44, 6, 52) if heat > 1 else ():
         steam(p, 320 + dx, 70, t + dx, 6, "a890b8", 9, 13)
         steam(p, 317 + dx, 72, t + dx, 4, "e6d6ee", 6, 12)
-    glow(p, 320, 236, 300, 200 + (t % 2) * 6, "ff7a2a", 0.6)
+    glow(p, 320, 236, *((50, 34), (110, 80), (210, 150), (300, 200 + (t % 2) * 6))[heat], "ff7a2a", 0.6)
     return p
 
 
@@ -336,7 +346,7 @@ ARMS = (  # where from, the sleeve in two shades, a cuff and the skin
 )
 
 
-def table(t):
+def table(t, plain=False):
     """From above: the bowl in the middle, and one more pair of chopsticks with every frame."""
     p = Paint(W, H, 4)
     p.rect(0, 0, W, H, "7a4630")
@@ -362,18 +372,19 @@ def table(t):
         for k in range(14):
             u = k / 13 * 2 - 1
             p.rect(x + u * 24, y + math.sin(u * 3 + i) * 7, 3, 2, ("ffe9a0", "f0c060")[i % 2])
-    for ex, ey in ((286, 116), (308, 104)):
+    for ex, ey in () if plain else ((286, 116), (308, 104)):
         p.blob(ex, ey, 17, 14, "d8cbb8")
         p.blob(ex - 1, ey - 1, 15, 12, "ffffff")
         p.blob(ex, ey, 8, 7, "f08a1c")
         p.blob(ex - 1, ey - 1, 5, 4, "ffc84a")
-    for i in range(5):
+    for i in range(0 if plain else 5):
         x = 330 + i * 11
         p.poly([(x, 112 + i * 3), (x + 9, 110 + i * 3), (x + 15, 146 + i * 3), (x + 5, 148 + i * 3)], "8a4418")
         p.poly([(x + 2, 115 + i * 3), (x + 8, 113 + i * 3), (x + 12, 142 + i * 3), (x + 6, 144 + i * 3)], "ffd79a")
-    p.blob(304, 168, 15, 9, "8f1c24")
-    p.blob(302, 166, 12, 7, "e5384f")
-    p.blob(299, 164, 4, 2, "ff9a86")
+    if not plain:
+        p.blob(304, 168, 15, 9, "8f1c24")
+        p.blob(302, 166, 12, 7, "e5384f")
+        p.blob(299, 164, 4, 2, "ff9a86")
     for i in range(12):
         p.rect(262 + p.r.randrange(30), 134 + p.r.randrange(26), 5, 4, p.r.choice(["5fbf3c", "a8f06a", "2f7a34"]))
     for i in range(5):

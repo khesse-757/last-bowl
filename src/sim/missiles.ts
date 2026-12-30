@@ -13,6 +13,8 @@ interface Rule {
   cause: number;
   /** A swing sends it back where it came from. */
   back: boolean;
+  /** Comes down and goes on, this fast. */
+  bounce?: number;
   /** Leaves a red ring where it is going to land. */
   ring: boolean;
 }
@@ -27,6 +29,8 @@ export const MISSILES: readonly Rule[] = [
   { gravity: 0.02, size: 5, cause: CAUSE.fork, back: true, ring: false },
   { gravity: 0.15, size: 8, cause: CAUSE.junk, back: true, ring: true },
   { gravity: 0, size: 7, cause: CAUSE.roll, back: true, ring: false },
+  { gravity: 0.2, size: 9, cause: CAUSE.wheel, back: true, ring: false, bounce: 5 },
+  { gravity: 0.07, size: 8, cause: CAUSE.grater, back: true, ring: true },
 ];
 
 const damageOf = (w: World, kind: number): number =>
@@ -40,6 +44,8 @@ const damageOf = (w: World, kind: number): number =>
     w.tune.washer.fork,
     w.tune.hog.junk,
     w.tune.porta.damage,
+    w.tune.moon.wheel,
+    w.tune.moon.grater,
   ][kind] ?? 13;
 
 type Thrown = Pick<Missile, 'kind' | 'x' | 'y' | 'vx' | 'vy' | 'from'>;
@@ -85,6 +91,11 @@ export function stepMissiles(w: World): void {
     }
     if (m.vy > 0 && m.y >= floor) {
       m.y = floor;
+      if (rule.bounce && !m.back) {
+        m.vy = -rule.bounce;
+        w.emit('bounce', m.x, m.y, -1, 1);
+        return !hitsHero(w, m, rule);
+      }
       return void burst(w, m);
     }
     return m.back ? !hitsFoe(w, m, rule) : !hitsHero(w, m, rule);

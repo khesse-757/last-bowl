@@ -14,6 +14,8 @@ interface Shot {
   /** One short line, and when it comes. */
   words?: string;
   at?: number;
+  /** Large, over the second half. */
+  end?: string;
 }
 /** Two pictures of quiet before it goes wrong. The rest of the story happens in the shop itself. */
 export const SHOTS: readonly Shot[] = [
@@ -23,14 +25,21 @@ export const SHOTS: readonly Shot[] = [
   { art: 'last', last: 130, frame: (t) => 2 + (Math.floor(t / 20) % 2), words: '"Last bowl."', at: 14 },
   { art: 'table', last: 190, frame: (t) => Math.max(0, Math.min(4, Math.floor((t - 20) / 24))), words: 'The last bowl is always shared.', at: 126 },
 ]; // prettier-ignore
+/** After the last fight. One spoon is enough, if somebody kept the fire. */
+export const PAYOFF: readonly Shot[] = [
+  { art: 'payoff-spoon', last: 330, frame: (t) => (t < 100 ? 0 : t < 130 ? 1 : t < 160 ? 2 : t < 205 ? 3 : t < 235 ? 4 : 5 + (Math.floor(t / 7) % 2)), words: 'One spoon was left.', at: 24 },
+  { art: 'payoff-lights', last: 210, frame: (t) => (t < 60 ? 0 : 1 + (Math.floor(t / 14) % 2)), words: 'A hundred years and one night.', at: 90 },
+  { art: 'payoff-shared', last: 210, frame: (t) => Math.max(0, Math.min(4, Math.floor((t - 20) / 24))), words: 'Still shared.', at: 120 },
+  { art: 'payoff-fort', last: 400, frame: (t) => Math.floor(t / 22) % 4, words: 'It only had the noodles in it.', at: 40, end: 'TO BE CONTINUED' },
+]; // prettier-ignore
 export const STORY_STEPS = SHOTS.reduce((n, s) => n + s.last, 0);
 const FADE = 14;
 
 /** Which picture is up after so many steps, and for how long it has been. */
-export function shotAt(t: number): { n: number; t: number } | null {
+export function shotAt(t: number, shots = SHOTS): { n: number; t: number } | null {
   let left = t;
-  for (let n = 0; n < SHOTS.length; n++) {
-    const { last } = SHOTS[n]!;
+  for (let n = 0; n < shots.length; n++) {
+    const { last } = shots[n]!;
     if (left < last) return { n, t: left };
     left -= last;
   }
@@ -41,6 +50,7 @@ export function shotAt(t: number): { n: number; t: number } | null {
 export function storyScreen(
   cue: (shot: number, beat: number) => void,
   done: (skipped: boolean) => void,
+  shots = SHOTS,
 ): { root: HTMLElement; skip: () => void } {
   const canvas = el('canvas', 'story-pic');
   Object.assign(canvas, { width: W, height: H });
@@ -57,7 +67,7 @@ export function storyScreen(
   const skip = () => end(true);
   const key = (e: KeyboardEvent) => !e.repeat && skip();
   void Promise.all(
-    [...new Set(SHOTS.map((s) => s.art))].map(async (name) => {
+    [...new Set(shots.map((s) => s.art))].map(async (name) => {
       const t = await loadNearest(files[`../assets/scene/story-${name}.png`] as string);
       art.set(name, t.source.resource as CanvasImageSource);
     }),
@@ -70,11 +80,11 @@ export function storyScreen(
       if (over) return;
       start ||= now;
       const t = Math.floor((now - start) / (1000 / 60));
-      const at = shotAt(t);
+      const at = shotAt(t, shots);
       if (!at) return end(false);
-      const shot = SHOTS[at.n]!;
+      const shot = shots[at.n]!;
       const frame = shot.frame(at.t);
-      const beat = at.n * 100 + (shot.art === 'table' || shot.art === 'last' ? frame : 0);
+      const beat = at.n * 100 + (['table', 'last', 'payoff-spoon', 'payoff-shared'].includes(shot.art) ? frame : 0);
       if (beat !== was) cue(at.n, frame);
       was = beat;
       draw(g, art.get(shot.art), shot, frame, at.t);
@@ -89,7 +99,7 @@ function draw(g: CanvasRenderingContext2D, image: CanvasImageSource | undefined,
   if (!image) return;
   g.imageSmoothingEnabled = false;
   g.drawImage(image, 0, frame * H, W, H, 0, 0, W, H);
-  if (shot.art === 'street') {
+  if (shot.art === 'street' || shot.art === 'payoff-lights') {
     drawText(g, 'Dandelion', 292, 86, '#ffe9a0', 1);
     snow(g, t);
   }
@@ -98,6 +108,10 @@ function draw(g: CanvasRenderingContext2D, image: CanvasImageSource | undefined,
     g.fillStyle = 'rgba(18, 10, 32, 0.82)';
     g.fillRect(W / 2 - wide / 2 - 12, 228, wide + 24, 27);
     drawText(g, shot.words, W / 2, 233, '#fff6d8', 2, 'center');
+  }
+  if (shot.end && t > shot.last / 2 - 20) {
+    drawText(g, shot.end, W / 2 + 3, 155, '#120b2b', 4, 'center');
+    drawText(g, shot.end, W / 2, 152, '#ffd34d', 4, 'center');
   }
   // the same picture twice in a row does not blink
   const dark = Math.max(shot.art === 'last' ? 0 : 1 - t / FADE, 0);

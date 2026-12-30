@@ -1,6 +1,7 @@
 import { aimMarks } from './aimMark';
 import { closeness } from './climbSet';
 import { WebGLRenderer, type Texture } from 'pixi.js';
+import { finaleDark, finaleLights, finaleSky } from './finaleSet';
 import { blockDark, blockGloom, blockLights, smoke } from './blockSet';
 import { FogHoles } from '../sim/fog';
 import { Rng } from '../sim/rng';
@@ -158,6 +159,10 @@ export class GameView {
         this.over.box(left + width - 8 - i * 12, top - 4, 14 + i * 12, 280, 0xb7c94a, beat);
       }
     }
+    if (w.room.scene === 8) {
+      const night = finaleDark(w);
+      if (night) this.over.box(this.camera.x - 4, this.camera.lift - 4, this.view.width + 8, 290, 0x0a0618, night);
+    }
     if (w.room.scene === 6) blockDark(w, (...b) => this.over.box(...b), this.camera.x, this.camera.lift, this.view.width);
     if (w.room.scene !== 1) return;
     const { part, partT } = w.run;
@@ -209,6 +214,7 @@ export class GameView {
     this.under.begin(x, lift);
     if (w.room.scene) {
       SETS[w.room.scene]?.(this.under, w, w.run.tick);
+      if (w.room.scene === 8) finaleSky(w, (...b) => this.under.box(...b), x, lift, this.view.width);
       if (w.room.scene === 6) blockGloom(w, (...b) => this.under.box(...b), lift);
       props(this.under, w);
       gadgets(this.under, w);
@@ -229,6 +235,7 @@ export class GameView {
     melted(this.over, w);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
+    if (w.room.scene === 8) lights.unshift(...finaleLights(w, x, lift));
     if (w.room.scene === 6) lights.unshift(...blockLights(w, x, lift, this.view.width).slice(0, low ? 4 : 11));
     // when the crew travels, dinner has already left
     const dinner = this.cast.empty || travels ? null : bowlLight(w, x, lift, this.view.width);

@@ -4,13 +4,15 @@ import type { World } from '../world';
 import { EXIT, LAST, WRONG } from './booth';
 import { ROOF, ROOF_AT } from './escapeMap';
 import { lead } from './kit';
+import { BECOMES, OLD, OVER } from './changes';
+import { POT, STEP } from './finale';
 import { deckOf, HOME, right } from './convoy';
 
 /** Where the Stink is and what it is doing. `held` is only the bowl, shining inside something bigger that somebody else draws. */
 export interface Sighting {
   x: number;
   y: number;
-  look: 'fly' | 'hurt' | 'tired' | 'held';
+  look: 'fly' | 'hurt' | 'tired' | 'held' | 'belly';
   face: number;
 }
 
@@ -81,6 +83,25 @@ function convoy(w: World): Sighting {
   return see(part > 2 ? 'hurt' : 'fly', x + (right(z) + 40 - x) * u, y + (z.y - 74 - y) * u);
 }
 
+/** Into the wheel, and from then on the bowl shines out of whatever it is at the moment. */
+function finale(w: World): Sighting | null {
+  const { part, partT: t } = w.run;
+  if (part === STEP.becomes) {
+    const u = Math.min(1, t / BECOMES.pour);
+    return t < BECOMES.pour ? see('fly', 330 + (OLD - 330) * u, 116 - Math.sin(u * Math.PI) * 40 + 10 * u) : null;
+  }
+  if (part === STEP.over) return t > OVER.glow && t < OVER.dark ? see('held', POT, FLOOR - 84 - Math.max(0, t - OVER.float) * 0.5) : null;
+  if (part > STEP.over) return null;
+  const f = w.foes
+    .filter((o) => (o.kind === FOE.cheese || o.kind === FOE.halfCheese) && o.mode !== MODE.dying)
+    .sort((a, b) => b.tag - a.tag)[0];
+  return f
+    ? see('belly', f.x + (f.kind === FOE.cheese ? 0 : f.face * 6), f.y - (f.kind === FOE.cheese ? 8 : 7), f.face)
+    : part === STEP.melts
+      ? see('held', POT, FLOOR - 70)
+      : null;
+}
+
 /** What the villain does right now. Null for the short moments nobody could see it anyway. */
 export function theStink(w: World): Sighting | null {
   switch (w.room.scene) {
@@ -99,10 +120,8 @@ export function theStink(w: World): Sighting | null {
     case 7:
       // far too tired to hide. It limps past while everybody sits
       return see('tired', 800 - w.run.t * 0.3, 128, -1);
-    case 8: {
-      const f = w.foes.find((o) => (o.kind === FOE.cheese || o.kind === FOE.halfCheese) && o.mode !== MODE.dying);
-      return f ? see('held', f.x, f.y - 18, f.face) : null;
-    }
+    case 8:
+      return finale(w);
     default:
       return null;
   }

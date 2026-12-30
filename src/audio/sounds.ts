@@ -75,6 +75,8 @@ const READY: Readonly<Record<number, (s: Synth) => void>> = {
     [60, 74, 92, 120].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 1.5, seconds: 0.16, gain: 0.26, delay: i * 0.13 })),
   [FOE.champ]: (s) =>
     [98, 98, 147].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 1.1, seconds: 0.11, gain: 0.24, delay: i * 0.12 })),
+  [FOE.moon]: (s) =>
+    [73, 69].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 0.8, seconds: 0.3, gain: 0.3, delay: i * 0.2 })),
   [FOE.porta]: (s) => s.tone({ wave: 'sawtooth', from: 240, to: 520, seconds: 0.3, gain: 0.12 }),
   [FOE.dog]: (s) => s.tone({ wave: 'triangle', from: 520, to: 380, seconds: 0.25, gain: 0.16 }),
   [FOE.flies]: (s) => s.tone({ wave: 'sawtooth', from: 210, to: 420, seconds: 0.4, gain: 0.1 }),
@@ -364,6 +366,20 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     if (e.n) return s.hiss({ from: 300, to: 1500, seconds: 0.5, gain: 0.34 });
     s.hiss({ from: 900, to: 200, seconds: 0.2, gain: 0.12 });
     s.tone({ wave: 'sine', from: 80, to: 46, seconds: 0.12, gain: 0.3 });
+  },
+  cheer: (s) => {
+    s.hiss({ from: 900, to: 1500, seconds: 0.9, gain: 0.26, q: 1 });
+    for (let i = 0; i < 5; i++) s.ha(170 + i * 24, 0.35, i * 0.1);
+  },
+  moonrise: (s) => {
+    [65, 98, 131].forEach((from) => s.tone({ wave: 'sawtooth', from, to: from, seconds: 1.4, gain: 0.2 }));
+    chord(s, [262, 311, 392], 0.2, 0.12);
+  },
+  inhale: (s) => s.hiss({ from: 200, to: 2600, seconds: 1.7, gain: 0.5 }),
+  burst: (s) => {
+    s.fart(0, 2.8, 1);
+    s.tone({ wave: 'sine', from: 160, to: 24, seconds: 1.2, gain: 0.8 });
+    chord(s, [523, 659, 784, 1047, 1319], 0.12, 0.18);
   },
   lights: (s) => chord(s, [523, 659, 784], 0.07, 0.14),
   dark: (s) => s.tone({ wave: 'sawtooth', from: 220, to: 30, seconds: 0.9, gain: 0.3 }),

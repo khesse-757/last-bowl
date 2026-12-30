@@ -12,6 +12,7 @@ import { frameAt, frameOver, type Clip } from './clips';
 
 /** Picks the drawing for a foe from its state alone. */
 export function foeFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
+  if (f.kind === FOE.moon && f.mode === MODE.calm) return frameAt(clip('idle'), w.run.tick);
   const t = w.tune;
   switch (f.kind) {
     case FOE.dummy:
@@ -55,7 +56,14 @@ function smallFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
   if (f.kind === FOE.champ && w.run.part === PART.friend) return afterwards(w, clip);
   if (f.kind === FOE.champ && f.cling && f.mode === MODE.act && f.bounces === CHAMP.hug) return frameAt(clip('hug'), f.t);
   if (f.kind === FOE.dog && f.tag) return frameAt(clip(f.mode === MODE.act ? 'bite' : Math.abs(f.vx) > 0.4 ? 'run' : 'sit'), w.run.tick);
-  if (f.kind === FOE.champ || f.kind === FOE.coo || f.kind === FOE.washer || f.kind === FOE.crop || f.kind === FOE.hog)
+  if (
+    f.kind === FOE.champ ||
+    f.kind === FOE.coo ||
+    f.kind === FOE.moon ||
+    f.kind === FOE.washer ||
+    f.kind === FOE.crop ||
+    f.kind === FOE.hog
+  )
     return bossFrame(f, w, clip);
   const own = clip(special(f));
   if (f.kind === FOE.can && f.tag && f.mode === MODE.calm) return frameAt(clip('act'), f.t);
@@ -82,7 +90,7 @@ function bossFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
   if (f.mode === MODE.dying) return frameAt(clip('hurt'), f.t);
   if (f.mode !== MODE.act)
     return frameAt(
-      clip(!washes && f.kind !== FOE.champ ? (f.cling ? 'carry' : 'idle') : Math.abs(f.vx) > 0.2 ? 'walk' : 'idle'),
+      clip(!washes && f.kind !== FOE.champ && f.kind !== FOE.moon ? (f.cling ? 'carry' : 'idle') : Math.abs(f.vx) > 0.2 ? 'walk' : 'idle'),
       w.run.tick,
     );
   if (!washes) return frameAt(clip(`act${f.bounces}`), f.t);

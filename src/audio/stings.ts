@@ -16,3 +16,14 @@ export function storyCue(s: Synth, shot: number, beat: number): void {
   else if (shot === 4 && beat)
     [0, 0.05].forEach((delay) => s.tone({ wave: 'triangle', from: 900 + beat * 160, to: 700, seconds: 0.05, gain: 0.25, delay }));
 }
+
+/** The same for the pictures after the last fight. */
+export function payoffCue(s: Synth, shot: number, beat: number): void {
+  if (shot === 0 && beat === 2) s.tone({ wave: 'sine', from: 900, to: 380, seconds: 0.16, gain: 0.25 });
+  else if (shot === 0 && beat === 3) s.hiss({ from: 2400, to: 900, seconds: 0.5, gain: 0.14 });
+  else if (shot === 0 && beat === 4) s.hiss({ from: 400, to: 900, seconds: 1.1, gain: 0.3 });
+  else if (shot === 1) notes(s, [392, 494, 587, 784], 0.4, 1.4, 0.12);
+  else if (shot === 2 && beat)
+    [0, 0.05].forEach((delay) => s.tone({ wave: 'triangle', from: 900 + beat * 160, to: 700, seconds: 0.05, gain: 0.25, delay }));
+  else if (shot === 3) notes(s, [196, 233, 294, 349], 0.7, 2, 0.12);
+}

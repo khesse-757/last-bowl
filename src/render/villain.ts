@@ -6,13 +6,14 @@ import type { Light } from './pipeline';
 
 const GOLD = [1, 0.76, 0.3] as const;
 /** From its feet to the bowl in its belly. */
-const BELLY = { fly: 16, hurt: 16, tired: 10, held: 0 } as const;
+const BELLY = { fly: 16, hurt: 16, tired: 10, held: 0, belly: 0 } as const;
 
 /** The one we are after. */
 export function villain(w: World, put: Put, clip: ClipOf): void {
   const s = theStink(w);
   if (!s) return;
   const t = w.run.tick;
+  if (s.look === 'belly') return put('belly', frameAt(clip('belly', 'loop'), t), s.x, s.y);
   if (s.look === 'held') return put('held', frameAt(clip('held', 'loop'), t), s.x, s.y);
   if (s.look === 'tired') return put('tired', frameAt(clip('tired', 'loop'), t), s.x, s.y, { face: s.face });
   put('villain', frameAt(clip('villain', s.look), t), s.x, s.y, { face: s.face });

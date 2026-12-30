@@ -3,165 +3,204 @@ import { hurtHero } from '../combat';
 import { FLOOR } from '../rooms';
 import { ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
+import { ascent, ascentGuide, ascentStart, lastStart, lastStep, lifted, TOP } from './ascent';
+import { becomes, dinner, LENGTHS, melts, OLD, over, splits } from './changes';
+import { FIGHTS, POT, STEP, SUMMIT, WALLS, watch } from './finale';
 import { fondueFloor, fondueGuide, fondueStart, fondueStep, snap, stretch } from './fondue';
+import { friends, waiting } from './friends';
 import { cracks, halvesGuide, halvesStart, halvesStep, halve } from './halves';
-import { FIRST, finish, lastHit, might, first, glide, next, say, thing, up, zone, zonesOf, type Goal, type Scene } from './kit';
+import { checkpoint, finish, lastHit, might, next, say, thing, zone, type Goal, type Scene } from './kit';
+import { BELL, ENDS, HOVER, moonGuide, rung, sky, skyStart, skyStep, street, theMoon } from './moon';
+import { wheel, wheelGuide } from './wheel';
 
-/** The street in his first fight: this many pixels lower on the right than on the left. */
-const DROP = 96;
-const WALL = 728;
-export const hill = (x: number): number => FLOOR - DROP + (x / 760) * DROP;
 /** More friends, more cheese. */
 export const tough = (w: World, hp: number): number => hp * (1 + (might(w) - 1) * 1.1);
 export const boss = (w: World): Foe | undefined => w.foes.find((f) => f.kind === FOE.cheese && f.mode !== MODE.dying);
 
+/** Clears the table and sets it for the next course. What the crew looks at stays where it is. */
 function begin(w: World, part: number): void {
+  const moon = theMoon(w);
+  const keep = part === STEP.splits || part === STEP.melts || (moon && part > STEP.sky);
+  w.foes = w.foes.filter(
+    (f) => f.mode === MODE.dying || (keep && f.kind !== FOE.lever && (f.kind === FOE.moon || !moon) && f.kind !== FOE.string),
+  );
   w.zones = w.zones.filter((z) => z.kind < ZONE.solid && z.kind !== ZONE.plat);
-  w.foes = w.foes.filter((f) => f.mode === MODE.dying);
+  w.missiles = [];
   next(w, part);
-  if (part === 0) {
-    const f = thing(w, FOE.cheese, 96, hill(96), tough(w, 330));
-    Object.assign(f, { mode: MODE.calm, face: 1, rest: 70 });
-    zone(w, ZONE.plat, 190, hill(190) - 5, 44, 5, { owner: 8 });
-  } else if (part === 1) halvesStart(w);
-  else if (part === 2) fondueStart(w);
-  else {
-    // beaten, and it knows it. Everybody has one big one left
-    const f = thing(w, FOE.cheese, 380, FLOOR, 60);
-    Object.assign(f, { mode: MODE.dazed, face: -1 });
-    for (const h of w.heroes)
-      if (h.on) Object.assign(h, { special: 100, act: h.act === ACT.down ? ACT.getUp : h.act, hp: Math.max(h.hp, 40) });
-    say(w, 32);
+  if (FIGHTS.includes(part)) checkpoint(w, part);
+  if (part === STEP.wheel) Object.assign(thing(w, FOE.cheese, OLD, FLOOR, tough(w, 340)), { mode: MODE.calm, face: -1, rest: 40 });
+  else if (part === STEP.halves) halvesStart(w);
+  else if (part === STEP.pot) fondueStart(w);
+  else if (part === STEP.over) w.run.a = 226;
+  else if (part === STEP.sky) {
+    skyStart(w);
+    moonFor(w, 1, HOVER);
+  } else if (part === STEP.street) {
+    for (const x of [60, 710]) zone(w, ZONE.plat, x, 180, 56, 8, { owner: 1 });
+    moonFor(w, ENDS.sky, FLOOR);
+  } else if (part === STEP.climb) {
+    ascentStart(w);
+    moonFor(w, ENDS.street, SUMMIT - 60);
+    say(w, 59);
+  } else if (part === STEP.last) {
+    zone(w, ZONE.plat, TOP.x, TOP.y, TOP.w, 10, { owner: 11, hp: 15 });
+    w.run.a = TOP.y + 90;
+    lastStart(w);
+    say(w, 60);
   }
 }
 
-/** Three fights, one cheese. */
+/** The moon, with what is left of it. It is the same one all the way through. */
+function moonFor(w: World, share: number, y: number): Foe {
+  const f = theMoon(w) ?? thing(w, FOE.moon, POT, y, tough(w, 2900));
+  return Object.assign(f, { hp: Math.min(f.hp, f.max * share), mode: MODE.calm, rest: 60, t: 0, vx: 0, vy: 0, bounces: 0, cling: 0 });
+}
+
+const CHANGES: Readonly<Record<number, (w: World) => void>> = {
+  [STEP.becomes]: becomes,
+  [STEP.splits]: splits,
+  [STEP.melts]: melts,
+  [STEP.over]: over,
+  [STEP.falls]: falls,
+  [STEP.breath]: breath,
+};
+
+/** Enough of the sky. Down it comes, and the roofs come with it. */
+function falls(w: World): void {
+  const f = theMoon(w);
+  const { partT } = w.run;
+  if (!f) return;
+  f.mode = partT < 54 ? MODE.slam : MODE.dazed;
+  if (partT < 26) f.y += (HOVER - 30 - f.y) * 0.1;
+  else if (partT < 54) f.y = Math.min(FLOOR, f.y + (partT - 25) * 0.42);
+  if (partT !== 54) return;
+  f.y = FLOOR;
+  w.emit('slam', f.x, FLOOR, -1, 6);
+  for (const x of [210, 560]) w.emit('cratebreak', x, 122);
+}
+
+/** It takes a breath, and the street goes with it. */
+function breath(w: World): void {
+  const f = theMoon(w);
+  const { partT } = w.run;
+  if (partT === 10) w.emit('hush', POT, FLOOR);
+  if (partT === 40) w.emit('rumble', POT, FLOOR);
+  if (partT === 60) w.emit('inhale', POT, 60);
+  if (f && partT > 30) Object.assign(f, { y: f.y - (partT - 30) * 0.07, mode: MODE.warn });
+  if (partT > 60)
+    for (const h of w.heroes)
+      if (h.on) Object.assign(h, { y: Math.min(h.y, FLOOR - (partT - 60) * 0.42), vy: 0, grounded: 0, act: ACT.free });
+}
+
+/** One creature, five shapes. Fights and changes take turns, and everybody who loses starts again at the last fight. */
 export const cheeseFight: Scene = {
-  parts: true,
-  start(w, part) {
-    begin(w, Math.min(2, part));
-  },
+  start: (w, part) => begin(w, FIGHTS.includes(part) ? part : STEP.becomes),
   step(w) {
     const { run } = w;
-    if (run.part === 0 && run.t === 110) say(w, 27);
-    if (run.part === 0) lid(w);
-    else if (run.part === 1) halvesStep(w, () => begin(w, 2));
-    else if (run.part === 2) fondueStep(w);
-    else if (boss(w)) refill(w);
-    else if (++run.d > 80) finish(w);
+    const f = theMoon(w);
+    const change = CHANGES[run.part];
+    if (change) {
+      change(w);
+      if (watch(w, LENGTHS[run.part] ?? 0)) begin(w, run.part + 1);
+    } else if (run.part === STEP.dinner) {
+      dinner(w);
+      if (watch(w, LENGTHS[STEP.dinner] ?? 0)) finish(w);
+    } else if (run.part === STEP.wheel) {
+      for (const h of w.heroes) if (h.on) h.x = Math.max(WALLS.left + 8, Math.min(WALLS.right - 8, h.x));
+    } else if (run.part === STEP.halves) halvesStep(w, () => begin(w, STEP.melts));
+    else if (run.part === STEP.pot) fondueStep(w);
+    else if (run.part === STEP.sky) {
+      skyStep(w);
+      if (f && f.hp <= f.max * ENDS.sky) begin(w, STEP.falls);
+    } else if (run.part === STEP.street && f) {
+      friends(w, f);
+      if (f.hp <= f.max * ENDS.street && !waiting(w)) begin(w, STEP.breath);
+    } else if (run.part === STEP.climb) ascent(w, () => begin(w, STEP.last));
+    else if (run.part === STEP.last && f) lastStep(w);
   },
-  floor: (w, x) => (w.run.part === 0 ? hill(x) : w.run.part === 2 ? fondueFloor() : FLOOR),
+  floor: (w) => (w.run.part === STEP.pot ? fondueFloor() : w.run.part === STEP.climb || w.run.part === STEP.last ? 900 : FLOOR),
+  gaps: (w, y) => (w.run.part === STEP.sky && Math.abs(y - 122) < 3 ? [w.run.b, w.run.c].filter(Boolean) : []),
   brain(w, f) {
     if (f.kind === FOE.string) return (stretch(w, f), true);
-    if (f.kind === FOE.halfCheese) return (halve(w, f), true);
-    if (f.kind !== FOE.cheese) return false;
-    if (w.run.part === 0) downhill(w, f);
+    if (f.kind === FOE.halfCheese) return (w.run.part === STEP.halves && halve(w, f), true);
+    if (f.kind === FOE.cheese) return (w.run.part === STEP.wheel && wheel(w, f), true);
+    if (f.kind !== FOE.moon) return false;
+    if (w.run.part === STEP.sky) sky(w, f);
+    else if (w.run.part === STEP.street && !(w.run.b && f.mode !== MODE.dazed)) street(w, f);
     return true;
   },
-  /** On the hill he has to crack on the wall. In the pot, strings are what hurts. At the end only something big will do. */
+  /** Open is open. In the pot, strings are what hurts. At the end only something very big will do. */
   soak(w, f, from) {
+    const open = f.mode === MODE.dazed;
+    if (CHANGES[w.run.part]) return 0;
+    if (f.kind === FOE.moon)
+      return w.run.part === STEP.last
+        ? from === 'signature'
+          ? 1
+          : 0
+        : w.run.part === STEP.climb
+          ? 0
+          : from === 'signature'
+            ? 0.3
+            : open
+              ? 1
+              : from === 'back'
+                ? 0.9
+                : 0.16;
     if (f.kind !== FOE.cheese) return 1;
-    // at the top of the hill he only laughs about it
-    if (w.run.part === 0) return f.mode === MODE.dazed ? 1 : (f.mode === MODE.act ? 0.65 : 0.2) / Math.sqrt(Math.max(1, might(w)));
-    if (w.run.part === 2) return from === 'snap' ? 1 : 0.22;
-    return from === 'signature' ? 1 : 0;
+    if (w.run.part === STEP.pot) return from === 'snap' ? 1 : 0.22;
+    return open ? 1.1 : 0.35;
   },
+  spared: (w, f) => f.kind === FOE.moon && w.run.part !== STEP.last,
   killed(w, f, who) {
     if (f.kind === FOE.string) return snap(w, who);
+    if (f.kind === FOE.lever && f.tag === BELL.tag) return rung(w);
+    if (f.kind === FOE.moon) {
+      lastHit(w, f.x, f.y - 60);
+      w.emit('burst', f.x, f.y - 60);
+      return begin(w, STEP.dinner);
+    }
     if (f.kind !== FOE.cheese) return;
     w.emit('crack', f.x, f.y - 24);
-    if (w.run.part === 0) begin(w, 1);
-    else if (w.run.part === 2) begin(w, 3);
-    else lastHit(w, f.x, f.y - 24);
+    if (w.run.part === STEP.pot) return begin(w, STEP.over);
+    // it is not done, it only thinks about it
+    const [x, face] = [f.x, f.face];
+    begin(w, STEP.splits);
+    w.foes = w.foes.filter((o) => o.kind !== FOE.cheese);
+    Object.assign(thing(w, FOE.cheese, x, FLOOR, 50), { face, mode: MODE.act });
   },
-  guide(w, i) {
+  rescue(w, h) {
+    if (w.run.part === STEP.climb) return lifted(w, h);
+    if (w.run.part === STEP.last) Object.assign(h, { x: TOP.x - 80, y: TOP.y, vx: 0, vy: 0, grounded: 1 });
+  },
+  far: (w) => (w.run.part + 0.5) / 14,
+  guide(w, i, stood): Goal | null {
     const h = w.heroes[i] as Hero;
-    if (w.run.part === 1) return halvesGuide(w, i, h);
-    if (w.run.part === 2) return fondueGuide(w, i, h);
+    const { part } = w.run;
+    if (part === STEP.halves) return halvesGuide(w, i, h);
+    if (part === STEP.pot) return fondueGuide(w, i, h);
+    if (part === STEP.sky || part === STEP.street) return moonGuide(w, i, h);
+    if (part === STEP.climb || part === STEP.last) return ascentGuide(w, i, h, stood);
     const f = boss(w);
-    return f ? downhillGuide(h, f) : null;
+    return part === STEP.wheel && f ? wheelGuide(h, f) : { x: Math.max(70, Math.min(690, h.x)), y: h.y };
   },
 };
 
-/** Somebody missed with the last one. There is always another. */
-function refill(w: World): void {
-  if (w.run.partT % 150 === 0) for (const h of up(w)) if (h.act !== ACT.signature) h.special = 100;
-}
-
-/** What is left of him, over all three fights. */
+/** What is left of it, over all of its shapes. Blue Moon has a bar of its own. */
 export function bossLeft(w: World): number {
   const { part, c } = w.run;
-  const f = boss(w);
+  const f = boss(w) ?? theMoon(w);
   const share = f ? Math.max(0, f.hp / f.max) : 0;
-  return [0.66 + 0.34 * share, 0.33 + 0.33 * (1 - c / cracks(w)), 0.05 + 0.28 * share, f ? 0.05 : 0][part] ?? 0;
+  if (part === STEP.wheel) return 0.66 + 0.34 * share;
+  if (part === STEP.halves) return 0.33 + 0.33 * (1 - c / cracks(w));
+  if (part === STEP.pot) return 0.33 * share;
+  return part === STEP.last ? ENDS.street : share;
 }
+/** Nobody is counting while something changes. */
+export const showsBar = (w: World): boolean => FIGHTS.includes(w.run.part) || w.run.part === STEP.last;
 
 export const bump = (w: World, f: Foe, damage: number, half: number, high: number, dir = f.face): void =>
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act === ACT.down || Math.abs(h.x - f.x) > half + 7 || h.y < f.y - high || h.y - heroHigh(w, h) > f.y) return;
     if (hurtHero(w, i, damage / (1 + (w.crew - 1) * 0.3), dir, false, f.kind)) w.emit('rollhit', h.x, h.y - 20, i);
   });
-
-/** Laughs at the top, rolls down, bounces off the wall and back up. Hit hard on the way down, he cracks on it instead. */
-function downhill(w: World, f: Foe): void {
-  const need = tough(w, 12);
-  // `speed` remembers his health at the start of a roll
-  if (f.mode === MODE.calm) {
-    f.vx = 0;
-    f.face = 1;
-    if (f.rest-- > 0) return;
-    Object.assign(f, { mode: MODE.warn, t: 0 });
-    w.emit('warn', f.x, f.y - 60, -1, 1);
-  } else if (f.mode === MODE.warn) {
-    f.x -= f.t < 12 ? 0.6 : 0;
-    if (f.t > 48) Object.assign(f, { mode: MODE.act, t: 0, vx: 2.2, face: 1, speed: f.hp });
-  } else if (f.mode === MODE.act) {
-    f.vx = f.face > 0 ? Math.min(6.4, f.vx + 0.11) : f.vx + 0.045;
-    f.x += f.vx;
-    bump(w, f, 17, 22, 46);
-    if (f.face > 0 && f.x > WALL - 24) {
-      const cracked = f.speed - f.hp >= need;
-      w.emit('slam', f.x + 20, f.y - 12, -1, cracked ? 4 : 2);
-      if (cracked) {
-        w.emit('crack', f.x + 16, f.y - 24);
-        Object.assign(f, { mode: MODE.dazed, t: 0, x: WALL - 25, vx: 0 });
-      } else Object.assign(f, { face: -1, vx: -8.0 });
-    } else if (f.face < 0 && (f.vx > -0.6 || f.x < 90)) Object.assign(f, { mode: MODE.calm, face: 1, rest: 55, t: 0 });
-  } else if (f.mode === MODE.dazed) {
-    // sulks on the wall for a while, then trudges back up in a very bad mood
-    if (f.t < 170) return void (f.y = hill(f.x));
-    Object.assign(f, { mode: MODE.act, t: 0, face: -1, vx: -8.0 });
-  } else f.mode = MODE.calm;
-  f.y = hill(f.x);
-}
-
-/** A trash can lid. Stand on it and it goes, and it does not stop for cheese. */
-function lid(w: World): void {
-  const [z] = zonesOf(w, ZONE.plat, 8);
-  if (!z) return;
-  const on = up(w).find((h) => h.grounded && Math.abs(h.y - z.y) < 2 && Math.abs(h.x - z.x) < 28);
-  if (on) first(w, FIRST.lid, w.heroes.indexOf(on));
-  // `hp` is its speed
-  z.hp = on || z.hp > 0 ? Math.min(7.4, z.hp + 0.14) : 0;
-  const to = Math.min(WALL - 20, z.x + z.hp);
-  glide(w, z, to - z.x, hill(to) - 5 - z.y);
-  const f = boss(w);
-  if (z.hp > 2 && f && Math.abs(f.x - z.x) < 44) {
-    const who = on ? w.heroes.indexOf(on) : 0;
-    w.emit('clang', z.x, z.y - 10);
-    f.hp = Math.max(1, f.hp - tough(w, 40));
-    f.flash = 4;
-    if (f.mode === MODE.act) Object.assign(f, { vx: 6.4, face: 1 });
-    if (on) Object.assign(on, { vy: -6, grounded: 0, safe: 40 });
-    w.emit('shake', z.x, z.y, who, 5, 1);
-  } else if (to < WALL - 20) return;
-  // it comes back to the top, because somebody up there is on our side
-  Object.assign(z, { x: 190, y: hill(190) - 5, hp: 0 });
-}
-
-function downhillGuide(h: Hero, f: Foe): Goal {
-  const gap = f.x - h.x;
-  if (f.mode === MODE.act && Math.abs(gap) < 96 && gap * f.vx < 0) return { x: h.x, y: h.y - 70, hurry: true };
-  if (f.mode === MODE.act || f.mode === MODE.warn) return { x: Math.min(560, Math.max(260, h.x)), y: h.y, hit: Math.abs(gap) < 130 };
-  return { x: f.x - Math.sign(gap || 1) * 34, y: f.y, hit: true };
-}

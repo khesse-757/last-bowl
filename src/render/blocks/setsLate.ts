@@ -4,7 +4,8 @@ import type { World } from '../../sim/world';
 import type { Flat } from './flat';
 import { PAINT } from './props';
 import { exit, type Paint } from './setKit';
-import { hill } from '../../sim/scenes/cheese';
+import { MELTS } from '../../sim/scenes/changes';
+import { LONG, STEP } from '../../sim/scenes/finale';
 import { together } from '../../sim/scenes/halves';
 import { CART, STEPS } from '../../sim/scenes/stoop';
 
@@ -25,34 +26,19 @@ export const stoop: Paint = (to, _, t) => {
   exit(to, 736);
 };
 
+/** What falls, and which half is hurting. Everything else on this street is painted or drawn in `finaleSet.ts`. */
 export const cheese: Paint = (to, w) => {
   const { part, a } = w.run;
-  if (part === 0) {
-    // the street itself is a hill
-    for (let x = 0; x < 760; x += 10) {
-      to.box(x, hill(x + 5), 10, 160, 0x4a2c4e);
-      to.box(x, hill(x + 5), 10, 3, 0xc9a0dc);
-      if (x % 40 === 0) to.box(x, hill(x + 5) + 12 + (x % 80 ? 10 : 0), 24, 2, 0x5c3a5e);
-    }
-    to.block(730, hill(730) - 70, 30, 74, 0x8f1c34, PAINT.red);
-    for (const z of w.zones)
-      if (z.kind === ZONE.plat) {
-        to.box(z.x - 22, z.y, 44, 4, PAINT.steelTop);
-        to.box(z.x - 16, z.y + 4, 32, 2, PAINT.steel);
-        to.box(z.x - 4, z.y - 3, 8, 3, PAINT.steel);
-      }
-  }
   for (const z of w.zones) {
-    if (z.kind !== ZONE.hazard) continue;
-    const y = FLOOR;
-    if (z.t < 56) to.box(z.x - 10, y - 1, 20, 3, z.t % 10 < 5 ? PAINT.red : PAINT.ink);
+    if (z.kind !== ZONE.hazard || z.owner !== 5) continue;
+    if (z.t < 56) to.box(z.x - 10, FLOOR - 1, 20, 3, z.t % 10 < 5 ? PAINT.red : PAINT.ink);
     else {
       to.disc(z.x, z.y - 8, 10, PAINT.ink);
       to.disc(z.x, z.y - 8, 9, 0xffc145);
       to.disc(z.x - 3, z.y - 10, 2, 0xd98a2f);
     }
   }
-  if (part === 1)
+  if (part === STEP.halves)
     for (const f of w.foes) {
       // a half that is not hurt stands under the other one's protection
       const hurt = f.tag ? w.run.b : a;
@@ -60,12 +46,21 @@ export const cheese: Paint = (to, w) => {
     }
 };
 
+/** How high the hot cheese stands. It comes up out of the pot, and later it goes back to where it came from. */
+function fondueAt(w: World): number {
+  const { part, partT, a } = w.run;
+  if (part === STEP.pot) return a;
+  if (part === STEP.over) return a + Math.max(0, partT - 10) * 0.6;
+  if (part === STEP.melts) return partT < MELTS.warm ? 999 : 262 - ((partT - MELTS.warm) / (LONG.melts - MELTS.warm)) * 36;
+  return 999;
+}
 /** Hot cheese, in front of everybody's feet. */
 export function melted(to: Flat, w: World): void {
-  if (w.room.scene !== 8 || w.run.part !== 2) return;
+  if (w.room.scene !== 8) return;
   const t = w.run.tick;
-  const { a } = w.run;
-  to.box(-20, a + 5, 900, 200, 0xe39a2a);
-  for (let x = -10; x < 780; x += 16) to.disc(x, a + 8 + Math.sin(t * 0.05 + x * 0.04) * 2, 10, 0xffc145);
-  for (let i = 0; i < 10; i++) to.disc(20 + i * 78, a + 24 + ((i * 31) % 30), 3 + (Math.floor(t / 20 + i) % 3), 0xffe08a);
+  const a = fondueAt(w);
+  if (a > 300) return;
+  to.box(-120, a + 5, 1100, 200, 0xe39a2a);
+  for (let x = -120; x < 900; x += 16) to.disc(x, a + 8 + Math.sin(t * 0.05 + x * 0.04) * 2, 10, 0xffc145);
+  for (let i = 0; i < 12; i++) to.disc(-40 + i * 78, a + 24 + ((i * 31) % 30), 3 + (Math.floor(t / 20 + i) % 3), 0xffe08a);
 }

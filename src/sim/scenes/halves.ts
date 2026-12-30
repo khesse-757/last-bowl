@@ -4,7 +4,7 @@ import type { World } from '../world';
 import { bump, tough } from './cheese';
 import { say, thing, up, zone, type Goal } from './kit';
 
-const ROOFS = [
+export const ROOFS = [
   { x: 210, w: 230 },
   { x: 560, w: 230 },
 ] as const;
@@ -13,6 +13,7 @@ export const ROOF_Y = 122;
 export const together = (w: World): number => (w.crew > 1 ? 330 : 720);
 /** How often it has to happen. */
 export const cracks = (w: World): number => (w.crew > 2 ? 4 : w.crew > 1 ? 3 : 2);
+const TURN = 230;
 const STREET = 0;
 const TOP = 1;
 
@@ -25,8 +26,6 @@ export function halvesStart(w: World): void {
       rest: 60 + tag * 50,
       speed: 5000,
     });
-  w.emit('split', 380, 200);
-  say(w, 28);
 }
 
 /** `a` and `b` count down while a half is hurt, `c` counts the cracks. */
@@ -67,6 +66,9 @@ export function halve(w: World, f: Foe): void {
     return;
   }
   if (f.mode === MODE.dazed) Object.assign(f, { mode: MODE.calm, rest: 50, t: 0 });
+  // alone, they take turns. While one of them works, the other one gives advice
+  const turn = Math.floor(w.run.partT / TURN) % 2;
+  if (w.crew < 2 && f.mode === MODE.calm && f.tag !== turn && !w.run.a && !w.run.b) f.rest = Math.max(f.rest, 24);
   if (f.tag) roof(w, f);
   else street(w, f);
 }

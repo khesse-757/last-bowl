@@ -1,3 +1,4 @@
+import { topOf } from './scenes/finale';
 import { ACT, CAUSE, PHASE } from './state';
 import { standUp } from './director';
 import { restartScene, sceneOf } from './scenes';
@@ -81,7 +82,7 @@ export function stepBowls(w: World): void {
     }
     // nobody can climb back down into the Stink for a friend. Robots alone are not worth waiting for
     const people = w.heroes.some((o, n) => standing.includes(o) && !isRobot(w, n));
-    const wait = w.room.top ? b.climbMs : people || !isRobot(w, i) ? b.waitMs : b.climbMs;
+    const wait = topOf(w) ? b.climbMs : people || !isRobot(w, i) ? b.waitMs : b.climbMs;
     if (h.t >= steps(standing.length ? wait : b.aloneMs)) spendBowl(w, i);
   });
 }

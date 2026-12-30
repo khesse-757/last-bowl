@@ -1,3 +1,4 @@
+import { topOf } from './scenes/finale';
 import { dashing, refreshAir, stepDash } from './air';
 import { stepAttack, tryAttack } from './attack';
 import { HERO_SIZE, moveBody, roomBelow, toward } from './body';
@@ -162,7 +163,7 @@ function fall(w: World, i: number, h: Hero, s: HeroStats, bits: number): void {
   if (!dashing(w, h) && !flying) h.vy = Math.min(pps(c.maxFall), h.vy + gravityOf(s) * (near ? c.apexPull : h.vy > 0 ? c.fallPull : 1));
   const was = h.grounded;
   const hit = moveBody(w, h, (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).half, h.drop > 0);
-  const top = c.ceiling + (w.room.top ?? 0);
+  const top = c.ceiling + (topOf(w) ?? 0);
   if (h.y < top) {
     h.y = top;
     h.vy = Math.max(0, h.vy);

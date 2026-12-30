@@ -5,7 +5,7 @@ COACH once lost half a card to a slice that was too narrow, and nobody noticed f
 import numpy as np
 
 # they come from the edge of the screen, or stand next to a copy of themselves
-TILES = {"goo", "goofill", "goohang", "stinkarm", "stinkhang", "slats", "foam", "boards", "noodles", "bolt", "nova", "pillar", "mouth", "ropes"}
+TILES = {"goo", "goofill", "goohang", "stinkarm", "stinkhang", "slats", "foam", "boards", "noodles", "bolt", "nova", "pillar", "mouth", "ropes", "giantmoon"}
 # somebody looked at these: they fill their canvas to the last pixel, and nothing is missing
 FULL = {("fx", "warn"), ("items", "topping2"), ("missiles", "fork")}
 # swings, light and little props have no outline, so a straight end is part of them

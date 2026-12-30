@@ -1,5 +1,7 @@
+import { topOf } from '../sim/scenes/finale';
 import { FLOOR } from '../sim/rooms';
 import { middle } from '../sim/director';
+import { finaleFocus } from './finaleSet';
 import { MIDDLE, RING, theChamp } from '../sim/scenes/champ';
 import type { World } from '../sim/world';
 
@@ -29,6 +31,8 @@ export class Camera {
       const mid = width > RING.to - RING.from ? MIDDLE : (middle(w) + (f?.x ?? MIDDLE)) / 2;
       return Math.min(w.room.width - width, mid - width / 2);
     }
+    const focus = w.room.scene === 8 ? finaleFocus(w) : null;
+    if (focus !== null) return Math.max(0, Math.min(w.room.width - width, focus - width / 2));
     if (mine.length) x = Math.max(right - width + edge, Math.min(left - edge, x));
     // a tower narrower than the screen stands in the middle of it
     if (w.room.width < width) return (w.room.width - width) / 2;
@@ -37,14 +41,14 @@ export class Camera {
 
   /** In a tower the picture climbs along, with more room above than below. */
   private height(w: World, raise: number): number {
-    if (!w.room.top) return raise;
+    if (!topOf(w)) return raise;
     const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y);
     const mid = mine.reduce((a, b) => a + b, 0) / Math.max(1, mine.length);
     // on the roof it looks up, because that is where the helicopter is
     const lift = mid - (w.room.scene === 3 && w.run.part === 3 ? 226 : 165) + raise * 0.4;
     // on the fire escape the picture leans down a little to keep the Stink in it
     const lean = w.room.scene === 3 && w.run.part < 3 ? Math.max(0, Math.min(44, w.run.a + 20 - (lift + 270))) : 0;
-    return Math.max(w.room.top, Math.min(raise, lift + lean));
+    return Math.max(topOf(w) ?? 0, Math.min(raise, lift + lean));
   }
 
   /** `raise` is how far the lane sits above the bottom edge, to leave room for thumbs. */
@@ -57,7 +61,7 @@ export class Camera {
     // up on the platforms the picture comes back down, so nobody at this screen loses his head
     const top = Math.min(FLOOR, ...w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y));
     const goalY = Math.max(0, Math.min(raise, raise - (FLOOR - 70 - top)));
-    this.lift += ((w.room.top ? this.height(w, raise) : goalY) - this.lift) * 0.08;
+    this.lift += ((topOf(w) ? this.height(w, raise) : goalY) - this.lift) * 0.08;
     this.shakeX = Math.abs(this.shakeX) < 0.5 ? 0 : -this.shakeX * 0.74;
     this.shakeY = Math.abs(this.shakeY) < 0.5 ? 0 : -this.shakeY * 0.74;
   }

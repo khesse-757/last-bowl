@@ -2,6 +2,7 @@ import { RING } from '../sim/scenes/champ';
 import { sitting } from '../sim/scenes/stoop';
 import { stuckIn, TRICK } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
+import { STEP } from '../sim/scenes/finale';
 import { cracks } from '../sim/scenes/halves';
 import { ARENA } from '../sim/scenes/rooms';
 import { buttonsOf, HOT, PREP } from '../sim/scenes/kitchen';
@@ -94,10 +95,15 @@ function stoop(w: World): Job {
 
 function cheese(w: World): Job | null {
   const { part, c } = w.run;
-  if (part === 0) return { text: 'HIT HIM ON THE WAY DOWN' };
-  if (part === 1) return { text: 'CRACK BOTH HALVES', done: c, all: cracks(w) };
-  if (part === 2) return { text: 'CUT THE STRINGS', goals: left(w, FOE.string) };
-  return { text: 'SPECIAL! FINISH IT' };
+  const bell = things(w, FOE.lever)[0];
+  if (part === STEP.wheel) return { text: 'HIT IT WHILE IT IS DIZZY' };
+  if (part === STEP.halves) return { text: 'CRACK BOTH HALVES', done: c, all: cracks(w) };
+  if (part === STEP.pot) return { text: 'CUT THE STRINGS', goals: left(w, FOE.string) };
+  if (part === STEP.sky) return bell ? { text: 'RING THE BELL', goals: [at(bell)] } : { text: 'HIT IT WHILE IT HANGS LOW' };
+  if (part === STEP.street) return { text: 'KEEP MOVING' };
+  if (part === STEP.climb) return { text: 'CLIMB!' };
+  if (part === STEP.last) return { text: 'SPECIAL! ALL OF YOU' };
+  return null;
 }
 
 /** The one line at the top. Null when there is nothing to do but look. */

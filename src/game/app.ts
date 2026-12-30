@@ -25,14 +25,15 @@ import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
 import { PARTNER_KEYS, trainingRow } from '../ui/training';
-import { storyScreen } from '../ui/story';
-import { storyCue } from '../audio/stings';
+import { PAYOFF, storyScreen } from '../ui/story';
+import { payoffCue, storyCue } from '../audio/stings';
 import { toFight } from '../sim/scenes/booth';
 import { howToScreen } from '../ui/howTo';
 import { stinkScreen } from '../ui/stink';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
+import { KNOWS } from '../sim/scenes/finale';
 import { enterRoom } from '../sim/scenes';
 import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen } from '../ui/results';
@@ -220,6 +221,23 @@ export class App {
     this.confirm = story.skip;
   }
 
+  /** Dinner, at last, and somebody across the water. */
+  private showPayoff(s: Session, then: () => void): void {
+    learnWay(SCENE_ROOMS.length);
+    const story = storyScreen(
+      (shot, beat) => payoffCue(this.synth, shot, beat),
+      () => {
+        if (this.session !== s) return;
+        this.confirm = null;
+        then();
+      },
+      PAYOFF,
+    );
+    this.show(story.root);
+    this.waited = 0;
+    this.confirm = story.skip;
+  }
+
   /** The scene is over and the picture is shut: how was it, and on, or first the results of a chapter. */
   private sceneDone(): void {
     const s = this.session;
@@ -227,10 +245,16 @@ export class App {
     if (!s || !scene || this.moving || this.screen) return;
     if (scene === STORM) return this.showResults(s, this.after, true);
     const chapter = CHAPTERS.find((c) => c.to === scene);
-    const on = () => (chapter ? this.showResults(s, scene + 1) : void this.goTo(s, scene + 1));
+    const results = () => this.showResults(s, scene + 1);
+    const on = () => (scene === SCENE_ROOMS.length ? this.showPayoff(s, results) : chapter ? results() : void this.goTo(s, scene + 1));
     // the real game never stops to ask
     if (!this.link.has('scenes')) return on();
     this.show(ratingScreen(scene, s.crew, scene === SCENE_ROOMS.length, on));
+  }
+
+  /** Whoever has seen the ending may tap through its changes. */
+  private seenIt(s: Session, scene: number): void {
+    if (scene === SCENE_ROOMS.length && knowsWay(scene)) s.world.run.firsts |= 1 << KNOWS;
   }
 
   private leave(): void {
@@ -250,6 +274,7 @@ export class App {
     this.hud.clear();
     if (scene === STORM || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
     enterRoom(s.world, at);
+    this.seenIt(s, scene);
     this.hurry = false;
     this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
     this.view.travel(s.world);
@@ -394,6 +419,7 @@ export class App {
     this.controls.deal(this.session.people.length);
     this.resize();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
+    this.seenIt(this.session, ROOMS[room]?.scene ?? 0);
     if (ROOMS[room]?.scene) this.session.opened();
     else if (!crowd)
       this.hud.say(ROOMS[room]?.title ?? '', keyText(this.controls.guide, 'Press {jump} again in the air, and then once more.'), 2.6);

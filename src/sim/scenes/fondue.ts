@@ -3,7 +3,7 @@ import { hitFoe, hurtHero } from '../combat';
 import { CAUSE, ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import { boss, tough } from './cheese';
-import { FIRST, first, glide, say, thing, things, up, zone, zonesOf, type Goal } from './kit';
+import { FIRST, first, glide, thing, things, up, zone, zonesOf, type Goal } from './kit';
 
 /** What floats: two table tops, a door and a very large cracker. */
 const FLOATS = [105, 288, 472, 655] as const;
@@ -18,8 +18,7 @@ export function fondueStart(w: World): void {
   FLOATS.forEach((x) => zone(w, ZONE.plat, x, LOW - 6, 92, 8, { owner: 7 }));
   // everybody is standing on something when it starts
   up(w).forEach((h, n) => Object.assign(h, { x: FLOATS[n % 4]! + (n - 1.5) * 4, y: LOW - 6, vy: 0, grounded: 1, safe: 90 }));
-  Object.assign(thing(w, FOE.cheese, 380, LOW + 12, tough(w, 480)), { mode: MODE.calm, face: -1 });
-  say(w, 31);
+  Object.assign(thing(w, FOE.cheese, 380, LOW + 12, tough(w, 430)), { mode: MODE.calm, face: -1 });
 }
 
 /** The cheese rises and falls, and he reaches for whoever is standing around in it. */

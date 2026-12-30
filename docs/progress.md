@@ -50,6 +50,9 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Best waves overall, for each hero alone and for crews of two to four (`src/game/waves.ts`)
 - How to Play (`src/ui/howPages.ts`) and Meet the Stink (`src/ui/stinkPages.ts`): little fights that play themselves, in the real game
 
+- The finale: `finale.ts` (steps), `wheel.ts`, `halves.ts`, `fondue.ts`, `moon.ts`, `friends.ts`, `ascent.ts`, `changes.ts` in `src/sim/scenes/`, drawn by `src/render/finaleSet.ts`,
+  with the payoff pictures in `src/ui/story.ts`. `tests/finale.test.ts` plays it with every hero
+
 ## Not there yet
 
 - No real music, only a short loop for each scene. No code entry screen. No online play.

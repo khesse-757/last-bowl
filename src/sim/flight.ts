@@ -1,3 +1,4 @@
+import { topOf } from './scenes/finale';
 import { FOE_SIZE } from './body';
 import { alive, hitFoe } from './combat';
 import { BTN, dirX, dirY } from './input';
@@ -77,7 +78,7 @@ export function stepDive(w: World, i: number, m: Move): void {
   const t = w.tune.fly;
   // Jump pulls him out of it, back onto the cards if there is any flight left. In a tower it also ends by itself after two floors
   const down = h.t - start;
-  if ((h.jumpBuf && down > 3) || (w.room.top && down > steps(t.towerMs))) {
+  if ((h.jumpBuf && down > 3) || (topOf(w) && down > steps(t.towerMs))) {
     Object.assign(h, {
       act: ACT.free,
       t: 0,

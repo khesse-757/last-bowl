@@ -112,7 +112,7 @@ export const foeTuning = () => ({
   porta: { health: 44, warnMs: 760, damage: 16, speed: 190, restMs: 1500, shots: 3, gapMs: 330, weight: 9 },
   dog: { health: 40, warnMs: 620, damage: 9, walk: 74, reach: 64, restMs: 1700, trustMs: 700, bite: 16, biteMs: 1300, weight: 1 },
   coo: { health: 620, warnMs: 760, restMs: 620, damage: 24, speed: 300, gust: 2.1, openMs: 2800, weight: 9 },
-  moon: { health: 1500, warnMs: 800, restMs: 700, damage: 26, speed: 150, openMs: 3000, weight: 9 },
+  moon: { health: 1500, warnMs: 800, restMs: 700, damage: 26, wheel: 15, grater: 17, speed: 150, openMs: 3000, weight: 9 },
   hog: { health: 1250, warnMs: 850, restMs: 620, damage: 26, speed: 390, bump: 22, bumpReach: 130, junk: 15, openMs: 2700, weight: 9 },
   crop: { health: 560, warnMs: 800, restMs: 700, damage: 25, dive: 38, speed: 150, openMs: 3400, weight: 9 },
 });

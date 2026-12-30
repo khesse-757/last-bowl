@@ -48,6 +48,20 @@ export const LINES: readonly string[] = [
   'Who turned the lights on over there?',
   'Undefeated. Unwashed.',
   'Good match. I smell it now.',
+  'That cheese was here before we were.',
+  'It has our bowl in it.',
+  'That was your side!',
+  'My side has the bowl!',
+  'Do not say it is over.',
+  'Who ordered the moon?',
+  'It hates the bell. Ring it!',
+  '',
+  'Extra large, no tip!',
+  'Round two, big man!',
+  'Good boy.',
+  'Everything goes up. So do we.',
+  'All together. One last one.',
+  'Got it. Nobody sneeze.',
 ];
 
 /** What a thing is for, the first time somebody touches it. */

@@ -106,7 +106,16 @@ def held(t):
     return p.finish(DARK)
 
 
+def belly(t):
+    """The same bowl, seen through a cheese that is a good deal smaller."""
+    p = Px(40, 40)
+    p.ellipse(20, 20, 10.5, 9.5, ["ffb52c", "ffe27a", "fff8c8"], edge="8a4a12")
+    dinner(p, 20, 20, 0.62, t)
+    return p.finish("8a4a12")
+
+
 SHEETS = {
+    "belly": ({"loop": [(belly(t), 3) for t in range(2)]}, (20, 20)),
     "villain": ({"fly": [(body(t), 1) for t in range(4)], "hurt": [(body(t, "hurt"), 1) for t in range(4)]}, (112, 96)),
     "tired": ({"loop": [(tired(t), 5) for t in range(2)]}, (58, 74)),
     "held": ({"loop": [(held(t), 3) for t in range(2)]}, (32, 32)),

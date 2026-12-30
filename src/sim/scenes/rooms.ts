@@ -50,7 +50,7 @@ export const SCENE_ROOMS: readonly Room[] = [
     platforms: [step(430, 216, 120), step(450, 198, 100)],
   },
   {
-    name: 'scene', scene: 8, place: 'street', title: 'The Old Cheese', words: 'Three fights, one cheese', width: 760, fog: 0, practice: false, start: 470,
+    name: 'scene', scene: 8, place: 'finale', title: 'The Big Cheese', words: 'One creature, five shapes', width: 760, fog: 0, practice: false, start: 190,
     platforms: [],
   },
 ]; // prettier-ignore

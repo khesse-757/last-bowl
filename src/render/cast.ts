@@ -9,6 +9,8 @@ import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
 import { blockFront, blockSet } from './blockSet';
+import { finaleFront, finaleSet } from './finaleSet';
+import { STEP } from '../sim/scenes/finale';
 import { convoyFront, convoySet } from './convoySet';
 import { drawMissiles } from './missiles';
 import { ballFrame, ballOn } from './ball';
@@ -51,6 +53,8 @@ const FOE_SHEETS = [
   'coo',
   'moon',
 ] as const;
+/** The same wheel, with the Stink inside. */
+const WEARS: Readonly<Record<number, string>> = { [FOE.cheese]: 'bigcheese', [FOE.halfCheese]: 'bighalf' };
 const ZONE_SHEETS = ['scent', 'camp', 'wall', 'table', 'plat', 'car', 'crane', 'tiger', 'petals'] as const;
 /** Things that go in front of everybody: a table hides knees, a car door hides more. */
 const FRONT: readonly number[] = [ZONE.table, ZONE.car, ZONE.petals];
@@ -79,6 +83,7 @@ export class Cast {
     if (w.room.scene === 3) climbSet(w, put, clip);
     if (w.room.scene === 5) convoySet(w, put, clip);
     if (w.room.scene === 6) blockSet(w, put, clip);
+    if (w.room.scene === 8) finaleSet(w, put, clip);
     // on the climb it is in front, inside the big face
     if (!this.empty && (w.room.scene !== 3 || w.run.part > 2)) villain(w, put, clip);
     boards(w, put, clip);
@@ -108,7 +113,7 @@ export class Cast {
       const sheet = this.sheets[name];
       if (!h.on || !sheet || this.empty) continue;
       const over = w.run.phase === PHASE.over;
-      const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
+      const blink = h.safe > 4 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;
       if (!blink || flash)
         put(name, heroFrame(w, h, sheet.info), h.x, h.y - back, {
@@ -145,6 +150,7 @@ export class Cast {
     if (w.room.scene === 3) climbFront(w, put, clip, camera, this.width, lift + 270);
     if (w.room.scene === 5 && !this.empty) convoyFront(w, put, clip, camera, this.width);
     if (w.room.scene === 6) blockFront(w, put, clip);
+    if (w.room.scene === 8 && !this.empty) finaleFront(w, put, clip, camera, this.width, lift + 270);
     for (const s of w.shots) {
       // chili on everything he throws, kicks or shoots
       if (w.heroes[s.owner]?.chili)
@@ -205,15 +211,19 @@ export class Cast {
   }
 
   private foe(f: Foe, w: World, put: Put, clip: ClipOf): void {
-    const name = FOE_SHEETS[f.kind] ?? 'sock';
+    const last = w.room.scene === 8;
+    // while it splits, and once it fills the sky, it is drawn in `finaleSet.ts`
+    if (last && (w.run.part === STEP.splits || (f.kind === FOE.moon && w.run.part >= STEP.climb))) return;
+    const name = (last && WEARS[f.kind]) || (FOE_SHEETS[f.kind] ?? 'sock');
     // a dying foe flickers out while it flies
     if (f.mode === MODE.dying && f.t > 6 && f.t % 4 < 2 && !isBoss(f)) return;
     const frame = foeFrame(f, w, (c) => clip(name, c));
     const shiver = f.freeze > 0 ? (f.freeze % 2 ? 1 : -1) : 0;
     put(name, frame, f.x + shiver, f.y, {
       face: f.face,
-      flash: f.flash > 0 && !this.reduceFlash,
-      tint: calmAt(w, f.x, f.y) < 1 ? SLOW_TINT : undefined,
+      // a white disc of that size hurts to look at, so the moon only blushes
+      flash: f.flash > 0 && !this.reduceFlash && f.kind !== FOE.moon,
+      tint: f.kind === FOE.moon && f.flash > 0 ? 0xffb0c0 : calmAt(w, f.x, f.y) < 1 ? SLOW_TINT : undefined,
       rim: rimOf(f, w.run.tick),
     });
     if (f.burn > 0) for (const s of [-1, 1]) put('marks', frameAt(clip('marks', 'flame'), f.t + s * 9), f.x + s * 6, f.y - 2);

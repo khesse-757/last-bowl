@@ -1,3 +1,5 @@
+import { startScene } from '../src/sim/scenes';
+import { STEP } from '../src/sim/scenes/finale';
 import type { GameView } from '../src/render/gameView';
 import { BowlShow } from '../src/ui/bowls';
 import type { Painter } from '../src/ui/painter';
@@ -92,9 +94,11 @@ describe('bowls', () => {
 
   it('the last fight starts again at the part you lost in', () => {
     const w = new World(1, FIRST_SCENE + 7, [0], defaultTuning());
-    w.run.part = 1;
+    startScene(w, STEP.street);
+    w.run.partT = 400;
     tryAgain(w);
-    expect(w.run.part).toBe(1);
+    expect(w.run.part).toBe(STEP.street);
+    expect(w.run.partT).toBeLessThan(5);
     expect(w.run.bowls).toBe(3);
   });
 });

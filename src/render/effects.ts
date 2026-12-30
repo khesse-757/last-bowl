@@ -150,6 +150,11 @@ export class Effects {
       case 'ropes':
         for (let i = -4; i < 5; i++) this.dust(x + i * 56, y, 2, 1.6);
         return;
+      case 'burst':
+        for (let i = 0; i < 5; i++) this.add('boom', 'bang', x + (i - 2) * 46, y + (i % 2) * 40, { life: 24 + i * 6 });
+        return this.chips('dizzy', x, y, 24, 5);
+      case 'bubble':
+        return this.add('burst', 'pop', x, y);
       case 'cake':
         return this.add('fx', 'spark', x, y - 5);
       case 'splash':

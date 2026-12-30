@@ -5,35 +5,48 @@ import type { World } from '../sim/world';
 import { drawText, textWidth } from './text';
 
 const BEST = 150;
+const NAME = 96;
 const HEAT = ['#fff6d8', '#ffd34d', '#ff9a4a', '#ff5f6b', '#ff6fd0'] as const;
 
 /** The two loudest things the screen can say: a record, and the counter of a Sock Storm. */
 export class BigShow {
   private best = { t: 0, text: '' };
   private pop = 0;
+  /** Steps left of the biggest name in the game. */
+  private name = 0;
 
   clear(): void {
-    this.best.t = this.pop = 0;
+    this.best.t = this.pop = this.name = 0;
   }
   on(e: SimEvent): void {
     if (e.type === 'cake') this.pop = 6;
+    if (e.type === 'moonrise') this.name = NAME;
   }
   /** NEW BEST gets a moment of its own. */
   record(text: string): void {
     this.best = { t: BEST, text };
   }
   get busy(): boolean {
-    return this.best.t > 0;
+    return this.best.t > 0 || this.name > 0;
   }
   step(): void {
     if (this.best.t) this.best.t--;
     if (this.pop) this.pop--;
+    if (this.name) this.name--;
   }
 
   draw(g: CanvasRenderingContext2D, w: World): void {
     const mid = g.canvas.width / 2;
     if (w.room.scene === STORM) this.storm(g, w, mid);
     if (this.best.t) this.star(g, w, mid);
+    if (this.name) this.moon(g, mid);
+  }
+
+  /** Two words, drawn as if they had weight. */
+  private moon(g: CanvasRenderingContext2D, mid: number): void {
+    const t = NAME - this.name;
+    const y = Math.round(150 - 40 * Math.max(0, 1 - t / 8));
+    for (const [d, color] of [[3, '#120b2b'], [0, t < 6 ? '#ffffff' : '#a8d4ff']] as const) drawText(g, 'BLUE MOON', mid + d, y + d, color, 5, 'center'); // prettier-ignore
   }
 
   private star(g: CanvasRenderingContext2D, w: World, mid: number): void {

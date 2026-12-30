@@ -1,3 +1,4 @@
+import { topOf } from '../sim/scenes/finale';
 import { BTN } from '../sim/input';
 import { Rng } from '../sim/rng';
 import { ACT, FOE, HERO, MISSILE, MODE, PHASE, PICKUP, ZONE, type Hero } from '../sim/state';
@@ -87,7 +88,7 @@ export class Bot {
       const aside = this.makeRoom(w, me);
       if (aside) bits = (bits & ~(BTN.left | BTN.right)) | aside;
     }
-    return w.room.top && w.run.part === 3 && w.run.c < 2 ? this.edge(me, bits) : bits;
+    return w.room.scene === 3 && w.run.part === 3 && w.run.c < 2 ? this.edge(me, bits) : bits;
   }
 
   /** Nobody walks off a roof to chase a helicopter. */
@@ -168,13 +169,13 @@ export class Bot {
     if (me.grounded) this.stood = me.y;
     const goal = goalFor(w, this.seat, this.stood);
     const friend = w.heroes.find((h) => h !== me && h.on && h.act === ACT.down);
-    if (friend && !w.room.top) {
+    if (friend && !topOf(w)) {
       if (Math.abs(friend.y - me.y) < 30 && Math.abs(friend.x - me.x) < 260) return null;
       // no bowls left: whoever is standing comes, from wherever he is
       if (!w.run.bowls) return this.walk(w, me, { x: friend.x, y: friend.y, hurry: true });
     }
     // hurt, with a bowl close by: eat first, and do not change your mind halfway
-    const food = w.room.top
+    const food = topOf(w)
       ? undefined
       : w.pickups.find((p) => p.kind === PICKUP.food && Math.abs(p.x - me.x) < 160 && Math.abs(p.y - me.y) < 40);
     if (food && me.hp < 70) return this.walk(w, me, { x: food.x, y: food.y });
@@ -184,7 +185,7 @@ export class Bot {
     if (danger && !goal.hurry) return null;
     const bits = this.walk(w, me, goal);
     // COACH's dive goes all the way down, and down there is the Stink
-    if (w.room.top && me.kind === HERO.coach && !me.grounded) return bits | (danger ? BTN.shoot : 0);
+    if (topOf(w) && me.kind === HERO.coach && !me.grounded) return bits | (danger ? BTN.shoot : 0);
     if (me.fly && this.holdFor && me.y > goal.y - 6) this.holdFor = Math.max(this.holdFor, 6);
     // on the run he still swings at whatever stands in front of him
     return bits | (danger && foe && seen.foes.length ? this.punch(me, foe) : 0);

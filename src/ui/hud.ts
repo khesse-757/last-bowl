@@ -1,7 +1,7 @@
 import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
 import { PART } from '../sim/scenes/block';
-import { bossLeft } from '../sim/scenes/cheese';
+import { bossLeft, showsBar } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
 import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
@@ -238,13 +238,14 @@ export class Hud {
   private boss(w: World): void {
     const parts = w.foes.filter(isBoss);
     // nobody counts the hits of somebody in the shower
-    if (!parts.length || (w.room.scene === 6 && w.run.part === PART.friend)) return;
+    if (!parts.length || (w.room.scene === 6 && w.run.part === PART.friend) || (w.room.scene === 8 && !showsBar(w))) return;
     const share =
       w.room.scene === 8 ? bossLeft(w) : parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
     const width = 180;
     const x = Math.round((this.canvas.width - width) / 2);
     // under the cards of a full crew, not on top of them
-    const y = w.crew > 2 ? 56 : 50;
+    // and never across the face of the moon
+    const y = w.room.scene === 8 ? this.canvas.height - 24 : w.crew > 2 ? 56 : 50;
     this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
     const [first] = parts;
     if (first?.kind === FOE.champ) {
@@ -260,6 +261,14 @@ export class Hud {
         '#b07ae0',
       );
     }
-    drawText(this.g, FOE_NAMES[parts[0]?.kind ?? 0] ?? 'The Old Cheese', this.canvas.width / 2, y, '#fff6d8', 1, 'center');
+    drawText(
+      this.g,
+      w.room.scene === 8 && first?.kind !== FOE.moon ? 'The Big Cheese' : (FOE_NAMES[first?.kind ?? 0] ?? 'The Old Cheese'),
+      this.canvas.width / 2,
+      y,
+      '#fff6d8',
+      1,
+      'center',
+    );
   }
 }

@@ -1,3 +1,4 @@
+import { STEP } from '../src/sim/scenes/finale';
 import { describe, expect, it } from 'vitest';
 import { hitFoe } from '../src/sim/combat';
 import { startScene } from '../src/sim/scenes';
@@ -18,7 +19,8 @@ const scene = (n: number, part = 0, crew: number[] = [HERO.jarl]) => {
 
 describe('the one line that says the job', () => {
   it.each([2, 3, 4, 5, 6, 7, 8])('scene %i always has one, short enough for a phone', (n) => {
-    const w = scene(n);
+    // the last scene opens with something to look at
+    const w = scene(n, n === 8 ? STEP.wheel : 0);
     hold(w, 0, 5);
     const job = jobOf(w)!;
     expect(job.text.length).toBeLessThan(26);

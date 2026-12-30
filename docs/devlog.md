@@ -443,3 +443,16 @@ The Champ was too easy first, and the reason was funny: his dizzy bar was full, 
 leaked a little and did not count. Robots needed two minutes. With the bar fixed they needed 19 seconds, because one dizzy spell was enough
 to beat him, and nobody ever saw him wink. Now a spell costs him a quarter at most, and he cannot lose before the wink. Matches take 43 to
 70 seconds, and the robots get up close to do it.
+
+## One cheese, five shapes
+
+The finale used to be three fights in a row with a cheese in each. Now it is one creature that keeps having worse ideas: it pours itself
+into an old wheel, breaks in two, falls into a pot, and then takes the moon. Between the fights nobody can be hurt, because those are the
+moments to look at.
+
+The robots found a trap nobody would have forgiven. A smash with enough lift "threw" the wheel, and the wheel had no rule for being
+thrown. It stood there with its mouth open, forever, while JARL looked at it. Two runs out of three ended like that. Now it gets up again,
+and 32 of 32 runs reach the end.
+
+The first photos of the changes had an empty street in them. The hero was there, but whoever cannot be hurt blinks, and the camera caught
+the wrong moments. A hero who flickers in his own ending is not in it, so during changes nobody blinks.

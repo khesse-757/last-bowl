@@ -16,7 +16,7 @@ export interface Room {
   /** A scene of Last Call, 1 to 8, its five words, and whose scenery it borrows until it has its own. */
   scene?: number;
   words?: string;
-  place?: 'kitchen' | 'rooftop' | 'street' | 'highway' | 'oldtown' | 'plain';
+  place?: 'kitchen' | 'rooftop' | 'street' | 'highway' | 'oldtown' | 'finale' | 'plain';
   title: string;
   width: number;
   /** How thick the stink is, 0 to 1. */

@@ -76,7 +76,7 @@ function hazard(w: World, z: Zone): void {
         w.tune.scenes.hazard,
         Math.sign(z.hp) || 1,
         false,
-        z.owner === 1 ? CAUSE.plate : z.owner === 5 ? CAUSE.crumb : z.owner === 8 ? FOE.champ : CAUSE.sign,
+        z.owner === 1 ? CAUSE.plate : z.owner === 5 ? CAUSE.crumb : z.owner === 8 ? FOE.champ : z.owner === 9 ? FOE.moon : CAUSE.sign,
       ) &&
       z.owner === 1
     ) {

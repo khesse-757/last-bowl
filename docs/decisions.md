@@ -277,3 +277,9 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: the Champ can lose at most a quarter of his health in one dizzy spell, and nothing can finish him before he has turned round and winked. The best joke of the scene is not skipped by a good player.
 - 2026-12-30, Part C: shots do almost nothing to the Champ until he is dizzy. Smashes, tackles and dives fill the bar under his health. A hug that finds nobody, because everybody ducked, fills half of it.
 - 2026-12-30, Part C: with three and four players he claps twice and claps again after a charge. The bar grows by a third for each extra player.
+- 2026-12-30, Part C: the finale is one scene with fourteen steps in `src/sim/scenes/finale.ts`. Six are fights and checkpoints, the others are changes to look at. They can be tapped through once the ending has been seen.
+- 2026-12-30, Part C: the finale has its own street, with the Dandelion on the left, dark, and a wall at each end. The street of Gate 1 stays for waves.
+- 2026-12-30, Part C: Blue Moon does not move on before the cook, the Champ and the dog have all been there. A quick crew waits for its friends.
+- 2026-12-30, Part C: on the climb the floor is gone and the Stink is what takes a life. Only a Special ends the last step, and everybody has a full one.
+- 2026-12-30, Part C: the bar of the last boss sits at the bottom of the picture, because its face is at the top.
+- 2026-12-30, Part C: after the last bowl come four drawn pictures (spoon, window, table, fort) in the same frame as the opening. One tap ends them.

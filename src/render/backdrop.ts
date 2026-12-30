@@ -69,6 +69,17 @@ const PLACES: Record<string, Place> = {
     lights: [],
     leaves: 20,
   },
+  finale: {
+    layers: [
+      { art: 'night-sky', speed: 0.02 },
+      { art: 'fall-hills', speed: 0.1, tint: 0xb8a8e0 },
+      { art: 'finale-lane', speed: 1, tint: 0xe4d8f4 },
+    ],
+    ground: 'fall-ground',
+    groundY: fall.groundY,
+    lights: [],
+    leaves: 14,
+  },
   kitchen: {
     layers: [
       { art: 'kitchen-wall', speed: 0.7, tint: 0xd8cdec },
