@@ -19,3 +19,33 @@ export function shareOut(people: number, pads: number): Held[] {
 
 /** Everyone has something in their hands. */
 export const everyoneCanPlay = (people: number, pads: number): boolean => shareOut(people, pads).every((h) => h.keys || h.pad >= 0);
+
+/**
+ * Who holds which gamepad during a run. Dealt out once at the start, so plugging in or losing one never swaps two people.
+ * A new gamepad goes to whoever lost theirs, or else to the first person.
+ */
+export class Hands {
+  /** Gamepad number per person, or -1. */
+  readonly pads: number[] = [-1];
+  private present: readonly number[] = [];
+
+  deal(people: number, present: readonly number[]): void {
+    this.present = present;
+    this.pads.splice(0, this.pads.length, ...shareOut(people, present.length).map((h) => present[h.pad] ?? -1));
+  }
+
+  update(present: readonly number[]): void {
+    this.present = present;
+    for (const pad of present) {
+      if (this.pads.includes(pad)) continue;
+      const [lost] = this.lost();
+      const to = lost ?? this.pads.indexOf(-1);
+      if (to >= 0) this.pads[to] = pad;
+    }
+  }
+
+  /** People whose gamepad is gone. */
+  lost(): number[] {
+    return this.pads.flatMap((pad, i) => (pad >= 0 && !this.present.includes(pad) ? [i] : []));
+  }
+}

@@ -23,6 +23,8 @@ export class Hud {
   private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false };
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
+  /** Room for the pause button, which does not shrink with the picture. */
+  private corner = 54;
 
   constructor(
     private readonly view: GameView,
@@ -39,6 +41,7 @@ export class Hud {
     this.canvas.width = width;
     this.canvas.height = 270;
     const css = scale / resolution;
+    this.corner = Math.max(54, Math.ceil(66 / css));
     this.canvas.style.cssText = `left:${x / resolution}px;top:${y / resolution}px;width:${width * css}px;height:${270 * css}px`;
   }
 
@@ -103,7 +106,7 @@ export class Hud {
     this.warnings(w);
     const mid = this.canvas.width / 2;
     if (!w.room.practice && w.run.wave)
-      drawText(g, `Wave ${w.run.wave}`, this.canvas.width - this.inset.right - 54, 8, '#fff6d8', 1, 'right');
+      drawText(g, `Wave ${w.run.wave}`, this.canvas.width - this.inset.right - this.corner, 8, '#fff6d8', 1, 'right');
     if (w.run.phase === PHASE.over) {
       g.fillStyle = 'rgba(12,6,24,0.6)';
       g.fillRect(0, 60, this.canvas.width, 76);

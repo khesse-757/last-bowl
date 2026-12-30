@@ -11,6 +11,7 @@ import { stepLedge, tryGrab } from './ledge';
 import { friendDown, stepPassive } from './passives';
 import { statsOf } from './stats';
 import { stepSignature, trySignature } from './signatures';
+import { isFull } from './special';
 import { stepRide } from './spider';
 import { stepSupport, trySupport } from './supports';
 import { ACT, FREE, HERO, ZONE, type Hero } from './state';
@@ -44,8 +45,8 @@ export function stepHero(w: World, i: number, bits: number): void {
   h.smashBuf = pressed & BTN.smash ? buffer : frozen ? h.smashBuf : less(h.smashBuf);
   h.shootBuf = pressed & BTN.shoot ? buffer : frozen ? h.shootBuf : less(h.shootBuf);
   h.supportBuf = pressed & BTN.support ? buffer : busy ? h.supportBuf : less(h.supportBuf);
-  // Special waits longer: it works as soon as he is back on his feet
-  h.specialBuf = pressed & BTN.special ? buffer * 3 : busy ? h.specialBuf : less(h.specialBuf);
+  // Special waits longer: it works as soon as he is back on his feet. Pressed too early it is forgotten
+  h.specialBuf = pressed & BTN.special && isFull(h) ? buffer * 3 : busy ? h.specialBuf : less(h.specialBuf);
   h.hurtT = less(h.hurtT);
   if (frozen) {
     h.freeze--;

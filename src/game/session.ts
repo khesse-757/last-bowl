@@ -37,9 +37,9 @@ export class Session {
     for (const seat of seats.robots) this.bots.set(seat, new Bot(seat, seed + seat));
   }
 
-  /** How many people play at this screen. */
-  get people(): number {
-    return this.seats.filter((i) => !this.bots.has(i)).length;
+  /** The seats of the people at this screen, in order. */
+  get people(): number[] {
+    return this.seats.filter((i) => !this.bots.has(i));
   }
 
   /** `people` holds the buttons of the seats without a robot, in order. */

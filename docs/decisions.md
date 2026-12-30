@@ -121,7 +121,10 @@
 - 2026-12-29, Gate 2.5: friends stand a few pixels further back and a shade darker. Their shots, gas and signatures are fainter.
 - 2026-12-29, Gate 2.5: three enemies attack at once, plus one per friend. They arrive from the left and the right in turn.
 - 2026-12-29, Gate 2.5: people who share a screen stay within 400 pixels of each other. Robots may wander off.
-- 2026-12-29, Gate 2.5: a lost gamepad pauses the game when two or more people are playing.
+- 2026-12-29, Gate 2.5: a lost gamepad pauses the game when two or more people are playing, and the pause screen says whose it was.
+  Gamepads are dealt out once per run. A new one goes to whoever lost theirs, or else to the first person.
+- 2026-12-29, Gate 2.5: a Special pressed below 100 is forgotten. It used to wait for the meter during a long combo.
+- 2026-12-29, Gate 2.5: the car always drives on solid ground, and drops its riders before it leaves a friend on the same screen.
 - 2026-12-29, Gate 2.5: only the people at this screen can pull the camera down by jumping. A robot in the air used to do it too.
 - 2026-12-29, Gate 2.5: balance is done with health and signature damage. COACH keeps the best damage from afar, a test holds that.
 - 2026-12-29, Gate 2.5: on very short screens the lane sits 20 pixels higher, so the Special button is not on top of a fight.

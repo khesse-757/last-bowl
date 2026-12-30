@@ -22,7 +22,7 @@ export const defaultTuning = () => ({
   },
   // JARL keeps gathering speed while he runs. `smallHit` is the most damage a swing of his shrugs off.
   jarl: {
-    health: 142,
+    health: 130,
     run: 118,
     runMax: 152,
     buildMs: 1300,
@@ -38,7 +38,7 @@ export const defaultTuning = () => ({
     smallHit: 16,
   },
   spider: {
-    health: 100,
+    health: 106,
     run: 176,
     runMax: 192,
     buildMs: 700,
@@ -158,7 +158,7 @@ export const defaultTuning = () => ({
     petalsReach: 50,
     range: 240,
   },
-  chai: { everyMs: 8000, heals: 18, below: 0.65 },
+  chai: { everyMs: 7000, heals: 18, below: 0.65 },
   gas: {
     start: 60,
     trickle: 2,

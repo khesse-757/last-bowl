@@ -33,10 +33,11 @@ export function onPads(change: (gone: boolean) => void): () => void {
   return () => stop.abort();
 }
 
-export function readPads(): PadState[] {
+/** Every gamepad there is, with the number the browser gave it. */
+export function readPads(): (PadState & { index: number })[] {
   if (typeof navigator.getGamepads !== 'function') return [];
   return navigator
     .getGamepads()
     .filter((p): p is Gamepad => !!p?.connected)
-    .map(readPad);
+    .map((p) => ({ ...readPad(p), index: p.index }));
 }

@@ -165,11 +165,17 @@ now, and each page picks the largest pictures that still fit.
   and the camera made room for his head. Now only people at the screen can do that.
 - **Buttons on top of buttons.** The seats screen looked fine in a screenshot. An automatic tap could not press Add, because the hero
   picture lay over it.
-- **Balance.** The new meter made the boss easy: first tries were 79 percent for JARL and 12 for SPIDER. After tuning, over 120 runs
-  each: JARL 57, SPIDER 48, INK 49, COACH 52. Four together 39. Pairs still differ a lot: JARL with COACH 79, SPIDER with INK 15.
+- **Balance.** The new meter made the boss easy: first tries were 79 percent for JARL and 12 for SPIDER. After tuning, over 300 runs
+  each: JARL 57, SPIDER 49, INK 48, COACH 55. Four together 46. Pairs still differ a lot: JARL with COACH 79, SPIDER with INK 19.
+  A table of 100 runs once put SPIDER at 33. Over 600 he was at 42. Small samples lie.
 - **A test said no.** One balance pass made SPIDER's ball stronger than COACH's cards. The design says cards are the best from afar,
   a test holds it, and the numbers went back.
   The next pass made SPIDER tougher than INK, and another test said no: the roles were agreed long ago.
+- **A fresh pair of eyes.** The reviewer found five real bugs that 235 tests had missed. The Big One stood a beaten hero up with no
+  health. SPIDER's car dragged a friend across the street, and drove through the sky when he called it from the air. A second
+  gamepad swapped two players. An early Special went off twelve seconds later. Each one has a test now, and each test failed first.
+- **Speed.** `?crowd` runs at 60 frames a second at 844 by 390, with the processor slowed to 4x and to 6x in Chrome. Worst frame 18.7 ms.
+  That slows the processor and not the graphics chip, so a real phone still has to say yes.
 
 ![Thunderclap](art/gate-2.5/thunderclap.png)
 ![Kickstart](art/gate-2.5/kickstart.png)
@@ -177,3 +183,4 @@ now, and each page picks the largest pictures that still fit.
 ![Silent But Deadly](art/gate-2.5/silent-but-deadly.png)
 ![The Big One](art/gate-2.5/the-big-one.png)
 ![Who is playing](art/gate-2.5/who-is-playing.png)
+![Lost gamepad](art/gate-2.5/lost-gamepad.png)

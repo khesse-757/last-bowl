@@ -55,8 +55,8 @@ const shared = (t: Tuning, who: string, emote: MoveCard): MoveCard[] => [
 const jarl = (t: Tuning): MoveCard[] => [
   card('Thunderclap', '{special}', 'His hammer grows into an axe, and the lane splits.', 'Full Special', {
     layers: [
-      { sheet: 'split', clips: ['split'], x: 58, from: 96 },
-      { sheet: 'jarlsign', clips: ['sign'], x: -16 },
+      { sheet: 'split', clips: ['split'], x: 44, from: 96 },
+      { sheet: 'jarlsign', clips: ['sign'], x: -30 },
     ],
     pan: [
       [0, 0],
@@ -70,7 +70,7 @@ const jarl = (t: Tuning): MoveCard[] => [
       [400, 0],
     ],
   }),
-  card('Hammer Vault', '{jump}, then {jump} again', 'Strikes down so hard that the shock throws him up.', FREE, air('jarl', 'free', 26, [{ sheet: 'shock', clips: ['shock'], y: 0, from: 12 }])), // prettier-ignore
+  card('Hammer Vault', '{jump}, then {jump} again', 'Strikes down so hard that the shock throws him up.', FREE, air('jarl', 'free', 10, [{ sheet: 'shock', clips: ['shock'], y: 0, from: 12 }])), // prettier-ignore
   card(
     'Hammer Combo',
     '{smash} {smash} {smash}',
@@ -112,8 +112,8 @@ const jarl = (t: Tuning): MoveCard[] => [
 ];
 
 const spider = (t: Tuning): MoveCard[] => [
-  card('Kickstart', '{special}', 'Off a motorbike, over his head, and through everyone.', 'Full Special', { layers: [{ sheet: 'bike', clips: ['loop'], x: -160, vx: 3.2, from: 0 }, { sheet: 'spidersign', clips: ['sign'] }, { sheet: 'fireball', clips: ['loop', 'loop'], x: 0, y: -132, vx: 7, from: 90 }], pan: [[0, 0], [58, 10], [68, 76], [100, 80], [116, 0], [400, 0]] }),
-  card('Flick Jump', '{jump}, then {jump} again', 'Flicks up a ball, stamps on it and leaves it for whoever is below.', FREE, air('spider', 'free', 20)),
+  card('Kickstart', '{special}', 'Off a motorbike, over his head, and through everyone.', 'Full Special', { layers: [{ sheet: 'bike', clips: ['loop'], x: -178, vx: 3.2, from: 0 }, { sheet: 'spidersign', clips: ['sign'], x: -18 }, { sheet: 'fireball', clips: ['loop', 'loop'], x: -18, y: -132, vx: 7, from: 90 }], pan: [[0, 0], [58, 10], [68, 76], [100, 80], [116, 0], [400, 0]] }),
+  card('Flick Jump', '{jump}, then {jump} again', 'Flicks up a ball and stamps on it to go higher.', FREE, air('spider', 'free', 20)),
   card('Wall Kick', '{jump} next to a wall', 'Kicks off walls and brick walls, up to three times.', FREE, air('spider', 'wallkick', 22)),
   card('Volley Combo', '{smash} {smash} {smash}', 'A sliding tackle, a flick up, and a volley that sends them flying.', FREE, act('spider', ['jab1', 'jab2', 'jab3'])),
   card('Heel Drop', '{smash} in the air', 'His heel comes down on whoever is below.', FREE, air('spider', 'jabair', 14)),

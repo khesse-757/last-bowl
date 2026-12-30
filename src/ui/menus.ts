@@ -57,7 +57,15 @@ export function roomScreen(now: Choices, sheets: Readonly<Record<string, Sheet>>
   return el('section', 'screen shade', '', panel);
 }
 
-export function pauseScreen(guide: Guide, resume: () => void, crew: () => void, settings: () => void, leave: () => void): HTMLElement {
+/** `news` says when somebody's gamepad is gone. */
+export function pauseScreen(
+  guide: Guide,
+  news: () => string,
+  resume: () => void,
+  crew: () => void,
+  settings: () => void,
+  leave: () => void,
+): HTMLElement {
   const panel = el('div', 'panel', '', el('h2', '', 'Paused'));
   panel.append(
     el(
@@ -74,9 +82,13 @@ export function pauseScreen(guide: Guide, resume: () => void, crew: () => void, 
   panel.append(
     named(hint, () => {
       hint.textContent =
-        guide.device === 'touch'
+        news() ||
+        (guide.device === 'touch'
           ? 'Stick down crouches. Tap your portrait to emote.'
-          : keyText(guide, '{jump} jump, {smash} smash, {shoot} shoot, {support} support, {down} crouch, {emote} emote');
+          : keyText(
+              guide,
+              '{jump} jump, {smash} smash, {shoot} shoot, {support} support, {special} special, {down} crouch, {emote} emote',
+            ));
     }),
   );
   return el('section', 'screen shade', '', panel);

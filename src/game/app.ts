@@ -25,7 +25,7 @@ import { Session } from './session';
 
 const TOUCH_RAISE = 46;
 /** A bit more on very short screens, where the Special button would sit on the lane. */
-const SHORT_RAISE = 66;
+const SHORT_RAISE = 82;
 
 /** Title, room picker, play and pause. Wires input, sim, picture and sound together. */
 export class App {
@@ -64,7 +64,10 @@ export class App {
   ) {
     const wantsDebug = this.link.has('debug');
     this.view.wide = this.link.has('wide');
-    onPads((gone) => gone && this.session && this.session.people > 1 && !this.screen && this.togglePause());
+    onPads((gone) => {
+      if (gone && this.session && this.session.people.length > 1 && !this.screen) this.togglePause();
+      relabel();
+    });
     this.tune = wantsDebug ? savedTuning() : defaultTuning();
     this.controls = new Controls(root, () => this.togglePause(), relabel);
     this.hud = new Hud(view, this.controls.guide);
@@ -164,9 +167,11 @@ export class App {
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
     this.session = new Session(seed, room, seated(seats), this.tune, this.view, this.hud, this.synth);
+    this.controls.deal(this.session.people.length);
     this.resize();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
-    this.hud.say(ROOMS[room]?.title ?? '', keyText(this.controls.guide, 'Press {jump} again in the air, and then once more.'), 2.6);
+    if (!crowd)
+      this.hud.say(ROOMS[room]?.title ?? '', keyText(this.controls.guide, 'Press {jump} again in the air, and then once more.'), 2.6);
     if (crowd) fillCrowd(this.session.world);
     this.show(null);
   }
@@ -175,7 +180,14 @@ export class App {
     if (!this.session) return;
     if (this.screen) return this.show(null);
     const again = () => (this.show(null), this.togglePause());
-    this.show(pauseScreen(this.controls.guide, () => this.show(null), () => this.showCrew(again), () => this.showSettings(again), () => void this.showTitle())); // prettier-ignore
+    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showCrew(again), () => this.showSettings(again), () => void this.showTitle())); // prettier-ignore
+  }
+
+  /** Whose gamepad went away, for the pause screen. */
+  private padNews(): string {
+    const people = this.session?.people ?? [];
+    const gone = this.controls.lost().map((n) => (people[n] ?? n) + 1);
+    return gone.length ? `Player ${gone.join(' and ')} lost a gamepad. Connect one to go on.` : '';
   }
 
   private applySettings(): void {
@@ -219,7 +231,7 @@ export class App {
   }
 
   private step(): void {
-    const people = this.controls.read(this.session?.people);
+    const people = this.controls.read();
     if (!this.session) {
       this.title.run.tick++;
       this.view.step(this.title);

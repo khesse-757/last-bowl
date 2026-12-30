@@ -1,7 +1,8 @@
-import { FOE_SIZE, toward } from './body';
+import { FOE_SIZE, roomBelow, toward } from './body';
 import { alive, hitFoe } from './combat';
 import { BTN, dirX } from './input';
 import { gravityOf } from './jump';
+import { leash } from './leash';
 import { shoot, aimAt } from './shots';
 import { helped } from './special';
 import { statsOf } from './stats';
@@ -39,7 +40,8 @@ export function kickOn(w: World, s: Shot, f: Foe, dir: number): boolean {
   hitFoe(w, f, { damage, dir, push, lift: 0, stunMs, freezeMs, who: s.owner, from: 'shot' });
   s.last = f.id;
   s.t = 0;
-  if (--s.roll < 0) return true;
+  if (!s.roll) return true;
+  s.roll--;
   const next = nearestFoe(w, s, t.range);
   const v = pps(t.speed);
   if (next) {
@@ -49,7 +51,7 @@ export function kickOn(w: World, s: Shot, f: Foe, dir: number): boolean {
     w.emit('bounce', s.x, s.y, s.owner, s.roll, Math.sign(s.vx));
     return false;
   }
-  s.roll = -1;
+  s.roll = 0;
   s.low = 0;
   s.vx = -dir * v * 0.35;
   s.vy = -3.4;
@@ -64,7 +66,7 @@ export function callCar(w: World, i: number, h: Hero): void {
   if (h.t === 22) {
     const x = Math.max(-60, Math.min(w.room.width + 60, h.x - h.face * 330));
     const life = (w.room.width + 400) / pps(c.speed);
-    w.zones.push({ id: w.id(), kind: ZONE.car, owner: i, x, y: h.y, w: c.width, h: c.height, t: 0, life, hp: h.face });
+    w.zones.push({ id: w.id(), kind: ZONE.car, owner: i, x, y: roomBelow(w, h.x, h.y), w: c.width, h: c.height, t: 0, life, hp: h.face });
     for (const f of w.foes) f.hits &= ~(16 << i);
   }
   if (h.t >= 34) h.act = ACT.free;
@@ -109,14 +111,16 @@ const riders = (w: World, id: number): number => w.heroes.filter((h) => h.on && 
 export function stepRide(w: World, i: number, bits: number): void {
   const h = w.heroes[i] as Hero;
   const car = w.zones.find((z) => z.id === h.ride);
-  const edge = !car || car.x < 60 || car.x > w.room.width - 60;
+  let edge = !car || car.x < 60 || car.x > w.room.width - 60;
   h.safe = Math.max(h.safe, 20);
   if (car) {
     h.x = car.x - car.hp * (h.combo - 1) * w.tune.car.seat;
     h.y = car.y - 9;
     h.face = dirX(bits) || h.face;
+    // a friend on the same screen cannot keep up with a car, so this is his stop
+    if (leash(w, i)) edge = true;
   }
-  if (h.jumpBuf || (h.t > 20 && edge) || h.t > steps(w.tune.car.rideMs)) {
+  if (h.jumpBuf || (edge && (h.t > 20 || car)) || h.t > steps(w.tune.car.rideMs)) {
     const s = statsOf(w.tune, h.kind);
     h.x = Math.max(24, Math.min(w.room.width - 24, h.x));
     Object.assign(h, {

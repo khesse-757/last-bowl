@@ -24,6 +24,7 @@ The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design fi
 - Separate Smash and Shoot, two keyboard layouts, 16 bit input
 - The Special meter, four signatures, links and The Big One: `special.ts`, `signatures.ts` and `links.ts` in `src/sim/`
 - Who is playing: four seats, each a person, a robot or empty. Keyboard or touch plus gamepads on one screen
+- `tests/review.test.ts` holds everything the Gate 2.5 reviewer found
 - `?crowd` opens the fullest street there is, `?wide` shows it one step smaller
 - Meet the Crew: every move as a looping card. It turns pages with arrows, a swipe or the arrow keys. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code

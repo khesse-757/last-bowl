@@ -2,7 +2,7 @@ import { readPads } from './gamepad';
 import { canTouch } from './glass';
 import { Keyboard } from './keyboard';
 import type { Device, Guide } from './layouts';
-import { shareOut } from './seats';
+import { Hands } from './seats';
 import { TouchControls } from './touch';
 
 /** Every way to press a button, as one number. Also remembers which one was used last, so hints name the right keys. */
@@ -10,6 +10,7 @@ export class Controls {
   readonly touch: TouchControls;
   readonly guide: Guide = { device: canTouch() ? 'touch' : 'keys', layout: 0 };
   private readonly keyboard: Keyboard;
+  private readonly hands = new Hands();
   private startHeld = false;
 
   constructor(
@@ -42,15 +43,27 @@ export class Controls {
     this.touch.clear();
   }
 
+  /** A run starts: everyone gets something to hold, and keeps it. */
+  deal(people: number): void {
+    this.hands.deal(people, readPads().map((p) => p.index)); // prettier-ignore
+  }
+
+  /** People whose gamepad is gone, first person is 0. */
+  lost(): number[] {
+    this.hands.update(readPads().map((p) => p.index));
+    return this.hands.lost();
+  }
+
   /** The buttons of everyone at this screen, first person first. */
-  read(people = 1): number[] {
+  read(): number[] {
     const pads = readPads();
-    const held = shareOut(people, pads.length);
-    const first = pads[held[0]?.pad ?? -1];
+    this.hands.update(pads.map((p) => p.index));
+    const held = this.hands.pads.map((n) => pads.find((p) => p.index === n));
+    const [first] = held;
     if (first && (first.bits || first.start)) this.use('pad');
     const start = pads.some((p) => p.start);
     if (start && !this.startHeld) this.pause();
     this.startHeld = start;
-    return held.map((h) => (h.keys ? this.keyboard.read() | this.touch.read() : 0) | (pads[h.pad]?.bits ?? 0));
+    return held.map((pad, i) => (i ? 0 : this.keyboard.read() | this.touch.read()) | (pad?.bits ?? 0));
   }
 }
