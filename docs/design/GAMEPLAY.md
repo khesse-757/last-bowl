@@ -8,13 +8,13 @@ platforms, like Metal Slug. A stage takes six to eight minutes, boss included.
 | Action | Phone, landscape | Keyboard, default | Keyboard, second layout | Gamepad |
 | --- | --- | --- | --- | --- |
 | Move | Floating left stick | Left and right arrows | A and D | Left stick |
-| Jump, then gas boost in the air | Jump | Up arrow or Space | W or Space | A |
+| Jump, then a free move, then a gas boost | Jump | Up arrow or Space | W or Space | A |
 | Crouch | Stick down | Down arrow | S | Stick down |
 | Smash | Smash | A | J | X |
 | Shoot | Shoot | S | K | Y |
 | Support | Support, the smaller button | D | L | B |
 | Emote | Tap your own portrait | E | E | D-pad down |
-| Special, next gate | | F | Semicolon | Right shoulder |
+| Special, only when its meter is full | Special, above Smash and Shoot | F | Semicolon | Right shoulder |
 
 **Smash and Shoot are separate, always.** The game never picks for you. Smash swings on the ground, crouched and in the
 air, with or without anybody near, held or mashed. Shoot always shoots.
@@ -25,6 +25,30 @@ Down crouches on the ground. On a platform a tap of down only ducks, and holding
 jump drops at once. An upright phone draws the whole game sideways.
 Every screen names the buttons of the device and layout in use.
 Settings: keyboard layout, button size, left handed layout, screen shake, flash reduction, music and effects volume, fart volume.
+
+## In the air
+
+Three presses, three steps. Landing gives them all back.
+
+1. **Jump.** Hold it to go higher.
+2. **The free move.** Different for every hero, and it never costs gas.
+3. **The gas boost.** One per jump, 20 gas, with the cloud and the damage it always had.
+
+| Hero | Free air move | What it does |
+| --- | --- | --- |
+| JARL | Hammer Vault | He strikes down and the shock throws him up. It hurts whatever is below |
+| SPIDER | Wall Kick, Flick Jump | Next to any wall he kicks off it, up to three times. In open air he jumps off his own ball, once |
+| INK | Petal Dash | A straight dash in one of eight directions, with a trail of petals. Nothing touches him during it |
+| COACH | Step Card | A glowing card appears under his feet and he stands on it. It stays for two seconds, and friends can use it |
+
+- **Steering the dash:** jump or the up key starts it. Left, right or down held at that moment steer it. With nothing held it goes
+  straight up. Holding up as well as pressing jump gives the two upper diagonals. On a stick, up only steers and Jump starts it.
+- Walls are the two ends of a room and JARL's brick wall.
+- His own cards never give COACH his free move back, so nobody climbs forever. A friend's card does.
+- A press just above the ground is still a jump, never a wasted free move or a wasted boost.
+
+**Ledges.** Everyone grabs the end of a platform when he falls past it with his hands at the right height. Up, jump or a push toward the
+platform pulls him up. Down lets go. Steering away means he never grabs.
 
 ## Roles and damage
 
@@ -38,6 +62,7 @@ too strong, tune the wall or the enemies, never his health. `tests/balance.test.
   move, with its button, one sentence and its cost. Whole cards only, a page at a time: arrows, dots, a swipe or arrow keys. Try it opens the Back Room as that hero.
 - **The Back Room** names every move as you do it and has a short checklist.
 - The first gas boost anywhere gets its name on screen, once.
+- Every hero has a full page. The Special and the links have cards too.
 
 ## Crouching
 
@@ -57,8 +82,8 @@ have to be standing still. An emote plays once, costs nothing, and any other but
 | --- | --- |
 | JARL | Snaps together a tiny brick Viking, admires it, laughs |
 | COACH | Kneels at a little table and pours tea |
-| SPIDER | Juggles a ball and fixes his cuffs. Next gate. |
-| INK | A two step. Next gate. |
+| SPIDER | Juggles a ball, traps it, then fixes his cuffs |
+| INK | A two step, with a clap |
 
 **Ramen for everyone:** when every player emotes close together, and there are at least two, a low table appears and they
 all sit and eat for a few seconds. It is only for show. A robot friend joins in.
@@ -67,11 +92,36 @@ all sit and eat for a few seconds. It is only for show. A robot friend joins in.
 
 Hits and food fill the meter, 0 to 100.
 
-- **Boost**, 20: second jump, leaves a damaging cloud in your color
-- **Special**, 50: the hero's big move
-- **The Big One**, 100: everyone alive holds Support together, clouds merge, the screen clears. Solo needs only you.
+- **Boost**, 20: the third press in the air, leaves a damaging cloud in your color
+- **Support**, 50: the hero's helping move
 
 Clouds push stink fog back. Two colors touching make a mixed cloud that does more damage.
+
+## The Special meter
+
+Separate from gas, 0 to 100, with its own bar on each player card and a ring around the Special button. It fills from landing hits, from
+taking hits, and most of all from helping: reviving, healing, shielding, giving a lift, or a friend standing on your card or wall.
+At 100 it glows and rings, and the Special button works. Below 100 the button does nothing. It uses the whole meter.
+
+| Hero | Signature | What happens |
+| --- | --- | --- |
+| JARL | Thunderclap | His hammer rebuilds brick by brick into a giant axe. Lightning, a leap, and the lane splits |
+| SPIDER | Kickstart | A motorbike roars in. He launches off it into a bicycle kick and volleys a blazing ball through everyone |
+| INK | Full Send | A low sprint, plain arm back, tattooed arm leading and glowing. He plants his feet and a violet wave clears the lane |
+| COACH | Silent But Deadly | Glasses, a seal of cards, one tap on the ground, half a second of silence, then the lane lights up green and gold |
+
+They last 1.5 to 2.5 seconds and nothing can hurt the hero meanwhile. Pressed in the air, he drops to the ground first.
+
+**Links.** A signature started within two seconds of a friend's joins it. The colors blend and every finish in the link hits harder.
+**The Big One** happens when everyone still standing has joined, at least two of them. It replaces holding Support. Robot friends count.
+Alone there is no Big One.
+
+## Four on one screen
+
+- Heroes stand a few pixels apart in depth. Yours is the brightest. Friends' shots and gas are fainter. One full screen effect at a time.
+- Only a few enemies attack at once: three, plus one for every friend. The rest wait their turn. They come from both sides.
+- Two to four people can share one screen: the keyboard or touch for the first, a gamepad each for the others. With a gamepad for
+  everyone, the first gamepad joins the keyboard. Nobody can walk out of the shared picture. Robots can take any empty seat.
 
 ## Stink fog
 

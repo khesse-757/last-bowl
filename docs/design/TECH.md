@@ -13,8 +13,13 @@ src/game/     app states, saves, codes, wiring
 tools/        offline art and sound builds. Never shipped.
 ```
 
-Input bits: left, right, up, down, smash, jump, support, emote, shoot, special. Six are spare. The Special bit is
-reserved and does nothing yet. Snapshots, replays and the network all carry the full 16 bits.
+Input bits: left, right, up, down, smash, jump, support, emote, shoot, special. Six are spare. Snapshots, replays and the
+network all carry the full 16 bits.
+
+- `air.ts` holds the free air moves and `ledge.ts` the grab. `airUsed` on a hero is a few bits: free move, boost, wall kicks.
+- `special.ts` holds the meter, the links and The Big One. `signatures.ts` holds the four timelines. Everything a signature shows is
+  drawn from the hero's act, his clock and the link in `run`, so a snapshot is enough to draw it.
+- `run.linkMask` and `run.linkT` say who is in the current link and how long ago the last one joined.
 
 The sim takes four input states and steps forward 1/60 s. Same seed and inputs, same result on one machine. Clients do
 not need identical floats: the host's snapshot always wins.
@@ -24,6 +29,8 @@ not need identical floats: the host's snapshot always wins.
 - Render the world at 480 by 270 into a texture, then scale by whole numbers with nearest filtering. Extra width on tall
   phones shows more scenery, never more enemies. Letterbox rather than stretch.
 - UI draws at device resolution on the same pixel grid.
+- One full screen effect at a time. `render/signs.ts` picks it: The Big One first, then your own signature, then the latest.
+- `?crowd` opens a room with four heroes, 12 enemies and a boss. `?wide` draws the world one whole step smaller, so more fits.
 - One shared WebGL2 path. Quality tiers: low, medium, high. Start at medium and adjust from measured frame time.
 
 ## Phones
@@ -32,6 +39,7 @@ not need identical floats: the host's snapshot always wins.
 - `src/input/glass.ts` knows how the game lies on the page. If a phone is upright, `#app` is turned a quarter turn and every touch
   goes through `onGlass`. Never read `clientX`, `100vh` or a media query for size: `fitPage` sets the size from the part of the page
   that can be seen, and the classes `short`, `tiny`, `big` and `upright`.
+- The Special sits above Smash and Shoot. The bottom row keeps its four buttons.
 - Every menu must fit 640 by 290 with nothing cut off, no scrolling and touch targets of at least 44 pixels.
 - `public/manifest.webmanifest` and the icons from `tools/ui/icons.py` make it a home screen game.
 
@@ -48,7 +56,8 @@ not need identical floats: the host's snapshot always wins.
 - Suggest hosting on a laptop. Handle a hidden tab by pausing for everyone with a message.
 - Some networks block direct connections. Detect it, say so plainly, and suggest the same Wi-Fi or another host.
   A relay needs an outside service, so it is an owner decision.
-- Same couch: up to four gamepads, or two on one keyboard.
+- One screen for several people works without a network. `input/seats.ts` decides which device plays which seat. The sim keeps
+  people who share a screen within `share.leash` pixels of each other.
 - Test with simulated delay (150 ms), jitter (40 ms) and 5 percent loss.
 
 ## Saves
