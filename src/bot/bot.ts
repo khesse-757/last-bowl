@@ -143,6 +143,11 @@ export class Bot {
       // no bowls left: whoever is standing comes, from wherever he is
       if (!w.run.bowls) return this.walk(w, me, { x: friend.x, y: friend.y, hurry: true });
     }
+    // hurt, with a bowl close by: eat first, and do not change your mind halfway
+    const food = w.room.top
+      ? undefined
+      : w.pickups.find((p) => p.kind === PICKUP.food && Math.abs(p.x - me.x) < 160 && Math.abs(p.y - me.y) < 40);
+    if (food && me.hp < 70) return this.walk(w, me, { x: food.x, y: food.y });
     if (!goal) return foe ? null : 0;
     const close = foe && Math.abs(foe.x - me.x) < (goal.hurry ? 46 : 170) && Math.abs(foe.y - me.y) < 40;
     const danger = close && !goal.duck;

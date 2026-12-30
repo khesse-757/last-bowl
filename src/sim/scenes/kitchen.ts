@@ -113,7 +113,12 @@ export const kitchen: Scene = {
 /** The fridge door is on wheels. Lean on it and it goes, and plates break on the other side. */
 function push(w: World): void {
   const [door] = zonesOf(w, ZONE.solid, 2);
-  if (!door || door.x > SINK - 110) return;
+  if (!door) return;
+  if (door.x > SINK - 110) {
+    // the end of the push: it falls over, and dinner is right behind it
+    w.zones = w.zones.filter((z) => z !== door);
+    return w.emit('crash', door.x, FLOOR - 30);
+  }
   w.heroes.forEach((h, i) => {
     if (!up(w).includes(h) || !(h.aimX > 0) || h.y < FLOOR - 30 || door.x - h.x > 28 || door.x < h.x) return;
     door.x += 1.5;

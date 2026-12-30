@@ -28,7 +28,8 @@ export const escape: Scene = {
     // it follows whoever is last: close behind, it takes its time
     const gap = run.a - Math.max(...up(w).map((h) => h.y), top(w));
     const pace = run.t < 150 ? 0 : (0.46 + Math.min(1, run.t / 2400) * 0.35) * (gap < 60 ? 0.6 : 1) + Math.max(0, (gap - 210) * 0.008);
-    run.a -= pace;
+    // it always chases the slowest, so with friends it goes easier
+    run.a -= w.crew > 1 ? pace * 0.85 : pace;
     w.heroes.forEach((h, i) => h.on && stink(w, i, h, run.a));
     pullUp(w);
     const open = WINDOWS[run.b];
@@ -62,7 +63,7 @@ function stink(w: World, i: number, h: Hero, level: number): void {
     return;
   }
   if (h.act === ACT.ledge) h.act = ACT.free;
-  hurtHero(w, i, w.crew > 1 ? 8 : 12, h.x > 245 ? -1 : 1, true);
+  hurtHero(w, i, w.crew > 1 ? 6 : 12, h.x > 245 ? -1 : 1, true);
   if (h.act === ACT.down) return;
   Object.assign(h, { y: level - 2, vy: -8.6, grounded: 0, airUsed: 0, canCut: 0, act: ACT.free });
   w.emit('splash', h.x, level, i);

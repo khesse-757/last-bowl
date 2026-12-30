@@ -84,7 +84,7 @@ export const cheeseFight: Scene = {
 
 /** Somebody missed with the last one. There is always another. */
 function refill(w: World): void {
-  if (w.run.partT % 150 === 0 && !w.heroes.some((h) => h.act === ACT.signature)) for (const h of up(w)) h.special = 100;
+  if (w.run.partT % 150 === 0) for (const h of up(w)) if (h.act !== ACT.signature) h.special = 100;
 }
 
 /** What is left of him, over all three fights. */

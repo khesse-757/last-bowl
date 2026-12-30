@@ -6,7 +6,7 @@ import { goalFor, startScene } from '../src/sim/scenes';
 import { fighters, limitOf, spawnIn } from '../src/sim/scenes/kit';
 import { FIRST_SCENE, SCENE_ROOMS } from '../src/sim/scenes/rooms';
 import { pack, unpack } from '../src/sim/snapshot';
-import { FOE, PHASE } from '../src/sim/state';
+import { FOE, PHASE, ZONE } from '../src/sim/state';
 import { defaultTuning } from '../src/sim/tuning';
 import { World } from '../src/sim/world';
 
@@ -90,4 +90,17 @@ it('nobody starts the fire escape in the Stink', () => {
   const before = w.heroes.map((h) => h.hp);
   for (let t = 0; t < 60; t++) w.step([0, 0, 0, 0]);
   expect(w.heroes.map((h) => h.hp)).toEqual(before);
+});
+
+it('the fridge door can be pushed all the way by just walking', () => {
+  const w = enter(2, [1]);
+  w.run.part = 2;
+  w.zones = w.zones.filter((z) => z.kind !== ZONE.solid || z.owner === 2);
+  Object.assign(w.heroes[0]!, { x: 1150, y: 234 });
+  for (let t = 0; t < 60 * 30 && w.run.phase !== PHASE.done; t++) {
+    w.foes = [];
+    w.heroes[0]!.hp = 100;
+    w.step([BTN.right, 0, 0, 0]);
+  }
+  expect(w.run.phase).toBe(PHASE.done);
 });
