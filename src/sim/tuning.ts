@@ -22,7 +22,8 @@ export const defaultTuning = () => ({
   },
   // JARL keeps gathering speed while he runs. `smallHit` is the most damage a swing of his shrugs off.
   jarl: {
-    health: 130,
+    /** Not a balance knob. If he is too strong or too weak, tune the wall or the enemies. */
+    health: 155,
     run: 118,
     runMax: 152,
     buildMs: 1300,
@@ -38,7 +39,7 @@ export const defaultTuning = () => ({
     smallHit: 16,
   },
   spider: {
-    health: 106,
+    health: 126,
     run: 176,
     runMax: 192,
     buildMs: 700,
@@ -52,7 +53,7 @@ export const defaultTuning = () => ({
     smallHit: 0,
   },
   ink: {
-    health: 110,
+    health: 131,
     run: 138,
     runMax: 138,
     buildMs: 0,
@@ -66,7 +67,7 @@ export const defaultTuning = () => ({
     smallHit: 0,
   },
   coach: {
-    health: 64,
+    health: 76,
     run: 158,
     runMax: 158,
     buildMs: 0,
@@ -158,7 +159,7 @@ export const defaultTuning = () => ({
     petalsReach: 50,
     range: 240,
   },
-  chai: { everyMs: 7000, heals: 18, below: 0.65 },
+  chai: { everyMs: 7000, heals: 21, below: 0.65 },
   gas: {
     start: 60,
     trickle: 2,
@@ -180,9 +181,9 @@ export const defaultTuning = () => ({
     push: 34,
   },
   laugh: { damage: 9, radius: 150, push: 260, lift: 170, lastMs: 950, shieldMs: 5000, shake: 4 },
-  camp: { radius: 74, lastMs: 7000, slow: 0.4, healPerSecond: 5 },
+  camp: { radius: 74, lastMs: 7000, slow: 0.4, healPerSecond: 6 },
   // what fills the Special meter: per point of damage or health, or per kindness
-  special: { perDamage: 0.09, perHurt: 0.3, perHeal: 0.8, perWall: 0.4, revive: 40, shield: 9, ride: 14, card: 9, chai: 12, practice: 4 },
+  special: { perDamage: 0.09, perHurt: 0.25, perHeal: 0.67, perWall: 0.4, revive: 40, shield: 9, ride: 14, card: 9, chai: 12, practice: 4 },
   // damage is JARL, SPIDER, INK, COACH. Every friend in the link adds a quarter
   sign: {
     damage: [80, 110, 80, 65] as readonly [number, number, number, number],
@@ -214,7 +215,7 @@ export const defaultTuning = () => ({
     attackers: 3,
     attackersPerFriend: 1,
     foodChance: 0.16,
-    foodHeals: 22,
+    foodHeals: 26,
   },
 });
 

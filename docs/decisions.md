@@ -55,6 +55,8 @@
 - 2026-12-29: the game opens with Tap to Start. That tap fills the screen, locks it sideways and starts sound. An upright phone
   gets the whole game drawn sideways, never a message to turn it. Every menu fits a short screen without scrolling.
 - 2026-12-29: Meet the Crew shows whole cards only, a page at a time. No scrolling.
+- 2026-12-29, Gate 2.5: approved, merged as 0.3.0. Today's camera stays for three and four players.
+- 2026-12-29, Gate 2.5: uneven pairs (JARL with COACH too easy, SPIDER with INK too hard) are fixed in Gate 2.6, with its new enemies.
 
 ## Defaults the owner can still change
 
@@ -126,7 +128,9 @@
 - 2026-12-29, Gate 2.5: a Special pressed below 100 is forgotten. It used to wait for the meter during a long combo.
 - 2026-12-29, Gate 2.5: the car always drives on solid ground, and drops its riders before it leaves a friend on the same screen.
 - 2026-12-29, Gate 2.5: only the people at this screen can pull the camera down by jumping. A robot in the air used to do it too.
-- 2026-12-29, Gate 2.5: balance is done with health and signature damage. COACH keeps the best damage from afar, a test holds that.
+- 2026-12-29, Gate 2.5: JARL's health is back at 155 after I had wrongly tuned it down to 130. Enemies hit 19 percent harder and the
+  others have more health instead, so fights play the same. A test holds the 155.
+- 2026-12-29, Gate 2.5: balance is done with enemy damage, the other three's health and signature damage. COACH keeps the best damage from afar, a test holds that.
 - 2026-12-29, Gate 2.5: on very short screens the lane sits 20 pixels higher, so the Special button is not on top of a fight.
 
 Newest first: date, choice, reason, how to undo it.

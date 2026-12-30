@@ -1,19 +1,19 @@
 # Progress
 
-**Now:** Gate 2.5, the full crew, is built on `gate-2.5/crew` and waits for the owner to play it. The live site is still 0.2.1.
+**Now:** Gate 2.5, the full crew, is approved and released as 0.3.0. Next is `prompts/gate-2.6.md`.
 
 ## Roadmap
 
-| Gate                  | What it adds                                                                  | Status    |
-| --------------------- | ----------------------------------------------------------------------------- | --------- |
-| 1 The look            | One street, the crew, gas and fog                                             | Approved  |
-| 2 The feel            | Moving, hitting, shooting, Meet the Crew                                      | Approved  |
-| 2.5 The full crew     | SPIDER and INK, unique movement, signature moves, links, crowds               | To play   |
-| 2.6 A reason to fight | Enemies that suit each hero, items, lives, secrets, the story page, the climb | After 2.5 |
-| 3 Online              | Room codes and four devices. Nothing else                                     |           |
-| 4 Spring              | The first complete stage                                                      |           |
-| 4.5 Arcade            | Two bonus games                                                               |           |
-| 5 and 6               | The other stages, the finale, Late Night, release                             |           |
+| Gate                  | What it adds                                                                  | Status   |
+| --------------------- | ----------------------------------------------------------------------------- | -------- |
+| 1 The look            | One street, the crew, gas and fog                                             | Approved |
+| 2 The feel            | Moving, hitting, shooting, Meet the Crew                                      | Approved |
+| 2.5 The full crew     | SPIDER and INK, unique movement, signature moves, links, crowds               | Approved |
+| 2.6 A reason to fight | Enemies that suit each hero, items, lives, secrets, the story page, the climb | Next     |
+| 3 Online              | Room codes and four devices. Nothing else                                     |          |
+| 4 Spring              | The first complete stage                                                      |          |
+| 4.5 Arcade            | Two bonus games                                                               |          |
+| 5 and 6               | The other stages, the finale, Late Night, release                             |          |
 
 The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design files are updated to match when each gate starts.
 
@@ -41,5 +41,7 @@ The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design fi
 
 ## Next actions
 
-1. The owner plays Gate 2.5 and answers the `DECISION NEEDED` message
-2. After a yes: merge, bump `VERSION`, start `prompts/gate-2.6.md`
+1. Start Gate 2.6 on its own branch, and update the design files to match it first
+2. In Gate 2.6, bring the pairs closer together: JARL with COACH clears the boss first try 79 percent, SPIDER with INK 19
+3. Still open: should the gas boost get a bigger cloud and more damage, now that the free move does the climbing? Ask the owner
+4. Try 0.3.0 on real phones and with real gamepads
