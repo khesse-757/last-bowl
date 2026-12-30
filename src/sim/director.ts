@@ -9,8 +9,13 @@ import { startScene, stepScene } from './scenes';
 import { statsOf } from './stats';
 import { ACT, FOE, PHASE, PICKUP, TOPPING } from './state';
 import { steps } from './tuning';
-import { waveList } from './waves';
+import { limitOf } from './scenes/kit';
+import { DOOR, DOORS, pickDoor } from './street';
+import { loopOf, waveList, waveOf } from './waves';
 import type { World } from './world';
+
+/** Steps between a door rattling and somebody coming out of it. */
+const RATTLE = 34;
 
 export function startRoom(w: World): void {
   const { room, run } = w;
@@ -46,7 +51,15 @@ export function startRoom(w: World): void {
 }
 
 function toWave(w: World, wave: number): void {
-  Object.assign(w.run, { wave, phase: PHASE.ready, t: 0, spawned: 0, spawnT: 0, picked: 0, bestWave: Math.max(w.run.bestWave, wave) });
+  Object.assign(w.run, {
+    wave,
+    phase: PHASE.ready,
+    t: 0,
+    spawned: 0,
+    spawnT: RATTLE + 2,
+    picked: 0,
+    bestWave: Math.max(w.run.bestWave, wave),
+  });
   w.emit('wave', middle(w), 80, -1, wave);
 }
 
@@ -90,34 +103,49 @@ function practice(w: World): void {
 function fight(w: World): void {
   const { run } = w;
   const list = waveList(run.wave, w.crew);
-  const live = w.foes.filter(alive);
   if (run.spawned < list.length) {
-    if (run.spawnT-- > 0 || live.length >= 5 + w.crew * 2) return;
-    run.spawnT = steps(w.tune.waves.spawnMs);
-    // from both sides, one after the other, and which side starts changes with the wave
-    const side = (run.spawned + run.wave) % 2 ? -1 : 1;
-    let x = middle(w) + side * 345;
-    // near the end of the street everyone comes from the open side
-    if (x < 10 || x > w.room.width - 10) x = middle(w) - side * 345;
-    const kind = list[run.spawned++] ?? FOE.sock;
-    const f = spawnFoe(w, kind, Math.max(12, Math.min(w.room.width - 12, x)), FLOOR);
-    const loop = Math.floor((run.wave - 1) / 5);
-    const friends = w.crew - 1;
-    const { healthPerLoop, speedPerLoop, healthPerFriend, bossPerFriend } = w.tune.waves;
-    f.max = f.hp = f.max * (1 + loop * healthPerLoop) * (1 + friends * (isBoss(f) ? bossPerFriend : healthPerFriend));
-    f.speed = 1 + loop * speedPerLoop;
+    const kind = list[run.spawned] ?? FOE.sock;
+    if (run.spawnT > 0) run.spawnT--;
+    if (run.spawnT === RATTLE) {
+      // the door rattles first, so there is always something to see
+      run.b = pickDoor(w, kind, run.spawned);
+      const d = DOORS[run.b];
+      if (d) w.emit('rustle', d.x, d.y, -1, d.kind);
+    }
+    if (run.spawnT > 0 || w.foes.filter(alive).length >= limitOf(w)) return;
+    // a sky full of helicopters is not a fight, it is weather
+    if (kind === FOE.duster && w.foes.filter((f) => f.kind === kind && alive(f)).length >= 2 + Math.floor(w.crew / 2)) return;
+    const loop = loopOf(run.wave);
+    // in the last seconds of a rush they come faster
+    run.spawnT = Math.max(RATTLE + 1, Math.round(steps(w.tune.waves.spawnMs) / (1 + loop * 0.2 + (w.crew - 1) * 0.25)));
+    comeOut(w, kind, loop);
+    run.spawned++;
     return;
   }
   if (w.foes.length) return;
-  const boss = run.wave % 5 === 0;
-  if (boss) w.emit('cleared', middle(w), 80, -1, run.wave);
-  if (boss || run.wave % 5 === 2 || run.wave % 5 === 4) {
+  if (waveOf(run.wave).boss !== undefined) w.emit('cleared', middle(w), 80, -1, run.wave);
+  if (run.wave % 3 !== 1) {
     Object.assign(run, { phase: PHASE.pick, t: 0, picked: 0 });
     // everybody gets to choose, so whoever is still sitting down gets up first
     w.heroes.forEach((h, i) => h.on && h.act === ACT.down && standUp(w, i, 'getup'));
     offerToppings(w, middle(w), FLOOR - 86, steps(w.tune.toppings.pickMs));
     w.emit('pick', middle(w), 80);
   } else toWave(w, run.wave + 1);
+}
+
+/** Out of the door that just rattled, on the run or in the air. */
+function comeOut(w: World, kind: number, loop: number): void {
+  const { room, run } = w;
+  const big = kind === FOE.cheese;
+  const d = DOORS[run.b] ?? DOORS[0]!;
+  const far = middle(w) > room.width / 2 ? 30 : room.width - 30;
+  const f = spawnFoe(w, kind, big ? far : d.x, big ? FLOOR : d.y);
+  const { healthPerLoop, speedPerLoop, healthPerFriend, bossPerFriend } = w.tune.waves;
+  f.max = f.hp = f.max * (1 + loop * healthPerLoop) * (1 + (w.crew - 1) * (isBoss(f) ? bossPerFriend : healthPerFriend));
+  f.speed = 1 + loop * speedPerLoop;
+  if (big) return;
+  Object.assign(f, { face: d.dir, vx: d.dir * 1.6, vy: d.kind === DOOR.manhole || d.kind === DOOR.bin ? -5 : -2.4, grounded: 0 });
+  w.emit('door', d.x, d.y, -1, kind, d.dir);
 }
 
 function pick(w: World): void {

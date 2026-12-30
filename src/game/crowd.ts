@@ -13,7 +13,7 @@ export function crowdSeats(now: Choices): void {
 /** `?crowd`: everything at once. Four heroes, twelve enemies and a boss, who all last long enough to be measured. */
 export function fillCrowd(w: World): void {
   w.foes = [];
-  Object.assign(w.run, { phase: PHASE.fight, wave: 5, spawned: 99, t: 0 });
+  Object.assign(w.run, { phase: PHASE.fight, wave: 6, spawned: 99, t: 0 });
   const mid = w.room.width / 2;
   w.heroes.forEach((h, i) => Object.assign(h, { x: mid - 60 + i * 40, special: 60 + i * 10 }));
   for (let i = 0; i < 12; i++) spawnFoe(w, i % 3 === 2 ? FOE.cologne : FOE.sock, mid + (i % 2 ? 1 : -1) * (110 + i * 14), FLOOR);

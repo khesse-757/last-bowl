@@ -30,8 +30,11 @@ export const duster: Brain = (w, f, hero, _slot, pace) => {
     return;
   }
   // off to the side it is already on
+  const others = w.foes.filter((o) => o !== f && o.kind === f.kind && Math.abs(o.x - f.x) < 40 && Math.abs(o.y - f.y) < 30);
   const side = f.id % 2 ? 1 : -1;
-  f.vx = toward(f.vx, Math.sign(hero.x + side * 105 - f.x) * pps(t.speed) * pace, 0.08);
+  // two of them never share a piece of sky
+  const apart = others.length ? (others.some((o) => o.id < f.id) ? 60 : 0) : 0;
+  f.vx = toward(f.vx, Math.sign(hero.x + side * (105 + apart) - f.x) * pps(t.speed) * pace, 0.08);
   f.vy = toward(f.vy, Math.max(-1.6, Math.min(1.6, (level + Math.sin(f.t * 0.07) * 6 - f.y) / 18)), 0.12);
   f.face = Math.sign(dx) || f.face;
   warnIf(w, f, Math.abs(f.y - level) < 24 && Math.abs(dx) > 50 && Math.abs(dx) < 175, 26);

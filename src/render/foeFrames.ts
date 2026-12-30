@@ -1,5 +1,6 @@
 import { FOE_KEYS } from '../sim/combat';
 import { flier } from '../sim/enemies';
+import { plateHigh, TRICK } from '../sim/enemies/washer';
 import { lidless } from '../sim/enemies/rat';
 import { FOE, MODE, type Foe } from '../sim/state';
 import { steps } from '../sim/tuning';
@@ -48,6 +49,7 @@ function cheeseFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
 
 /** The small ones share one way of moving through their clips. What is special about each is in `special`. */
 function smallFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
+  if (f.kind === FOE.washer || f.kind === FOE.crop) return bossFrame(f, w, clip);
   const own = clip(special(f));
   if (f.kind === FOE.can && f.tag && f.mode === MODE.calm) return frameAt(clip('act'), f.t);
   switch (f.mode) {
@@ -62,6 +64,20 @@ function smallFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
     default:
       return frameAt(own, f.t);
   }
+}
+
+/** Their warnings are numbered like their tricks, so the drawing says what is coming. */
+function bossFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
+  const washes = f.kind === FOE.washer;
+  if (f.mode === MODE.warn || f.mode === MODE.warnSlam) return frameAt(clip(`warn${f.bounces}`), f.t);
+  if (f.mode === MODE.slam) return frameAt(clip('slam'), f.t);
+  if (f.mode === MODE.dazed) return frameAt(clip('dazed'), f.t);
+  if (f.mode === MODE.dying) return frameAt(clip('hurt'), f.t);
+  if (f.mode !== MODE.act)
+    return frameAt(clip(!washes ? (f.cling ? 'carry' : 'idle') : Math.abs(f.vx) > 0.2 ? 'walk' : 'idle'), w.run.tick);
+  if (!washes) return frameAt(clip(`act${f.bounces}`), f.t);
+  if (f.bounces === TRICK.swallow) return frameAt(clip(f.t < 34 ? 'suck' : 'snap'), f.t);
+  return frameAt(clip(plateHigh(Math.floor((f.t + 14) / 27), f) ? 'high' : 'low'), f.t);
 }
 
 function special(f: Foe): string {

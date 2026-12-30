@@ -40,7 +40,7 @@ export function sock(w: World, f: Foe, hero: Hero, slot: number, pace: number): 
     // keep a small distance while waiting for a turn
     const away = Math.abs(dx) < 46 ? -1 : 1;
     // in a house with floors they jump up one to get to you
-    leap(f, w.room.scene && hero.y < f.y - 30 ? 64 : 9, f.face * away, t.hopSpeed * 0.72 * pace);
+    leap(f, w.room.platforms.length && hero.y < f.y - 30 ? 64 : 9, f.face * away, t.hopSpeed * 0.72 * pace);
   }
 }
 

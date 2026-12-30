@@ -14,6 +14,13 @@ export function world(room = KITCHEN, players: number[] = [HERO.jarl], seed = 7)
   return new World(seed, room, players, defaultTuning());
 }
 
+/** The street with nobody on it and nobody coming. */
+export function quiet(w: World): World {
+  Object.assign(w.run, { phase: 1, t: -30000 });
+  w.foes = [];
+  return w;
+}
+
 /** Holds the same buttons for some steps and returns every event type that fired. */
 export function hold(w: World, bits: number, count: number, others: [number, number, number] = [0, 0, 0]): EventType[] {
   const seen: EventType[] = [];

@@ -7,6 +7,8 @@ export interface Platform {
   x: number;
   y: number;
   w: number;
+  /** Which drawing it gets, see `render/furniture.ts`. */
+  look?: string;
 }
 
 export interface Room {
@@ -27,6 +29,17 @@ export interface Room {
   practice: boolean;
 }
 
+/** Two porches with a floor above, a van, and a lamp post with a crossbar. */
+const STREET: readonly Platform[] = [
+  { x: 104, y: 180, w: 136, look: 'porch' },
+  { x: 126, y: 128, w: 92, look: 'roof' },
+  { x: 340, y: 176, w: 44, look: 'bar' },
+  { x: 348, y: 122, w: 28, look: 'lamp' },
+  { x: 584, y: 188, w: 96, look: 'van' },
+  { x: 732, y: 180, w: 136, look: 'porch' },
+  { x: 754, y: 128, w: 92, look: 'roof' },
+];
+
 export const ROOMS: readonly Room[] = [
   { name: 'kitchen', title: 'The Back Room', width: 800, fog: 0.62, platforms: [], start: 300, practice: true },
   {
@@ -38,6 +51,6 @@ export const ROOMS: readonly Room[] = [
     start: 90,
     practice: true,
   },
-  { name: 'street', title: 'The Street', width: 960, fog: 0.72, platforms: [], start: 480, practice: false },
+  { name: 'street', title: 'The Street', width: 960, fog: 0.72, platforms: STREET, start: 480, practice: false },
   ...SCENE_ROOMS,
 ];

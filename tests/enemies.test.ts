@@ -225,13 +225,25 @@ describe('Too Much Cologne', () => {
   });
 });
 
+describe('height', () => {
+  it.each([FOE.sock, FOE.cologne, FOE.bug, FOE.raccoon, FOE.rat, FOE.can])(
+    '%i never waits on a roof for somebody right below it',
+    (kind) => {
+      const { w, h, f } = set(kind);
+      Object.assign(h, { x: 800, y: FLOOR });
+      Object.assign(f, { x: 800, y: 128 });
+      expect(until(w, () => f.y > 170 || !w.foes.includes(f))).toBeLessThan(300);
+    },
+  );
+});
+
 describe('the training room', () => {
   it('brings in every one of them on request, and sends them home', () => {
     const w = world(KITCHEN, [HERO.jarl]);
     for (const kind of PARTNERS) summon(w, kind);
     expect(new Set(w.foes.map((f) => f.kind))).toEqual(new Set(PARTNERS));
     summon(w, FOE.sock);
-    expect(w.foes).toHaveLength(8);
+    expect(w.foes).toHaveLength(PARTNERS.length);
     clearOut(w);
     hold(w, 0, 400);
     expect(w.foes).toHaveLength(0);

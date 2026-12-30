@@ -265,3 +265,9 @@ on it. A single shot goes straight through the flies. The Bean Can never breaks:
 All of them are in the training room, on buttons and on the keys 1 to 8.
 
 ![The new enemies](art/gate-2.6b/enemies.png)
+
+**Late Night grew upward.** Two porches with a floor above, a van, a lamp post. Lids rattle and eyes look out before anybody comes. I played it with real keys and
+found two things no test had: a bean can that stayed on a roof forever because I stood right under it, and four helicopters parked on one spot out of reach.
+Now everybody jumps down after you, and helicopters keep their distance from each other.
+
+![Late Night](art/gate-2.6b/night.png)

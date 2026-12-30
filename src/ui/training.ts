@@ -38,6 +38,13 @@ function portrait(shot: HTMLCanvasElement, sheet: Sheet | undefined): void {
   const image = texture?.source.resource as CanvasImageSource | undefined;
   if (!sheet || !texture || !image) return;
   const { frame } = texture;
+  const big = sheet.info.w > 90;
+  if (big) {
+    const s = 40 / Math.max(frame.width, frame.height);
+    const [gw, gh] = [frame.width * s, frame.height * s];
+    shot.getContext('2d')?.drawImage(image, frame.x, frame.y, frame.width, frame.height, (40 - gw) / 2, (40 - gh) / 2, gw, gh);
+    return;
+  }
   const { footX, footY } = sheet.info;
   shot.getContext('2d')?.drawImage(image, frame.x + footX - 20, frame.y + footY - 37, 40, 40, 0, 0, 40, 40);
 }

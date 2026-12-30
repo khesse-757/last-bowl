@@ -1,3 +1,4 @@
+import { boards, street } from './furniture';
 import { foeFrame } from './foeFrames';
 import { drawMissiles } from './missiles';
 import { ballOn } from './ball';
@@ -6,6 +7,7 @@ import { BRIGHT } from '../sim/shots';
 import { ACT, FOE, FREE, HERO, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { isBoss } from '../sim/combat';
 import { FOE_SIZE } from '../sim/body';
 import { pps } from '../sim/tuning';
 import { MOOD, moodOf } from '../sim/danger';
@@ -50,6 +52,8 @@ export class Cast {
     };
     const clip = (sheet: string, name: string): Clip => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     const time = w.run.tick;
+    if (w.room.name === 'street') street(w, put, clip);
+    boards(w, put, clip);
     for (const z of w.zones) if (!FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     campRings(w, put);
     for (const p of w.pickups) {
@@ -121,6 +125,14 @@ export class Cast {
       for (const s of [-1, 1]) put('quake', frameAt(clip('quake', 'run'), z.t), z.x + s * far, z.y + 2, { face: s });
       return;
     }
+    if (z.kind === ZONE.foam) {
+      const name = z.t < 14 ? 'warn' : 'loop';
+      if (z.life - z.t < 16 && z.t % 4 < 2) return;
+      const share = Math.min(1, (z.t + 6) / 14);
+      const n = Math.round((z.w / 28) * share);
+      for (let i = 0; i < n; i++) put('foam', frameAt(clip('foam', name), z.t + i * 3), z.x - z.hp * (z.w / 2 - 14 - i * 28), z.y + 1);
+      return;
+    }
     // flat shapes, see blocks/
     if (z.kind === ZONE.plat || z.kind >= ZONE.solid) return;
     const name = ZONE_SHEETS[z.kind] ?? 'wall';
@@ -149,7 +161,7 @@ export class Cast {
   private foe(f: Foe, w: World, put: Put, clip: ClipOf): void {
     const name = FOE_SHEETS[f.kind] ?? 'sock';
     // a dying foe flickers out while it flies
-    if (f.mode === MODE.dying && f.t > 6 && f.t % 4 < 2) return;
+    if (f.mode === MODE.dying && f.t > 6 && f.t % 4 < 2 && !isBoss(f)) return;
     const frame = foeFrame(f, w, (c) => clip(name, c));
     const shiver = f.freeze > 0 ? (f.freeze % 2 ? 1 : -1) : 0;
     put(name, frame, f.x + shiver, f.y, {

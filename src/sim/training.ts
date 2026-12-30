@@ -5,11 +5,22 @@ import { FOE } from './state';
 import type { World } from './world';
 
 /** Who can be asked for in the training room, in the order the game brings them. */
-export const PARTNERS = [FOE.sock, FOE.cologne, FOE.bug, FOE.raccoon, FOE.rat, FOE.duster, FOE.can, FOE.flies] as const;
+export const PARTNERS = [
+  FOE.sock,
+  FOE.cologne,
+  FOE.bug,
+  FOE.raccoon,
+  FOE.rat,
+  FOE.duster,
+  FOE.can,
+  FOE.flies,
+  FOE.washer,
+  FOE.crop,
+] as const;
 
 /** One more of them, please, from the far side. The usual partners stay away until `clearOut`. */
 export function summon(w: World, kind: number): void {
-  if (!w.room.practice || fighters(w).length >= 8) return;
+  if (!w.room.practice || fighters(w).length >= PARTNERS.length) return;
   w.run.a = 1;
   w.foes = w.foes.filter((f) => f.kind !== FOE.dummy);
   const { x } = w.heroes.find((h) => h.on) ?? { x: 0 };

@@ -67,6 +67,9 @@ const READY: Readonly<Record<number, (s: Synth) => void>> = {
   [FOE.rat]: (s) => s.tone({ wave: 'sine', from: 1200, to: 1190, seconds: 0.3, gain: 0.14 }),
   [FOE.duster]: (s) =>
     [0, 1, 2, 3, 4].forEach((i) => s.hiss({ from: 700 + i * 160, to: 300, seconds: 0.04, gain: 0.22, delay: i * 0.055 })),
+  [FOE.washer]: (s) =>
+    [90, 120, 90, 140].forEach((f, i) => s.tone({ wave: 'square', from: f, to: f * 0.9, seconds: 0.1, gain: 0.2, delay: i * 0.12 })),
+  [FOE.crop]: (s) => [0, 1, 2, 3, 4, 5].forEach((i) => s.hiss({ from: 260 + i * 60, to: 160, seconds: 0.07, gain: 0.34, delay: i * 0.08 })),
   [FOE.flies]: (s) => s.tone({ wave: 'sawtooth', from: 210, to: 420, seconds: 0.4, gain: 0.1 }),
 };
 
@@ -208,6 +211,19 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     s.tone({ wave: 'sine', from: 1760, to: 420, seconds: 0.4, gain: 0.24 });
   },
   shove: (s) => s.hiss({ from: 400, to: 1300, seconds: 0.16, gain: 0.24 }),
+  foam: (s) => s.hiss({ from: 700, to: 2600, seconds: 0.9, gain: 0.26 }),
+  doorsnap: (s) => {
+    s.tone({ wave: 'square', from: 240, to: 60, seconds: 0.12, gain: 0.34 });
+    s.hiss({ from: 1800, seconds: 0.06, gain: 0.3 });
+  },
+  gulp: (s, e) => s.tone({ wave: 'sine', from: 150 + e.n * 45, to: 420 + e.n * 90, seconds: 0.16, gain: 0.3 }),
+  choke: (s) =>
+    [300, 210, 320, 180].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 0.6, seconds: 0.12, gain: 0.2, delay: i * 0.13 })),
+  bosscrash: (s) => {
+    for (let i = 0; i < 9; i++)
+      s.tone({ wave: 'triangle', from: 1900 - i * 150, to: 900 - i * 70, seconds: 0.1, gain: 0.12, delay: i * 0.07 });
+    s.tone({ wave: 'sine', from: 120, to: 36, seconds: 0.8, gain: 0.5 });
+  },
   pinedrop: (s) => s.tone({ wave: 'sine', from: 1300, to: 700, seconds: 0.09, gain: 0.1 }),
   stomp: (s) => s.tone({ wave: 'square', from: 200, to: 620, seconds: 0.1, gain: 0.18 }),
   // it whistles higher and higher, like a kettle that has made up its mind

@@ -18,6 +18,7 @@ export function stepZones(w: World): void {
     else if (z.kind === ZONE.camp) camp(w, z);
     else if (z.kind === ZONE.car) stepCar(w, z);
     else if (z.kind === ZONE.quake) stepQuake(w, z);
+    else if (z.kind === ZONE.foam) foam(w, z);
     else if (z.kind >= ZONE.spring) stepProp(w, z);
     else if (z.kind >= ZONE.crane && z.kind <= ZONE.petals) stepLiving(w, z);
   }
@@ -43,6 +44,15 @@ function scent(w: World, z: Zone): void {
       h.coughT = 70;
       w.emit('cough', h.x, h.y - 34, i);
     }
+  });
+}
+
+/** It spreads first and burns after that. Anybody with both feet in it feels it. */
+function foam(w: World, z: Zone): void {
+  if (z.t < 14 || z.life - z.t < 16) return;
+  w.heroes.forEach((h, i) => {
+    if (h.on && h.act !== ACT.down && Math.abs(h.x - z.x) < z.w / 2 && h.y > z.y - 5 && h.y < z.y + 4)
+      hurtHero(w, i, w.tune.washer.foam, z.hp || 1, false, CAUSE.foam);
   });
 }
 

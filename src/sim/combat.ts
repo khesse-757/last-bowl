@@ -1,6 +1,8 @@
 import { FOE_SIZE, HERO_SIZE } from './body';
 import { kickCan } from './enemies/can';
 import { splitCheese } from './enemies/cheese';
+import { cropSoak } from './enemies/crop';
+import { washerSoak } from './enemies/washer';
 import { makeRoom } from './enemies/flies';
 import { spill } from './enemies/raccoon';
 import { lidStops } from './enemies/rat';
@@ -47,6 +49,8 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   if (f.mark > 0) damage *= t.whistle.times;
   if (f.mode === MODE.dazed) damage *= 1.5;
   damage *= sceneOf(w)?.soak?.(w, f, hit.from) ?? 1;
+  if (f.kind === FOE.crop) damage *= cropSoak(f, hit);
+  damage *= washerSoak(w, f, hit);
   if (f.kind === FOE.flies && hit.from === 'gas') damage *= 3;
   if (hero && campAt(w, hero)) damage *= t.camp.harder;
   // a robot leaves the levers and the last hit on anything big to people
@@ -119,6 +123,8 @@ function kill(w: World, f: Foe, hit: Hit): void {
   w.emit('kill', f.x, f.y - 12, hit.who, f.kind, hit.dir);
   w.fog.punch(f.x, f.y - 14, isBoss(f) ? 110 : 62, 0.95);
   if (f.kind === FOE.raccoon) spill(w, f);
+  const hanging = f.kind === FOE.crop ? w.heroes[f.cling - 1] : undefined;
+  if (hanging) Object.assign(hanging, { act: ACT.free, t: 0, vy: -4, grounded: 0, safe: 90 });
   const scene = sceneOf(w);
   scene?.killed?.(w, f, hit.who);
   if (f.kind === FOE.cheese && !scene) splitCheese(w, f);

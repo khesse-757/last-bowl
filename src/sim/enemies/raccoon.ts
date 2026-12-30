@@ -28,8 +28,6 @@ export const raccoon: Brain = (w, f, hero, _slot, pace) => {
   }
   if (steal(w, f, pace)) return;
   keepAway(f, dx, t.near * 0.55, t.near, t.run * pace);
-  // over whatever is in the way
-  if (f.grounded && f.t % 50 === 0 && hero.y < f.y - 30) Object.assign(f, { vy: -6.4, grounded: 0 });
   warnIf(w, f, f.grounded === 1 && Math.abs(dx) < t.near * 1.3, 38);
 };
 

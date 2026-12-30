@@ -201,8 +201,8 @@ describe('Card Flight', () => {
 
   it('the dive punch crosses the screen, hits, bounces him up and gives some flight back', () => {
     const w = flying(HERO.coach, STREET);
-    Object.assign(me(w), { x: 300, y: FLOOR - 110, face: 1, fuel: 20, airUsed: 1 });
-    const f = Object.assign(spawnFoe(w, FOE.cologne, 410, FLOOR), { rest: 9999 });
+    Object.assign(me(w), { x: 430, y: FLOOR - 110, face: 1, fuel: 20, airUsed: 1 });
+    const f = Object.assign(spawnFoe(w, FOE.cologne, 540, FLOOR), { rest: 9999 });
     const seen = hold(w, BTN.smash, 1);
     for (let n = 0; n < 40 && !seen.includes('divehit'); n++) seen.push(...hold(w, 0, 1));
     expect(seen).toContain('divehit');

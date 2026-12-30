@@ -5,7 +5,7 @@ import { spawnFoe } from '../src/sim/enemies';
 import { FLOOR } from '../src/sim/rooms';
 import { ACT, FOE, HERO, ZONE, type Hero } from '../src/sim/state';
 import { defaultTuning, steps } from '../src/sim/tuning';
-import { BTN, hold, KITCHEN, ROOFTOP, STREET, world } from './helpers';
+import { BTN, hold, KITCHEN, ROOFTOP, quiet, STREET, world } from './helpers';
 
 const t = defaultTuning();
 const me = (w: ReturnType<typeof world>, i = 0): Hero => w.heroes[i] as Hero;
@@ -78,7 +78,7 @@ describe('crouching', () => {
 
 describe('emotes', () => {
   it('play once and cost nothing', () => {
-    const w = world(STREET);
+    const w = quiet(world(STREET));
     const { hp, gas } = me(w);
     expect(hold(w, BTN.emote, 2)).toContain('emote');
     expect(me(w).act).toBe(ACT.emote);
@@ -114,7 +114,7 @@ describe('emotes', () => {
 describe('ramen for everyone', () => {
   const E = BTN.emote;
   it.each([2, 3, 4])('%i friends close together share one table with a seat each', (n) => {
-    const w = world(STREET, [HERO.jarl, HERO.coach, HERO.spider, HERO.ink].slice(0, n));
+    const w = quiet(world(STREET, [HERO.jarl, HERO.coach, HERO.spider, HERO.ink].slice(0, n)));
     const all = (bit: number): [number, number, number] => [n > 1 ? bit : 0, n > 2 ? bit : 0, n > 3 ? bit : 0];
     expect(hold(w, E, 3, all(E))).toContain('feast');
     hold(w, 0, 80);

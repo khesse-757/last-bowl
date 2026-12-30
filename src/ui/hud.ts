@@ -5,6 +5,7 @@ import { isBoss } from '../sim/combat';
 import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { waveOf } from '../sim/waves';
 import { BowlShow } from './bowls';
 import { FOE_NAMES } from './foes';
 import { Dice } from './dice';
@@ -86,7 +87,7 @@ export class Hud {
       case 'bigone':
         return this.say('THE BIG ONE', '', 1.8, '#ffd34d', true);
       case 'wave':
-        return this.say(e.n % 5 === 0 ? 'THE OLD CHEESE' : `WAVE ${e.n}`, e.n % 5 === 0 ? 'Do not breathe in' : '', 1.6);
+        return this.say(waveOf(e.n).title, waveOf(e.n).small, 1.8);
       case 'pick':
         return this.say('JUMP INTO A BOWL', '', 2.4);
       case 'cleared':
