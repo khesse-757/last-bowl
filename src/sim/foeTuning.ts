@@ -6,6 +6,10 @@ export const foeTuning = () => ({
     restMs: 420,
     hopSpeed: 132,
     hopHeight: 34,
+    /** How high it can jump at somebody who floats over it. */
+    skyHeight: 96,
+    /** How much faster it hops at somebody who shoots from far away. */
+    farHurry: 1.7,
     bite: 13,
     clingBite: 5,
     clingMs: 2600,

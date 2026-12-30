@@ -10,11 +10,18 @@ import { FOE_GRAVITY } from './index';
 export function sock(w: World, f: Foe, hero: Hero, slot: number, pace: number): void {
   const t = w.tune.sock;
   const dx = hero.x - f.x;
+  // in the journey nobody is safe just because he is far away or floats. On the old street they play as they always did
+  const keen = !!w.room.scene;
   if (f.mode === MODE.cling) return cling(w, f);
   if (f.mode === MODE.warn) {
     f.vx = toward(f.vx, 0, 0.2);
     if (f.t < steps(t.warnMs) / Math.min(1, pace)) return;
-    leap(f, t.hopHeight, Math.sign(dx) || 1, t.hopSpeed * pace * Math.min(1.25, 0.45 + Math.abs(dx) / 110));
+    leap(
+      f,
+      keen ? Math.max(t.hopHeight, Math.min(t.skyHeight, f.y - hero.y + 14)) : t.hopHeight,
+      Math.sign(dx) || 1,
+      t.hopSpeed * pace * Math.min(1.25, 0.45 + Math.abs(dx) / 110),
+    );
     f.mode = MODE.act;
     f.t = 0;
     w.emit('hop', f.x, f.y, -1, 1);
@@ -32,7 +39,7 @@ export function sock(w: World, f: Foe, hero: Hero, slot: number, pace: number): 
   if (!f.grounded) return;
   f.vx = toward(f.vx, 0, 0.16);
   f.face = Math.sign(dx) || f.face;
-  if (Math.abs(dx) < 105 && Math.abs(hero.y - f.y) < 70 && f.rest <= 0 && mayAttack(w)) {
+  if (Math.abs(dx) < 105 && Math.abs(hero.y - f.y) < (keen ? t.skyHeight : 70) && f.rest <= 0 && mayAttack(w)) {
     f.mode = MODE.warn;
     f.t = 0;
     w.emit('warn', f.x, f.y - 30);
@@ -40,7 +47,9 @@ export function sock(w: World, f: Foe, hero: Hero, slot: number, pace: number): 
     // keep a small distance while waiting for a turn
     const away = Math.abs(dx) < 46 ? -1 : 1;
     // in a house with floors they jump up one to get to you
-    leap(f, w.room.platforms.length && hero.y < f.y - 30 ? 64 : 9, f.face * away, t.hopSpeed * 0.72 * pace);
+    // whoever shoots from far away gets company sooner
+    const hurry = keen && Math.abs(dx) > 120 ? t.farHurry : 1;
+    leap(f, w.room.platforms.length && hero.y < f.y - 30 ? 64 : 9 * hurry, f.face * away, t.hopSpeed * 0.72 * pace * hurry);
   }
 }
 

@@ -51,12 +51,12 @@ export function ambush(w: World, parties: readonly Party[], doors: readonly Exit
   return false;
 }
 
-/** The next party. More friends, more visitors: one more for two or three people, two more for four. */
+/** The next party. More friends, more visitors: one more for two people, three more for three, five for four, and never from the same side. */
 export function partyOf(w: World, parties: readonly Party[], doors: readonly Exit[]): Guest[] | undefined {
   const party = parties[w.run.a];
   if (!party) return undefined;
   const all = [...party];
-  const more = [0, 0, 1, 1, 2][w.crew] ?? 0;
+  const more = [0, 0, 1, 3, 5][w.crew] ?? 0;
   for (let k = 0; k < more; k++) {
     const [kind, door] = party[k % party.length] as Guest;
     const used = all.map(([, n]) => n);

@@ -157,7 +157,8 @@ export function dropFood(w: World, x: number, y: number): void {
   w.pickups.push({ id: w.id(), kind: PICKUP.food, sub: w.rng.int(0, 3), x, y, vx: 0, vy: -2.6, t: 0, life: 900 });
 }
 
-export const spiceOf = (w: World) => w.tune.spice[w.run.spice] ?? w.tune.spice[1]!;
+export const spiceOf = (w: World) =>
+  w.room.scene && w.run.spice === 1 ? w.tune.journeySpicy : (w.tune.spice[w.run.spice] ?? w.tune.spice[1]!);
 
 /** What a hit really takes: meaner with friends and with spice, and never more than nearly half of COACH. */
 export function bite(w: World, h: Hero, damage: number): number {

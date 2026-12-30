@@ -32,8 +32,13 @@ export function champ(w: World, f: Foe): void {
   const fast = run.a ? 1.28 : 1;
   // nobody beats him before he has turned round and winked. `run.b` is 1 after that
   if (!run.b) f.hp = Math.max(f.hp, f.max * 0.2);
-  if (run.c >= 100 && f.mode !== MODE.slam) stagger(w, f);
-  // a full bar waits for him to land
+  // a full bar waits for him to land, and for the two things nobody may miss: the ropes and the wink.
+  // Four people hit so fast that he never got round to either, and then nothing could finish him
+  const busy =
+    f.mode === MODE.slam ||
+    (f.bounces === CHAMP.tear && f.mode === MODE.act) ||
+    (f.bounces === CHAMP.gas && !!run.a && f.mode === MODE.warn);
+  if (run.c >= 100 && !busy) stagger(w, f);
   if (run.c < 100) run.c = f.mode === MODE.dazed ? 0 : Math.max(0, run.c - 0.07);
   if (f.mode === MODE.dazed) {
     f.vx = toward(f.vx, 0, 0.2);

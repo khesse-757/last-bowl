@@ -199,13 +199,13 @@ On the fire escape, Mild also slows the rising Stink to seven tenths, lets it si
 | | Hits | Pace | Food |
 | --- | --- | --- | --- |
 | Mild | 0.65 | 0.85 | double |
-| Spicy, the default | 1 | 1 | rare |
+| Spicy, the default | 1, in the journey 1.12 | 1, in the journey 1.06 | rare |
 | Ring of Fire | 1.3 | 1.2 | almost none |
 
 ## Going down, and bowls
 
 At zero health you sit down, dazed. A friend standing close revives you for free in two seconds. After ten seconds down, or alone,
-getting up costs a bowl. Bowls are lives and the crew shares them.
+getting up costs a bowl. With three or four in the crew it is five seconds. Bowls are lives and the crew shares them.
 
 - **Start** with three, plus one for each friend. At the top of the screen: one big ramen bowl and a big number, x3. It shakes and counts down when one is
   lost, and counts up with a jingle when one is won. The ember of the old pot glows beside it.

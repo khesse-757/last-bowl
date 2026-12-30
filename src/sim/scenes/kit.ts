@@ -51,8 +51,8 @@ export const isFriend = (f: Foe): boolean =>
 /** The Champ, once he has shaken hands. */
 export const SHOOK = 999;
 export const fighters = (w: World): Foe[] => w.foes.filter((f) => alive(f) && !isFriend(f) && (!isThing(f) || f.kind === FOE.scooter));
-/** Never more than this many of them at once. More friends mean more to do, not more bodies. */
-export const limitOf = (w: World): number => [8, 8, 9, 10][Math.max(0, w.crew - 1)] as number;
+/** Never more than this many of them at once. A full crew in the journey meets bigger groups, the old street stays as it was. */
+export const limitOf = (w: World): number => (w.room.scene ? [8, 9, 12, 14] : [8, 8, 9, 10])[Math.max(0, w.crew - 1)] as number;
 
 /** The only way an enemy gets into a scene: out of something. Null when there are enough of them already. */
 export function spawnIn(w: World, kind: number, x: number, y: number, vx = 0, vy = -3.4): Foe | null {

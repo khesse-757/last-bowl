@@ -28,7 +28,7 @@ and the next scene opens with its name in big letters.
 | 1 | The booth | Dinner goes very wrong | A smell. They check. It is not them. The Stink bursts in with a face, the toppings are swept away, JARL flips the table, and 40 seconds of real fighting follow. Then the crew runs straight into the kitchen |
 | 2 | The kitchen | Catch dinner in the kitchen | Enemies from the vent, the freezer, the hatch and the sink. Plates can be hit back. Ends with the Dishwasher |
 | 3 | The fire escape | Climb or stink | Two minutes of climbing in three moods: a sprint, long leaps, a blocked landing. The Stink costs a bowl on touch. Ends with the Crop Duster |
-| 4 | The rooftops | Ring the four dinner bells | Four huge golden bells on a high road and a low road, counted on screen. When all four ring, a billboard falls and becomes the bridge. Then Big Coo |
+| 4 | The rooftops | Ring the four dinner bells | Four huge golden bells on a high road and a low road, counted on screen. When all four ring, a neon sign falls and becomes the bridge. Then Big Coo. With three or more, somebody holds a plate for the last bell |
 | 5 | The noodle truck | Fight on a moving convoy | Two and a half minutes on a truck, a flatbed and a bus, through the night city, a tunnel and over a bridge. JUMP and DUCK. Ends with the Road Hog |
 | 6 | The machines | Break the three machines | The Pump, the Lung and the Runner, each guarded its own way. The smoke thins as they die. Then the Champ |
 | 7 | The stoop | Everybody breathe | No enemies. A food cart, a place to sit, the ember, one line that says why it matters |

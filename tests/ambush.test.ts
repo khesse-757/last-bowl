@@ -29,7 +29,7 @@ describe.each(LISTS)('visitors in %s', (_, parties, doors) => {
   it('bring more friends the more of you there are, and still fit into the room', () => {
     const w = (crew: number[]) => new World(1, FIRST_SCENE, crew, defaultTuning());
     const sizes = crews.map((c) => partyOf(w(c), parties, doors)!.length);
-    expect(sizes).toEqual([2, 3, 3, 4]);
+    expect(sizes).toEqual([2, 3, 5, 7]);
     for (const c of crews)
       parties.forEach((_p, n) => {
         const one = w(c);

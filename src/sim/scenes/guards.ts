@@ -40,10 +40,10 @@ export function guards(w: World): void {
     const list = GROUPS[v.tag] ?? [];
     const group = [...(list[(n + dead) % list.length] ?? [sock])];
     // a bigger crew is met from every side at once
-    if (w.crew > 2) group.push(sock, ...(w.crew > 3 ? [cologne] : []));
+    if (w.crew > 2) group.push(sock, duster, ...(w.crew > 3 ? [cologne, bug] : []));
     const near = fighters(w).filter((f) => Math.abs(f.x - v.x) < 320).length;
     group.forEach((kind, k) => {
-      if (t % every !== k * 14 || near > 3 + dead + (w.crew > 2 ? 2 : 0)) return;
+      if (t % every !== k * 14 || near > 3 + dead + (w.crew > 2 ? 5 : 0)) return;
       const door = doors[(k + n) % (doors.length + 1)];
       if (kind === duster || !door) return void spawnIn(w, kind, v.x + (k % 2 ? 150 : -150), SKY, k % 2 ? -0.6 : 0.6, 1);
       spawnIn(w, kind, door.x, door.y - 8, door.vx, -4);

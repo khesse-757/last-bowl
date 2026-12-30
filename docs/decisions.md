@@ -287,3 +287,9 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: the billboard is a neon sign as tall as a house, seen from the side. It stands in the way, falls over and is the bridge.
 - 2026-12-30, Part C: Big Coo wears a night cap. A bell rung close to her makes her dizzy, she is never beaten, only tired, and she falls asleep on the bell. Her bar is at the bottom too.
 - 2026-12-30, Part C: with three or more, the fourth bell sits in a cage that somebody has to hold open from the high road. A robot friend holds it, so the person rings.
+- 2026-12-30, Part C: a full crew gets bigger groups (two more for three people, three more for four, on top of before), up to twice as many attackers, and hits that hurt more. No enemy has more health.
+- 2026-12-30, Part C: with three or four people a friend has five seconds to help you up before it costs a bowl, not ten. Alone and in pairs nothing changes.
+- 2026-12-30, Part C: Spicy is a little hotter in the journey than on the old street. The old street keeps all its numbers.
+- 2026-12-30, Part C: in the journey socks hurry at whoever shoots from far away and jump up at whoever floats. The Big Cheese and the moon drop a crumb on fliers. COACH was almost never touched before.
+- 2026-12-30, Part C: hero health is not a balance knob for anybody, as the owner said. I had tried other numbers for SPIDER, INK and COACH and put them all back before anything was committed.
+- 2026-12-30, Part C: the Champ always gets to tear down the ropes and to wink, even if his bar is full. Four people hit so fast that he never did, and then nothing could finish him.

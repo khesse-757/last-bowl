@@ -467,3 +467,14 @@ is asleep before anybody can apologize.
 The first robots walked through without losing a life, which is another word for boring. Bigger gangs, a faster bird, and a mean trick when
 she is angry: she comes back at the other height. Now it costs about one life alone. The robots also stood in front of a closed shutter and
 stared at a rat on the other side, who stared back. Enemies now wait until the door between you is open.
+
+## Four people and one immortal wrestler
+
+A robot crew of four used to lose almost no lives. Bigger groups helped a little, more of them attacking at once helped more, and in the end the
+biggest change was the clock: a friend on the floor now has five seconds, not ten. Now the crew loses 6 to 12 lives in a run, 8.3 on average over six.
+
+On the way one robot crew fought the Champ for five minutes. He cannot be finished before he winks, and four people made him dizzy so often that
+he never got round to winking. He was immortal because he was losing too fast. Now he may always finish the joke.
+
+COACH was the other surprise. Less damage, shorter cards, shorter flight: nothing made them lose more. The enemies simply had no answer to somebody
+who shoots from afar and floats. A sock would only pounce at its own height. Now it jumps.

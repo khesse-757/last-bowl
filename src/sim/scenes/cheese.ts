@@ -1,3 +1,4 @@
+import { overFliers } from './crumbs';
 import { heroHigh } from '../body';
 import { hurtHero } from '../combat';
 import { FLOOR } from '../rooms';
@@ -99,6 +100,7 @@ export const cheeseFight: Scene = {
     const { run } = w;
     const f = theMoon(w);
     const change = CHANGES[run.part];
+    if (run.part === STEP.wheel || run.part === STEP.halves || run.part === STEP.street) overFliers(w);
     if (change) {
       change(w);
       if (watch(w, LENGTHS[run.part] ?? 0)) begin(w, run.part + 1);
@@ -202,5 +204,5 @@ export const showsBar = (w: World): boolean => FIGHTS.includes(w.run.part) || w.
 export const bump = (w: World, f: Foe, damage: number, half: number, high: number, dir = f.face): void =>
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act === ACT.down || Math.abs(h.x - f.x) > half + 7 || h.y < f.y - high || h.y - heroHigh(w, h) > f.y) return;
-    if (hurtHero(w, i, damage / (1 + (w.crew - 1) * 0.3), dir, false, f.kind)) w.emit('rollhit', h.x, h.y - 20, i);
+    if (hurtHero(w, i, damage / (1 + (w.crew - 1) * 0.08), dir, false, f.kind)) w.emit('rollhit', h.x, h.y - 20, i);
   });

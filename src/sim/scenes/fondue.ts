@@ -81,7 +81,7 @@ export function stretch(w: World, f: Foe): void {
   if (slap < 14)
     w.heroes.forEach((h, i) => {
       if (!h.on || h.act === ACT.down || Math.abs(h.x - f.x) > 44 || h.y - heroHigh(w, h) > f.y || h.y < f.y - 74) return;
-      hurtHero(w, i, 12 / (1 + (w.crew - 1) * 0.3), Math.sign(h.x - f.x) || 1, false, CAUSE.fondue);
+      hurtHero(w, i, 12 / (1 + (w.crew - 1) * 0.2), Math.sign(h.x - f.x) || 1, false, CAUSE.fondue);
     });
   if (f.t > WARN + 200) w.foes = w.foes.filter((o) => o !== f);
 }

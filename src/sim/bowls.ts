@@ -67,7 +67,7 @@ export function tryAgain(w: World): void {
   w.emit('restart', 0, 0);
 }
 
-/** Friends help you up for free. Alone, or after ten seconds, a bowl does it. */
+/** Friends help you up for free. Alone, or after ten seconds, a bowl does it. With three or four of you it is five: somebody is always close, if he hurries. */
 export function stepBowls(w: World): void {
   const t = w.tune.down;
   const { bowls: b } = w.tune;
@@ -82,7 +82,7 @@ export function stepBowls(w: World): void {
     }
     // nobody can climb back down into the Stink for a friend. Robots alone are not worth waiting for
     const people = w.heroes.some((o, n) => standing.includes(o) && !isRobot(w, n));
-    const wait = topOf(w) ? b.climbMs : people || !isRobot(w, i) ? b.waitMs : b.climbMs;
+    const wait = topOf(w) ? b.climbMs : people || !isRobot(w, i) ? (w.crew > 2 ? b.crowdMs : b.waitMs) : b.climbMs;
     if (h.t >= steps(standing.length ? wait : b.aloneMs)) spendBowl(w, i);
   });
 }
