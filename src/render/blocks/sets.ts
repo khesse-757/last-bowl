@@ -1,11 +1,8 @@
 import { pieces } from '../../sim/body';
-import { FLOOR } from '../../sim/rooms';
 import { ROOF } from '../../sim/scenes/escapeMap';
-import { CHIMNEYS, LAST, PLATES, STAIRS } from '../../sim/scenes/rooftops';
 import { block, truck } from './setsRoad';
 import { cheese, stoop } from './setsLate';
-import { PAINT } from './props';
-import { exit, seen, type Paint } from './setKit';
+import type { Paint } from './setKit';
 
 /** The back of a brick building at night. */
 const escape: Paint = (to, w) => {
@@ -29,20 +26,5 @@ const escape: Paint = (to, w) => {
   }
 };
 
-const rooftops: Paint = (to, w) => {
-  for (const x of STAIRS) {
-    to.block(x - 22, FLOOR - 58, 44, 58, 0x5a4378, 0xc9a0dc);
-    to.box(x - 14, FLOOR - 46, 28, 46, seen(w, x) ? PAINT.ink : 0x7a3b52);
-  }
-  for (const x of [...CHIMNEYS, LAST[1].x]) to.block(x - 14, 70, 28, 30, 0x7a3b52, seen(w, x) ? PAINT.gold : PAINT.red);
-  to.block(LAST[0].x - 24, FLOOR - 6, 48, 6, PAINT.steel, seen(w, LAST[0].x) ? PAINT.ink : 0x8fd8ff);
-  PLATES.forEach((p, n) => {
-    const left = n ? w.run.d : w.run.c;
-    to.block(p.x - 24, p.y - (left ? 2 : 6), 48, left ? 2 : 6, left ? 0x35b36b : PAINT.red, left ? 0x9af0b8 : 0xffb0b8);
-    if (left && !w.run.part) to.box(p.x - 22, p.y - 64, (44 * left) / 260, 3, 0x9af0b8);
-  });
-  exit(to, 1660);
-};
-
 /** What stands behind everybody, by scene number. Rough on purpose: Gate 2.7 draws the ones that were fun. */
-export const SETS: readonly (Paint | undefined)[] = [undefined, undefined, undefined, escape, rooftops, truck, block, stoop, cheese];
+export const SETS: readonly (Paint | undefined)[] = [undefined, undefined, undefined, escape, undefined, truck, block, stoop, cheese];

@@ -46,7 +46,8 @@ export const HOLE = 21;
 /** Things that can be hit but never fight. */
 export const isThing = (f: Foe): boolean => f.kind >= FOE.lever;
 /** Somebody who joined the crew is nobody's enemy. */
-export const isFriend = (f: Foe): boolean => (f.kind === FOE.dog && f.tag > 0) || (f.kind === FOE.champ && f.tag === SHOOK);
+export const isFriend = (f: Foe): boolean =>
+  (f.kind === FOE.dog && f.tag > 0) || ((f.kind === FOE.champ || f.kind === FOE.coo) && f.tag === SHOOK);
 /** The Champ, once he has shaken hands. */
 export const SHOOK = 999;
 export const fighters = (w: World): Foe[] => w.foes.filter((f) => alive(f) && !isFriend(f) && (!isThing(f) || f.kind === FOE.scooter));

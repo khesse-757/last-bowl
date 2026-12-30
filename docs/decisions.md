@@ -283,3 +283,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: on the climb the floor is gone and the Stink is what takes a life. Only a Special ends the last step, and everybody has a full one.
 - 2026-12-30, Part C: the bar of the last boss sits at the bottom of the picture, because its face is at the top.
 - 2026-12-30, Part C: after the last bowl come four drawn pictures (spoon, window, table, fort) in the same frame as the opening. One tap ends them.
+- 2026-12-30, Part C: the rooftops have four bells in a row, high, low, high, low. Each one opens the way to the next. The two foot plates and the rolling door are gone.
+- 2026-12-30, Part C: the billboard is a neon sign as tall as a house, seen from the side. It stands in the way, falls over and is the bridge.
+- 2026-12-30, Part C: Big Coo wears a night cap. A bell rung close to her makes her dizzy, she is never beaten, only tired, and she falls asleep on the bell. Her bar is at the bottom too.
+- 2026-12-30, Part C: with three or more, the fourth bell sits in a cage that somebody has to hold open from the high road. A robot friend holds it, so the person rings.

@@ -53,6 +53,8 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - The finale: `finale.ts` (steps), `wheel.ts`, `halves.ts`, `fondue.ts`, `moon.ts`, `friends.ts`, `ascent.ts`, `changes.ts` in `src/sim/scenes/`, drawn by `src/render/finaleSet.ts`,
   with the payoff pictures in `src/ui/story.ts`. `tests/finale.test.ts` plays it with every hero
 
+- The rooftops: four bells and the falling sign in `rooftops.ts`, Big Coo in `bigCoo.ts`, drawn by `src/render/roofSet.ts`. `tests/roofs.test.ts`
+
 ## Not there yet
 
 - No real music, only a short loop for each scene. No code entry screen. No online play.

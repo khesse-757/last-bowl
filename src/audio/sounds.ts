@@ -77,6 +77,8 @@ const READY: Readonly<Record<number, (s: Synth) => void>> = {
     [98, 98, 147].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 1.1, seconds: 0.11, gain: 0.24, delay: i * 0.12 })),
   [FOE.moon]: (s) =>
     [73, 69].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 0.8, seconds: 0.3, gain: 0.3, delay: i * 0.2 })),
+  [FOE.coo]: (s) =>
+    [180, 230, 190].forEach((f, i) => s.tone({ wave: 'triangle', from: f, to: f * 1.12, seconds: 0.16, gain: 0.35, delay: i * 0.13 })),
   [FOE.porta]: (s) => s.tone({ wave: 'sawtooth', from: 240, to: 520, seconds: 0.3, gain: 0.12 }),
   [FOE.dog]: (s) => s.tone({ wave: 'triangle', from: 520, to: 380, seconds: 0.25, gain: 0.16 }),
   [FOE.flies]: (s) => s.tone({ wave: 'sawtooth', from: 210, to: 420, seconds: 0.4, gain: 0.1 }),
@@ -375,6 +377,7 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     [65, 98, 131].forEach((from) => s.tone({ wave: 'sawtooth', from, to: from, seconds: 1.4, gain: 0.2 }));
     chord(s, [262, 311, 392], 0.2, 0.12);
   },
+  gust: (s) => s.hiss({ from: 700, to: 200, seconds: 0.3, gain: 0.35 }),
   inhale: (s) => s.hiss({ from: 200, to: 2600, seconds: 1.7, gain: 0.5 }),
   burst: (s) => {
     s.fart(0, 2.8, 1);

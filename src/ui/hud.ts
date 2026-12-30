@@ -1,3 +1,4 @@
+import { ROOFS_PART } from '../sim/scenes/rooftops';
 import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
 import { PART } from '../sim/scenes/block';
@@ -238,14 +239,20 @@ export class Hud {
   private boss(w: World): void {
     const parts = w.foes.filter(isBoss);
     // nobody counts the hits of somebody in the shower
-    if (!parts.length || (w.room.scene === 6 && w.run.part === PART.friend) || (w.room.scene === 8 && !showsBar(w))) return;
+    if (
+      !parts.length ||
+      (w.room.scene === 6 && w.run.part === PART.friend) ||
+      (w.room.scene === 8 && !showsBar(w)) ||
+      (w.room.scene === 4 && w.run.part !== ROOFS_PART.fight)
+    )
+      return;
     const share =
       w.room.scene === 8 ? bossLeft(w) : parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
     const width = 180;
     const x = Math.round((this.canvas.width - width) / 2);
     // under the cards of a full crew, not on top of them
-    // and never across the face of the moon
-    const y = w.room.scene === 8 ? this.canvas.height - 24 : w.crew > 2 ? 56 : 50;
+    // and never across the face of the moon, or of somebody who flies up there
+    const y = w.room.scene === 8 || w.room.scene === 4 ? this.canvas.height - 24 : w.crew > 2 ? 56 : 50;
     this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
     const [first] = parts;
     if (first?.kind === FOE.champ) {

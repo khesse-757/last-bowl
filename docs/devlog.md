@@ -456,3 +456,14 @@ and 32 of 32 runs reach the end.
 
 The first photos of the changes had an empty street in them. The hero was there, but whoever cannot be hurt blinks, and the camera caught
 the wrong moments. A hero who flickers in his own ending is not in it, so during changes nobody blinks.
+
+## A pigeon who only wanted to sleep
+
+The rooftops had three bells and a door that nobody remembered. Now there are four, as tall as a hero, and the last one is so loud that the
+neon sign at the edge of the roof falls over and turns into the bridge. On the other side lives a pigeon the size of a car, in a night cap.
+Ringing the bell next to her head makes her dizzy. She does not explode at the end. She walks to the bell, sits down on it like on an egg and
+is asleep before anybody can apologize.
+
+The first robots walked through without losing a life, which is another word for boring. Bigger gangs, a faster bird, and a mean trick when
+she is angry: she comes back at the other height. Now it costs about one life alone. The robots also stood in front of a closed shutter and
+stared at a rat on the other side, who stared back. Enemies now wait until the door between you is open.

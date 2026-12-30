@@ -69,6 +69,18 @@ const PLACES: Record<string, Place> = {
     lights: [],
     leaves: 20,
   },
+  roofs: {
+    layers: [
+      { art: 'fall-sky', speed: 0.04 },
+      { art: 'fall-hills', speed: 0.12, tint: 0xf0e4ff },
+      { art: 'rooftop-town', speed: 0.4, tint: 0xdccdf0 },
+      { art: 'roofs-lane', speed: 1 },
+    ],
+    ground: 'rooftop-ground',
+    groundY: 270,
+    lights: [60, 400, 706, 900].map((x) => ({ x, y: 168, radius: 96, power: 0.5, color: LAMP, speed: 1 })),
+    leaves: 16,
+  },
   finale: {
     layers: [
       { art: 'night-sky', speed: 0.02 },

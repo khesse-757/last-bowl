@@ -11,6 +11,7 @@ import { foeFrame } from './foeFrames';
 import { blockFront, blockSet } from './blockSet';
 import { finaleFront, finaleSet } from './finaleSet';
 import { STEP } from '../sim/scenes/finale';
+import { roofFront, roofSet } from './roofSet';
 import { convoyFront, convoySet } from './convoySet';
 import { drawMissiles } from './missiles';
 import { ballFrame, ballOn } from './ball';
@@ -81,6 +82,7 @@ export class Cast {
     if (w.room.scene === 1) boothSet(w, put, clip);
     if (w.room.scene === 2) kitchenSet(w, put, clip);
     if (w.room.scene === 3) climbSet(w, put, clip);
+    if (w.room.scene === 4) roofSet(w, put, clip);
     if (w.room.scene === 5) convoySet(w, put, clip);
     if (w.room.scene === 6) blockSet(w, put, clip);
     if (w.room.scene === 8) finaleSet(w, put, clip);
@@ -149,6 +151,7 @@ export class Cast {
     drawMissiles(w, put, clip);
     if (w.room.scene === 3) climbFront(w, put, clip, camera, this.width, lift + 270);
     if (w.room.scene === 5 && !this.empty) convoyFront(w, put, clip, camera, this.width);
+    if (w.room.scene === 4) roofFront(w, put, clip);
     if (w.room.scene === 6) blockFront(w, put, clip);
     if (w.room.scene === 8 && !this.empty) finaleFront(w, put, clip, camera, this.width, lift + 270);
     for (const s of w.shots) {

@@ -22,7 +22,7 @@ export function doorOf(w: World): Door | null {
   if (scene === 1) return { x: EXIT, y: FLOOR };
   if (scene === 2) return { x: w.room.width - 40, y: FLOOR };
   if (scene === 3) return { x: ROOF_AT.x + ROOF_AT.w - 14, y: ROOF };
-  if (scene === 4) return { x: 1660, y: FLOOR };
+  if (scene === 4) return { x: w.room.width - 30, y: FLOOR };
   if (scene === 5) return { x: right(deckOf(w)) - 26, y: deckOf(w).y };
   if (scene === 6) return { x: w.room.width - 44, y: FLOOR };
   if (scene === 7) return { x: 736, y: FLOOR };

@@ -2,6 +2,7 @@ import { topOf } from '../sim/scenes/finale';
 import { FLOOR } from '../sim/rooms';
 import { middle } from '../sim/director';
 import { finaleFocus } from './finaleSet';
+import { roofFocus } from './roofSet';
 import { MIDDLE, RING, theChamp } from '../sim/scenes/champ';
 import type { World } from '../sim/world';
 
@@ -31,7 +32,7 @@ export class Camera {
       const mid = width > RING.to - RING.from ? MIDDLE : (middle(w) + (f?.x ?? MIDDLE)) / 2;
       return Math.min(w.room.width - width, mid - width / 2);
     }
-    const focus = w.room.scene === 8 ? finaleFocus(w) : null;
+    const focus = w.room.scene === 8 ? finaleFocus(w) : w.room.scene === 4 ? roofFocus(w) : null;
     if (focus !== null) return Math.max(0, Math.min(w.room.width - width, focus - width / 2));
     if (mine.length) x = Math.max(right - width + edge, Math.min(left - edge, x));
     // a tower narrower than the screen stands in the middle of it

@@ -62,10 +62,11 @@ function escape(w: World): Sighting | null {
 const RINGS = 70;
 function rooftops(w: World): Sighting | null {
   const { part, partT } = w.run;
-  const hit = w.foes.find((f) => f.kind === FOE.lever && f.mode === MODE.dying && f.t < RINGS);
-  const x = Math.min(1620, lead(w) + 170 + Math.sin(w.run.tick * 0.011) * 60);
-  // the last door is open: down it goes, onto whatever drives by
-  if (part === 2) return see('hurt', 1650, 70 + Math.min(300, partT ** 2 * 0.05));
+  const hit = part < 2 && w.foes.some((f) => f.kind === FOE.lever && f.mode === MODE.dying && f.t < RINGS);
+  const x = Math.min(part < 2 ? 1480 : 2330, lead(w) + 170 + Math.sin(w.run.tick * 0.011) * 60);
+  // she gets the whole roof to herself, and the Stink goes down onto whatever drives by
+  if (part === 3) return partT < 100 ? see('hurt', 2290, 60 + Math.min(300, partT ** 2 * 0.05)) : null;
+  if (part > 3) return null;
   return see(
     hit ? 'hurt' : 'fly',
     x + (hit ? Math.sin(w.run.tick * 0.9) * 3 : 0),

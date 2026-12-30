@@ -1517,5 +1517,78 @@
       "dazed": { "frames": [29, 30, 31, 30], "holds": [2, 2, 2, 2] }
     }
   },
-  "belly": { "w": 22, "h": 20, "room": 9, "cols": 2, "footX": 11, "footY": 10, "clips": { "loop": { "frames": [0, 1], "holds": [3, 3] } } }
+  "belly": { "w": 22, "h": 20, "room": 9, "cols": 2, "footX": 11, "footY": 10, "clips": { "loop": { "frames": [0, 1], "holds": [3, 3] } } },
+  "coo": {
+    "w": 154,
+    "h": 115,
+    "room": 2,
+    "cols": 8,
+    "footX": 70,
+    "footY": 106,
+    "clips": {
+      "idle": { "frames": [0, 1, 2, 3], "holds": [4, 4, 4, 4] },
+      "warn0": { "frames": [4, 5, 6, 7], "holds": [4, 4, 4, 4] },
+      "warn1": { "frames": [4, 5, 6, 7], "holds": [4, 4, 4, 4] },
+      "warn2": { "frames": [4, 5, 6, 7], "holds": [4, 4, 4, 4] },
+      "warn4": { "frames": [4, 5, 6, 7], "holds": [4, 4, 4, 4] },
+      "warn3": { "frames": [8, 9], "holds": [5, 5] },
+      "act0": { "frames": [10, 11], "holds": [3, 3] },
+      "act1": { "frames": [12, 13], "holds": [3, 3] },
+      "act2": { "frames": [14, 15, 16, 17], "holds": [4, 4, 4, 4] },
+      "act3": { "frames": [18], "holds": [3] },
+      "act4": { "frames": [19, 20], "holds": [4, 4] },
+      "slam": { "frames": [21, 22], "holds": [3, 3] },
+      "dazed": { "frames": [23, 24, 25, 26], "holds": [8, 8, 8, 8] },
+      "hurt": { "frames": [27], "holds": [1] },
+      "walk": { "frames": [28, 29, 30, 31], "holds": [9, 9, 9, 9] },
+      "sleep": { "frames": [32, 33, 34, 35], "holds": [16, 16, 16, 16] }
+    }
+  },
+  "neonsign": {
+    "w": 229,
+    "h": 248,
+    "room": 5,
+    "cols": 6,
+    "footX": 3,
+    "footY": 225,
+    "clips": {
+      "s0": { "frames": [0], "holds": [1] },
+      "s1": { "frames": [1], "holds": [1] },
+      "s2": { "frames": [2], "holds": [1] },
+      "s3": { "frames": [3], "holds": [1] },
+      "s4": { "frames": [4], "holds": [1] },
+      "s5": { "frames": [5], "holds": [1] }
+    }
+  },
+  "canyon": { "w": 232, "h": 150, "room": 0, "cols": 1, "footX": 0, "footY": 0, "clips": { "loop": { "frames": [0], "holds": [1] } } },
+  "plop": {
+    "w": 20,
+    "h": 21,
+    "room": 2,
+    "cols": 3,
+    "footX": 10,
+    "footY": 19,
+    "clips": { "fall": { "frames": [0, 1], "holds": [4, 4] }, "flat": { "frames": [2], "holds": [1] } }
+  },
+  "hut": { "w": 62, "h": 69, "room": 5, "cols": 1, "footX": 31, "footY": 68, "clips": { "loop": { "frames": [0], "holds": [1] } } },
+  "chimney": { "w": 36, "h": 37, "room": 5, "cols": 1, "footX": 18, "footY": 36, "clips": { "loop": { "frames": [0], "holds": [1] } } },
+  "hatch": { "w": 58, "h": 17, "room": 5, "cols": 1, "footX": 29, "footY": 16, "clips": { "loop": { "frames": [0], "holds": [1] } } },
+  "footplate": {
+    "w": 50,
+    "h": 10,
+    "room": 2,
+    "cols": 2,
+    "footX": 25,
+    "footY": 9,
+    "clips": { "up": { "frames": [0], "holds": [1] }, "down": { "frames": [1], "holds": [1] } }
+  },
+  "bigbell": {
+    "w": 64,
+    "h": 74,
+    "room": 4,
+    "cols": 4,
+    "footX": 32,
+    "footY": 73,
+    "clips": { "loop": { "frames": [0, 1, 0, 2], "holds": [3, 3, 3, 3] }, "done": { "frames": [3], "holds": [1] } }
+  }
 }

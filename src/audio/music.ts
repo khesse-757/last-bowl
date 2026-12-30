@@ -33,6 +33,8 @@ const SONGS: readonly (Song | undefined)[] = [
 
 /** The song of this moment. Bosses at the end of a scene bring their own. */
 export const songOf = (scene: number, part: number): number => {
+  // she gets the song of the Champ, because they are about the same size
+  if (scene === 4) return part === 4 ? MATCH : part === 3 || part === 5 ? 7 : 4;
   if (scene === 6) return part === 2 ? MATCH : part ? 7 : 6;
   if (scene !== 8 || !part) return scene === 8 ? 7 : scene;
   // quiet while it changes, and a song of its own for the moon

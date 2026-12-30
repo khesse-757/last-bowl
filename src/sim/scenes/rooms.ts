@@ -28,10 +28,11 @@ export const SCENE_ROOMS: readonly Room[] = [
     platforms: ESCAPE_PLATFORMS,
   },
   {
-    name: 'scene', scene: 4, place: 'rooftop', title: 'The rooftops', words: 'Two roads, one door', width: 1720, fog: 0, practice: false, start: 70,
+    name: 'scene', scene: 4, place: 'roofs', title: 'The rooftops', words: 'Two roads, four bells', width: 2400, fog: 0, practice: false, start: 70,
     platforms: [...AWNINGS,
       step(170, 186, 70), step(250, 140, 60), step(320, 100, 330), step(700, 100, 250), step(1000, 100, 170), step(620, 170, 50), step(1040, 170, 60),
       step(1210, 100, 260), step(1230, 170, 50),
+      step(1850, 176, 74), step(2042, 176, 86), step(2250, 176, 74),
     ],
   },
   {

@@ -52,8 +52,8 @@ function fan(w: World, z: Zone): void {
 function hazard(w: World, z: Zone): void {
   z.x += z.hp;
   // crumbs fall, after their shadow has been on the ground for a moment
-  if (z.owner === 5 && z.t > 55) z.y += 6;
-  if (z.owner === 5 && z.y > floorAt(w, z.x)) {
+  if ((z.owner === 5 || z.owner === 10) && z.t > 55) z.y += 6;
+  if ((z.owner === 5 || z.owner === 10) && z.y > floorAt(w, z.x)) {
     z.t = z.life;
     return w.emit('crash', z.x, z.y);
   }
@@ -76,7 +76,17 @@ function hazard(w: World, z: Zone): void {
         w.tune.scenes.hazard,
         Math.sign(z.hp) || 1,
         false,
-        z.owner === 1 ? CAUSE.plate : z.owner === 5 ? CAUSE.crumb : z.owner === 8 ? FOE.champ : z.owner === 9 ? FOE.moon : CAUSE.sign,
+        z.owner === 1
+          ? CAUSE.plate
+          : z.owner === 5
+            ? CAUSE.crumb
+            : z.owner === 8
+              ? FOE.champ
+              : z.owner === 9
+                ? FOE.moon
+                : z.owner === 10
+                  ? FOE.coo
+                  : CAUSE.sign,
       ) &&
       z.owner === 1
     ) {

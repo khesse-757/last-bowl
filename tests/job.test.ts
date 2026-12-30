@@ -29,12 +29,12 @@ describe('the one line that says the job', () => {
 
   it('counts the bells, and points at the ones that are left', () => {
     const w = scene(4);
-    expect(jobOf(w)).toMatchObject({ text: 'RING THE BELLS', done: 0, all: 3 });
+    expect(jobOf(w)).toMatchObject({ text: 'RING THE BELLS', done: 0, all: 4 });
     const bell = w.foes.find((f) => f.kind === FOE.lever)!;
     hitFoe(w, bell, { damage: 20, dir: 1, push: 0, lift: 0, stunMs: 0, who: 0, from: 'melee' });
     hold(w, 0, 30);
-    expect(jobOf(w)).toMatchObject({ done: 1, all: 3 });
-    expect(jobOf(w)!.goals).toHaveLength(2);
+    expect(jobOf(w)).toMatchObject({ done: 1, all: 4 });
+    expect(jobOf(w)!.goals).toHaveLength(3);
   });
 
   it('counts the machines, and the red button of the kitchen', () => {

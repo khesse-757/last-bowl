@@ -6,7 +6,7 @@ import { STEP } from '../sim/scenes/finale';
 import { cracks } from '../sim/scenes/halves';
 import { ARENA } from '../sim/scenes/rooms';
 import { buttonsOf, HOT, PREP } from '../sim/scenes/kitchen';
-import { BELLS, PLATES } from '../sim/scenes/rooftops';
+import { BELLS, ROOFS_PART } from '../sim/scenes/rooftops';
 import { BOOTH_GUESTS, EXIT } from '../sim/scenes/booth';
 import { things, up } from '../sim/scenes/kit';
 import { FLOOR } from '../sim/rooms';
@@ -72,13 +72,13 @@ function escape(w: World): Job {
   return { text: 'CLIMB', done: Math.max(0, Math.round((182 - y) / 52)), all: FLOORS };
 }
 
-function rooftops(w: World): Job {
+function rooftops(w: World): Job | null {
+  const { part } = w.run;
+  if (part === ROOFS_PART.fight) return { text: 'HIT HER WHEN SHE IS DIZZY', goals: left(w, FOE.lever) };
+  if (part === ROOFS_PART.cross) return go('OVER THE SIGN', 1860);
+  if (part) return null;
   const bells = left(w, FOE.lever);
-  if (bells.length) return { text: 'RING THE BELLS', done: BELLS.length - bells.length, all: BELLS.length, goals: bells };
-  if (w.run.part === 2) return go('THROUGH THE DOOR', 1650);
-  const on = PLATES.filter((_, n) => (n ? w.run.d : w.run.c) > 0).length;
-  const goals = PLATES.filter((_, n) => !(n ? w.run.d : w.run.c)).map(at);
-  return { text: 'STAND ON BOTH PLATES', done: on, all: PLATES.length, goals };
+  return { text: 'RING THE BELLS', done: BELLS.length - bells.length, all: BELLS.length, goals: bells };
 }
 
 function block(w: World): Job | null {

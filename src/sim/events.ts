@@ -94,6 +94,7 @@ export type EventType =
   | 'cheer'
   | 'moonrise'
   | 'inhale'
+  | 'gust'
   | 'burst'
   | 'soak'
   | 'friend'

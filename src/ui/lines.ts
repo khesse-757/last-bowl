@@ -10,7 +10,7 @@ export const LINES: readonly string[] = [
   'Some of us are trying to sleep!',
   'Up here!',
   'Two roads. Help each other.',
-  'Both plates at once.',
+  'Somebody hold that plate!',
   'Dinner is driving. Hold on.',
   'He wants his road back.',
   'He should have used the plunger at home.',
@@ -62,6 +62,8 @@ export const LINES: readonly string[] = [
   'Everything goes up. So do we.',
   'All together. One last one.',
   'Got it. Nobody sneeze.',
+  'I think we woke somebody up.',
+  'She only wanted to sleep.',
 ];
 
 /** What a thing is for, the first time somebody touches it. */

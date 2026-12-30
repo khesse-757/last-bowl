@@ -13,7 +13,7 @@ const PIECE = 33;
 /** Walls that open. What opens them is painted on them. */
 export function walls(w: World, put: Put, clip: ClipOf): void {
   for (const z of w.zones) {
-    if (z.kind !== ZONE.solid || z.owner === 2) continue;
+    if (z.kind !== ZONE.solid || z.owner === 2 || z.owner === 16) continue;
     if (z.owner === 1 && z.x === GATES[0]) boxes(z, put, clip);
     else if (z.owner === 1 && z.x === ARENA.from) put('colddoor', 0, z.x, z.y);
     else slats(z, z.owner === 1 ? 'button' : z.owner === 14 ? 'feet' : 'bell', put, clip);
@@ -37,15 +37,18 @@ function slats(z: Zone, sign: string, put: Put, clip: ClipOf): void {
 export function presses(w: World, put: Put, clip: ClipOf): void {
   const roofs = w.room.scene === 4;
   const spots = roofs ? BELLS : w.room.scene === 2 && w.run.part < 2 ? buttonsOf(w) : [];
-  const sheet = roofs ? 'bell' : 'redbutton';
+  const sheet = roofs ? 'bigbell' : 'redbutton';
   spots.forEach((s, n) => {
     const tag = roofs ? BELLS[n]!.opens : n + 1;
     const f = w.foes.find((o) => o.kind === FOE.lever && o.tag === tag && o.mode !== MODE.dying);
-    if (!f) return void (roofs || w.run.part === 1 ? put(sheet, clip(sheet, 'done').frames[0] ?? 0, s.x, s.y) : undefined);
-    put(sheet, frameAt(clip(sheet, 'loop'), w.run.tick + n * 9), s.x, s.y, { flash: f.flash > 0 });
+    if (!f)
+      return void (roofs || w.run.part === 1 ? put(sheet, clip(sheet, 'done').frames[0] ?? 0, s.x, roofs ? feet(s.y) : s.y) : undefined);
+    put(sheet, frameAt(clip(sheet, 'loop'), w.run.tick + n * 9), s.x, roofs ? feet(s.y) : s.y, { flash: f.flash > 0 });
   });
 }
 
+/** A bell on the ground hangs a little higher than its posts stand. */
+const feet = (y: number): number => (y > 200 ? y + 10 : y);
 const wornOf = (f: Foe): number => (f.hp > f.max * 0.66 ? 0 : f.hp > f.max * 0.33 ? 1 : 2);
 
 /** Boards over a hole, with an arrow that says the way goes through here. */
