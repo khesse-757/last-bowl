@@ -22,7 +22,7 @@ air, with or without anybody near, held or mashed. Shoot always shoots.
 Holding Shoot and pressing up aims up instead of jumping. A jump that already began stays a jump and
 shoots forward.
 Down crouches on the ground. On a platform a tap of down only ducks, and holding it a moment drops you through. Down plus
-jump drops at once. Portrait shows a friendly "turn your phone" screen.
+jump drops at once. An upright phone draws the whole game sideways.
 Every screen names the buttons of the device and layout in use.
 Settings: keyboard layout, button size, left handed layout, screen shake, flash reduction, music and effects volume, fart volume.
 

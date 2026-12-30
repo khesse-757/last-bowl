@@ -137,3 +137,16 @@ once. All ten are fixed and the rules among them have tests.
 
 **Half a card is not a hint.** Meet the Crew scrolled, and cut cards were meant to show it. The owner saw broken cards. It has pages
 now, and each page picks the largest pictures that still fit.
+
+## 0.2.1: phones as they are
+
+- **The owner opened it on a real phone** and found what no emulator had shown: the browser's toolbar eats a quarter of a sideways
+  screen, and nobody likes being told to turn their phone.
+- **Turning the game instead of the player.** If the lock is refused, the whole page part is turned with one CSS transform, and
+  one function puts every finger in the right place. Menus, sliders and swipes came along for free.
+- **An old bug fell out.** After a turn the picture kept its first width and left a black strip. It had always done that. The old
+  "turn your phone" cover hid it.
+- **Firefox went full screen for real** in the test and quietly tested a desktop size four times. Refusing it on purpose gave the
+  sizes we wanted, and tested the refusal too.
+
+![The first screen, upright](art/gate-2/start-upright.png)

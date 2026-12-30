@@ -13,7 +13,7 @@ Sock, Too Much Cologne and Old Cheese, and add these with full art, sound and cl
 | Exhaust Pigeons | Fly high in a line and drop soot | COACH's homing cards |
 | Compost Raccoon | Steals your swirls and runs | SPIDER catches him |
 | Fruit Fly Cloud | Splits around single hits | INK's blasts and dash |
-| Wet Dog | Soaks the lane by shaking. Smash gently, by crouching beside him, and he joins you for a while | Anyone kind |
+| Wet Dog | Soaks the lane by shaking. Crouch beside him, no Smash needed, and he joins you for a while | Anyone kind |
 
 Waves mix them so that no single button wins. Two enemy types together should ask a different question than either one alone.
 
@@ -33,15 +33,17 @@ The first time you touch each kind, a short friendly line explains it. After tha
 - The crew shares a stack of **bowls**, shown as little ramen bowls. Start with three, hold at most nine.
 - When you go down, a friend can still revive you for free. After ten seconds, or if you play alone, it costs one bowl to get back up.
 - Everyone down with no bowls left: the stage restarts from its middle in story mode, and the run ends in Late Night.
-- Helping pays. Reviving a friend, healing him, or handing him a favorite bowl earns swirls for the crew.
+- Helping pays. Reviving a friend, healing him, or leaving food for a friend who is hurt earns swirls for the crew.
+  There is no button for handing things over: food you walk past while he needs it more, and he then eats, counts.
 
 ## 4. Secrets
 
 - Three **recipe cards** in each stage, behind clever movement, a joke, or teamwork. Twelve complete the Dandelion's secret recipe.
-- Each card shows a line of the recipe and a small drawing of the crew. All twelve unlock the arcade games for good and an extra
-  scene after the credits.
-- Build the system now with three cards hidden across the existing rooms.
-- Never hint at the ending twist anywhere before the finale.
+- Each card shows a line of the recipe and a small drawing of the crew. All twelve unlock an extra scene after the
+  credits. The arcade games do not need them, see Gate 4.5.
+- Build the system now with three practice cards hidden across the existing rooms. They do not count toward the twelve.
+- Never hint at the ending twist anywhere before the finale. The crew checking that the smell is not theirs is fine as one
+  quick joke, as in the opening scene. Nothing may dwell on it.
 
 ## 5. The Stink Report
 
@@ -64,6 +66,7 @@ awnings and laundry lines to clean air.
 - Every hero can reach the top with no gas at all. Gas is for shortcuts and rescues.
 - Each hero has at least one faster route that suits his free air move.
 - If the Stink catches you, you lose a bowl and float back in a bubble that a friend can pop. Alone, it pops by itself after a moment.
+- A bonus round never ends a run. With no bowls left you still float back, it just costs nothing.
 - Two minutes, a clear finish, a medal for time, and swirls along the risky paths.
 
 ## Done when

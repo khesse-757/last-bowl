@@ -1,6 +1,7 @@
 # Gate 4.5: Arcade
 
-Two bonus games, one to three minutes each, for one to four players. They appear between stages, and in an **Arcade** menu once found.
+Two bonus games, one to three minutes each, for one to four players. They appear between stages, and in an **Arcade** menu for good once you
+have played them. Recipe cards are not needed for that.
 Same heroes, same art, same jokes. Original rules, names and drawings: they honor the games that inspired them without copying any.
 
 ## 1. Gas Giants
@@ -15,7 +16,8 @@ A sideways flying shooter over the bay at sunset. Each hero rides a **flying ram
 
 ## 2. Extra Noodles
 
-A crowd rush straight up the street, seen from behind. Your hero runs with a **squad of tiny helpers**: brick vikings, tiny players,
+A crowd rush straight up the street, seen from behind. All four heroes need new drawings from the back, and that extra work
+is accepted. Your hero runs with a **squad of tiny helpers**: brick vikings, tiny players,
 living ink or paper cards, depending on who leads.
 
 - Two lanes. Move between them and shoot what is coming

@@ -1,19 +1,25 @@
 import { HERO } from '../sim/state';
 import { defaultTuning } from '../sim/tuning';
 import { World } from '../sim/world';
+import { canTouch, glass, layGlass, turnEdges, type Edges } from '../input/glass';
 import { el } from '../ui/dom';
-
-export interface Edges {
-  top: number;
-  right: number;
-  bottom: number;
-  left: number;
-}
+import { isFull } from './fullscreen';
 
 /** Keeps a phone from zooming, scrolling or selecting, and passes on the page events the game cares about. */
-export function guardPage(root: HTMLElement, on: { resize: () => void; tapped: () => void; hidden: () => void }): void {
-  addEventListener('resize', on.resize);
-  addEventListener('orientationchange', () => setTimeout(on.resize, 200));
+export function guardPage(root: HTMLElement, on: { resize: () => void; tapped: () => void; hidden: () => void; left: () => void }): void {
+  // toolbars slide and phones turn a moment after they say so
+  const look = () => {
+    on.resize();
+    for (const ms of [120, 400]) setTimeout(on.resize, ms);
+  };
+  addEventListener('resize', look);
+  addEventListener('orientationchange', look);
+  visualViewport?.addEventListener('resize', look);
+  for (const type of ['fullscreenchange', 'webkitfullscreenchange'])
+    document.addEventListener(type, () => {
+      look();
+      if (!isFull()) on.left();
+    });
   // sound may only start inside a real tap. iPhones count the end of a touch, not its start.
   for (const type of ['touchend', 'click', 'keydown', 'pointerup'] as const) addEventListener(type, on.tapped, { capture: true });
   // no pinch, no double tap zoom, no long press menu
@@ -26,8 +32,29 @@ export function guardPage(root: HTMLElement, on: { resize: () => void; tapped: (
   });
 }
 
-/** The same rule that shows the "turn your phone" cover in style.css. */
-export const isTall = (): boolean => matchMedia('(orientation: portrait) and (max-width: 640px)').matches;
+/** Lays the game over the part of the page that can be seen, not the part under a toolbar. True if anything changed. */
+export function fitPage(root: HTMLElement, probe: HTMLElement, mayTurn: boolean): boolean {
+  const seen = visualViewport;
+  const zoom = seen?.scale ?? 1;
+  const width = Math.floor(seen ? seen.width * zoom : innerWidth);
+  const height = Math.floor(seen ? seen.height * zoom : innerHeight);
+  if (!width || !height) return false;
+  const held = matchMedia('(pointer: coarse)').matches || (canTouch() && width <= 640);
+  Object.assign(glass, layGlass(width, height, mayTurn && held));
+  const { width: w, height: h, turned } = glass;
+  const e = safeArea(probe);
+  const look = [w, h, turned, e.top, e.right, e.bottom, e.left, devicePixelRatio].join();
+  if (root.dataset.look === look) return false;
+  root.dataset.look = look;
+  Object.assign(root.style, { width: `${w}px`, height: `${h}px`, transform: turned ? `translateX(${width}px) rotate(90deg)` : '' });
+  for (const [name, px] of Object.entries(e)) root.style.setProperty(`--in-${name}`, `${px}px`);
+  root.style.setProperty('--w', `${w}px`);
+  root.classList.toggle('upright', h > w);
+  root.classList.toggle('short', h < 380);
+  root.classList.toggle('tiny', h < 330);
+  root.classList.toggle('big', w >= 1100 && h >= 640);
+  return true;
+}
 
 /** Phones send no click for a second finger, so a button that matters mid game listens for the touch itself. */
 export function onSecondFinger(target: HTMLElement, run: () => void): void {
@@ -52,7 +79,8 @@ export function safeAreaProbe(): HTMLElement {
 export function safeArea(probe: HTMLElement): Edges {
   const s = getComputedStyle(probe);
   const px = (v: string) => parseFloat(v) || 0;
-  return { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) };
+  const page = { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) };
+  return glass.turned ? turnEdges(page) : page;
 }
 
 /** The crew standing on the fall street, behind the title. */

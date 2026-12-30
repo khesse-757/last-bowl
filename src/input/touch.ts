@@ -1,5 +1,6 @@
 import type { Settings } from '../game/settings';
 import { BTN } from '../sim/input';
+import { onGlass } from './glass';
 import { TouchReader, type Pad, type TouchLayout } from './touchReader';
 
 const BUTTONS = [
@@ -63,7 +64,7 @@ export class TouchControls {
       if (!this.enabled || onMenu(e.target)) return;
       // stops scrolling, zooming, text selection and the long press menu
       if (e.cancelable) e.preventDefault();
-      const fingers = [...e.touches].filter((t) => !onMenu(t.target)).map((t) => ({ id: t.identifier, x: t.clientX, y: t.clientY }));
+      const fingers = [...e.touches].filter((t) => !onMenu(t.target)).map((t) => ({ id: t.identifier, ...onGlass(t) }));
       const bits = this.reader.update(fingers);
       this.tapped |= bits & ~this.last;
       this.last = bits;

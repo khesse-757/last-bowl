@@ -9,7 +9,7 @@ Same quality as the others: every move, crouch, hurt, dazed, revive, sit, eat an
 Ratings stay as decided.
 
 - **SPIDER:** curling shots that bounce between enemies, sliding tackle into a volley. Support, Spider Run: a red convertible
-  crosses the lane. Emote: juggles a ball, then fixes his cuffs.
+  crosses the lane, and friends in the way ride along. One-touch ball passes wait for a later gate. Emote: juggles a ball, then fixes his cuffs.
 - **INK:** charged energy blasts, spinning kicks that chain. Support, Living Ink: his tattoos lift off and fight beside him.
   Emote: a two step.
 
@@ -25,6 +25,9 @@ boost**, which still costs gas. Landing resets both. Everyone can also grab a le
 | INK | Air dash in any of eight directions, with a trail of petals | Freedom |
 | COACH | He places a glowing card in the air and steps on it. It stays for two seconds and friends can use it | Planning |
 
+**INK's dash:** jump or up triggers it, and left, right or down held at that moment steer it. With no direction it goes
+straight up. This works the same on every keyboard layout, where up is also the jump key.
+
 Give each hero his own run rhythm, landing, turn and stop as well. If the free move makes the gas boost feel less special, say so
 in the final message and offer a fix.
 
@@ -33,17 +36,21 @@ in the final message and offer a fix.
 - A Special meter, separate from gas. It fills from landing hits, taking hits, and most of all from helping friends.
 - A bold ring around a new Special button, a clear bar on each player card, and a glow and sound when full. Keys: F, semicolon, right
   shoulder. It works only when full. Support keeps its own button.
+- On phones the Special button sits above Smash and Shoot, so the bottom row keeps its four buttons.
 - Signatures last 1.5 to 2.5 seconds. They are original: no names, poses or sounds copied from any show or game.
 
 | Hero | Signature | What happens |
 | --- | --- | --- |
 | JARL | Thunderclap | His hammer rebuilds brick by brick into a giant axe. He calls down lightning, leaps and splits the lane |
 | SPIDER | Kickstart | A motorbike roars in. He launches off it into an overhead bicycle kick and volleys a blazing ball through everyone |
-| INK | Full Send | A low sprint with arms swept back. He plants his feet, his tattoos flare, and a huge violet wave clears the lane |
+| INK | Full Send | A low sprint with his plain arm swept back and his tattooed arm leading and glowing, a pose of his own. He plants his feet, his tattoos flare, and a huge violet wave clears the lane |
 | COACH | Silent But Deadly | He adjusts his glasses. Cards circle him into a glowing seal. He taps the ground once, sound drops out for half a second, then the lane lights up green and gold |
 
 **Links:** a signature started within two seconds of a friend's joins it, blends the colors and hits harder. All players together make
 The Big One, which replaces holding Support.
+
+Robot friends count as players: they join links and can complete The Big One. With no friends at all there is no Big One,
+only your own signature.
 
 ## 4. Four on one screen
 
@@ -52,6 +59,7 @@ The Big One, which replaces holding Support.
 - Stagger heroes a few pixels in depth. Keep your own hero brightest, fade friends' shots and gas, one full screen effect at a time.
 - Limit how many enemies attack at once by player count. Bring them from both sides. Waves 1 to 4 get harder for four players.
 - Two gamepads, or a keyboard and a gamepad, can play together on one screen. Robots can fill any empty seat.
+  Playing together on one screen is built here, not in Gate 3.
 
 ## Done when
 

@@ -1,3 +1,4 @@
+import { onGlass } from '../input/glass';
 import { button, el } from './dom';
 
 const GAP = 10;
@@ -69,11 +70,12 @@ export function pager(cards: HTMLElement[]): HTMLElement {
   void document.fonts.ready.then(fit);
 
   let from: { x: number; y: number } | null = null;
-  grid.addEventListener('pointerdown', (e) => (from = { x: e.clientX, y: e.clientY }));
+  grid.addEventListener('pointerdown', (e) => (from = onGlass(e)));
   addEventListener('pointerup', function lift(e) {
     if (!root.isConnected) return removeEventListener('pointerup', lift);
-    const dx = from ? e.clientX - from.x : 0;
-    if (from && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(e.clientY - from.y)) turn(dx < 0 ? 1 : -1);
+    const to = onGlass(e);
+    const dx = from ? to.x - from.x : 0;
+    if (from && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(to.y - from.y)) turn(dx < 0 ? 1 : -1);
     from = null;
   });
   addEventListener('keydown', function press(e) {

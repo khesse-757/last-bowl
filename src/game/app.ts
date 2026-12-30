@@ -1,5 +1,6 @@
 import { Synth } from '../audio/synth';
-import { canTouch, Controls } from '../input/controls';
+import { Controls } from '../input/controls';
+import { canTouch, glass } from '../input/glass';
 import { keyText } from '../input/layouts';
 import { GameView } from '../render/gameView';
 import { HERO } from '../sim/state';
@@ -7,14 +8,16 @@ import { defaultTuning, type Tuning } from '../sim/tuning';
 import { ROOMS } from '../sim/rooms';
 import type { World } from '../sim/world';
 import { debugPanel, savedTuning } from '../ui/debugPanel';
-import { button, el } from '../ui/dom';
+import { button } from '../ui/dom';
 import { Hud } from '../ui/hud';
 import { pauseScreen, roomScreen, settingsScreen, titleScreen, type Choices } from '../ui/menus';
 import { relabel } from '../ui/keycaps';
+import { startScreen } from '../ui/start';
 import { showcaseScreen } from '../ui/showcase';
 import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } from './settings';
+import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
-import { debugTools, guardPage, isTall, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
+import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
 import { Session } from './session';
 
 const TOUCH_RAISE = 46;
@@ -33,11 +36,14 @@ export class App {
   private session: Session | null = null;
   private title: World;
   private screen: HTMLElement | null = null;
+  /** The first tap has happened. Until then an upright phone shows an upright poster. */
+  private started = false;
 
   static async start(root: HTMLElement): Promise<App> {
     const view = await GameView.create();
     const app = new App(root, view);
-    await app.showTitle();
+    await app.view.enter('street');
+    app.showStart();
     runLoop({
       step: () => app.step(),
       draw: () => app.draw(),
@@ -58,21 +64,24 @@ export class App {
     this.pauseButton.setAttribute('aria-label', 'Pause');
     onSecondFinger(this.pauseButton, () => this.togglePause());
     root.replaceChildren(view.canvas, this.hud.canvas, this.controls.touch.root, this.pauseButton, this.probe);
-    root.append(el('div', 'turn', 'Turn your phone sideways. The street is wide.'));
     this.debug = wantsDebug ? debugPanel(this.tune, { tools: debugTools(() => this.session?.world) }) : null;
     if (this.debug) {
       root.append(this.debug.root);
       Object.assign(window, { bowl: this });
     }
     guardPage(root, {
-      resize: () => this.resize(),
+      resize: () => this.reshape(),
       tapped: () => this.synth.unlock(),
       hidden: () => {
         this.synth.sleep();
         if (this.session && !this.screen) this.togglePause();
       },
+      left: () => this.session && !this.screen && this.togglePause(),
     });
+    // any tap on a menu fills the screen again after another app took it away
+    root.addEventListener('click', () => this.screen && fillScreen(), { capture: true });
     // size first: the controls are placed around the picture
+    fitPage(root, this.probe, false);
     this.resize();
     this.applySettings();
   }
@@ -85,6 +94,16 @@ export class App {
     this.controls.enable(playing);
     this.controls.touch.root.classList.toggle('on', !!this.session && canTouch());
     this.pauseButton.hidden = !playing;
+  }
+
+  private showStart(): void {
+    const go = () => {
+      this.started = true;
+      this.reshape();
+      void this.showTitle();
+    };
+    this.resize();
+    this.show(startScreen(this.view.sheets, canTouch() ? 'Tap to start' : 'Click or press a key', go));
   }
 
   private async showTitle(): Promise<void> {
@@ -131,7 +150,6 @@ export class App {
 
   private async play(): Promise<void> {
     const { hero, room, friend } = this.choices;
-    if (canTouch()) void document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => undefined);
     await this.view.enter(ROOMS[room]?.name ?? 'street');
     const heroes = [hero, friend ? (hero === HERO.jarl ? HERO.coach : HERO.jarl) : -1, -1, -1];
     const seed = Math.floor(performance.now() * 1000) >>> 0;
@@ -160,14 +178,19 @@ export class App {
   }
 
   private placeTouch(): void {
-    this.controls.touch.place(this.root.clientWidth, this.root.clientHeight, safeArea(this.probe), this.settings, this.hud.portrait());
+    this.controls.touch.place(glass.width, glass.height, safeArea(this.probe), this.settings, this.hud.portrait());
+  }
+
+  /** The page changed: a toolbar slid away, or the phone was turned. Play goes on. */
+  private reshape(): void {
+    if (!fitPage(this.root, this.probe, this.started)) return;
+    // a thumb that was down is now somewhere else
+    this.controls.touch.clear();
+    this.resize();
   }
 
   private resize(): void {
-    const { clientWidth, clientHeight } = this.root;
-    if (!clientWidth || !clientHeight) return;
-    this.view.resize(clientWidth, clientHeight);
-    if (isTall() && this.session && !this.screen) this.togglePause();
+    this.view.resize(glass.width, glass.height);
     // the title keeps its buttons under everyone's feet too
     this.view.raise = !this.session || canTouch() ? TOUCH_RAISE : 0;
     this.view.fogReach = this.session ? 1 : 0.42;
@@ -195,7 +218,7 @@ export class App {
     if (this.screen) return;
     this.session.step(people);
     const { world } = this.session;
-    const me = world.heroes[0];
+    const [me] = world.heroes;
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost);
     // every new wave and every ending starts a fresh count
     if (world.run.t === 1) saveBestWave(world.run.bestWave);

@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 2, the feel, is approved and released as 0.2.0. Next is `prompts/gate-2.5.md`.
+**Now:** Gate 2, the feel, is approved and released as 0.2.0. 0.2.1 fixes how it starts and fits on phones. Next is `prompts/gate-2.5.md`.
 
 ## Roadmap
 
@@ -24,6 +24,7 @@ The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design fi
 - Separate Smash and Shoot, two keyboard layouts, 16 bit input with room for the Special
 - Meet the Crew: every move as a looping card. It turns pages with arrows, a swipe or the arrow keys. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code
+- Tap to Start with full screen, a turned picture on upright phones, menus for short screens, and a home screen app
 - `?debug` adds a Tune drawer: change any number live, then copy the changes
 - `npm run playtest` runs robots through the waves room and prints a table
 - `npm run art` rebuilds every sprite and layer. Only Python is needed.
@@ -36,5 +37,5 @@ The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design fi
 
 ## Next actions
 
-1. Settle the open questions about the three new briefs
+1. The owner tries 0.2.1 on real phones
 2. Start Gate 2.5 on its own branch, and update the design files to match it first
