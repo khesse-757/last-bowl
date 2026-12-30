@@ -478,3 +478,9 @@ he never got round to winking. He was immortal because he was losing too fast. N
 
 COACH was the other surprise. Less damage, shorter cards, shorter flight: nothing made them lose more. The enemies simply had no answer to somebody
 who shoots from afar and floats. A sock would only pounce at its own height. Now it jumps.
+
+## Forty five seconds without a single punch
+
+Clear the Air is the first room where the fart is the whole game. Crates and tanks of fresh air hang from balloons in thick Stink, and only gas opens
+them. Every pop gives the next boost back, so a good player never lands. The first version of a bursting tank threw green puffs, which looked exactly like
+more Stink. Fresh air is made of bubbles now.

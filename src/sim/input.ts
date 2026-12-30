@@ -6,6 +6,10 @@ export const BTN = {
   left: 1, right: 2, up: 4, down: 8, smash: 16, jump: 32, support: 64, emote: 128, shoot: 256, special: 512,
 } as const; // prettier-ignore
 
+const FEET = 1 | 2 | 4 | 8 | 32;
+/** Walking, jumping and what comes out when you jump again. */
+export const onlyFeet = (inputs: Inputs): Inputs => inputs.map((bits) => bits & FEET) as unknown as Inputs;
+
 /** Held buttons for four players, two bytes each. */
 export type Inputs = readonly [number, number, number, number];
 

@@ -130,7 +130,7 @@ Hits and food fill the meter, 0 to 100.
 - **Boost**, 20: the third press in the air, leaves a damaging cloud in your color
 - **Support**, 50: the hero's helping move
 
-Cozy Camp heals 15 at once and then about 14 a second for 5 seconds, and everyone inside hits a little harder.
+Cozy Camp heals friends 9 at once and then 5 a second for 5 seconds, and everyone inside hits a little harder. Whoever pitched it gets a fifth of that.
 
 Clouds push stink fog back. Two colors touching make a mixed cloud that does more damage.
 
@@ -199,7 +199,7 @@ On the fire escape, Mild also slows the rising Stink to seven tenths, lets it si
 | | Hits | Pace | Food |
 | --- | --- | --- | --- |
 | Mild | 0.65 | 0.85 | double |
-| Spicy, the default | 1, in the journey 1.12 | 1, in the journey 1.06 | rare |
+| Spicy, the default | 1, in the journey 1.18 | 1, in the journey 1.1 | rare |
 | Ring of Fire | 1.3 | 1.2 | almost none |
 
 ## Going down, and bowls

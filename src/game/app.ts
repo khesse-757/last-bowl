@@ -1,3 +1,4 @@
+import { medalOf } from '../sim/scenes/fresh';
 import { Synth } from '../audio/synth';
 import { Controls } from '../input/controls';
 import { onPads } from '../input/gamepad';
@@ -39,13 +40,15 @@ import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen } from '../ui/results';
 import { Tally } from './tally';
 import { bestFor, crewOf } from './waves';
-import { CHAPTERS, FIRST_SCENE, SCENE_ROOMS, STORM } from '../sim/scenes/rooms';
+import { CHAPTERS, FIRST_SCENE, FRESH, SCENE_ROOMS, STORM } from '../sim/scenes/rooms';
 import { Session } from './session';
 import { TitleLife } from './titleLife';
 
 const TOUCH_RAISE = 46;
 /** A bit more on very short screens, where the Special button would sit on the lane. */
 const SHORT_RAISE = 82;
+
+const MEDAL_WORDS = ['', 'Bronze! ', 'Silver! ', 'Gold! '] as const;
 
 /** Title, room picker, play and pause. Wires input, sim, picture and sound together. */
 export class App {
@@ -243,7 +246,7 @@ export class App {
     const s = this.session;
     const scene = s?.world.room.scene;
     if (!s || !scene || this.moving || this.screen) return;
-    if (scene === STORM) return this.showResults(s, this.after, true);
+    if (scene === STORM || scene === FRESH) return this.showResults(s, this.after, scene);
     const chapter = CHAPTERS.find((c) => c.to === scene);
     const results = () => this.showResults(s, scene + 1);
     const on = () => (scene === SCENE_ROOMS.length ? this.showPayoff(s, results) : chapter ? results() : void this.goTo(s, scene + 1));
@@ -263,7 +266,6 @@ export class App {
 
   /** The same crew, with everything it has, in the next room. */
   private async goTo(s: Session, scene: number): Promise<void> {
-    if (scene === SCENE_ROOMS.length + 1 && scene !== STORM) return this.leave();
     // the pictures take a moment to load, and this is asked again every frame until they are there
     this.moving = true;
     const at = FIRST_SCENE + scene - 1;
@@ -272,7 +274,7 @@ export class App {
     await this.view.enter(room?.place ?? 'street', room?.scene).finally(() => (this.moving = false));
     if (this.session !== s) return;
     this.hud.clear();
-    if (scene === STORM || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
+    if (scene === STORM || scene === FRESH || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
     enterRoom(s.world, at);
     this.seenIt(s, scene);
     this.hurry = false;
@@ -294,25 +296,37 @@ export class App {
     s.opened();
   }
 
-  /** `next` is the scene that comes after it. A Sock Storm has the same screen, and the story goes on where it was. */
-  private showResults(s: Session, next: number, storm = false): void {
+  /** `next` is the scene that comes after it. A bonus room has the same screen, and the story goes on where it was. */
+  private showResults(s: Session, next: number, bonus = 0): void {
     this.after = next;
     const n = CHAPTERS.findIndex((c) => c.to === next - 1);
     const chapter = CHAPTERS[n];
     const last = next > SCENE_ROOMS.length;
-    const again = () => void (storm ? this.goTo(s, STORM) : this.playScene(chapter?.from ?? 1));
+    const again = () => void (bonus ? this.goTo(s, bonus) : this.playScene(chapter?.from ?? 1));
     const w = s.world;
     const { root, press } = resultsScreen({
-      title: storm ? 'Sock Storm' : (chapter?.name ?? ''),
-      small: storm ? 'That was all the laundry.' : last ? 'The end. For now.' : `Chapter ${n + 1} of ${CHAPTERS.length}`,
-      big: storm ? `${w.run.c} hits in a row` : undefined,
+      title: bonus === STORM ? 'Sock Storm' : bonus ? 'Clear the Air' : (chapter?.name ?? ''),
+      small:
+        bonus === STORM
+          ? 'That was all the laundry.'
+          : bonus
+            ? 'The street says thanks.'
+            : last
+              ? 'The end. For now.'
+              : `Chapter ${n + 1} of ${CHAPTERS.length}`,
+      big: bonus === STORM ? `${w.run.c} hits in a row` : bonus ? (MEDAL_WORDS[medalOf(w.run.c)] ?? '') + `${w.run.c} in a row` : undefined,
       crew: s.members,
       sheets: this.view.sheets,
       tick: () => this.synth.tone({ wave: 'triangle', from: 660, to: 880, seconds: 0.06, gain: 0.2 }),
       ways: [
         { text: last ? 'Done' : 'Next', go: () => void (last ? this.leave() : this.goTo(s, next)) },
         { text: 'Play again', go: again },
-        ...(storm ? [] : [{ text: 'Sock Storm', go: () => void this.goTo(s, STORM) }]),
+        ...(bonus
+          ? []
+          : [
+              { text: 'Sock Storm', go: () => void this.goTo(s, STORM) },
+              { text: 'Clear the Air', go: () => void this.goTo(s, FRESH) },
+            ]),
       ],
     });
     this.show(root);

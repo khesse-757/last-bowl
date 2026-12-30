@@ -1,4 +1,4 @@
-import { SCENE_ROOMS, STORM_ROOM } from './scenes/rooms';
+import { FRESH_ROOM, SCENE_ROOMS, STORM_ROOM } from './scenes/rooms';
 import rooftop from './rooftop.json';
 
 export const FLOOR = 234;
@@ -25,6 +25,8 @@ export interface Room {
   start: number;
   /** How far up the room goes. 0 is one screen, a tower goes below zero. */
   top?: number;
+  /** Feet and gas work in here, and nothing else. */
+  onlyGas?: boolean;
   /** Practice rooms refill gas faster and never end. */
   practice: boolean;
   /** Nobody can be hurt in here. */
@@ -56,4 +58,5 @@ export const ROOMS: readonly Room[] = [
   { name: 'street', title: 'The Street', width: 960, fog: 0.72, platforms: STREET, start: 480, practice: false },
   ...SCENE_ROOMS,
   STORM_ROOM,
+  FRESH_ROOM,
 ];

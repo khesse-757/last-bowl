@@ -1,3 +1,5 @@
+import { FRESH } from '../sim/scenes/rooms';
+import { freshSet } from './freshSet';
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { mustdo } from './mustdo';
@@ -86,6 +88,7 @@ export class Cast {
     if (w.room.scene === 5) convoySet(w, put, clip);
     if (w.room.scene === 6) blockSet(w, put, clip);
     if (w.room.scene === 8) finaleSet(w, put, clip);
+    if (w.room.scene === FRESH) freshSet(w, put, clip);
     // on the climb it is in front, inside the big face
     if (!this.empty && (w.room.scene !== 3 || w.run.part > 2)) villain(w, put, clip);
     boards(w, put, clip);

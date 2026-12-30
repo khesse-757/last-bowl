@@ -52,6 +52,7 @@ export const PREP: readonly Party[] = [
   [[flies, 1], [sock, 0], [sock, 2]],
   [[raccoon, 2], [sock, 1]],
   [[flies, 1], [sock, 0], [raccoon, 2]],
+  [[raccoon, 2], [rat, 1], [raccoon, 0]],
 ]; // prettier-ignore
 /** The hot side: cans off the shelf, a pot lid with a rat behind it, and the freezer at your back. */
 export const HOT: readonly Party[] = [
@@ -59,6 +60,7 @@ export const HOT: readonly Party[] = [
   [[cologne, 3], [can, 5]],
   [[rat, 3], [can, 5], [sock, 6]],
   [[can, 5], [cologne, 3], [rat, 4]],
+  [[raccoon, 3], [raccoon, 4], [can, 5]],
 ]; // prettier-ignore
 /** What the machine calls for when it is losing. */
 const HELP = [sock, raccoon, sock, can] as const;

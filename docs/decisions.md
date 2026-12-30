@@ -293,3 +293,8 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: in the journey socks hurry at whoever shoots from far away and jump up at whoever floats. The Big Cheese and the moon drop a crumb on fliers. COACH was almost never touched before.
 - 2026-12-30, Part C: hero health is not a balance knob for anybody, as the owner said. I had tried other numbers for SPIDER, INK and COACH and put them all back before anything was committed.
 - 2026-12-30, Part C: the Champ always gets to tear down the ropes and to wink, even if his bar is full. Four people hit so fast that he never did, and then nothing could finish him.
+- 2026-12-30, Part C: Clear the Air is on every results screen next to Sock Storm. Attack buttons do nothing in there. Every pop gives the next fart back, touching the ground ends the chain, and with friends the chain lives while anybody is in the air.
+- 2026-12-30, Part C: bronze is a chain of 5, silver 10, gold 16. A robot manages gold on a good run, so a person can too.
+- 2026-12-30, Part C: COACH's camp heals friends as before and COACH only a fifth of it. Alone it gave a third of the health back every time. SPIDER's chai comes every 9 seconds and heals 18.
+- 2026-12-30, Part C: the booth and the kitchen end with raccoons and rats, because nothing in there could reach somebody who stays far away. The first two scenes are a little longer now.
+- 2026-12-30, Part C: during the fight in the booth the Stink looks in through the ceiling every eight seconds, with the bowl glowing in its belly. Before, the bowl glowed behind a door that was often off screen.

@@ -86,6 +86,7 @@ export type EventType =
   | 'helped'
   | 'storm'
   | 'laundry'
+  | 'freshair'
   | 'line'
   | 'first'
   | 'smell'

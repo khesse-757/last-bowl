@@ -84,7 +84,7 @@ function camp(w: World, i: number, h: Hero): void {
     w.emit('camp', h.x, y, i);
     w.heroes.forEach((o, n) => {
       if (!o.on || o.act === ACT.down || Math.abs(o.x - h.x) > c.radius || Math.abs(o.y - y) > 70) return;
-      const healed = Math.min(statsOf(w.tune, o.kind).health - o.hp, c.healNow);
+      const healed = Math.min(statsOf(w.tune, o.kind).health - o.hp, c.healNow * (n === i ? c.own : 1));
       o.hp += healed;
       if (n !== i) addSpecial(w, i, healed * w.tune.special.perHeal);
       if (healed > 0) w.emit('heal', o.x, o.y - 30, n, healed);

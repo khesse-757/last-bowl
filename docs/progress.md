@@ -55,6 +55,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 - The rooftops: four bells and the falling sign in `rooftops.ts`, Big Coo in `bigCoo.ts`, drawn by `src/render/roofSet.ts`. `tests/roofs.test.ts`
 - A full crew: bigger groups (`doors.ts`, `guards.ts`, `limitOf`), more attackers (`turns.ts`), socks that chase and jump (`sock.ts`), crumbs on fliers (`crumbs.ts`). Only in the journey. `tests/crowd.test.ts`
+- Clear the Air, the second bonus room: `fresh.ts`, `src/render/freshSet.ts`, `tools/sprites/fresh.py`, from every results screen. `tests/fresh.test.ts`
 
 ## Not there yet
 
@@ -64,5 +65,5 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 ## Next actions
 
 1. The owner plays Part B from the main screen to the first results screen, and sends notes
-2. Part C, `prompts/gate-2.6-part-c.md`: C0, C1, C2, C3 (convoy, Aim Help, Road Hog) and C4 (three machines, the Champ) are done. The Big Cheese, Blue Moon, the rooftops and the full crew are in too. Next: the bonus room and the proofs. Then merge, and bump the version after a yes
+2. Part C, `prompts/gate-2.6-part-c.md`: C0, C1, C2, C3 (convoy, Aim Help, Road Hog) and C4 (three machines, the Champ) are done. The Big Cheese, Blue Moon, the rooftops and the full crew are in too. The bonus room is in. Next: the proofs under Done when. Then merge, and bump the version after a yes
 3. Gate 2.7: real backgrounds first for scenes 5 to 8, which still borrow the old street

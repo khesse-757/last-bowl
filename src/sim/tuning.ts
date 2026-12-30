@@ -193,7 +193,7 @@ export const defaultTuning = () => ({
     petalsReach: 50,
     range: 240,
   },
-  chai: { everyMs: 14000, heals: 12, below: 0.5 },
+  chai: { everyMs: 9000, heals: 18, below: 0.5 },
   gas: {
     start: 60,
     trickle: 2,
@@ -214,7 +214,8 @@ export const defaultTuning = () => ({
     push: 34,
   },
   laugh: { damage: 9, radius: 150, push: 260, lift: 170, lastMs: 950, shieldMs: 5000, shake: 4 },
-  camp: { radius: 74, lastMs: 5000, slow: 0.4, healNow: 9, healPerSecond: 5, harder: 1.2 },
+  // `own` is the share that is left for whoever pitched it: a camp is for friends
+  camp: { own: 0.2, radius: 74, lastMs: 5000, slow: 0.4, healNow: 9, healPerSecond: 5, harder: 1.2 },
   // what fills the Special meter: per point of damage or health, or per kindness
   special: { perDamage: 0.09, perHurt: 0.25, perHeal: 0.8, perWall: 0.4, revive: 40, shield: 9, ride: 14, chai: 12, practice: 4 },
   // damage is JARL, SPIDER, INK, COACH. Every friend in the link adds a quarter
@@ -248,7 +249,7 @@ export const defaultTuning = () => ({
     { hits: 1.3, pace: 1.2, food: 0.3, climb: 1 },
   ] as readonly { hits: number; pace: number; food: number; climb: number }[],
   // the journey is a little hotter than the old street, on Spicy only
-  journeySpicy: { hits: 1.12, pace: 1.06, food: 0.8, climb: 1 },
+  journeySpicy: { hits: 1.18, pace: 1.1, food: 0.8, climb: 1 },
   down: { reviveMs: 2000, reach: 30, getUpMs: 1700, healthBack: 0.5 },
   toppings: { burnDamage: 5, burnMs: 1600, eggRestMs: 12000, garlicSize: 0.65, garlicBite: 0.8, pickMs: 14000 },
   bowls: { start: 3, cakes: 40, waitMs: 10000, crowdMs: 5000, climbMs: 3000, aloneMs: 1700, safeMs: 1900 },

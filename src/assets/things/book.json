@@ -1590,5 +1590,36 @@
     "footX": 32,
     "footY": 73,
     "clips": { "loop": { "frames": [0, 1, 0, 2], "holds": [3, 3, 3, 3] }, "done": { "frames": [3], "holds": [1] } }
+  },
+  "aircrate": {
+    "w": 45,
+    "h": 72,
+    "room": 3,
+    "cols": 3,
+    "footX": 23,
+    "footY": 71,
+    "clips": { "loop": { "frames": [0, 1, 0, 2], "holds": [9, 9, 9, 9] } }
+  },
+  "airtank": {
+    "w": 48,
+    "h": 72,
+    "room": 2,
+    "cols": 3,
+    "footX": 24,
+    "footY": 73,
+    "clips": { "loop": { "frames": [0, 1, 0, 2], "holds": [9, 9, 9, 9] } }
+  },
+  "medal": {
+    "w": 50,
+    "h": 74,
+    "room": 5,
+    "cols": 8,
+    "footX": 25,
+    "footY": 75,
+    "clips": {
+      "bronze": { "frames": [0, 1, 2, 3], "holds": [7, 7, 7, 7] },
+      "silver": { "frames": [4, 5, 6, 7], "holds": [7, 7, 7, 7] },
+      "gold": { "frames": [8, 9, 10, 11], "holds": [7, 7, 7, 7] }
+    }
   }
 }

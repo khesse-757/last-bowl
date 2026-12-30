@@ -8,6 +8,7 @@ import { block } from './block';
 import { booth } from './booth';
 import { cheeseFight } from './cheese';
 import { escape } from './escape';
+import { fresh } from './fresh';
 import { kitchen } from './kitchen';
 import { stepOutro } from './outro';
 import { rooftops } from './rooftops';
@@ -17,7 +18,8 @@ import { truck } from './truck';
 import { lead, type Goal, type Scene } from './kit';
 
 /** Looked up when asked, not when loaded: enemies and scenes know each other, so whichever loads first must not matter. */
-const at = (n: number): Scene | undefined => [undefined, booth, kitchen, escape, rooftops, truck, block, stoop, cheeseFight, storm][n];
+const at = (n: number): Scene | undefined =>
+  [undefined, booth, kitchen, escape, rooftops, truck, block, stoop, cheeseFight, storm, fresh][n];
 
 export const sceneOf = (w: World): Scene | undefined => at(w.room.scene ?? 0);
 export const goalFor = (w: World, i: number, stood?: number): Goal | null => sceneOf(w)?.guide(w, i, stood) ?? null;

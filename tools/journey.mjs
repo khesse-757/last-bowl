@@ -64,7 +64,7 @@ if (process.send) {
       const all = runs.flatMap((r) => r.scenes.filter((x) => x.scene === s));
       const won = all.filter((x) => x.done);
       const mean = (k) => all.reduce((n, x) => n + x[k], 0) / Math.max(1, all.length);
-      return `${s}: ${won.length}/${all.length} ${mean('seconds').toFixed(0)}s b${mean('bowls').toFixed(1)} r${mean('restarts').toFixed(1)} m${Math.max(0, ...all.map((x) => x.most))}`;
+      return `${s}: ${won.length}/${all.length} ${mean('seconds').toFixed(0)}s b${mean('bowls').toFixed(1)} r${mean('restarts').toFixed(1)} h${mean('hurt').toFixed(0)} m${Math.max(0, ...all.map((x) => x.most))}`;
     });
     const whole = runs.filter((r) => r.scenes.length === scenes.length && r.scenes.every((s) => s.done));
     const minutes = whole.reduce((n, r) => n + r.scenes.reduce((a, s) => a + s.seconds, 0), 0) / 60 / Math.max(1, whole.length);

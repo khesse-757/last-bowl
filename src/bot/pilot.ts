@@ -30,6 +30,8 @@ export class Pilot {
       if (!me.grounded && high > 24 && me.gas > 22) presses = 3;
     } else if (high < -20 && me.grounded && Math.abs(dx) < 30) bits = BTN.down;
     else if (this.stuck > 14) presses = 2;
+    // close enough, and in the air: one more press is the fart
+    if (goal.fart && !me.grounded && Math.abs(dx) < 34 && Math.abs(high) < 34 && tick % 10 === 0) presses = 1;
     // on his cards the stick lifts COACH
     if (me.fly && high > 6) bits |= BTN.up;
     // steering straight up under a ledge only finds its bottom

@@ -27,7 +27,7 @@ export const BOOTH_DOORS: readonly Exit[] = [
   { look: 'window', x: 590, y: 176, vx: -1.6, vy: -2.2, up: 14 },
   { look: 'hole', x: 470, y: 62, vx: -0.6, vy: 0.4, up: -8 },
 ];
-const { sock, cologne, duster } = FOE;
+const { sock, cologne, duster, raccoon, rat } = FOE;
 /** About forty seconds of it: laundry from both sides, a visitor, and something with a rotor. */
 export const BOOTH_GUESTS: readonly Party[] = [
   [[sock, 1], [sock, 2]],
@@ -36,6 +36,10 @@ export const BOOTH_GUESTS: readonly Party[] = [
   [[duster, 3], [sock, 1], [sock, 2]],
   [[cologne, 0], [sock, 3], [sock, 2]],
   [[duster, 3], [sock, 1], [sock, 2], [sock, 0]],
+  // and when it seems to be over: two who know what to do with somebody who stays far away.
+  // They come from the side where dinner glows in the kitchen door, so that is where the fight ends up
+  [[raccoon, 2], [raccoon, 3], [sock, 1]],
+  [[rat, 2], [duster, 3], [sock, 1]],
 ]; // prettier-ignore
 
 /** Dinner goes very wrong. */

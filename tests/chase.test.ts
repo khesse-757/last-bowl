@@ -12,7 +12,7 @@ describe('one villain, one prize', () => {
     const w = world(FIRST_SCENE + scene - 1, [0, 1, 2, 3]);
     const bots = [0, 1, 2, 3].map((i) => new Bot(i, 7 + i));
     let seen = 0;
-    for (let n = 0; n < 60 * 60 && w.run.phase === PHASE.fight; n++) {
+    for (let n = 0; n < 60 * 100 && w.run.phase === PHASE.fight; n++) {
       w.step(bots.map((b) => b.think(w)) as unknown as Inputs);
       const s = theStink(w);
       if (!s) continue;

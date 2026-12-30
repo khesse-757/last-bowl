@@ -11,6 +11,8 @@ export interface Goal {
   hit?: boolean;
   /** Do not stop to fight on the way. */
   hurry?: boolean;
+  /** It opens with a fart: jump again right under it. */
+  fart?: boolean;
   /** Get low. */
   duck?: boolean;
 }

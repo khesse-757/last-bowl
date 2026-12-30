@@ -246,6 +246,9 @@ export class Effects {
       case 'lasthit':
         for (let i = 0; i < 6; i++) this.add('burst', 'pop', x + Math.cos(i) * 24, y + Math.sin(i * 1.7) * 20);
         return;
+      case 'freshair':
+        for (let i = 0; i < 10; i++) this.add('burst', i % 2 ? 'pop' : 'bubble', x + Math.cos(i * 0.63) * 34, y + Math.sin(i * 0.63) * 26);
+        return this.chips('dizzy', x, y, 10, 4);
       case 'laundry':
         for (let i = 0; i < 26; i++)
           this.add('burst', i % 2 ? 'pop' : 'bang', x + Math.cos(i * 2.4) * (30 + i * 9), y + Math.sin(i * 2.4) * (16 + i * 3));

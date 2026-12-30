@@ -299,6 +299,10 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
       0.04,
       0.13,
     ),
+  freshair: (s) => {
+    s.hiss({ from: 900, to: 7000, seconds: 0.7, gain: 0.4 });
+    chord(s, [784, 1175, 1568], 0.03, 0.12);
+  },
   laundry: (s) => {
     s.duck(0.6);
     s.tone({ wave: 'sine', from: 140, to: 24, seconds: 1.6, gain: 1 });

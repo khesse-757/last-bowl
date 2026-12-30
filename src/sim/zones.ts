@@ -61,7 +61,10 @@ function foam(w: World, z: Zone): void {
 function camp(w: World, z: Zone): void {
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act === ACT.down || Math.abs(h.x - z.x) > z.w / 2 || h.y < z.y - z.h) return;
-    const healed = Math.min(statsOf(w.tune, h.kind).health - h.hp, pps(w.tune.camp.healPerSecond));
+    const healed = Math.min(
+      statsOf(w.tune, h.kind).health - h.hp,
+      pps(w.tune.camp.healPerSecond) * (w.heroes[z.owner] === h ? w.tune.camp.own : 1),
+    );
     h.hp += healed;
     if (i !== z.owner) addSpecial(w, z.owner, healed * w.tune.special.perHeal);
   });
