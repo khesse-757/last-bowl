@@ -4,6 +4,9 @@ import { GAS, strength, type Puff } from '../sim/gas';
 /** The players' cloud colors, in player order: JARL, SPIDER, INK, COACH. */
 export const CLOUDS = [0xff7a2f, 0xff3b4e, 0xa066ff, 0x3bd671] as const;
 
+/** Friends' clouds are thinner than your own, so four of them never hide a fight. */
+const FRIEND_GAS = 0.6;
+
 /** Draws puffs into the gas field: soft discs added together, colored by player. */
 export class GasView {
   readonly view = new Container();
@@ -22,7 +25,7 @@ export class GasView {
   }
 
   /** Low quality draws every other puff, twice as strong. */
-  update(puffs: readonly Puff[], camera: number, lift: number, low: boolean): void {
+  update(puffs: readonly Puff[], camera: number, lift: number, low: boolean, own = 15): void {
     this.pool.forEach((s, i) => {
       const p = puffs[i];
       s.visible = p !== undefined && !(low && p.id % 2 === 1);
@@ -30,7 +33,7 @@ export class GasView {
       s.position.set(p.x - camera, p.y - lift);
       s.width = s.height = p.radius * 2.5;
       s.tint = CLOUDS[p.color] ?? CLOUDS[0];
-      s.alpha = Math.min(1, strength(p) * (low ? 0.9 : 0.5));
+      s.alpha = Math.min(1, strength(p) * (low ? 0.9 : 0.5)) * ((own >> p.owner) & 1 ? 1 : FRIEND_GAS);
     });
   }
 }

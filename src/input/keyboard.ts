@@ -9,6 +9,8 @@ export class KeyState {
   private readonly held = new Set<string>();
   private tapped = 0;
   private aiming = false;
+  /** A second jump key went down while the first was held: let go for one step, so it counts as a new press. */
+  private again = false;
   layout = 0;
 
   /** Returns true if the key belongs to the game. */
@@ -17,6 +19,7 @@ export class KeyState {
     if (code !== up && !keys[code]) return false;
     if (repeat || this.held.has(code)) return true;
     if (code === up) this.aiming = this.shooting;
+    if (this.bitsOf(code) === BTN.jump && this.jumpKeys) this.again = true;
     this.held.add(code);
     this.tapped |= this.bitsOf(code);
     return true;
@@ -29,6 +32,7 @@ export class KeyState {
   clear(): void {
     this.held.clear();
     this.tapped = 0;
+    this.again = false;
   }
 
   /** Presses shorter than one step still count once. */
@@ -36,7 +40,18 @@ export class KeyState {
     let bits = this.tapped;
     this.tapped = 0;
     for (const code of this.held) bits |= this.bitsOf(code);
+    // the up key held under another jump key means "and upward", which steers INK's dash
+    if (this.held.has(layoutOf(this.layout).up) && !this.aiming && this.jumpKeys > 1 && !this.shooting) bits |= BTN.up;
+    if (this.again) {
+      this.again = false;
+      this.tapped |= bits & BTN.jump;
+      bits &= ~BTN.jump;
+    }
     return bits;
+  }
+
+  private get jumpKeys(): number {
+    return [...this.held].filter((c) => this.bitsOf(c) === BTN.jump).length;
   }
 
   private get shooting(): boolean {

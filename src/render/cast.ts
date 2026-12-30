@@ -1,15 +1,20 @@
-import { ACT, FOE, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
+import { blastSize } from '../sim/ink';
+import { ACT, FOE, FREE, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { calmAt, campAt } from '../sim/zones';
 import { frameAt, frameOver, type Clip } from './clips';
 import { campMarks, campRings, SLOW_TINT } from './marks';
-import { heroFrame } from './pose';
+import { CHARGE_SHOWS, heroFrame } from './pose';
+import { behindSigns, inFrontSigns } from './signs';
 import type { Sheet, Stage } from './sheet';
 
 export const HERO_SHEETS = ['jarl', 'spider', 'ink', 'coach'] as const;
 const FOE_SHEETS = ['dummy', 'sock', 'cologne', 'cheese', 'half'] as const;
-const ZONE_SHEETS = ['scent', 'camp', 'wall'] as const;
+const ZONE_SHEETS = ['scent', 'camp', 'wall', 'table', 'step', 'car', 'crane', 'tiger', 'petals'] as const;
+/** Things that go in front of everybody: a table hides knees, a car door hides more. */
+const FRONT: readonly number[] = [ZONE.table, ZONE.car, ZONE.petals];
+const SHOTS = ['', 'card', 'ball'] as const;
 
 /** Draws everyone from the sim's state alone. Back to front: scenery props, foes, heroes, shots. */
 export class Cast {
@@ -24,7 +29,7 @@ export class Cast {
     };
     const clip = (sheet: string, name: string): Clip => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     const time = w.run.tick;
-    for (const z of w.zones) if (z.kind !== ZONE.table) this.zone(z, w, put, clip);
+    for (const z of w.zones) if (!FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     campRings(w, put);
     for (const p of w.pickups) {
       if (p.t < 0) continue;
@@ -33,34 +38,57 @@ export class Cast {
       const bob = p.kind === PICKUP.topping ? Math.sin(p.t * 0.07 + p.sub) * 3 : 0;
       put('items', frameAt(clip('items', `${p.kind === PICKUP.topping ? 'topping' : 'food'}${p.sub}`), p.t), p.x, p.y + bob);
     }
+    behindSigns(w, put, clip);
     for (const f of w.foes) this.foe(f, w, put, clip);
-    w.heroes.forEach((h) => {
-      const name = HERO_SHEETS[h.kind] ?? 'jarl';
+    for (const { h, back, friend } of lineUp(w)) {
+      const own = HERO_SHEETS[h.kind] ?? 'jarl';
+      const name = h.act === ACT.signature ? `${own}sign` : own;
       const sheet = this.sheets[name];
-      if (!h.on || !sheet) return;
+      if (!h.on || !sheet) continue;
       const over = w.run.phase === PHASE.over;
-      const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !over && time % 6 < 2;
+      const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;
-      if (!blink || flash) put(name, heroFrame(w, h, sheet.info), h.x, h.y, { face: facing(w, h), flash });
+      if (!blink || flash)
+        put(name, heroFrame(w, h, sheet.info), h.x, h.y - back, { face: facing(w, h), flash, tint: friend ? FRIEND_TINT : undefined });
+      if (h.charge > CHARGE_SHOWS)
+        put('blast', frameAt(clip('blast', `glow${blastSize(w, h.charge)}`), time), h.x + h.face * 21, h.y - (h.crouch ? 13 : 22), {
+          face: h.face,
+        });
       if (h.act === ACT.down) this.stars(put, clip, h.x, h.y - 48, time);
       if (h.shieldT > 0 && (h.shieldT > 60 || time % 8 < 4)) put('burst', frameAt(clip('burst', 'bubble'), time), h.x, h.y - 25);
       else if (h.eggReady)
         put('fx', frameAt(clip('fx', 'dizzy'), time), h.x + Math.cos(time * 0.08) * 22, h.y - 28 + Math.sin(time * 0.08) * 8);
-    });
-    // the ramen table goes in front of everybody's knees
-    for (const z of w.zones) if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
+    }
+    for (const z of w.zones) {
+      if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
+      else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
+    }
+    inFrontSigns(w, put, clip);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     for (const s of w.shots) {
-      const name = s.kind === SHOT.brick ? `brick${s.look}` : 'card';
-      put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y);
+      if (s.kind === SHOT.blast) {
+        put('blast', frameAt(clip('blast', `size${s.look}`), s.t), s.x, s.y, { face: Math.sign(s.vx) || 1, alpha: shotAlpha(w, s.owner) });
+        continue;
+      }
+      const name = s.kind === SHOT.brick ? `brick${s.look}` : (SHOTS[s.kind] ?? 'card');
+      put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y, { alpha: shotAlpha(w, s.owner) });
     }
   }
 
   private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {
     const name = ZONE_SHEETS[z.kind] ?? 'wall';
     if (z.kind === ZONE.wall) return put(name, this.wall(z, w, clip), z.x, z.y);
-    if (z.life - z.t < 50 && z.t % 6 < 3) return;
+    if (z.kind === ZONE.car) return put(name, frameAt(clip(name, 'loop'), z.t), z.x, z.y, { face: z.hp });
+    if (z.kind >= ZONE.crane) return this.living(name, z, put, clip);
+    if (z.life - z.t < (z.kind === ZONE.step ? 30 : 50) && z.t % 6 < 3) return;
     put(name, z.t < 20 && z.kind === ZONE.scent ? frameOver(clip(name, 'open'), z.t, 20) : frameAt(clip(name, 'loop'), z.t), z.x, z.y);
+  }
+
+  /** INK's tattoos: up off the skin, about their business, and gone in petals. */
+  private living(name: string, z: Zone, put: Put, clip: ClipOf): void {
+    if (z.life - z.t < 40 && z.t % 6 < 3) return;
+    const frame = z.t < 20 ? frameOver(clip(name, 'open'), z.t, 20) : frameAt(clip(name, z.h > 0 ? 'strike' : 'loop'), z.t);
+    put(name, frame, z.x, z.y, { face: z.hp });
   }
 
   /** Built row by row, then cracked by what is left of its health. */
@@ -96,14 +124,37 @@ export class Cast {
   }
 }
 
+/** Friends stand a step behind and a shade darker. Whoever plays at this screen is in front, at full brightness. */
+const FRIEND_TINT = 0xd0c8e4;
+const FRIEND_SHOT = 0.6;
+const BACK = [-2, 3, 6, 1] as const;
+
+const plays = (w: World, i: number): boolean => ((w.run.people || 1) >> i) % 2 === 1;
+const shotAlpha = (w: World, owner: number): number => (plays(w, owner) ? 1 : FRIEND_SHOT);
+
+/** Heroes from back to front, each on his own strip of the lane, so four of them never become one blob. */
+function lineUp(w: World): { h: Hero; back: number; friend: boolean }[] {
+  const many = w.crew > 1;
+  return w.heroes.map((h, i) => ({ h, back: many ? (BACK[i] ?? 0) : 0, friend: many && !plays(w, i) })).sort((a, b) => b.back - a.back);
+}
+
+/** Safe because of a move, not because he was just hit: no blinking, or he vanishes in the middle of it. */
+const untouched = (h: Hero): boolean => h.act === ACT.ride || h.act === ACT.signature || (h.airMove === FREE.dash && h.airT < 24);
+
 /** Guests at the camp turn toward its table. */
 function facing(w: World, h: Hero): number {
   const camp = h.crouch && !h.shootT && h.act === ACT.free ? campAt(w, h) : undefined;
   return camp ? Math.sign(camp.x - h.x) || h.face : h.face;
 }
 
-export type Put = (name: string, frame: number, x: number, y: number, more?: { face?: number; flash?: boolean; tint?: number }) => void;
-type ClipOf = (sheet: string, name: string) => Clip;
+export type Put = (
+  name: string,
+  frame: number,
+  x: number,
+  y: number,
+  more?: { face?: number; flash?: boolean; tint?: number; alpha?: number },
+) => void;
+export type ClipOf = (sheet: string, name: string) => Clip;
 
 function foeFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
   const t = w.tune;

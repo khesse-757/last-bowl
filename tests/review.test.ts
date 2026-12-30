@@ -1,74 +1,134 @@
 import { describe, expect, it } from 'vitest';
-import { hurtHero } from '../src/sim/combat';
+import { Hands } from '../src/input/seats';
 import { spawnFoe } from '../src/sim/enemies';
+import { BTN } from '../src/sim/input';
+import { LEASH } from '../src/sim/leash';
 import { FLOOR } from '../src/sim/rooms';
-import { ACT, FOE, HERO, MODE, PHASE, PICKUP, ZONE, type Hero } from '../src/sim/state';
-import { defaultTuning } from '../src/sim/tuning';
-import { BTN, hold, ROOFTOP, STREET, world } from './helpers';
+import { ACT, FOE, HERO, PHASE, ZONE } from '../src/sim/state';
+import { pack, unpack } from '../src/sim/snapshot';
+import type { World } from '../src/sim/world';
+import { STREET, world } from './helpers';
 
-const me = (w: ReturnType<typeof world>, i = 0): Hero => w.heroes[i] as Hero;
+/** What the reviewer of Gate 2.5 found, so none of it comes back. */
+function quiet(players: number[]): World {
+  const w = world(STREET, players);
+  Object.assign(w.run, { phase: PHASE.fight, spawned: 99, wave: 2, t: 0 });
+  w.foes = [];
+  Object.assign(spawnFoe(w, FOE.cologne, 930, FLOOR), { hp: 9000, max: 9000, rest: 9999 });
+  return w;
+}
+const go = (w: World, n: number, ...bits: number[]) => {
+  const seen: string[] = [];
+  for (let i = 0; i < n; i++) {
+    w.step([bits[0] ?? 0, bits[1] ?? 0, bits[2] ?? 0, bits[3] ?? 0]);
+    seen.push(...w.events.map((e) => e.type));
+  }
+  return seen;
+};
+const S = BTN.special;
+const fell = (w: World, i: number) => Object.assign(w.heroes[i]!, { act: ACT.down, t: 0, hp: 0 });
 
-/** Things the Gate 2 review caught. */
-describe('review findings', () => {
-  it('a held Hit does not skip the game over screen, a new press does', () => {
-    const w = world(STREET);
-    w.run.lives = 1;
-    me(w).usedUp = 1;
-    hold(w, BTN.smash, 5);
-    hurtHero(w, 0, 999, 1);
-    expect(hold(w, BTN.smash, 400)).not.toContain('restart');
-    expect(w.run.phase).toBe(PHASE.over);
-    hold(w, 0, 2);
-    expect(hold(w, BTN.jump, 2)).toContain('restart');
+describe('The Big One', () => {
+  it('leaves somebody who went down on the floor', () => {
+    const w = quiet([0, 1, 3]);
+    w.heroes.forEach((h, i) => Object.assign(h, { special: 100, x: 150 + i * 300 }));
+    go(w, 1, S);
+    go(w, 108);
+    go(w, 1, 0, S);
+    go(w, 108);
+    go(w, 1, 0, 0, S);
+    fell(w, 0);
+    expect(go(w, 170)).toContain('bigone');
+    expect(w.heroes[0]!.act).toBe(ACT.down);
   });
 
-  it('no amount of gas takes you out of the picture', () => {
-    const w = world(STREET);
+  it('also comes when the last one outside the link goes down', () => {
+    const w = quiet([0, 1, 3]);
+    w.heroes.forEach((h, i) => Object.assign(h, { special: 100, x: 150 + i * 300 }));
+    go(w, 1, S, S);
+    go(w, 20);
+    expect(w.run.bigT).toBe(0);
+    fell(w, 2);
+    expect(go(w, 170)).toContain('bigone');
+  });
+});
+
+describe('Spider Run', () => {
+  it('drops its riders before it leaves a friend behind, and never drags the friend', () => {
+    const w = quiet([HERO.spider, HERO.coach]);
+    w.run.people = 0b11;
+    const [a, b] = w.heroes;
+    Object.assign(a!, { x: 480, gas: 100, face: 1 });
+    b!.x = 100;
+    let rode = false;
+    go(w, 1, BTN.support);
+    for (let i = 0; i < 260; i++) {
+      go(w, 1);
+      rode ||= a!.act === ACT.ride;
+      expect(b!.x).toBeCloseTo(100, 3);
+      expect(a!.x - b!.x).toBeLessThanOrEqual(LEASH + 0.01);
+    }
+    expect(rode).toBe(true);
+  });
+
+  it('drives on the street, and a camp stands on it, when called from the air or from a Step Card', () => {
+    for (const [kind, zone] of [
+      [HERO.spider, ZONE.car],
+      [HERO.coach, ZONE.camp],
+    ] as const) {
+      // prettier-ignore
+      const w = quiet([kind]);
+      Object.assign(w.heroes[0]!, { y: 120, vy: 0, grounded: 0, gas: 100 });
+      w.zones.push({ id: w.id(), kind: ZONE.step, owner: 0, x: w.heroes[0]!.x, y: 150, w: 40, h: 6, t: 9, life: 200, hp: 1 });
+      go(w, 1, BTN.support);
+      for (let i = 0; i < 40 && !w.zones.some((z) => z.kind === zone); i++) go(w, 1);
+      expect(w.zones.find((z) => z.kind === zone)?.y).toBe(FLOOR);
+    }
+  });
+});
+
+describe('an early Special', () => {
+  it('is forgotten, even in the middle of a swing', () => {
+    const w = quiet([0]);
+    w.heroes[0]!.special = 41;
+    go(w, 4, BTN.smash);
+    expect(w.heroes[0]!.act).toBe(ACT.melee);
+    go(w, 1, BTN.smash | S);
+    w.heroes[0]!.special = 100;
+    expect(go(w, 90, BTN.smash)).not.toContain('sign');
+  });
+});
+
+describe('a shot in a snapshot', () => {
+  it('comes back the same after every bounce', () => {
+    const w = quiet([HERO.spider]);
+    Object.assign(w.foes[0]!, { x: 560 });
     for (let i = 0; i < 200; i++) {
-      me(w).gas = 100;
-      hold(w, i % 2 ? BTN.jump : 0, 4);
-      expect(me(w).y).toBeGreaterThanOrEqual(defaultTuning().control.ceiling);
+      go(w, 1, BTN.shoot);
+      const copy = world(STREET, [HERO.spider]);
+      unpack(copy, pack(w));
+      expect(copy.shots.map((s) => s.roll)).toEqual(w.shots.map((s) => s.roll));
     }
   });
+});
 
-  it('the cheese never warns from far away', () => {
-    const w = world(STREET);
-    w.safeMode = true;
-    Object.assign(w.run, { phase: PHASE.fight, spawned: 99, wave: 5 });
-    const f = spawnFoe(w, FOE.cheese, 930, FLOOR);
-    let before: number = f.mode;
-    let warned = 0;
-    for (let i = 0; i < 3000; i++) {
-      w.step([0, 0, 0, 0]);
-      const warns = f.mode === MODE.warn || f.mode === MODE.warnSlam;
-      if (warns && f.mode !== before) {
-        warned++;
-        expect(Math.abs(f.x - me(w).x)).toBeLessThanOrEqual(defaultTuning().cheese.sight + 3);
-      }
-      before = f.mode;
-    }
-    expect(warned).toBeGreaterThan(3);
+describe('gamepads coming and going', () => {
+  it('a new one goes to the first person, and nobody swaps', () => {
+    const h = new Hands();
+    h.deal(2, [0]);
+    expect(h.pads).toEqual([-1, 0]);
+    h.update([0, 1]);
+    expect(h.pads).toEqual([1, 0]);
   });
 
-  it('a downed friend gets up in time to pick a topping', () => {
-    const w = world(STREET, [HERO.jarl, HERO.coach]);
-    Object.assign(w.run, { wave: 2, phase: PHASE.fight, spawned: 99 });
-    me(w, 1).x = 900;
-    hurtHero(w, 1, 999, 1);
-    hold(w, 0, 3);
-    expect(w.run.phase).toBe(PHASE.pick);
-    expect(me(w, 1).act).not.toBe(ACT.down);
-    expect(w.pickups.filter((p) => p.kind === PICKUP.topping)).toHaveLength(3);
-  });
-
-  it('walls are only printed on the lane, never in the air', () => {
-    const w = world(ROOFTOP);
-    Object.assign(me(w), { x: 200, y: 184, face: 1, grounded: 1 });
-    hold(w, 0, 5);
-    hold(w, BTN.down, 11);
-    expect(me(w).y).toBe(184);
-    expect(w.zones.some((z) => z.kind === ZONE.wall)).toBe(false);
-    hold(w, BTN.down, 90);
-    expect(w.zones.find((z) => z.kind === ZONE.wall)?.y).toBe(FLOOR);
+  it('a lost one is missed by its owner only, and the next one replaces it', () => {
+    const h = new Hands();
+    h.deal(2, [0, 1]);
+    h.update([0]);
+    expect(h.pads).toEqual([0, 1]);
+    expect(h.lost()).toEqual([1]);
+    h.update([0, 3]);
+    expect(h.pads).toEqual([0, 3]);
+    expect(h.lost()).toEqual([]);
   });
 });

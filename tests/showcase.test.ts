@@ -3,8 +3,8 @@ import heroes from '../src/assets/heroes/book.json';
 import things from '../src/assets/things/book.json';
 import { keyParts, type Guide } from '../src/input/layouts';
 import { defaultTuning } from '../src/sim/tuning';
-import { isReady, PAGES } from '../src/ui/roster';
-import { checklist, moveName } from '../src/ui/teacher';
+import { PAGES } from '../src/ui/roster';
+import { checklist, moveName } from '../src/ui/names';
 import { HERO, type SimEvent } from '../src/sim/state';
 
 const books: Record<string, { clips: Record<string, unknown> }> = { ...heroes, ...things };
@@ -17,10 +17,19 @@ describe('Meet the Crew', () => {
     }); // prettier-ignore
   });
 
-  it.each(PAGES.filter(isReady).map((p) => [p.name, p] as const))('%s has a drawn, named, priced card for every move', (_, page) => {
+  it.each(PAGES.map((p) => [p.name, p] as const))('%s has a drawn, named, priced card for every move', (_, page) => {
     const cards = page.moves(defaultTuning());
     const names = cards.map((c) => c.name).join(' ');
-    for (const word of ['Gas Boost', 'Crouch', 'Ramen', page.name === 'JARL' ? 'Brick Wall' : 'Whistle']) expect(names).toContain(word);
+    for (const word of [
+      ['Thunderclap', 'Kickstart', 'Full Send', 'Silent But Deadly'][page.kind]!,
+      'Link',
+      'Gas Boost',
+      'Ledge Grab',
+      'Crouch',
+      'Ramen',
+      ['Brick Wall', 'Chai Thermos', 'Rush', 'Whistle'][page.kind]!,
+    ])
+      expect(names).toContain(word);
     for (const c of cards) {
       expect(c.text.match(/[.!?]/g), c.name).toHaveLength(1);
       expect(c.cost).not.toBe('');
@@ -37,14 +46,18 @@ describe('Meet the Crew', () => {
   });
 });
 
-it.each([HERO.jarl, HERO.coach])('every line of the checklist can be ticked off, hero %i', (kind) => {
+it.each([HERO.jarl, HERO.spider, HERO.ink, HERO.coach])('every line of the checklist can be ticked off, hero %i', (kind) => {
   const ev = (type: SimEvent['type'], n = 0): SimEvent => ({ type, n, x: 0, y: 0, who: 0, dir: 1 });
   const all = [
     ...[1, 2, 3, 4, 5].map((n) => ev('swing', n)),
     ev('shoot'),
     ev('boost'),
+    ...[0, 1, 2, 3, 4].map((n) => ev('free', n)),
     ev('laugh'),
     ev('camp'),
+    ev('sign'),
+    ev('car'),
+    ev('ink'),
     ev('print'),
     ev('crouch'),
     ev('emote'),

@@ -12,6 +12,10 @@ interface Glimpse {
 /** Steps between something happening and the robot knowing. */
 const REACTION = 15;
 
+/** How far from a foe each hero likes to stand, and how close he has to be to use his hands or feet. */
+const LIKES = [34, 112, 84, 120] as const;
+const REACH = [48, 38, 38, 26] as const;
+
 /**
  * Plays about as well as a friend on the couch: 250 ms late, a bit sloppy with distance, and prone to button mashing.
  * It only presses buttons, so it can sit in any seat.
@@ -19,8 +23,10 @@ const REACTION = 15;
 export class Bot {
   private readonly rng: Rng;
   private readonly memory: Glimpse[] = [];
-  private jumpFor = 0;
-  private boostIn = 0;
+  /** Jump presses still to come, how long this one is held, and the pause before the next. */
+  private presses = 0;
+  private holdFor = 0;
+  private pause = 0;
   private tapped = false;
   private sloppy = 0;
   private lazy = 0;
@@ -56,19 +62,23 @@ export class Bot {
 
   /** Holds and lets go of jump like a thumb would. */
   private legs(): number {
-    let bits = 0;
-    if (this.jumpFor > 0) {
-      this.jumpFor--;
-      bits |= BTN.jump;
+    if (this.holdFor > 0) {
+      if (--this.holdFor === 0) this.pause = 8;
+      return BTN.jump;
     }
-    if (this.boostIn > 0 && --this.boostIn === 0) this.jumpFor = 6;
-    return bits;
+    if (this.pause > 0) this.pause--;
+    else if (this.presses > 0) {
+      this.presses--;
+      this.holdFor = 7;
+    }
+    return 0;
   }
 
-  private jump(boost: boolean): void {
-    if (this.jumpFor > 0 || this.boostIn > 0) return;
-    this.jumpFor = 12;
-    if (boost) this.boostIn = 20;
+  /** One press jumps, two add the free move, three add the gas boost. */
+  private jump(presses: 1 | 2 | 3): void {
+    if (this.holdFor || this.pause || this.presses) return;
+    this.holdFor = 12;
+    this.presses = presses - 1;
   }
 
   private aim(w: World, me: Hero, seen: Glimpse): number {
@@ -78,6 +88,7 @@ export class Bot {
       (best, f) => (!best || Math.abs(f.x - me.x) < Math.abs(best.x - me.x) ? f : best),
       undefined,
     );
+    if (me.special >= 100 && this.showtime(w, me, seen)) return BTN.special;
     this.dodge(me, seen);
     // never leave a friend emoting alone
     const party = w.heroes.find((h) => h !== me && h.on && h.act === ACT.emote);
@@ -94,7 +105,7 @@ export class Bot {
       const bowls = w.pickups.filter((p) => p.kind === PICKUP.topping);
       const bowl = bowls[this.wish % Math.max(1, bowls.length)];
       if (bowl && Math.abs(bowl.x - me.x) < 14 && me.grounded) {
-        this.jump(false);
+        this.jump(1);
         this.wish = this.rng.int(0, 2);
       }
       return bowl ? go(bowl.x, 8) : 0;
@@ -105,18 +116,27 @@ export class Bot {
     return this.fight(w, me, seen, foe, go);
   }
 
+  /** Joins a friend's signature at once. Starts one for a boss or a crowd, and waits a little for a friend who is nearly there. */
+  private showtime(w: World, me: Hero, seen: Glimpse): boolean {
+    const ahead = seen.foes.filter((f) => Math.abs(f.x - me.x) < 280);
+    if (!ahead.length || me.act === ACT.signature) return false;
+    if (w.run.linkT > 0 && w.run.linkT < 105) return true;
+    const boss = ahead.some((f) => f.kind >= FOE.cheese);
+    if (!boss && ahead.length < 4) return false;
+    const nearly = w.heroes.some((h) => h !== me && h.on && h.act !== ACT.down && h.special > 78 && h.special < 100);
+    return !nearly || w.run.tick % 900 < 12;
+  }
+
   private fight(w: World, me: Hero, seen: Glimpse, foe: Glimpse['foes'][number], go: (x: number, near: number) => number): number {
     const boss = foe.kind >= FOE.cheese;
     const gap = Math.abs(foe.x - me.x);
     const crowd = seen.foes.filter((f) => Math.abs(f.x - me.x) < 95).length;
     const riders = seen.foes.some((f) => f.riding);
-    if (riders && this.lazy > 0.5 && me.gas > 22) this.jump(true);
-    const full = me.gas >= 99.5 && (boss || crowd >= 2);
-    if (full || (me.act === ACT.charge && me.gas > 99)) return BTN.support;
+    if (riders && this.lazy > 0.5 && me.gas > 22) this.jump(3);
     if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
     // JARL wants to be close. COACH keeps his distance unless they come to him.
     const blocked = seen.scents.some((x) => (x - me.x) * (x - foe.x) < 0);
-    const like = me.kind === HERO.jarl || blocked ? 34 : 120;
+    const like = blocked ? 34 : (LIKES[me.kind] ?? 120);
     const open = foe.mode === MODE.dazed;
     const wanted = open ? 30 : boss ? Math.max(like, 80) : like;
     let bits = 0;
@@ -132,8 +152,10 @@ export class Bot {
     this.tapped = !this.tapped;
     if (this.lazy >= 0.75 && !this.tapped) return 0;
     const jarl = me.kind === HERO.jarl;
-    const reach = (jarl ? 48 : 26) + (foe.kind >= FOE.cheese ? 16 : 6);
+    const reach = (REACH[me.kind] ?? 26) + (foe.kind >= FOE.cheese ? 16 : 6);
     const near = Math.abs(foe.x - me.x) < reach + this.sloppy * 0.3;
+    // INK holds a shot until it glows, and dances when they get close
+    if (me.kind === HERO.ink && !near) return me.charge < 52 ? BTN.shoot : 0;
     if (near) return BTN.smash;
     return !jarl || Math.abs(foe.x - me.x) < 110 ? BTN.shoot : 0;
   }
@@ -143,10 +165,10 @@ export class Bot {
     for (const f of seen.foes) {
       const dx = f.x - me.x;
       const coming = f.vx * dx < 0;
-      if (f.kind >= FOE.cheese && f.mode === MODE.act && coming && Math.abs(dx) < 135 + this.sloppy) this.jump(true);
-      if (f.kind >= FOE.cheese && f.mode === MODE.slam && Math.abs(dx) < 90 && f.vy > 2) this.jump(false);
-      if (f.kind === FOE.sock && f.mode === MODE.act && coming && Math.abs(dx) < 60 && this.lazy > 0.7) this.jump(false);
+      if (f.kind >= FOE.cheese && f.mode === MODE.act && coming && Math.abs(dx) < 135 + this.sloppy) this.jump(2);
+      if (f.kind >= FOE.cheese && f.mode === MODE.slam && Math.abs(dx) < 90 && f.vy > 2) this.jump(1);
+      if (f.kind === FOE.sock && f.mode === MODE.act && coming && Math.abs(dx) < 60 && this.lazy > 0.7) this.jump(1);
     }
-    if (seen.scents.some((x) => Math.abs(x - me.x) < 34) && this.lazy > 0.4) this.jump(me.gas > 40);
+    if (seen.scents.some((x) => Math.abs(x - me.x) < 34) && this.lazy > 0.4) this.jump(me.gas > 40 ? 3 : 2);
   }
 }

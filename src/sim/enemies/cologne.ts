@@ -1,6 +1,7 @@
 import { toward } from '../body';
 import { MODE, ZONE, type Foe, type Hero } from '../state';
 import { pps, steps } from '../tuning';
+import { mayAttack } from '../turns';
 import type { World } from '../world';
 import { hitWall, wallAhead } from '../zones';
 
@@ -32,7 +33,7 @@ export function cologne(w: World, f: Foe, hero: Hero, _slot: number, pace: numbe
   // strolls in, gives ground when crowded, holds his pose in between
   const want = far > t.near ? 1 : far < t.near * 0.5 ? -0.7 : 0;
   f.vx = toward(f.vx, f.face * want * pps(t.walk) * pace, 0.1);
-  if (far < t.near * 1.25 && f.rest <= 0 && f.grounded) {
+  if (far < t.near * 1.25 && f.rest <= 0 && f.grounded && mayAttack(w)) {
     f.mode = MODE.warn;
     f.t = 0;
     w.emit('warn', f.x, f.y - 56);

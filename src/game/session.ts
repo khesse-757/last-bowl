@@ -18,6 +18,7 @@ export interface Seats {
 export class Session {
   readonly world: World;
   private readonly bots = new Map<number, Bot>();
+  private readonly seats: readonly number[];
 
   constructor(
     seed: number,
@@ -28,14 +29,26 @@ export class Session {
     private readonly hud: Hud,
     private readonly synth: Synth,
   ) {
+    this.seats = [0, 1, 2, 3].filter((i) => (seats.heroes[i] ?? -1) >= 0);
     this.world = new World(seed, room, seats.heroes, tune);
+    // two or more people at this screen have to stay on it together
+    const people = seats.heroes.reduce((n, kind, i) => (kind >= 0 && !seats.robots.includes(i) ? n | (1 << i) : n), 0);
+    this.world.run.people = people > 1 ? people : 0;
     for (const seat of seats.robots) this.bots.set(seat, new Bot(seat, seed + seat));
   }
 
-  /** `people` holds the buttons of seats without a robot. */
+  /** The seats of the people at this screen, in order. */
+  get people(): number[] {
+    return this.seats.filter((i) => !this.bots.has(i));
+  }
+
+  /** `people` holds the buttons of the seats without a robot, in order. */
   step(people: readonly number[]): void {
     const w = this.world;
-    const inputs = [0, 1, 2, 3].map((i) => this.bots.get(i)?.think(w) ?? people[i] ?? 0) as unknown as Inputs;
+    const hands = [...people];
+    const inputs = [0, 1, 2, 3].map(
+      (i) => this.bots.get(i)?.think(w) ?? (this.seats.includes(i) ? hands.shift() : 0) ?? 0,
+    ) as unknown as Inputs;
     w.step(inputs);
     for (const e of w.events) {
       this.view.on(e);
@@ -60,6 +73,8 @@ export class Session {
       if (e.who !== 0) continue;
       if (e.type === 'boost') ms = Math.max(ms, 22);
       else if (e.type === 'hurt' || (e.type === 'hit' && e.n >= 20)) ms = Math.max(ms, 30);
+      else if (e.type === 'ready') ms = Math.max(ms, 40);
+      else if (e.type === 'finish') ms = Math.max(ms, 70);
       else if (e.type === 'bigone') ms = 90;
     }
     if (ms) navigator.vibrate(ms);

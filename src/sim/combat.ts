@@ -1,5 +1,6 @@
 import { FOE_SIZE, HERO_SIZE } from './body';
 import { splitCheese } from './enemies/cheese';
+import { addSpecial } from './special';
 import { ACT, FOE, HERO, MODE, PICKUP, type Foe, type Hero } from './state';
 import { pps, steps, type Tuning } from './tuning';
 import type { World } from './world';
@@ -11,7 +12,7 @@ export interface Hit {
   lift: number;
   stunMs: number;
   who: number;
-  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn';
+  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature';
   freezeMs?: number;
   shake?: number;
 }
@@ -29,6 +30,7 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   let damage = hit.damage;
   if (f.mark > 0) damage *= t.whistle.times;
   if (f.mode === MODE.dazed) damage *= 1.5;
+  if (hit.from !== 'burn' && hit.from !== 'signature') addSpecial(w, hit.who, Math.min(damage, Math.max(0, f.hp)) * t.special.perDamage);
   f.hp -= damage;
   f.flash = hit.from === 'gas' || hit.from === 'burn' ? 1 : 3;
   const freeze = steps(hit.freezeMs ?? 0);
@@ -93,14 +95,14 @@ function kill(w: World, f: Foe, hit: Hit): void {
 }
 
 export function dropFood(w: World, x: number, y: number): void {
-  w.pickups.push({ id: w.id(), kind: PICKUP.food, sub: w.rng.int(0, 3), x, y, vy: -2.6, t: 0, life: 900 });
+  w.pickups.push({ id: w.id(), kind: PICKUP.food, sub: w.rng.int(0, 3), x, y, vx: 0, vy: -2.6, t: 0, life: 900 });
 }
 
 /** Knocks a hero about. `soft` damage nibbles without a stagger. Returns true if it landed. */
 export function hurtHero(w: World, i: number, damage: number, dir: number, soft = false): boolean {
   const h = w.heroes[i] as Hero;
   const t = w.tune.hurt;
-  if (h.act === ACT.down || h.act === ACT.support || h.act === ACT.getUp || w.safeMode) return false;
+  if (h.act === ACT.down || h.act === ACT.support || h.act === ACT.signature || h.act === ACT.getUp || w.safeMode) return false;
   if (!soft && h.safe > 0) return false;
   if (!soft && (h.shieldT > 0 || h.eggReady)) {
     if (h.shieldT > 0) h.shieldT = 0;
@@ -114,6 +116,7 @@ export function hurtHero(w: World, i: number, damage: number, dir: number, soft 
   }
   // more friends, more people to pick you up, so hits are a bit meaner
   h.hp -= damage * (1 + (w.crew - 1) * w.tune.waves.hurtPerFriend);
+  addSpecial(w, i, damage * w.tune.special.perHurt);
   h.hurtT = soft ? 6 : 14;
   if (!soft) {
     h.safe = steps(t.safeMs);

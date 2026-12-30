@@ -26,6 +26,9 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Ranged:** brick blaster, a short wide blast of plastic building bricks that shoves and staggers. Room, not damage.
 - **Close:** two handed hammer, the strongest close attack in the game. Third hit launches.
 - **Support, Belly Laugh:** a growing laugh that knocks everything back and shields friends in earshot
+- **Air, Hammer Vault:** he strikes down and the shock throws him up
+- **Signature, Thunderclap:** the hammer becomes a giant axe, brick by brick, and splits the lane
+- **Moves like:** a landslide. Gathers speed, lands with both feet, skids on his heels.
 - **Passive:** crouches for half a second and builds a low wall. Anyone can use it as cover or a step. It cracks as it wears down.
 - **Idle:** bounces on his heels, laughs at nothing. **Win:** hoists the whole crew.
 
@@ -34,10 +37,14 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Is:** charming, quick, loves a classy night out and anything with an engine. Lifelong soccer player.
 - **Looks:** lean and quick. Loose, wavy, tousled black hair that falls forward to one side, with one curl on the
   forehead. Never a stiff pompadour. Clear short beard and mustache, warm brown skin, easy smile. Sage green long sleeve, dark jeans, black watch, gold ring, white trainers.
-- **Ranged:** curling shots that bounce between enemies. Friends can one-touch the ball back for more damage.
+- **Ranged:** curling shots that bounce between enemies. One touch passes between friends come in a later gate.
 - **Close:** sliding tackle, flick up, volley
-- **Special, Spider Run:** a red 1980s convertible tears across the lane. Friends in the way hop in.
+- **Support, Spider Run:** a red 1980s convertible tears across the lane. Friends in the way hop in and ride along.
+- **Air, Wall Kick and Flick Jump:** off any wall, or off his own ball
+- **Signature, Kickstart:** a motorbike, a bicycle kick and a blazing ball
+- **Moves like:** a winger. Long light strides, a step over when he turns, a trap of the ball when he stops.
 - **Passive:** tosses a thermos of chai now and then that heals whoever catches it
+- **Emote:** juggles a ball, then fixes his cuffs
 - **Idle:** keepy-uppies. **Win:** knee slide, then straightens his cuffs.
 
 ## INK, the adventurer. Electric violet `#a066ff`
@@ -45,10 +52,14 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Is:** up for anything, first on the dance floor, last at the campfire. Fiercely loyal. Anime to the bone.
 - **Looks:** black cap worn backwards over loose dark curls: strap and opening on the forehead, brim behind the head. Short dark beard, small nose ring. A sleeve of bright flower
   tattoos. Denim jacket with a cream fleece collar, tan boots.
-- **Ranged:** charged energy blast in three sizes. Full charge gets a shout and an aura.
+- **Ranged:** charged energy blast in three sizes. Hold Shoot to charge, let go to fire. Full charge gets a shout and an aura.
 - **Close:** spinning dance kicks that chain as long as you keep the rhythm
-- **Special, Living Ink:** the tattoos glow, lift off his arm and fight beside him: a crane, a tiger, a storm of petals
-- **Passive:** a second air dash. If a friend goes down, he moves faster until they are up.
+- **Support, Living Ink:** the tattoos glow, lift off his arm and fight beside him: a crane, a tiger, a storm of petals
+- **Air, Petal Dash:** eight directions and a trail of petals
+- **Signature, Full Send:** a low sprint, plain arm back, tattooed arm leading, then a violet wave
+- **Moves like:** a dancer. Bouncy off beat steps, lands into a groove, spins to turn.
+- **Passive:** if a friend goes down, he moves faster until they are up
+- **Emote:** a two step with a clap
 - **Idle:** two step. **Win:** rides past on a motorcycle.
 
 ## COACH, the tactician. Terminal green `#3bd671`
@@ -60,6 +71,9 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Close:** a quick gadget jab that stuns but barely hurts
 - **Support, Cozy Camp:** lantern, blanket, low table. Enemies slow down inside, friends heal. A ring on the ground shows
   how far it reaches, plus signs show healing, and blue arrows show who is slowed.
+- **Air, Step Card:** a glowing card to stand on, for him and for friends
+- **Signature, Silent But Deadly:** a seal of cards, one tap, silence, then green and gold light
+- **Moves like:** a man with a plan. Short neat steps, stops on the spot, turns without fuss.
 - **Passive:** the whistle marks one target and everyone hits it harder
 - **Idle:** shuffles cards. **Win:** a nod. That's it.
 

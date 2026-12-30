@@ -15,12 +15,14 @@
       "d20": { "frames": [21], "holds": [1] },
       "gold20": { "frames": [22], "holds": [1] },
       "warn": { "frames": [23, 24], "holds": [1, 1] },
-      "mark": { "frames": [25, 26], "holds": [3, 3] },
-      "note": { "frames": [27], "holds": [1] },
-      "brick0": { "frames": [28], "holds": [1] },
-      "brick1": { "frames": [29], "holds": [1] },
-      "brick2": { "frames": [30], "holds": [1] },
-      "brick3": { "frames": [31], "holds": [1] }
+      "ball": { "frames": [25, 26, 27, 28], "holds": [2, 2, 2, 2] },
+      "petal": { "frames": [29, 30, 31, 32], "holds": [1, 1, 1, 1] },
+      "mark": { "frames": [33, 34], "holds": [3, 3] },
+      "note": { "frames": [35], "holds": [1] },
+      "brick0": { "frames": [36], "holds": [1] },
+      "brick1": { "frames": [37], "holds": [1] },
+      "brick2": { "frames": [38], "holds": [1] },
+      "brick3": { "frames": [39], "holds": [1] }
     }
   },
   "burst": {
@@ -49,7 +51,8 @@
       "food0": { "frames": [6], "holds": [1] },
       "food1": { "frames": [7], "holds": [1] },
       "food2": { "frames": [8], "holds": [1] },
-      "food3": { "frames": [9], "holds": [1] }
+      "food3": { "frames": [9], "holds": [1] },
+      "food4": { "frames": [10, 11, 12, 13], "holds": [2, 2, 2, 2] }
     }
   },
   "ha": { "w": 23, "h": 17, "cols": 3, "footX": 11, "footY": 8, "clips": { "ha": { "frames": [0, 1, 2], "holds": [1, 1, 1] } } },
@@ -98,6 +101,159 @@
       "seats3": { "frames": [1, 1, 1, 1, 1], "holds": [2, 2, 2, 2, 2] },
       "seats4": { "frames": [2, 2, 2, 2, 2], "holds": [2, 2, 2, 2, 2] }
     }
+  },
+  "step": {
+    "w": 38,
+    "h": 17,
+    "cols": 6,
+    "footX": 19,
+    "footY": 1,
+    "clips": { "open": { "frames": [0, 1], "holds": [1, 1] }, "loop": { "frames": [2, 3, 4, 5, 2, 3], "holds": [2, 2, 2, 2, 2, 2] } }
+  },
+  "shock": {
+    "w": 100,
+    "h": 21,
+    "cols": 5,
+    "footX": 50,
+    "footY": 14,
+    "clips": { "shock": { "frames": [0, 1, 2, 3, 4], "holds": [1, 1, 1, 1, 1] } }
+  },
+  "car": {
+    "w": 122,
+    "h": 44,
+    "cols": 8,
+    "footX": 61,
+    "footY": 41,
+    "clips": { "loop": { "frames": [0, 1, 2, 3, 4, 5, 0, 6, 2, 7, 4, 8], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } }
+  },
+  "crane": {
+    "w": 47,
+    "h": 43,
+    "cols": 7,
+    "footX": 23,
+    "footY": 25,
+    "clips": {
+      "open": { "frames": [0, 1, 2], "holds": [2, 2, 2] },
+      "loop": { "frames": [3, 4, 5, 4], "holds": [2, 2, 2, 2] },
+      "strike": { "frames": [6], "holds": [1] }
+    }
+  },
+  "tiger": {
+    "w": 67,
+    "h": 37,
+    "cols": 8,
+    "footX": 30,
+    "footY": 37,
+    "clips": {
+      "open": { "frames": [0, 1, 2], "holds": [2, 2, 2] },
+      "loop": { "frames": [3, 4, 5, 6], "holds": [1, 1, 1, 1] },
+      "strike": { "frames": [7, 8], "holds": [1, 2] }
+    }
+  },
+  "petals": {
+    "w": 98,
+    "h": 40,
+    "cols": 8,
+    "footX": 49,
+    "footY": 42,
+    "clips": {
+      "open": { "frames": [0, 1, 2], "holds": [1, 1, 1] },
+      "loop": { "frames": [0, 1, 2, 3, 4, 5, 6, 7], "holds": [1, 1, 1, 1, 1, 1, 1, 1] },
+      "strike": { "frames": [0, 1, 2, 3, 4, 5, 6, 7], "holds": [1, 1, 1, 1, 1, 1, 1, 1] }
+    }
+  },
+  "blast": {
+    "w": 60,
+    "h": 30,
+    "cols": 8,
+    "footX": 46,
+    "footY": 15,
+    "clips": {
+      "size0": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] },
+      "size1": { "frames": [4, 5, 6, 7], "holds": [1, 1, 1, 1] },
+      "size2": { "frames": [8, 9, 10, 11], "holds": [1, 1, 1, 1] },
+      "glow0": { "frames": [12, 13, 12, 14], "holds": [1, 1, 1, 1] },
+      "glow1": { "frames": [15, 16, 15, 17], "holds": [1, 1, 1, 1] },
+      "glow2": { "frames": [18, 19, 18, 20], "holds": [1, 1, 1, 1] }
+    }
+  },
+  "bike": {
+    "w": 84,
+    "h": 40,
+    "cols": 8,
+    "footX": 46,
+    "footY": 39,
+    "clips": { "loop": { "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } }
+  },
+  "bolt": {
+    "w": 55,
+    "h": 250,
+    "cols": 4,
+    "footX": 24,
+    "footY": 248,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } }
+  },
+  "split": {
+    "w": 58,
+    "h": 86,
+    "cols": 6,
+    "footX": 29,
+    "footY": 78,
+    "clips": { "split": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] } }
+  },
+  "fireball": {
+    "w": 134,
+    "h": 46,
+    "cols": 4,
+    "footX": 110,
+    "footY": 23,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } }
+  },
+  "wave": {
+    "w": 103,
+    "h": 178,
+    "cols": 4,
+    "footX": 83,
+    "footY": 178,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } }
+  },
+  "seal": {
+    "w": 184,
+    "h": 36,
+    "cols": 8,
+    "footX": 92,
+    "footY": 18,
+    "clips": {
+      "open": { "frames": [0, 1], "holds": [1, 1] },
+      "loop": { "frames": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] }
+    }
+  },
+  "bigcard": {
+    "w": 18,
+    "h": 23,
+    "cols": 6,
+    "footX": 9,
+    "footY": 12,
+    "clips": { "loop": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] } }
+  },
+  "pillar": {
+    "w": 62,
+    "h": 194,
+    "cols": 8,
+    "footX": 31,
+    "footY": 194,
+    "clips": {
+      "rise": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] },
+      "slim": { "frames": [6, 7, 8, 9, 10, 11], "holds": [1, 1, 1, 1, 1, 1] }
+    }
+  },
+  "nova": {
+    "w": 409,
+    "h": 231,
+    "cols": 6,
+    "footX": 204,
+    "footY": 205,
+    "clips": { "nova": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] } }
   },
   "dummy": {
     "w": 44,

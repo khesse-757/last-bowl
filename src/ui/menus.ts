@@ -1,16 +1,13 @@
 import type { Settings } from '../game/settings';
+import { onPads, readPads } from '../input/gamepad';
+import type { Sheet } from '../render/sheet';
 import { ROOMS } from '../sim/rooms';
-import { HERO } from '../sim/state';
 import { keyText, LAYOUTS, type Guide } from '../input/layouts';
 import { named } from './keycaps';
 import { logo } from './start';
 import { button, choice, el } from './dom';
-
-export interface Choices {
-  hero: number;
-  room: number;
-  friend: boolean;
-}
+import { seatRow, seatsReady } from './seats';
+import type { Choices } from './choices';
 
 export function titleScreen(play: () => void, crew: () => void, settings: () => void, best: number): HTMLElement {
   const row = el('div', 'row', '', button('Play', play, 'main'), button('Meet the Crew', crew), button('Settings', settings));
@@ -24,11 +21,28 @@ const BLURBS = [
   'Waves that get worse, then the Old Cheese.',
 ] as const;
 
-export function roomScreen(now: Choices, go: () => void, back: () => void): HTMLElement {
+export function roomScreen(now: Choices, sheets: Readonly<Record<string, Sheet>>, go: () => void, back: () => void): HTMLElement {
   const blurb = el('p', '', BLURBS[now.room]);
-  const panel = el('div', 'panel rooms', '', el('h2', '', 'Pick a hero and a room'));
+  const seats = seatRow(now.seats, sheets, () => readPads().length);
+  const quiet = onPads(() => seats.refresh());
+  const start = () => {
+    if (seatsReady(now.seats, readPads().length)) {
+      quiet();
+      go();
+    } else blurb.textContent = 'Press a button on the gamepad, or give that seat to a robot.';
+  };
+  // both ways out sit beside the title, so four seats fit on the smallest phone
+  const top = el(
+    'div',
+    'rooms-top',
+    '',
+    button('Back', () => (quiet(), back())),
+    el('h2', '', 'Who is playing?'),
+    button('Go', start, 'main'),
+  );
+  const panel = el('div', 'panel rooms', '', top);
   panel.append(
-    choice('Hero', [[HERO.jarl, 'JARL, up close'], [HERO.coach, 'COACH, from afar']] as const, now.hero, (v) => (now.hero = v)), // prettier-ignore
+    seats.root,
     choice(
       'Room',
       ROOMS.map((r, i) => [i, r.title] as const),
@@ -39,13 +53,19 @@ export function roomScreen(now: Choices, go: () => void, back: () => void): HTML
       },
     ),
     blurb,
-    choice('Friend', [[false, 'Alone'], [true, 'With a robot friend']] as const, now.friend, (v) => (now.friend = v)), // prettier-ignore
-    el('div', 'row', '', button('Back', back), button('Go', go, 'main')),
   );
   return el('section', 'screen shade', '', panel);
 }
 
-export function pauseScreen(guide: Guide, resume: () => void, crew: () => void, settings: () => void, leave: () => void): HTMLElement {
+/** `news` says when somebody's gamepad is gone. */
+export function pauseScreen(
+  guide: Guide,
+  news: () => string,
+  resume: () => void,
+  crew: () => void,
+  settings: () => void,
+  leave: () => void,
+): HTMLElement {
   const panel = el('div', 'panel', '', el('h2', '', 'Paused'));
   panel.append(
     el(
@@ -62,9 +82,13 @@ export function pauseScreen(guide: Guide, resume: () => void, crew: () => void, 
   panel.append(
     named(hint, () => {
       hint.textContent =
-        guide.device === 'touch'
+        news() ||
+        (guide.device === 'touch'
           ? 'Stick down crouches. Tap your portrait to emote.'
-          : keyText(guide, '{jump} jump, {smash} smash, {shoot} shoot, {support} support, {down} crouch, {emote} emote');
+          : keyText(
+              guide,
+              '{jump} jump, {smash} smash, {shoot} shoot, {support} support, {special} special, {down} crouch, {emote} emote',
+            ));
     }),
   );
   return el('section', 'screen shade', '', panel);

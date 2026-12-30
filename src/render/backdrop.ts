@@ -88,16 +88,17 @@ export class Backdrop {
   static async load(name: Room['name']): Promise<Backdrop> {
     const place = PLACES[name] ?? (PLACES.street as Place);
     const b = new Backdrop(place);
-    const add = async (to: Container, { art, speed, tint }: Layer, y = 0) => {
+    const add = async (to: Container, { art, speed, tint }: Layer, y = 0, rows = 1) => {
       const texture = await loadNearest(file(art));
-      const sprite = new TilingSprite({ texture, width: WORLD.maxWidth, height: texture.height });
+      const sprite = new TilingSprite({ texture, width: WORLD.widest, height: texture.height * rows });
       sprite.y = y;
       sprite.tint = tint ?? 0xffffff;
       b.sliding.push({ sprite, speed });
       return () => to.addChild(sprite);
     };
     const jobs = place.layers.map((l) => add(b.back, l));
-    jobs.push(add(b.back, { art: place.ground, speed: 1 }, place.groundY));
+    // twice, because short screens raise the lane higher than one strip is deep
+    jobs.push(add(b.back, { art: place.ground, speed: 1 }, place.groundY, 2));
     if (place.front) jobs.push(add(b.front, place.front));
     for (const show of await Promise.all(jobs)) show();
     return b;

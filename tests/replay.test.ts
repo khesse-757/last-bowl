@@ -3,7 +3,7 @@ import { pack, unpack } from '../src/sim/snapshot';
 import { HERO } from '../src/sim/state';
 import { mash, ROOFTOP, STREET, world } from './helpers';
 
-const crew = [HERO.jarl, HERO.coach, HERO.coach, HERO.jarl];
+const crew = [HERO.jarl, HERO.spider, HERO.ink, HERO.coach];
 
 describe('replay', () => {
   it.each([

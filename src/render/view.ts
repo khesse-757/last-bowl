@@ -1,4 +1,4 @@
-export const WORLD = { height: 270, minWidth: 480, maxWidth: 640 } as const;
+export const WORLD = { height: 270, minWidth: 480, maxWidth: 640, widest: 860 } as const;
 
 export interface View {
   /** Device pixels per CSS pixel the canvas is drawn at. */
@@ -16,7 +16,7 @@ export interface View {
  * Whole number scaling. Wide phones see more scenery. When the screen has so few pixels that whole steps would waste
  * more than a tenth of it, the canvas is drawn larger and the browser shrinks it evenly.
  */
-export function fitView(cssWidth: number, cssHeight: number, dpr: number): View {
+export function fitView(cssWidth: number, cssHeight: number, dpr: number, wide = false): View {
   let best: View | undefined;
   let bestUsed = 0;
   for (const boost of [1, 2, 3, 4]) {
@@ -33,5 +33,13 @@ export function fitView(cssWidth: number, cssHeight: number, dpr: number): View 
     bestUsed = used;
     if (used >= 0.9) break;
   }
+  if (wide && best && best.scale > 1) return widen(best, Math.floor(cssWidth * best.resolution), Math.floor(cssHeight * best.resolution));
   return best as View;
+}
+
+/** `?wide`: the same picture one whole step smaller, with more street on both sides. Kept to compare. */
+function widen(v: View, w: number, h: number): View {
+  const scale = v.scale - 1;
+  const width = Math.min(WORLD.widest, Math.floor(w / scale));
+  return { ...v, scale, width, x: Math.floor((w - width * scale) / 2), y: Math.floor((h - WORLD.height * scale) / 2) };
 }

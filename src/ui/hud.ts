@@ -6,7 +6,7 @@ import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { Dice } from './dice';
 import { COLORS, Painter } from './painter';
-import { playerCard } from './playerCard';
+import { cardAt, playerCard } from './playerCard';
 import { Teacher } from './teacher';
 import { drawText } from './text';
 
@@ -23,6 +23,8 @@ export class Hud {
   private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false };
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
+  /** Room for the pause button, which does not shrink with the picture. */
+  private corner = 54;
 
   constructor(
     private readonly view: GameView,
@@ -39,6 +41,7 @@ export class Hud {
     this.canvas.width = width;
     this.canvas.height = 270;
     const css = scale / resolution;
+    this.corner = Math.max(54, Math.ceil(66 / css));
     this.canvas.style.cssText = `left:${x / resolution}px;top:${y / resolution}px;width:${width * css}px;height:${270 * css}px`;
   }
 
@@ -65,6 +68,10 @@ export class Hud {
     switch (e.type) {
       case 'roll':
         return this.dice.add(e);
+      case 'link':
+        return this.say(e.n > 2 ? `LINK OF ${e.n}!` : 'LINK!', '', 0.9, '#fff3b8', true);
+      case 'bigone':
+        return this.say('THE BIG ONE', '', 1.8, '#ffd34d', true);
       case 'wave':
         return this.say(e.n % 5 === 0 ? 'THE OLD CHEESE' : `WAVE ${e.n}`, e.n % 5 === 0 ? 'Do not breathe in' : '', 1.6);
       case 'pick':
@@ -87,11 +94,11 @@ export class Hud {
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     let slot = 0;
     const { x: camX, lift: camY } = this.view.camera;
-    const cards = this.inset.left + 6 + w.crew * 122;
+    const cards = this.inset.left + cardAt(w, w.crew);
     // the cards step aside for anyone flying behind them
-    g.globalAlpha = w.heroes.some((h) => h.on && h.y - camY < 100 && h.x - camX < cards + 16) ? 0.35 : 1;
+    g.globalAlpha = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === 0) && h.y - camY < 100 && h.x - camX < cards + 16) ? 0.35 : 1;
     w.heroes.forEach((h, i) => {
-      if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, `Hold ${keyFor(this.guide, 'support')}!`);
+      if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
     this.world(w);
@@ -99,7 +106,7 @@ export class Hud {
     this.warnings(w);
     const mid = this.canvas.width / 2;
     if (!w.room.practice && w.run.wave)
-      drawText(g, `Wave ${w.run.wave}`, this.canvas.width - this.inset.right - 54, 8, '#fff6d8', 1, 'right');
+      drawText(g, `Wave ${w.run.wave}`, this.canvas.width - this.inset.right - this.corner, 8, '#fff6d8', 1, 'right');
     if (w.run.phase === PHASE.over) {
       g.fillStyle = 'rgba(12,6,24,0.6)';
       g.fillRect(0, 60, this.canvas.width, 76);
@@ -111,8 +118,10 @@ export class Hud {
       const { x, lift } = this.view.camera;
       const flying = w.heroes.some((h) => h.on && h.y - lift < 112 && Math.abs(h.x - x - mid) < 120);
       g.globalAlpha = flying && !solid ? 0.3 : 1;
-      drawText(g, text, mid, 30, color, 2, 'center');
-      if (small) drawText(g, small, mid, 49, '#fff6d8', 1, 'center');
+      // a boss keeps his name, the words go below it
+      const y = w.foes.some(isBoss) ? 70 : w.crew > 2 ? 46 : 30;
+      drawText(g, text, mid, y, color, 2, 'center');
+      if (small) drawText(g, small, mid, y + 19, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
     }
   }
@@ -135,7 +144,6 @@ export class Hud {
         drawText(g, 'HELP!', x, y - 68, w.run.tick % 40 < 20 ? '#fff6d8' : (COLORS[h.kind] ?? '#fff'), 1, 'center');
         if (h.revive) this.paint.bar(x - 16, y - 58, 32, 5, h.revive / steps(down.reviveMs), '#8affb0', '#2f9a5c');
       } else if (w.crew > 1) drawText(g, String(i + 1), x, y - (h.kind === 0 ? 68 : 62), COLORS[h.kind] ?? '#fff', 1, 'center');
-      if (h.act === ACT.charge) this.paint.bar(x - 16, y - 64, 32, 5, h.t / steps(w.tune.bigOne.holdMs), '#fff3b8', '#ffc145');
     });
     this.teacher.draw(g, w, cx, cy, this.canvas.width - this.inset.right - 6);
     this.dice.draw(g, this.paint, this.view.sheets.fx, cx, cy);
@@ -164,12 +172,14 @@ export class Hud {
     const share = parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
     const width = 180;
     const x = Math.round((this.canvas.width - width) / 2);
-    this.paint.bar(x, 38, width, 7, share, '#ffc145', '#d98a2f');
+    // under the cards of a full crew, not on top of them
+    const y = w.crew > 2 ? 46 : 28;
+    this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
     drawText(
       this.g,
       parts.length > 1 || parts[0]?.kind === 4 ? 'Slightly Less Old Cheese' : 'The Old Cheese',
       this.canvas.width / 2,
-      28,
+      y,
       '#fff6d8',
       1,
       'center',

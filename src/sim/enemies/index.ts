@@ -14,7 +14,7 @@ export function spawnFoe(w: World, kind: number, x: number, y: number): Foe {
   const hp = kind === FOE.dummy ? 60 : w.tune[FOE_KEYS[kind] ?? 'sock'].health;
   const f: Foe = {
     id: w.id(), kind, mode: MODE.calm, t: 0, x, y, vx: 0, vy: 0, face: -1, grounded: 1, hp, max: hp, freeze: 0, flash: 0, stun: 0,
-    hits: 0, burn: 0, burnBy: 0, mark: 0, cling: 0, gasT: 0, rest: w.rng.int(20, 60), speed: 1, bounces: 0,
+    hits: 0, signs: 0, burn: 0, burnBy: 0, mark: 0, cling: 0, gasT: 0, rest: w.rng.int(20, 60), speed: 1, bounces: 0,
   }; // prettier-ignore
   w.foes.push(f);
   return f;

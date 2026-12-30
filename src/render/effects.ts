@@ -1,7 +1,7 @@
 import { FLOOR } from '../sim/rooms';
 import { Rng } from '../sim/rng';
-import { FOE, type SimEvent } from '../sim/state';
-import { frameAt } from './clips';
+import { FOE, FREE, type SimEvent } from '../sim/state';
+import { frameAt, frameOver } from './clips';
 import type { Sheet, Stage } from './sheet';
 
 interface Bit {
@@ -66,6 +66,20 @@ export class Effects {
       case 'boost':
         this.add('burst', 'pop', x, y + 8);
         return this.dust(x, Math.min(FLOOR, y + 24), 6, 1.6);
+      case 'free':
+        if (n === FREE.vault) {
+          this.add('shock', 'shock', x, Math.min(FLOOR, y + 16));
+          return this.chips('dizzy', x, y + 12, 3, 1.6);
+        }
+        if (n === FREE.wallKick) return this.dust(x - dir * 12, y - 6, 5, 1.2);
+        if (n === FREE.dash) return this.chips('petal', x, y - 20, 5, 1.5);
+        if (n === FREE.card) return this.add('burst', 'pop', x, y + 4);
+        return this.dust(x, y, 3, 0.7);
+      case 'grab':
+        return this.dust(x, y, 2, 0.4);
+      case 'turn':
+      case 'stop':
+        return this.dust(x + (e.type === 'stop' ? dir * 8 : -dir * 8), y, 2, 0.7);
       case 'toot':
         return this.dust(x, y + 8, 2, 0.4);
       case 'hit':
@@ -80,6 +94,20 @@ export class Effects {
         this.add('burst', 'pop', x, y + 6);
         this.add('burst', 'bang', x, y);
         return this.chips('dizzy', x, y, 14, 3.4);
+      case 'bounce':
+        return this.add('fx', 'spark', x, y);
+      case 'chai':
+      case 'ride':
+      case 'charged':
+        return this.chips('dizzy', x, y, 4, 1.6);
+      case 'carhit':
+        this.add('burst', 'bang', x, y);
+        return this.chips('dizzy', x, y, 5, 3, dir);
+      case 'ink':
+        this.add('burst', 'pop', x, y + 20);
+        return this.chips('petal', x, y, 12, 2.4);
+      case 'inkhit':
+        return this.chips('petal', x, y, 4, 1.8, dir);
       case 'wallhit':
         return this.chips('brick', x, y, 2, 1.4);
       case 'fullrun':
@@ -98,7 +126,15 @@ export class Effects {
         for (const s of [-1, 1]) this.add('ha', 'ha', x + s * 26, y - 14, { vx: s * 1.6, vy: -0.7, life: 26 });
         return this.add('burst', 'pop', x, y + 20);
       case 'bigone':
-        return this.add('burst', 'bang', x, y);
+        this.add('nova', 'nova', x, FLOOR, { life: 40 });
+        return this.chips('dizzy', x, y, 16, 4.6);
+      case 'ready':
+        this.add('burst', 'pop', x, y + 26);
+        return this.chips('dizzy', x, y, 7, 2.2);
+      case 'link':
+        return this.chips('dizzy', x, y, 4 + n * 3, 2.8);
+      case 'finish':
+        return this.dust(x, y, 10, 2.4);
       case 'blocked':
         return this.add('fx', 'spark', x, y);
       case 'wallbreak':
@@ -140,7 +176,12 @@ export class Effects {
       const sheet = this.sheets[b.sheet];
       const clip = sheet?.info.clips[b.clip];
       if (!sheet || !clip) continue;
-      const frame = b.sheet === 'ha' ? (clip.frames[Math.min(2, Math.floor(b.t / 5))] ?? 0) : frameAt(clip, b.t, b.loop);
+      const frame =
+        b.sheet === 'nova'
+          ? frameOver(clip, b.t, b.life)
+          : b.sheet === 'ha'
+            ? (clip.frames[Math.min(2, Math.floor(b.t / 5))] ?? 0)
+            : frameAt(clip, b.t, b.loop);
       stage.draw({ sheet, frame, x: b.x - camera, y: b.y - lift }, b.solid);
     }
   }

@@ -6,6 +6,7 @@ import { GasField } from './gas';
 import { gasBites } from './gasRules';
 import { newHero, stepHero } from './hero';
 import type { Inputs } from './input';
+import { stepLinks } from './links';
 import { stepPickups } from './pickups';
 import { Rng } from './rng';
 import { FLOOR, ROOMS, type Room } from './rooms';
@@ -43,7 +44,24 @@ export class World {
     this.rng = new Rng(seed);
     this.gas = new GasField(this.rng);
     this.heroes = [0, 1, 2, 3].map((i) => newHero(players[i] ?? -1, tune));
-    this.run = { tick: 0, room, phase: 0, t: 0, wave: 0, spawned: 0, spawnT: 0, lives: 0, picked: 0, kills: 0, made: 1, bestWave: 0 };
+    this.run = {
+      tick: 0,
+      room,
+      phase: 0,
+      t: 0,
+      wave: 0,
+      spawned: 0,
+      spawnT: 0,
+      lives: 0,
+      picked: 0,
+      kills: 0,
+      made: 1,
+      bestWave: 0,
+      linkMask: 0,
+      people: 0,
+      linkT: 0,
+      bigT: 0,
+    };
     startRoom(this);
   }
 
@@ -70,6 +88,7 @@ export class World {
     this.run.tick++;
     const pressed = inputs.map((bits, i) => bits & ~(this.heroes[i]?.held ?? 0));
     this.heroes.forEach((h, i) => h.on && stepHero(this, i, inputs[i] ?? 0));
+    stepLinks(this);
     stepFeast(this);
     for (const f of [...this.foes]) stepFoe(this, f);
     stepShots(this);

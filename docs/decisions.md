@@ -55,6 +55,8 @@
 - 2026-12-29: the game opens with Tap to Start. That tap fills the screen, locks it sideways and starts sound. An upright phone
   gets the whole game drawn sideways, never a message to turn it. Every menu fits a short screen without scrolling.
 - 2026-12-29: Meet the Crew shows whole cards only, a page at a time. No scrolling.
+- 2026-12-29, Gate 2.5: approved, merged as 0.3.0. Today's camera stays for three and four players.
+- 2026-12-29, Gate 2.5: uneven pairs (JARL with COACH too easy, SPIDER with INK too hard) are fixed in Gate 2.6, with its new enemies.
 
 ## Defaults the owner can still change
 
@@ -103,6 +105,33 @@
 - 2026-12-29, Gate 2: no music yet. Gate 4 has the budget for loops. Sound effects are all made in code.
 - 2026-12-29, Gate 2: the `?look` viewer is gone. The real game shows the same things now. It is in git history.
 - 2026-12-29, Gate 2: a landing press never spends gas. A jump pressed just before landing jumps again instead of boosting.
+- 2026-12-29, Gate 2.5: one free move and one gas boost per time in the air. SPIDER also gets up to three wall kicks, because a wall
+  is a place you have to go to. See `air` in `tuning.ts`.
+- 2026-12-29, Gate 2.5: INK's dash starts with Jump only. The stick or the up key steers it, so pointing up never dashes by accident.
+- 2026-12-29, Gate 2.5: COACH's own card does not give him his air moves back, or he could climb forever. A friend's card does.
+- 2026-12-29, Gate 2.5: SPIDER's car is drawn in code like everyone else. It is 120 pixels long, too small for Blender to help.
+- 2026-12-29, Gate 2.5: nobody drives the car. It keeps every seat free for friends.
+- 2026-12-29, Gate 2.5: INK holds Shoot to charge and lets go to fire, so he does not fire again and again like the others.
+- 2026-12-29, Gate 2.5: INK's kicks go round without end. Pressing in rhythm makes them hit up to 40 percent harder.
+- 2026-12-29, Gate 2.5: SPIDER's ball would rather fly on than back, so one kick reaches a whole row.
+- 2026-12-29, Gate 2.5: each signature hits everyone in its reach once, for a set amount. Every friend in the link adds a quarter.
+- 2026-12-29, Gate 2.5: nothing can interrupt a signature. Started in the air, the hero drops to the ground first.
+- 2026-12-29, Gate 2.5: The Big One goes off two and a half seconds after the last friend joined, once every show is over.
+- 2026-12-29, Gate 2.5: the Special meter survives a restarted section, and practice rooms fill it four times as fast.
+- 2026-12-29, Gate 2.5: today's camera stays for four players. One whole step wider leaves people too small on phones, and at
+  640 by 290 it halves them. `?wide` still shows it.
+- 2026-12-29, Gate 2.5: friends stand a few pixels further back and a shade darker. Their shots, gas and signatures are fainter.
+- 2026-12-29, Gate 2.5: three enemies attack at once, plus one per friend. They arrive from the left and the right in turn.
+- 2026-12-29, Gate 2.5: people who share a screen stay within 400 pixels of each other. Robots may wander off.
+- 2026-12-29, Gate 2.5: a lost gamepad pauses the game when two or more people are playing, and the pause screen says whose it was.
+  Gamepads are dealt out once per run. A new one goes to whoever lost theirs, or else to the first person.
+- 2026-12-29, Gate 2.5: a Special pressed below 100 is forgotten. It used to wait for the meter during a long combo.
+- 2026-12-29, Gate 2.5: the car always drives on solid ground, and drops its riders before it leaves a friend on the same screen.
+- 2026-12-29, Gate 2.5: only the people at this screen can pull the camera down by jumping. A robot in the air used to do it too.
+- 2026-12-29, Gate 2.5: JARL's health is back at 155 after I had wrongly tuned it down to 130. Enemies hit 19 percent harder and the
+  others have more health instead, so fights play the same. A test holds the 155.
+- 2026-12-29, Gate 2.5: balance is done with enemy damage, the other three's health and signature damage. COACH keeps the best damage from afar, a test holds that.
+- 2026-12-29, Gate 2.5: on very short screens the lane sits 20 pixels higher, so the Special button is not on top of a fight.
 
 Newest first: date, choice, reason, how to undo it.
 

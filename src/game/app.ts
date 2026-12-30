@@ -1,5 +1,6 @@
 import { Synth } from '../audio/synth';
 import { Controls } from '../input/controls';
+import { onPads } from '../input/gamepad';
 import { canTouch, glass } from '../input/glass';
 import { keyText } from '../input/layouts';
 import { GameView } from '../render/gameView';
@@ -10,10 +11,12 @@ import type { World } from '../sim/world';
 import { debugPanel, savedTuning } from '../ui/debugPanel';
 import { button } from '../ui/dom';
 import { Hud } from '../ui/hud';
-import { pauseScreen, roomScreen, settingsScreen, titleScreen, type Choices } from '../ui/menus';
+import { pauseScreen, roomScreen, settingsScreen, titleScreen } from '../ui/menus';
 import { relabel } from '../ui/keycaps';
 import { startScreen } from '../ui/start';
+import { firstChoices, seated, type Choices } from '../ui/choices';
 import { showcaseScreen } from '../ui/showcase';
+import { crowdSeats, fillCrowd, keepCrowd } from './crowd';
 import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } from './settings';
 import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
@@ -21,6 +24,8 @@ import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe
 import { Session } from './session';
 
 const TOUCH_RAISE = 46;
+/** A bit more on very short screens, where the Special button would sit on the lane. */
+const SHORT_RAISE = 82;
 
 /** Title, room picker, play and pause. Wires input, sim, picture and sound together. */
 export class App {
@@ -29,10 +34,11 @@ export class App {
   private readonly tune: Tuning;
   private readonly hud: Hud;
   private readonly controls: Controls;
-  private readonly choices: Choices = { hero: HERO.jarl, room: 0, friend: false };
+  private readonly choices: Choices = firstChoices();
   private readonly pauseButton = button('II', () => this.togglePause(), 'pause');
   private readonly probe = safeAreaProbe();
   private readonly debug: ReturnType<typeof debugPanel> | null;
+  private readonly link = new URLSearchParams(location.search);
   private session: Session | null = null;
   private title: World;
   private screen: HTMLElement | null = null;
@@ -56,7 +62,12 @@ export class App {
     private readonly root: HTMLElement,
     private readonly view: GameView,
   ) {
-    const wantsDebug = new URLSearchParams(location.search).has('debug');
+    const wantsDebug = this.link.has('debug');
+    this.view.wide = this.link.has('wide');
+    onPads((gone) => {
+      if (gone && this.session && this.session.people.length > 1 && !this.screen) this.togglePause();
+      relabel();
+    });
     this.tune = wantsDebug ? savedTuning() : defaultTuning();
     this.controls = new Controls(root, () => this.togglePause(), relabel);
     this.hud = new Hud(view, this.controls.guide);
@@ -100,7 +111,7 @@ export class App {
     const go = () => {
       this.started = true;
       this.reshape();
-      void this.showTitle();
+      void (this.link.has('crowd') ? this.play(true) : this.showTitle());
     };
     this.resize();
     this.show(startScreen(this.view.sheets, canTouch() ? 'Tap to start' : 'Click or press a key', go));
@@ -116,15 +127,15 @@ export class App {
   }
 
   private showRooms(): void {
-    this.show(roomScreen(this.choices, () => void this.play(), () => void this.showTitle())); // prettier-ignore
+    this.show(roomScreen(this.choices, this.view.sheets, () => void this.play(), () => void this.showTitle())); // prettier-ignore
   }
 
   private showCrew(back: () => void): void {
     const tryIt = (hero: number) => {
-      Object.assign(this.choices, { hero, room: 0, friend: false });
+      Object.assign(this.choices, firstChoices(hero));
       void this.play();
     };
-    const hero = this.session?.world.heroes[0]?.kind ?? this.choices.hero;
+    const hero = this.session?.world.heroes[0]?.kind ?? this.choices.seats[0]?.hero ?? HERO.jarl;
     this.show(
       showcaseScreen({
         sheets: this.view.sheets,
@@ -142,22 +153,26 @@ export class App {
     const changed = (key: keyof Settings) => {
       this.applySettings();
       saveSettings(this.settings);
-      if (key === 'farts') this.synth.fart(this.choices.hero);
+      if (key === 'farts') this.synth.fart(this.choices.seats[0]?.hero ?? 0);
       if (key === 'effects') this.synth.tone({ from: 440, seconds: 0.1 });
     };
     this.show(settingsScreen(this.settings, changed, back));
   }
 
-  private async play(): Promise<void> {
-    const { hero, room, friend } = this.choices;
+  /** `crowd` skips every menu and goes straight into the fullest street there is. */
+  private async play(crowd = false): Promise<void> {
+    if (crowd) crowdSeats(this.choices);
+    const { room, seats } = this.choices;
     await this.view.enter(ROOMS[room]?.name ?? 'street');
-    const heroes = [hero, friend ? (hero === HERO.jarl ? HERO.coach : HERO.jarl) : -1, -1, -1];
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
-    this.session = new Session(seed, room, { heroes, robots: friend ? [1] : [] }, this.tune, this.view, this.hud, this.synth);
+    this.session = new Session(seed, room, seated(seats), this.tune, this.view, this.hud, this.synth);
+    this.controls.deal(this.session.people.length);
     this.resize();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
-    this.hud.say(ROOMS[room]?.title ?? '', keyText(this.controls.guide, 'Press {jump}, then {jump} again in the air.'), 2.6);
+    if (!crowd)
+      this.hud.say(ROOMS[room]?.title ?? '', keyText(this.controls.guide, 'Press {jump} again in the air, and then once more.'), 2.6);
+    if (crowd) fillCrowd(this.session.world);
     this.show(null);
   }
 
@@ -165,7 +180,14 @@ export class App {
     if (!this.session) return;
     if (this.screen) return this.show(null);
     const again = () => (this.show(null), this.togglePause());
-    this.show(pauseScreen(this.controls.guide, () => this.show(null), () => this.showCrew(again), () => this.showSettings(again), () => void this.showTitle())); // prettier-ignore
+    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showCrew(again), () => this.showSettings(again), () => void this.showTitle())); // prettier-ignore
+  }
+
+  /** Whose gamepad went away, for the pause screen. */
+  private padNews(): string {
+    const people = this.session?.people ?? [];
+    const gone = this.controls.lost().map((n) => (people[n] ?? n) + 1);
+    return gone.length ? `Player ${gone.join(' and ')} lost a gamepad. Connect one to go on.` : '';
   }
 
   private applySettings(): void {
@@ -192,7 +214,7 @@ export class App {
   private resize(): void {
     this.view.resize(glass.width, glass.height);
     // the title keeps its buttons under everyone's feet too
-    this.view.raise = !this.session || canTouch() ? TOUCH_RAISE : 0;
+    this.view.raise = !this.session || canTouch() ? (glass.height < 340 ? SHORT_RAISE : TOUCH_RAISE) : 0;
     this.view.fogReach = this.session ? 1 : 0.42;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
@@ -209,7 +231,7 @@ export class App {
   }
 
   private step(): void {
-    const people = [this.controls.read()];
+    const people = this.controls.read();
     if (!this.session) {
       this.title.run.tick++;
       this.view.step(this.title);
@@ -217,9 +239,10 @@ export class App {
     }
     if (this.screen) return;
     this.session.step(people);
+    if (this.link.has('crowd')) keepCrowd(this.session.world);
     const { world } = this.session;
     const [me] = world.heroes;
-    if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost);
+    if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     // every new wave and every ending starts a fresh count
     if (world.run.t === 1) saveBestWave(world.run.bestWave);
   }

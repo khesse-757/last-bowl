@@ -1,54 +1,9 @@
 import { loadSave, saveKnowsBoost } from '../game/settings';
 import { keyText, type Guide } from '../input/layouts';
-import { HERO, SWING, type SimEvent } from '../sim/state';
+import { HERO, type SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
+import { checklist, moveName } from './names';
 import { drawText, textWidth } from './text';
-
-const SWINGS = {
-  jarl: ['Side Swing', 'Upswing', 'Hammer Combo', 'Sky Hammer', 'Low Sweep'],
-  coach: ['Gadget Jab', 'Card Slap', 'Gadget Combo', 'Air Stab', 'Ankle Zap'],
-} as const;
-
-const SHOTS = {
-  jarl: { straight: 'Brick Blaster', up: 'High Blast', low: 'Low Blast' },
-  coach: { straight: 'Card Throw', up: 'High Throw', low: 'Low Throw' },
-} as const;
-
-/** The name of the move behind an event, or nothing if it is not a move. */
-export function moveName(e: SimEvent, kind: number, aim: 'low' | 'up' | ''): string {
-  const jarl = kind === HERO.jarl;
-  switch (e.type) {
-    case 'swing': return SWINGS[jarl ? 'jarl' : 'coach'][e.n - 1] ?? '';
-    case 'shoot': return SHOTS[jarl ? 'jarl' : 'coach'][aim || 'straight'];
-    case 'jump': return 'Jump';
-    case 'boost': return 'Gas Boost';
-    case 'laugh': return e.n ? '' : 'Belly Laugh';
-    case 'camp': return 'Cozy Camp';
-    case 'bigone': return 'The Big One';
-    case 'print': return 'Brick Wall';
-    case 'whistle': return 'Whistle';
-    case 'crouch': return 'Crouch';
-    case 'fullrun': return 'Unstoppable';
-    case 'nat20': return 'Natural 20';
-    case 'emote': return jarl ? 'Tiny Viking' : 'Tea Time';
-    default: return '';
-  }
-} // prettier-ignore
-
-/** Things to try, in a good order. The names match `moveName`. */
-export function checklist(kind: number): { name: string; keys: string }[] {
-  const jarl = kind === HERO.jarl;
-  return [
-    { name: jarl ? 'Hammer Combo' : 'Gadget Combo', keys: '{smash} x3' },
-    { name: SWINGS[jarl ? 'jarl' : 'coach'][SWING.air - 1] ?? '', keys: '{jump}, {smash}' },
-    { name: jarl ? 'Brick Blaster' : 'Card Throw', keys: '{shoot}' },
-    { name: 'Gas Boost', keys: '{jump}, {jump}' },
-    { name: 'Crouch', keys: '{down}' },
-    jarl ? { name: 'Brick Wall', keys: 'Hold {down}' } : { name: 'Low Throw', keys: '{down} + {shoot}' },
-    { name: jarl ? 'Belly Laugh' : 'Cozy Camp', keys: '{support}' },
-    { name: jarl ? 'Tiny Viking' : 'Tea Time', keys: '{emote}' },
-  ];
-}
 
 /** Names every move in the Back Room and ticks it off a short list. Elsewhere it only introduces the gas boost, once. */
 export class Teacher {
@@ -76,7 +31,7 @@ export class Teacher {
       this.knowsBoost = true;
       saveKnowsBoost();
       this.t = 0;
-      this.say('GAS BOOST!', 'Jump again in the air. It costs a little gas.', 2.6, '#ff9a4a');
+      this.say('GAS BOOST!', 'The third jump. It costs a little gas.', 2.6, '#ff9a4a');
     }
     if (w.room.name !== 'kitchen') return;
     const name = e.type === 'feast' ? 'Ramen for Everyone' : moveName(e, me.kind, me.crouch ? 'low' : me.aimY < 0 ? 'up' : '');

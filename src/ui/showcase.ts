@@ -6,7 +6,7 @@ import type { Tuning } from '../sim/tuning';
 import { button, el } from './dom';
 import { keycaps } from './keycaps';
 import { pager } from './pager';
-import { isReady, PAGES, ROLE_NAMES, type MoveCard, type Page } from './roster';
+import { PAGES, ROLE_NAMES, type MoveCard, type Page } from './roster';
 import { act, drawScene, type Scene } from './scenes';
 
 export interface ShowcaseParts {
@@ -62,7 +62,6 @@ export function showcaseScreen(parts: ShowcaseParts): HTMLElement {
     const color = `#${(CLOUDS[page.kind] ?? 0xffffff).toString(16).padStart(6, '0')}`;
     root.style.setProperty('--hero', color);
     for (const b of tabs.querySelectorAll('button[data-hero]')) b.setAttribute('aria-pressed', String(b.textContent === page.name));
-    const ready = isReady(page);
     const roles = el('dl', 'roles');
     page.roles.forEach((n, i) => {
       const pips = el('dd');
@@ -72,17 +71,14 @@ export function showcaseScreen(parts: ShowcaseParts): HTMLElement {
     });
     const about = el('aside', 'about', '', canvas(act(HERO_SHEETS[page.kind] ?? 'jarl', ['idle']), HERO_VIEW, page.name));
     about.append(el('h2', '', page.title), el('p', '', page.line), roles);
-    if (ready) {
-      let sure = !parts.midRun;
-      const go = button('Try it', () => {
-        if (sure) return parts.tryIt(page.kind);
-        sure = true;
-        go.textContent = 'End this run?';
-      }, 'main'); // prettier-ignore
-      about.append(go);
-    }
-    const soon = () => el('div', 'soon', '', el('h2', '', 'Coming soon'), el('p', '', `${page.name} joins in the next update.`));
-    const moves = ready ? pager(page.moves(tune).map(moveCard)) : soon();
+    let sure = !parts.midRun;
+    const go = button('Try it', () => {
+      if (sure) return parts.tryIt(page.kind);
+      sure = true;
+      go.textContent = 'End this run?';
+    }, 'main'); // prettier-ignore
+    about.append(go);
+    const moves = pager(page.moves(tune).map(moveCard));
     body.replaceChildren(about, moves);
     draw(0);
   };

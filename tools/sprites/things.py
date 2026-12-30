@@ -71,6 +71,27 @@ def card():
     return out
 
 
+def ball():
+    """A football, turning, with a red rim so everyone knows whose it is."""
+    from spider_rig import BALL_PAL, BALLS
+
+    out = []
+    for rows in BALLS:
+        p = Px(24, 24)
+        p.stamp(8, 8, rows, BALL_PAL)
+        out.append((p.finish("ff3b4e"), 2))
+    return out
+
+
+def petal():
+    out = []
+    for rows in (["PP.", "pPP", ".p."], [".P.", "PPp", ".p."], [".PP", "PPp", ".p."], [".P.", "pPp", "..."]):
+        p = Px(24, 24)
+        p.stamp(11, 11, rows, {"P": "ffb3d4", "p": "ff7ab0"})
+        out.append((bare(p), 1))
+    return out
+
+
 def d20(gold):
     p = Px(24, 24)
     rim, face, lit = ("a8641a", "eda62c", "ffe27a") if gold else ("17603c", "2f9a5c", "8affb0")
@@ -253,6 +274,19 @@ def bowls():
     return {"chili": ("d8522c", chili), "egg": ("d89a4c", egg), "garlic": ("e6c88a", garlic), "broth": ("d8923c", broth), "katsu": ("d89a4c", katsu)}
 
 
+def chai():
+    """SPIDER's thermos: steel, a red cup for a lid, steam."""
+    out = []
+    for i in range(4):
+        p = Px(24, 24)
+        p.poly([(8, 8), (16, 8), (16, 20), (8, 20)], ["5a6080", "a9afc6", "ffffff"], round_x=0.9)
+        p.poly([(8, 12), (16, 12), (16, 16), (8, 16)], ["8f1c34", "ff3b4e", "ff9a8a"], round_x=0.9)
+        p.poly([(9, 4), (15, 4), (16, 8), (8, 8)], ["8f1c34", "ff3b4e", "ff9a8a"], round_x=0.9)
+        p.dots([(11 + (i + k) % 2, 3 - k) for k in range(3)], "fff6e0")
+        out.append((p.finish("fff3b8" if i < 2 else "ffc145"), 2))
+    return out
+
+
 def topping(name):
     broth, bits = bowls()[name]
     out = []
@@ -268,9 +302,9 @@ def food(name):
     return [(bowl(broth, bits).finish(DARK), 1)]
 
 
-FX = {"plus": plus(), "slow": slow(), "dust": dust(), "spark": spark(), "dizzy": dizzy(), "card": card(), "d20": d20(False), "gold20": d20(True), "warn": warn(), "mark": mark(), "note": note(),
+FX = {"plus": plus(), "slow": slow(), "dust": dust(), "spark": spark(), "dizzy": dizzy(), "card": card(), "d20": d20(False), "gold20": d20(True), "warn": warn(), "ball": ball(), "petal": petal(), "mark": mark(), "note": note(),
       **{f"brick{i}": brick(i) for i in range(4)}}
 BURST = {"bang": bang(), "poof": poof(), "pop": pop(), "bubble": bubble()}
-ITEMS = {**{f"topping{i}": topping(n) for i, n in enumerate(("chili", "egg", "garlic"))}, **{f"food{i}": food(n) for i, n in enumerate(("broth", "katsu", "egg", "chili"))}}
+ITEMS = {**{f"topping{i}": topping(n) for i, n in enumerate(("chili", "egg", "garlic"))}, **{f"food{i}": food(n) for i, n in enumerate(("broth", "katsu", "egg", "chili"))}, "food4": chai()}
 HAS = {"ha": ha()}
 SHEETS = {"fx": (FX, (12, 12)), "burst": (BURST, (36, 36)), "items": (ITEMS, (12, 20)), "ha": (HAS, (20, 12))}

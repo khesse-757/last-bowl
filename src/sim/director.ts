@@ -1,32 +1,15 @@
 import { alive, isBoss } from './combat';
 import { spawnFoe } from './enemies';
-import { newHero, statsOf } from './hero';
+import { newHero } from './hero';
 import { BTN } from './input';
 import { offerToppings } from './pickups';
 import { FLOOR } from './rooms';
-import { ACT, FOE, PHASE, PICKUP, TOPPING } from './state';
+import { helped } from './special';
+import { statsOf } from './stats';
+import { ACT, FOE, PHASE, PICKUP, TOPPING, type Hero } from './state';
 import { steps } from './tuning';
+import { waveList } from './waves';
 import type { World } from './world';
-
-/** Five waves make a loop. The fifth is the big cheese. Each loop comes back harder. */
-export function waveList(wave: number, crew: number): number[] {
-  const loop = Math.floor((wave - 1) / 5);
-  const extra = loop * 2 + (crew - 1) * 2;
-  const socks = (n: number) => Array.from({ length: n + extra }, () => FOE.sock as number);
-  const { cologne, cheese } = FOE;
-  switch ((wave - 1) % 5) {
-    case 0:
-      return socks(6);
-    case 1:
-      return [...socks(3), cologne, ...socks(3), cologne, ...(crew > 2 ? [cologne] : [])];
-    case 2:
-      return [cologne, ...socks(4), cologne, ...socks(4), cologne];
-    case 3:
-      return [cologne, ...socks(4), cologne, cologne, ...socks(5), cologne, ...(loop || crew > 2 ? [cologne] : [])];
-    default:
-      return [cheese, ...Array.from({ length: loop + 2 + Math.floor(crew / 2) }, () => FOE.sock as number)];
-  }
-}
 
 const sectionStart = (wave: number): number => wave - [0, 1, 0, 1, 0][(wave - 1) % 5]!;
 
@@ -37,7 +20,18 @@ export function startRoom(w: World): void {
   w.zones = [];
   w.pickups = [];
   w.heroes.forEach((h, i) => Object.assign(h, newHero(h.on ? h.kind : -1, w.tune), { x: room.start - i * 26, y: FLOOR }));
-  Object.assign(run, { t: 0, wave: 0, spawned: 0, picked: 0, kills: 0, lives: w.tune.down.lives, phase: PHASE.practice });
+  Object.assign(run, {
+    t: 0,
+    wave: 0,
+    spawned: 0,
+    picked: 0,
+    kills: 0,
+    lives: w.tune.down.lives,
+    linkMask: 0,
+    linkT: 0,
+    bigT: 0,
+    phase: PHASE.practice,
+  });
   if (!room.practice) return toWave(w, 1);
   if (room.name === 'kitchen') spawnFoe(w, FOE.dummy, room.start + 130, FLOOR);
   else {
@@ -46,7 +40,7 @@ export function startRoom(w: World): void {
       [TOPPING.egg, 487, 58],
       [TOPPING.garlic, 638, 104],
     ] as const;
-    for (const [sub, x, y] of spots) w.pickups.push({ id: w.id(), kind: PICKUP.topping, sub, x, y, vy: 0, t: 0, life: 60000 });
+    for (const [sub, x, y] of spots) w.pickups.push({ id: w.id(), kind: PICKUP.topping, sub, x, y, vx: 0, vy: 0, t: 0, life: 60000 });
   }
 }
 
@@ -94,7 +88,8 @@ function fight(w: World): void {
   if (run.spawned < list.length) {
     if (run.spawnT-- > 0 || live.length >= 5 + w.crew * 2) return;
     run.spawnT = steps(w.tune.waves.spawnMs);
-    const side = w.rng.next() < 0.5 ? -1 : 1;
+    // from both sides, one after the other, and which side starts changes with the wave
+    const side = (run.spawned + run.wave) % 2 ? -1 : 1;
     let x = middle(w) + side * 345;
     // near the end of the street everyone comes from the open side
     if (x < 10 || x > w.room.width - 10) x = middle(w) - side * 345;
@@ -138,10 +133,12 @@ function stepDown(w: World): void {
   const standing = crew.filter((h) => h.act !== ACT.down);
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act !== ACT.down) return;
-    const helped = standing.some((o) => Math.hypot(o.x - h.x, o.y - h.y) < t.reach);
-    h.revive = helped ? h.revive + 1 : Math.max(0, h.revive - 2);
-    if (h.revive >= steps(t.reviveMs)) standUp(w, i, 'revived');
-    else if (h.t >= steps(t.getUpMs) && (w.room.practice || (crew.length === 1 && !h.usedUp))) {
+    const near = (o: Hero) => standing.includes(o) && Math.hypot(o.x - h.x, o.y - h.y) < t.reach;
+    h.revive = standing.some(near) ? h.revive + 1 : Math.max(0, h.revive - 2);
+    if (h.revive >= steps(t.reviveMs)) {
+      w.heroes.forEach((o, n) => near(o) && helped(w, n, i, 'revive'));
+      standUp(w, i, 'revived');
+    } else if (h.t >= steps(t.getUpMs) && (w.room.practice || (crew.length === 1 && !h.usedUp))) {
       h.usedUp = 1;
       standUp(w, i, 'getup');
     }
@@ -171,9 +168,19 @@ function restartSection(w: World): void {
   w.pickups = [];
   w.heroes.forEach((h, i) => {
     if (!h.on) return;
-    const { chili, egg, garlic, kind } = h;
-    Object.assign(h, newHero(kind, w.tune), { x: w.room.start - i * 26, y: FLOOR, chili, egg, garlic, eggReady: egg ? 1 : 0, safe: 90 });
+    const { chili, egg, garlic, kind, special } = h;
+    Object.assign(h, newHero(kind, w.tune), {
+      x: w.room.start - i * 26,
+      y: FLOOR,
+      chili,
+      egg,
+      garlic,
+      special,
+      eggReady: egg ? 1 : 0,
+      safe: 90,
+    });
   });
+  Object.assign(w.run, { linkMask: 0, linkT: 0, bigT: 0 });
   w.emit('restart', 0, 0);
   toWave(w, sectionStart(w.run.wave));
 }

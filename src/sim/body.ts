@@ -33,13 +33,19 @@ export const FOE_SIZE = [
   { half: 16, high: 30 },
 ] as const;
 
-/** Everything flat you can stand on from above: the lane, platforms and JARL's printed walls. */
-export function groundBelow(w: World, x: number, y: number): number {
+/** What the room itself puts under you: the lane or a platform. Things that stay, like a camp, belong here. */
+export function roomBelow(w: World, x: number, y: number): number {
   let best: number = FLOOR;
   for (const p of w.room.platforms) if (x > p.x - 5 && x < p.x + p.w + 5 && p.y >= y - 0.01 && p.y < best) best = p.y;
+  return best;
+}
+
+/** Everything flat you can stand on from above: the room, JARL's walls and COACH's cards. */
+export function groundBelow(w: World, x: number, y: number): number {
+  let best = roomBelow(w, x, y);
   for (const z of w.zones) {
-    if (z.kind !== ZONE.wall || z.t < 6) continue;
-    const top = z.y - z.h;
+    if (z.kind !== ZONE.step && (z.kind !== ZONE.wall || z.t < 6)) continue;
+    const top = z.kind === ZONE.step ? z.y : z.y - z.h;
     if (Math.abs(x - z.x) < z.w / 2 + 5 && top >= y - 0.01 && top < best) best = top;
   }
   return best;

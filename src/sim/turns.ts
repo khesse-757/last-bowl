@@ -1,0 +1,12 @@
+import { isBoss } from './combat';
+import { MODE } from './state';
+import type { World } from './world';
+
+const BUSY: readonly number[] = [MODE.warn, MODE.act, MODE.cling];
+
+/** Only a few of them go for somebody at the same time. The rest hop about and wait their turn. */
+export function mayAttack(w: World): boolean {
+  const { attackers, attackersPerFriend } = w.tune.waves;
+  const busy = w.foes.filter((f) => !isBoss(f) && BUSY.includes(f.mode)).length;
+  return busy < attackers + (w.crew - 1) * attackersPerFriend;
+}

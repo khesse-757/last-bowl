@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { playWaves } from '../src/bot/playtest';
 import { hitFoe, hurtHero } from '../src/sim/combat';
-import { waveList } from '../src/sim/director';
+import { waveList } from '../src/sim/waves';
 import { spawnFoe } from '../src/sim/enemies';
 import { FLOOR } from '../src/sim/rooms';
 import { ACT, FOE, HERO, PHASE, PICKUP, TOPPING, type Hero } from '../src/sim/state';
@@ -10,7 +10,7 @@ import { BTN, hold, KITCHEN, STREET, world } from './helpers';
 
 const t = defaultTuning();
 const me = (w: ReturnType<typeof world>, i = 0): Hero => w.heroes[i] as Hero;
-const boost = (w: ReturnType<typeof world>) => [...hold(w, BTN.jump, 10), ...hold(w, 0, 4), ...hold(w, BTN.jump, 4)];
+const boost = (w: ReturnType<typeof world>) => [10, 4, 4].flatMap((count) => [...hold(w, BTN.jump, count), ...hold(w, 0, 4)]);
 
 describe('gas', () => {
   it('a boost costs its price, lifts, leaves puffs and opens the fog', () => {
@@ -39,24 +39,6 @@ describe('gas', () => {
     hold(w, 0, 60);
     expect(f.hp).toBeLessThan(f.max);
     expect(me(w, 1).hp).toBe(hp);
-  });
-
-  it('The Big One needs everybody full and holding', () => {
-    const w = world(STREET, [HERO.jarl, HERO.coach]);
-    me(w).gas = me(w, 1).gas = 100;
-    const alone = hold(w, BTN.support, 60);
-    expect(alone).toContain('charge');
-    expect(alone).not.toContain('bigone');
-    expect(hold(w, BTN.support, 60, [BTN.support, 0, 0])).toContain('bigone');
-    expect(me(w).gas).toBeLessThan(5);
-  });
-
-  it('holding Support from before the meter was full still counts', () => {
-    const w = world(STREET);
-    me(w).gas = 40;
-    hold(w, BTN.support, 30);
-    me(w).gas = 100;
-    expect(hold(w, BTN.support, 60)).toContain('bigone');
   });
 });
 
@@ -94,7 +76,7 @@ describe('toppings', () => {
   const touch = (sub: number) => {
     const w = world(STREET);
     Object.assign(w.run, { phase: PHASE.pick, t: 0 });
-    w.pickups.push({ id: 9, kind: PICKUP.topping, sub, x: me(w).x, y: FLOOR - 20, vy: 0, t: 30, life: 900 });
+    w.pickups.push({ id: 9, kind: PICKUP.topping, sub, x: me(w).x, y: FLOOR - 20, vx: 0, vy: 0, t: 30, life: 900 });
     w.step([0, 0, 0, 0]);
     return w;
   };
@@ -130,7 +112,7 @@ describe('toppings', () => {
   it('a full heal from food stops at the top', () => {
     const w = world(KITCHEN);
     me(w).hp = t.jarl.health - 3;
-    w.pickups.push({ id: 9, kind: PICKUP.food, sub: 0, x: me(w).x, y: FLOOR - 4, vy: 0, t: 0, life: 900 });
+    w.pickups.push({ id: 9, kind: PICKUP.food, sub: 0, x: me(w).x, y: FLOOR - 4, vx: 0, vy: 0, t: 0, life: 900 });
     expect(hold(w, 0, 2)).toContain('food');
     expect(me(w).hp).toBe(t.jarl.health);
   });

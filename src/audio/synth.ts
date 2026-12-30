@@ -63,6 +63,21 @@ export class Synth {
     this.buses.farts.gain.value = farts;
   }
 
+  /** Everything goes quiet for a moment, a blink after now, so the last little sound is still heard. */
+  duck(seconds: number): void {
+    if (!this.context) return;
+    const at = this.context.currentTime + 0.08;
+    for (const name of ['effects', 'farts'] as const) {
+      const { gain } = this.buses[name];
+      const level = this.levels[name];
+      gain.cancelScheduledValues(at);
+      gain.setValueAtTime(level, at);
+      gain.linearRampToValueAtTime(level * 0.03, at + 0.04);
+      gain.setValueAtTime(level * 0.03, at + seconds - 0.1);
+      gain.linearRampToValueAtTime(level, at + seconds - 0.08);
+    }
+  }
+
   private build(context: AudioContext): void {
     const squeeze = context.createDynamicsCompressor();
     squeeze.threshold.value = -14;

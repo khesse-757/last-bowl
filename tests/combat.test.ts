@@ -87,9 +87,8 @@ describe('foes', () => {
     expect(seen.indexOf('warn')).toBeLessThan(seen.indexOf('cling'));
     expect(f.mode).toBe(MODE.cling);
     h.gas = 100;
-    hold(w, BTN.jump, 8);
-    hold(w, 0, 4);
-    hold(w, BTN.jump, 6);
+    // jump, his card, off the card, then the boost
+    for (let n = 0; n < 4; n++) hold(w, (hold(w, BTN.jump, 6), 0), 4);
     expect(f.mode).not.toBe(MODE.cling);
   });
 
@@ -102,13 +101,15 @@ describe('foes', () => {
     const { w, f } = duel(HERO.jarl, FOE.cheese, 200, STREET);
     Object.assign(w.run, { wave: 5, phase: 2, spawned: 99 });
     f.hp = 1;
-    me(w).gas = 100;
     w.safeMode = true;
-    hold(w, BTN.support, steps(defaultTuning().bigOne.holdMs) + 3);
+    me(w).special = 100;
+    hold(w, BTN.special, 1);
+    hold(w, 0, 140);
     expect(w.foes.filter((o) => o.kind === FOE.halfCheese)).toHaveLength(2);
     for (const o of w.foes) o.hp = Math.min(o.hp, 1);
-    me(w).gas = 100;
+    me(w).special = 100;
     hold(w, 0, 20);
-    expect(hold(w, BTN.support, 90)).toContain('cleared');
+    hold(w, BTN.special, 1);
+    expect(hold(w, 0, 220)).toContain('cleared');
   });
 });

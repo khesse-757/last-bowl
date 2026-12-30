@@ -3,6 +3,7 @@ import type { FogHoles } from '../sim/fog';
 import { FOG } from '../sim/fog';
 import { Rng } from '../sim/rng';
 import { makeNoise } from './noise';
+import type { Show } from './screenShow';
 import { fragment, MAX_LIGHTS, vertex } from './shaders/finish';
 import { WORLD, type View } from './view';
 
@@ -27,6 +28,8 @@ export interface FrameInfo {
   quality: number;
   lights: readonly Light[];
   shake: readonly [number, number];
+  /** The one full screen effect of this moment. */
+  show: Show;
 }
 
 /** Draws the world small, finishes it in one shader pass, then shows it at a whole number scale. */
@@ -98,6 +101,10 @@ export class Pipeline {
           uLights: { value: new Float32Array(MAX_LIGHTS * 4), type: 'vec4<f32>', size: MAX_LIGHTS },
           uLightColors: { value: new Float32Array(MAX_LIGHTS * 4), type: 'vec4<f32>', size: MAX_LIGHTS },
           uLightCount: { value: 0, type: 'i32' },
+          uDim: { value: 0, type: 'f32' },
+          uBlast: { value: new Float32Array(4), type: 'vec4<f32>' },
+          uBlastA: { value: new Float32Array(3), type: 'vec3<f32>' },
+          uBlastB: { value: new Float32Array(3), type: 'vec3<f32>' },
         },
       },
     });
@@ -133,6 +140,10 @@ export class Pipeline {
     u.uThick = frame.thick;
     u.uLift = frame.lift;
     u.uQuality = frame.quality;
+    u.uDim = frame.show.dim;
+    (u.uBlast as Float32Array).set(frame.show.blast);
+    (u.uBlastA as Float32Array).set(frame.show.a);
+    (u.uBlastB as Float32Array).set(frame.show.b);
     const lights = frame.lights.slice(0, MAX_LIGHTS);
     u.uLightCount = lights.length;
     lights.forEach((l, i) => {

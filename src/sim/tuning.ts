@@ -1,3 +1,4 @@
+import { foeTuning } from './foeTuning';
 import { defaultMoves } from './moves';
 
 /**
@@ -17,23 +18,53 @@ export const defaultTuning = () => ({
     /** Feet never go higher than this, so heads stay in the picture. */
     ceiling: 66,
     maxFall: 430,
-    /** How much faster a turn is than a normal start. */
-    turnSnap: 2.6,
     airControl: 0.8,
   },
   // JARL keeps gathering speed while he runs. `smallHit` is the most damage a swing of his shrugs off.
   jarl: {
+    /** Not a balance knob. If he is too strong or too weak, tune the wall or the enemies. */
     health: 155,
     run: 118,
     runMax: 152,
     buildMs: 1300,
     startMs: 80,
-    stopMs: 70,
+    /** Long enough to skid. */
+    stopMs: 125,
+    /** How much faster a turn is than a normal start. */
+    turnSnap: 2.5,
     jumpHeight: 66,
     jumpMs: 330,
     boostHeight: 78,
     boostPush: 175,
     smallHit: 16,
+  },
+  spider: {
+    health: 126,
+    run: 176,
+    runMax: 192,
+    buildMs: 700,
+    startMs: 55,
+    stopMs: 85,
+    turnSnap: 3.2,
+    jumpHeight: 70,
+    jumpMs: 300,
+    boostHeight: 82,
+    boostPush: 225,
+    smallHit: 0,
+  },
+  ink: {
+    health: 131,
+    run: 138,
+    runMax: 138,
+    buildMs: 0,
+    startMs: 60,
+    stopMs: 70,
+    turnSnap: 2.6,
+    jumpHeight: 70,
+    jumpMs: 320,
+    boostHeight: 80,
+    boostPush: 190,
+    smallHit: 0,
   },
   coach: {
     health: 76,
@@ -42,6 +73,7 @@ export const defaultTuning = () => ({
     buildMs: 0,
     startMs: 50,
     stopMs: 45,
+    turnSnap: 2.8,
     jumpHeight: 72,
     jumpMs: 310,
     boostHeight: 82,
@@ -49,6 +81,26 @@ export const defaultTuning = () => ({
     smallHit: 0,
   },
   ...defaultMoves(),
+  // the second press in the air. Heights are above where he is.
+  air: {
+    vaultHeight: 58,
+    vaultDamage: 15,
+    vaultReach: 26,
+    vaultDepth: 52,
+    kickHeight: 60,
+    kickPush: 235,
+    /** Wall kicks between two landings. */
+    kicks: 3,
+    flickHeight: 60,
+    dashSpeed: 455,
+    dashMs: 170,
+    /** Share of the dash speed that is left afterwards. */
+    dashKeep: 0.42,
+    cardMs: 2000,
+    cardWidth: 34,
+    hangMs: 130,
+    pullMs: 300,
+  },
   melee: { chainMs: 420, moveWhileSwinging: 0.45 },
   // a short, wide shove that makes room. The hammer does the hurting.
   bricks: {
@@ -76,6 +128,38 @@ export const defaultTuning = () => ({
     critShake: 7,
     push: 25,
   },
+  // a curling ball that goes looking for the next one
+  ball: { damage: 10.8, speed: 370, everyMs: 370, lifeMs: 1700, bounces: 3, range: 190, curl: 1.5, push: 60, stunMs: 200, freezeMs: 30 },
+  // INK's three sizes: a tap, half a charge and a full one
+  blast: {
+    small: 6.5,
+    medium: 14,
+    full: 32,
+    mediumMs: 380,
+    fullMs: 850,
+    everyMs: 230,
+    speed: 430,
+    lifeMs: 1100,
+    /** How many foes a full one goes through. */
+    pierce: 4,
+    push: 70,
+    fullPush: 210,
+  },
+  ink2: { beats: 5, perBeat: 0.08, rush: 1.35 },
+  car: { speed: 350, damage: 34, push: 280, lift: 260, width: 104, height: 34, seat: 20, rideMs: 1500 },
+  living: {
+    lastMs: 6000,
+    crane: 9,
+    craneMs: 900,
+    tiger: 11,
+    tigerMs: 700,
+    tigerSpeed: 215,
+    petals: 3,
+    petalsMs: 330,
+    petalsReach: 50,
+    range: 240,
+  },
+  chai: { everyMs: 7000, heals: 21, below: 0.65 },
   gas: {
     start: 60,
     trickle: 2,
@@ -97,8 +181,21 @@ export const defaultTuning = () => ({
     push: 34,
   },
   laugh: { damage: 9, radius: 150, push: 260, lift: 170, lastMs: 950, shieldMs: 5000, shake: 4 },
-  camp: { radius: 74, lastMs: 7000, slow: 0.4, healPerSecond: 5 },
-  bigOne: { holdMs: 550, damage: 90, shake: 9, freezeMs: 100 },
+  camp: { radius: 74, lastMs: 7000, slow: 0.4, healPerSecond: 6 },
+  // what fills the Special meter: per point of damage or health, or per kindness
+  special: { perDamage: 0.09, perHurt: 0.25, perHeal: 0.67, perWall: 0.4, revive: 40, shield: 9, ride: 14, card: 9, chai: 12, practice: 4 },
+  // damage is JARL, SPIDER, INK, COACH. Every friend in the link adds a quarter
+  sign: {
+    damage: [80, 110, 80, 65] as readonly [number, number, number, number],
+    perLink: 0.25,
+    linkMs: 2000,
+    reach: 380,
+    push: 230,
+    lift: 260,
+    freezeMs: 90,
+    shake: 7,
+  },
+  bigOne: { afterMs: 2500, damage: 40, perHero: 40, shake: 10, freezeMs: 120 },
   crouch: { jarlHigh: 34, coachHigh: 30, dropMs: 200 },
   emote: { jarlMs: 3700, coachMs: 4300, feastMs: 6000, feastRange: 80, seatWidth: 36 },
   wall: { holdMs: 500, printMs: 700, lastMs: 9000, restMs: 12000, health: 40, bump: 4, cheeseHit: 26, width: 30, height: 20 },
@@ -106,55 +203,19 @@ export const defaultTuning = () => ({
   hurt: { stunMs: 260, safeMs: 950, freezeMs: 80, push: 150, lift: 120, shake: 4 },
   down: { reviveMs: 2000, reach: 30, getUpMs: 1700, healthBack: 0.5, lives: 3 },
   toppings: { burnDamage: 3, burnMs: 1600, eggRestMs: 9000, garlicSize: 0.22, garlicBite: 0.4, pickMs: 14000 },
-  sock: {
-    health: 24,
-    warnMs: 350,
-    restMs: 420,
-    hopSpeed: 132,
-    hopHeight: 34,
-    bite: 8,
-    clingBite: 5,
-    clingMs: 2600,
-    clingSlow: 0.72,
-    weight: 0.85,
-  },
-  cologne: { health: 62, warnMs: 650, restMs: 2100, walk: 48, near: 84, sprayDamage: 7, clearance: 36, sprayMs: 2100, weight: 1.3 },
-  cheese: {
-    health: 930,
-    warnMs: 750,
-    restMs: 600,
-    /** It only attacks from this close, so its warning is on screen. */
-    sight: 165,
-    roll: 205,
-    rollDamage: 31,
-    dazedMs: 1150,
-    slamHeight: 96,
-    slamDamage: 42,
-    slamReach: 62,
-    weight: 6,
-  },
-  halfCheese: {
-    health: 180,
-    warnMs: 560,
-    restMs: 620,
-    sight: 165,
-    roll: 225,
-    rollDamage: 20,
-    dazedMs: 800,
-    slamHeight: 74,
-    slamDamage: 29,
-    slamReach: 42,
-    weight: 2.6,
-  },
+  ...foeTuning(),
   waves: {
     healthPerLoop: 0.35,
     speedPerLoop: 0.08,
-    healthPerFriend: 0.45,
-    bossPerFriend: 2.2,
+    healthPerFriend: 0.6,
+    bossPerFriend: 1.9,
     hurtPerFriend: 0.42,
     spawnMs: 450,
+    // how many go for somebody at the same time
+    attackers: 3,
+    attackersPerFriend: 1,
     foodChance: 0.16,
-    foodHeals: 22,
+    foodHeals: 26,
   },
 });
 
