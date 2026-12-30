@@ -241,3 +241,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.6 last pass: a crew record counts everybody on the street, robots too. One person with three robots plays for the record of four.
 - 2026-12-30, Gate 2.6 last pass: How to Play is one page of twelve moving pictures made with the real game, so they can never show something that is not true.
 - 2026-12-30, Gate 2.6 last pass: the main screen has two big buttons to play and a small row for everything to look at.
+- 2026-12-30, Gate 2.6 last pass: results stay up for somebody who is still smashing. A press only counts after a short pause, and the ending can be skipped once the line and the fart are over.
+- 2026-12-30, Gate 2.6 last pass: the job line says what the Dishwasher does at that moment, and a small gold arrow hops over everything the job line means.
+- 2026-12-30, Gate 2.6 last pass: game over in Late Night shows your best and, if it is another one, the best ever on this device.
+- 2026-12-30, Gate 2.6 last pass: a lost life on the fire escape puts a good stretch of air between you and the Stink.

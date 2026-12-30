@@ -1,6 +1,6 @@
 import { heroHigh } from '../body';
 import { hitFoe, hurtHero } from '../combat';
-import { ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
+import { CAUSE, ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import { boss, tough } from './cheese';
 import { FIRST, first, glide, say, thing, things, up, zone, zonesOf, type Goal } from './kit';
@@ -65,7 +65,7 @@ function hot(w: World, i: number, h: Hero, level: number): void {
     Object.assign(h, { y: level, vy: 0, vx: 0, grounded: 1 });
     return;
   }
-  hurtHero(w, i, w.crew > 1 ? 7 : 11, 1, true);
+  hurtHero(w, i, w.crew > 1 ? 7 : 11, 1, true, CAUSE.fondue);
   if (h.act === ACT.down) return;
   // it throws him toward something that floats
   const float = FLOATS.reduce((a, b) => (Math.abs(b - h.x) < Math.abs(a - h.x) ? b : a));
@@ -82,7 +82,7 @@ export function stretch(w: World, f: Foe): void {
   if (slap < 14)
     w.heroes.forEach((h, i) => {
       if (!h.on || h.act === ACT.down || Math.abs(h.x - f.x) > 44 || h.y - heroHigh(w, h) > f.y || h.y < f.y - 74) return;
-      hurtHero(w, i, 12 / (1 + (w.crew - 1) * 0.3), Math.sign(h.x - f.x) || 1);
+      hurtHero(w, i, 12 / (1 + (w.crew - 1) * 0.3), Math.sign(h.x - f.x) || 1, false, CAUSE.fondue);
     });
   if (f.t > WARN + 200) w.foes = w.foes.filter((o) => o !== f);
 }

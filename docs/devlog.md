@@ -391,3 +391,10 @@ got wrong was more useful. It took the green cloud over the far fort for the ene
 not tell the dotted fork lines from decoration, so they are fat and red. It read "Smash its plates back" while forks were flying, so
 the job line now says what the Dishwasher is doing at that moment. It did not know what a machine was, so a small gold arrow hops over
 everything the job line means. And "HEALTH" at low health looked like a warning. A plus sign fixed that.
+
+## What the reviewer broke
+
+The review of Part B found no blockers and three majors. The best one: a Sock Storm teaches everybody to mash, and a mashing thumb
+closed the results after half a second. Now a press only counts after a short pause, and ten presses a second leave the numbers
+standing. NEW BEST showed up on runs that were no record. And Space on a button you had walked to with the keyboard was eaten by the
+game, because Space is also Jump. All three were invisible to robots, who never look at a menu.

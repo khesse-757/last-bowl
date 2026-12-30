@@ -1,7 +1,7 @@
 import { toward } from '../body';
 import { hitFoe, hurtHero } from '../combat';
 import { dirX } from '../input';
-import { ACT, FOE, HERO, ZONE, type Foe, type Hero } from '../state';
+import { CAUSE, ACT, FOE, HERO, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import {
   arc,
@@ -111,7 +111,7 @@ function road(w: World, i: number, h: Hero): void {
     Object.assign(h, { x: DECK.x + 24, y: DECK.y });
     return;
   }
-  hurtHero(w, i, 9, 1, true);
+  hurtHero(w, i, 9, 1, true, CAUSE.road);
   if (h.act === ACT.down) return;
   Object.assign(h, { vy: -7.6, vx: h.x < DECK.x ? 3.4 : -3.4, grounded: 0, act: ACT.free, airUsed: 0, canCut: 0, airMove: 1, airT: 0 });
   w.emit('splash', h.x, h.y, i);

@@ -168,7 +168,7 @@ describe('the number beside the bowl', () => {
   it('every pickup says what it gave, each with words of its own', () => {
     const word = (type: string, n = 0) => wordFor({ type, x: 0, y: 0, who: 0, n, dir: 0 } as SimEvent)?.[0];
     expect([word('food', 1), word('topping', 0), word('topping', 1), word('topping', 2)]).toEqual([
-      '+ HEALTH',
+      '+HEALTH',
       'BURNING HITS',
       'SHIELD',
       'BIGGER GAS',

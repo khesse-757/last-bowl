@@ -22,7 +22,7 @@ interface Word {
 
 /** What a thing gave you, in one or two big words above your head. */
 export function wordFor(e: SimEvent): readonly [text: string, color: string, scale: number] | null {
-  if (e.type === 'food') return [e.n > 1 ? '+ MORE HEALTH' : '+ HEALTH', '#8affb0', 2];
+  if (e.type === 'food') return [e.n > 1 ? '+MORE HEALTH' : '+HEALTH', '#8affb0', 2];
   if (e.type === 'whiff') return ['MISS', '#ffffff', 2];
   if (e.type === 'full') return ['FULL', '#c9b8e8', 1];
   if (e.type === 'topping') return [...(TOPPINGS[e.n] ?? TOPPINGS[0]), 2];

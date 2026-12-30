@@ -143,19 +143,29 @@ export class DemoShow implements Show {
     const stage = new FlatStage(g);
     this.cast.draw(stage, w, camera, lift);
     this.effects.draw(stage, camera, lift);
-    // farts, as flat clouds
+    // farts: round puffs with a clear edge and a lighter top, back to front
     for (const p of w.gas.puffs) {
       const left = 1 - p.age / p.life;
-      g.globalAlpha = 0.6 * left;
-      g.fillStyle = `#${(CLOUDS[p.color] ?? 0xffffff).toString(16).padStart(6, '0')}`;
-      const r = Math.round(p.radius * 0.8);
+      const color = `#${(CLOUDS[p.color] ?? 0xffffff).toString(16).padStart(6, '0')}`;
+      const r = Math.max(2, Math.round(p.radius * 0.62 * (0.5 + left * 0.5)));
       const [x, y] = [Math.round(p.x - camera), Math.round(p.y - lift)];
-      g.fillRect(x - r, y - Math.round(r * 0.6), r * 2, Math.round(r * 1.2));
-      g.fillRect(x - Math.round(r * 0.6), y - r, Math.round(r * 1.2), r * 2);
+      g.globalAlpha = Math.min(1, 0.25 + left);
+      disc(g, x, y, r, color);
+      g.globalAlpha *= 0.4;
+      disc(g, x - Math.round(r * 0.25), y - Math.round(r * 0.3), Math.round(r * 0.55), '#ffffff');
     }
     g.globalAlpha = 1;
     this.words.draw(g, w, camera, lift);
     this.fight.demo.over?.(g, w, this.fight.t);
+  }
+}
+
+/** A circle out of whole pixels. */
+function disc(g: CanvasRenderingContext2D, x: number, y: number, r: number, color: string): void {
+  g.fillStyle = color;
+  for (let dy = -r; dy <= r; dy++) {
+    const half = Math.round(Math.sqrt(r * r - dy * dy));
+    g.fillRect(x - half, y + dy, half * 2 + 1, 1);
   }
 }
 

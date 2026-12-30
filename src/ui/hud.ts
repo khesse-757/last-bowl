@@ -15,7 +15,7 @@ import { cardAt, playerCard } from './playerCard';
 import { heroMarks } from './heroMarks';
 import { Teacher } from './teacher';
 import { FIRSTS, LINES } from './lines';
-import { drawText } from './text';
+import { drawText, textWidth } from './text';
 import { Words } from './words';
 import { BigShow } from './bigShow';
 import { Wipe } from './wipe';
@@ -105,6 +105,8 @@ export class Hud {
         this.wipe.begin();
         return this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.9, '#ffd34d', true, 4);
       case 'line':
+        // in a Sock Storm the counter does the talking
+        if (w.room.safe && e.n < 36) return;
         // what friends say to each other at the end is bigger than what somebody mumbles in a fight
         return e.n >= 36 ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true) : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
       case 'first':
@@ -165,7 +167,9 @@ export class Hud {
       const flying = w.heroes.some((h) => h.on && h.y - lift < 112 && Math.abs(h.x - x - mid) < 120);
       g.globalAlpha = flying && !solid ? 0.3 : 1;
       // a boss keeps his name, the words go below it
-      const y = w.foes.some(isBoss) || w.crew > 2 ? 74 : 54;
+      const wide = textWidth(text, scale) > g.canvas.width - 2 * (LIVES_WIDE + 60);
+      // the lives sit one row lower with a full crew
+      const y = wide && w.crew > 2 ? 108 : w.foes.some(isBoss) || w.crew > 2 || wide ? 74 : 54;
       drawText(g, text, mid, y, color, scale, 'center');
       if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;

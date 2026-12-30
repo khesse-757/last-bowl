@@ -1074,7 +1074,9 @@ small.best {
   color: var(--gold);
 }
 .panel .crew-best {
-  margin: 0;
+  display: block;
+  line-height: 15px;
+  margin: 2px 0 0;
   min-height: 0;
   font-size: 15px;
   color: var(--gold);
@@ -1301,4 +1303,48 @@ small.best {
 }
 .short .how .keys {
   font-size: 11px;
+}
+
+/* a thumb that is still smashing */
+.results.early .row {
+  pointer-events: none;
+}
+/* a chapter is worth more than a stamp on a big screen */
+.big .results header,
+.big .results .result-cards,
+.big .results .row {
+  zoom: 1.45;
+}
+.big .results .result-cards {
+  width: min(860px, 69%);
+}
+
+/* two rows of choices and four seats on a phone */
+.low .late {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.low .late > p:not(.news) {
+  display: none;
+}
+.low .late .seat-hero canvas {
+  width: 84px;
+}
+.low .late .seats {
+  margin-bottom: 2px;
+}
+.tiny .late .seat-hero canvas {
+  width: 38px;
+}
+.tiny .late .seat-hero {
+  padding: 0 2px 3px;
+}
+.tiny .late .row,
+.tiny .late .spice {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+.tiny .late button {
+  margin-top: 1px;
+  margin-bottom: 1px;
 }

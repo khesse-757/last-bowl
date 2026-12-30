@@ -73,6 +73,10 @@ export class App {
   private after = 1;
   /** This run has already had its NEW BEST. */
   private toldBest = false;
+  /** The record from before this run. Less than nothing until the first wave. */
+  private toBeat = -1;
+  /** The screen that is up is the pause screen. */
+  private paused = false;
   /** What a press on a gamepad does while a picture is up. */
   private confirm: (() => void) | null = null;
   private training: ReturnType<typeof trainingRow> | null = null;
@@ -144,6 +148,7 @@ export class App {
     this.screen?.remove();
     if (!screen) this.again = this.confirm = null;
     this.screen = screen;
+    this.paused = false;
     if (screen) this.root.append(screen);
     const playing = !!this.session && !screen;
     // out of bowls, Jump and Smash still work
@@ -285,6 +290,8 @@ export class App {
       tryAgain(s.world);
       s.opened();
       this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
+      this.toldBest = false;
+      this.toBeat = -1;
       this.show(null);
     };
     const leave = () => this.leave();
@@ -294,8 +301,8 @@ export class App {
       overScreen(
         s.world,
         this.view.sheets,
-        { best: bestFor(loadWaves(), crewOf(s.world)), fresh: this.toldBest },
-        () => ((this.toldBest = false), again()),
+        { best: bestFor(loadWaves(), crewOf(s.world)), ever: loadWaves().all, fresh: this.toldBest },
+        again,
         leave,
       ),
     );
@@ -359,6 +366,7 @@ export class App {
     this.hud.clear();
     this.session = new Session(seed, room, seated(seats), this.tune, this.view, this.hud, this.synth, this.settings.spice);
     this.toldBest = this.hurry = false;
+    this.toBeat = -1;
     this.controls.deal(this.session.people.length);
     this.resize();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
@@ -369,14 +377,20 @@ export class App {
     this.show(null);
   }
 
+  /** Somebody walked to a button with the keyboard. Space then belongs to that button and is not a jump. */
+  private onButton(): boolean {
+    return !!this.screen?.querySelector('button:focus-visible');
+  }
+
   private togglePause(): void {
     if (!this.session) return;
     const { run } = this.session.world;
     // the card after a scene has its own way on. Closing it would leave everybody standing there
-    if (this.screen && (run.phase === PHASE.over || (run.phase === PHASE.done && !!this.screen))) return;
+    if (this.screen && !this.paused && (run.phase === PHASE.over || (run.phase === PHASE.done && !!this.screen))) return;
     if (this.screen) return this.show(null);
     const again = () => (this.show(null), this.togglePause());
     this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showHow(again), () => this.showCrew(again), () => this.showSettings(again), () => this.leave())); // prettier-ignore
+    this.paused = true;
   }
 
   /** Whose gamepad went away, for the pause screen. */
@@ -438,13 +452,13 @@ export class App {
     if (this.again && this.session.world.run.phase === PHASE.over) {
       // a fresh press of Jump or Smash is as good as the button
       const now = people.reduce((all, bits) => all | bits, 0) & (BTN.jump | BTN.smash);
-      if (++this.waited > 40 && now & ~this.was) this.again();
+      if (++this.waited > 60 && now & ~this.was && !this.onButton()) this.again();
       this.was = now;
       return;
     }
     if (this.confirm && this.screen) {
-      const now = people.reduce((all, bits) => all | bits, 0);
-      if (++this.waited > 20 && now & ~this.was) this.confirm();
+      const now = people.reduce((all, bits) => all | bits, 0) & ~(BTN.left | BTN.right | BTN.down);
+      if (++this.waited > 20 && now & ~this.was && !this.onButton()) this.confirm();
       this.was = now;
       return;
     }
@@ -455,9 +469,9 @@ export class App {
     const [me] = world.heroes;
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     if (world.run.phase === PHASE.done) {
-      // anybody in a hurry may press something
+      // once everybody posed and said his line, anybody in a hurry may press something
       const now = people.reduce((all, bits) => all | bits, 0) & (BTN.jump | BTN.smash | BTN.shoot);
-      if (world.run.t > OUTRO.pose + 20 && now & ~this.was) this.hurry = true;
+      if (world.run.t > OUTRO.fart && now & ~this.was) this.hurry = true;
       this.was = now;
       if (outroOver(world) || this.hurry) this.hud.wipe.shut();
       return this.hud.wipe.closed ? this.sceneDone() : undefined;
@@ -466,8 +480,9 @@ export class App {
     // every new wave and every ending starts a fresh count
     if (world.run.t !== 1 || world.room.scene) return;
     const crew = crewOf(world);
-    const had = bestFor(loadWaves(), crew);
-    if (!saveWave(world.run.bestWave, crew) || !had || this.toldBest) return;
+    if (this.toBeat < 0) this.toBeat = bestFor(loadWaves(), crew);
+    // the first run ever has nothing to beat
+    if (!saveWave(world.run.bestWave, crew) || !this.toBeat || world.run.bestWave <= this.toBeat || this.toldBest) return;
     this.toldBest = true;
     this.hud.big.record(`Wave ${world.run.wave}`);
     storyCue(this.synth, 3, 2);

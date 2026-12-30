@@ -18,6 +18,10 @@ const ENDS: Readonly<Record<number, readonly [string, string]>> = {
   [FOE.washer]: ['The Dishwasher', 'Rinse. Repeat. Mostly repeat.'],
   [FOE.crop]: ['The Crop Duster', 'The raccoon would like you to rate your flight.'],
   [CAUSE.stink]: ['The Stink', 'It was not you this time.'],
+  [CAUSE.sign]: ['A sign', 'It said to look up.'],
+  [CAUSE.crumb]: ['A loose ledge', 'It was hanging on, too.'],
+  [CAUSE.road]: ['The road', 'It goes on without you.'],
+  [CAUSE.fondue]: ['Hot fondue', 'Dipped. Not stirred.'],
   [CAUSE.fall]: ['The ground', 'Gravity still works. Good to know.'],
   [CAUSE.plate]: ['A plate', 'Service with a smile.'],
   [CAUSE.foam]: ['Hot foam', 'Squeaky clean, and also down.'],
@@ -33,18 +37,22 @@ const ENDS: Readonly<Record<number, readonly [string, string]>> = {
 
 export const endOf = (cause: number): readonly [string, string] => ENDS[cause] ?? ['Something smelly', 'Nobody saw anything.'];
 
+/** The record of this crew, and the best there ever was if that is another one. */
+export const bestWords = (mine: number, ever: number): string =>
+  ever > mine ? `Your best: wave ${mine}. Best ever: wave ${ever}.` : `Best run: wave ${mine}.`;
+
 /** Out of bowls: a broken one, a joke, how far it went, and the way back in. */
 export function overScreen(
   w: World,
   sheets: Readonly<Record<string, Sheet>>,
-  { best, fresh }: { best: number; fresh: boolean },
+  { best, ever, fresh }: { best: number; ever: number; fresh: boolean },
   again: () => void,
   leave: () => void,
 ): HTMLElement {
   const [name, joke] = endOf(w.run.last);
   const night = !w.room.scene;
   const far = night
-    ? `You reached wave ${w.run.wave}. Best run: wave ${Math.max(best, w.run.wave)}.`
+    ? `You reached wave ${w.run.wave}. ${bestWords(Math.max(best, w.run.wave), ever)}`
     : `${w.room.title}, ${Math.round(farOf(w) * 100)} percent of the way.`;
   const pic = el('canvas', 'broken');
   const sheet = sheets.hugebowl;

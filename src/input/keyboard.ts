@@ -73,6 +73,9 @@ export class Keyboard extends KeyState {
   constructor(pause: () => void) {
     super();
     addEventListener('keydown', (e) => {
+      // Space and Enter belong to the button somebody walked to
+      const own = (e.code === 'Space' || e.code === 'Enter') && (e.target as Element | null)?.matches?.('.screen button:focus-visible');
+      if (own) return;
       if (e.code === 'Escape' || e.code === 'KeyP') {
         if (!e.repeat) pause();
       } else if (this.enabled && !e.metaKey && !e.ctrlKey && this.down(e.code, e.repeat)) e.preventDefault();

@@ -2,7 +2,7 @@ import { stepBowls } from '../bowls';
 import { floorAt } from '../body';
 import { newHero } from '../hero';
 import { FLOOR } from '../rooms';
-import { PHASE, type Foe } from '../state';
+import { ACT, PHASE, type Foe } from '../state';
 import type { World } from '../world';
 import { block } from './block';
 import { booth } from './booth';
@@ -83,7 +83,13 @@ export function stepScene(w: World): void {
 }
 
 /** How much of the scene is behind the crew, 0 to 1. */
-export const farOf = (w: World): number => Math.max(0, Math.min(1, sceneOf(w)?.far?.(w) ?? lead(w) / w.room.width));
+export function farOf(world: World): number {
+  // with everybody on the ground, it counts from where they lie
+  const down = !world.heroes.some((h) => h.on && h.act !== ACT.down);
+  const heroes = world.heroes.map((h) => (h.on ? { ...h, act: ACT.free } : h));
+  const w = down ? (Object.create(world, { heroes: { value: heroes } }) as World) : world;
+  return Math.max(0, Math.min(1, sceneOf(w)?.far?.(w) ?? lead(w) / w.room.width));
+}
 
 /** On to the next one. Toppings, gas, Special, bowls and cakes come along. */
 export function enterRoom(w: World, room: number): void {

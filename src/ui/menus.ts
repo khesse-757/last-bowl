@@ -58,7 +58,8 @@ export function roomScreen(
 ): HTMLElement {
   const blurb = el('p', '', rooms ? BLURBS[now.room] : 'Last Call: eight small scenes and one large cheese.');
   const seats = seatRow(now.seats, sheets, () => readPads().length, waves && ((hero) => waves.hero[hero] ?? 0));
-  const crew = waves && el('p', 'crew-best');
+  const crew = waves && el('small', 'crew-best');
+  const heading = el('h2', '', 'Who is playing?');
   const tell = () => {
     const heroes = now.seats.filter((s) => s.who !== 'off').map((s) => s.hero);
     const best = waves && heroes.length > 1 ? bestFor(waves, heroes) : 0;
@@ -71,7 +72,10 @@ export function roomScreen(
     if (seatsReady(now.seats, readPads().length)) {
       quiet();
       go();
-    } else blurb.textContent = 'Press a button on the gamepad, or give that seat to a robot.';
+    } else {
+      blurb.classList.add('news');
+      blurb.textContent = 'Press a button on the gamepad, or give that seat to a robot.';
+    }
   };
   // both ways out sit beside the title, so four seats fit on the smallest phone
   const top = el(
@@ -79,7 +83,7 @@ export function roomScreen(
     'rooms-top',
     '',
     button('Back', () => (quiet(), back())),
-    el('h2', '', 'Who is playing?'),
+    heading,
     button('Go', start, 'main'),
   );
   const panel = el('div', 'panel rooms', '', top);
@@ -97,7 +101,8 @@ export function roomScreen(
     blurb,
   );
   if (!rooms) panel.children[2]?.remove();
-  if (crew) seats.root.after(crew);
+  if (crew) heading.append(crew);
+  panel.classList.toggle('late', !!waves);
   blurb.before(spice);
   return el('section', 'screen shade', '', panel);
 }

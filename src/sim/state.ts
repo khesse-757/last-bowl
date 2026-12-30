@@ -40,7 +40,7 @@ export const FOE = {
   lantern: 21,
 } as const;
 /** What hurt somebody last: a foe's kind, or one of these. */
-export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, sneaker: 59, egg: 60, pellet: 61, bag: 62, fork: 63 } as const; // prettier-ignore
+export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, sneaker: 59, egg: 60, pellet: 61, bag: 62, fork: 63, road: 64, fondue: 65 } as const; // prettier-ignore
 /** How hot the player ordered it. */
 export const SPICE = { mild: 0, spicy: 1, fire: 2 } as const;
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;

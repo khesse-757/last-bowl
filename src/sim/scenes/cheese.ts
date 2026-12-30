@@ -99,7 +99,7 @@ export function bossLeft(w: World): number {
 export const bump = (w: World, f: Foe, damage: number, half: number, high: number, dir = f.face): void =>
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act === ACT.down || Math.abs(h.x - f.x) > half + 7 || h.y < f.y - high || h.y - heroHigh(w, h) > f.y) return;
-    if (hurtHero(w, i, damage / (1 + (w.crew - 1) * 0.3), dir)) w.emit('rollhit', h.x, h.y - 20, i);
+    if (hurtHero(w, i, damage / (1 + (w.crew - 1) * 0.3), dir, false, f.kind)) w.emit('rollhit', h.x, h.y - 20, i);
   });
 
 /** Laughs at the top, rolls down, bounces off the wall and back up. Hit hard on the way down, he cracks on it instead. */

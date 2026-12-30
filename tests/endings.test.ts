@@ -6,12 +6,13 @@ import { hitFoe } from '../src/sim/combat';
 import { spawnFoe } from '../src/sim/enemies';
 import type { Inputs } from '../src/sim/input';
 import { ROOMS } from '../src/sim/rooms';
+import { farOf } from '../src/sim/scenes';
 import { finish } from '../src/sim/scenes/kit';
 import { doorOf, outroOver } from '../src/sim/scenes/outro';
 import { CHAPTERS, FIRST_SCENE, SCENE_ROOMS, STORM } from '../src/sim/scenes/rooms';
 import { STORM_TIME } from '../src/sim/scenes/storm';
 import { ACT, FOE, PHASE, ZONE } from '../src/sim/state';
-import { rolled, ROLLED } from '../src/ui/results';
+import { pressed, REST, rolled, ROLLED } from '../src/ui/results';
 import { hold, world } from './helpers';
 
 const enter = (scene: number, crew: number[]) => world(FIRST_SCENE + scene - 1, crew);
@@ -37,6 +38,13 @@ describe('the end of a scene', () => {
     expect(seen.filter((e) => e === 'smell')).toHaveLength(1);
     expect(outroOver(w)).toBe(true);
     expect(w.run.t).toBeLessThan(330);
+  });
+
+  it('game over knows how far it went, also with everybody on the ground', () => {
+    const w = enter(2, [0, 1]);
+    w.heroes.forEach((h) => h.on && Object.assign(h, { x: 850, act: ACT.down }));
+    expect(farOf(w)).toBeGreaterThan(0.35);
+    expect(w.heroes[0]!.act).toBe(ACT.down);
   });
 
   it('three chapters hold all eight scenes, each once', () => {
@@ -112,6 +120,18 @@ describe('the results', () => {
     const ink = { damage: 2124, beaten: 47, combo: 40, lives: 7, helped: 0, farts: 27 };
     expect(awards([jarl])[0]!.name).toBe('Laundry Day');
     expect(awards([ink])[0]!.name).toBe('Wind Section');
+  });
+
+  it('somebody who is still smashing does not lose them', () => {
+    // ten presses a second from the first moment on
+    let last = 0;
+    for (let t = 6; t < 900; t += 6) {
+      expect(pressed(t, last)).toBe('wait');
+      last = t;
+    }
+    expect(pressed(ROLLED - 20, 0)).toBe('land');
+    expect(pressed(ROLLED + 10, 0)).toBe('wait');
+    expect(pressed(ROLLED + REST.stay, 0)).toBe('on');
   });
 
   it('the numbers start at nothing and end on the truth', () => {

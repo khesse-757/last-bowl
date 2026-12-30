@@ -17,6 +17,15 @@ const ROWS: readonly (readonly [keyof Line, string])[] = [
 const ROLL = { from: 24, last: 34, gap: 16 } as const;
 export const ROLLED = ROLL.from + ROLL.gap * (ROWS.length - 1) + ROLL.last;
 
+/** After the last number, how long everything stays up, and how long the buttons have to be quiet before one of them counts. */
+export const REST = { stay: 60, quiet: 40 } as const;
+
+/** What a press does: nothing for somebody still swinging, then the numbers land, then on. */
+export function pressed(t: number, last: number): 'wait' | 'land' | 'on' {
+  if (t - last < REST.quiet) return 'wait';
+  return t < ROLLED ? 'land' : t < ROLLED + REST.stay ? 'wait' : 'on';
+}
+
 /** What a number shows while it rolls up. */
 export function rolled(value: number, row: number, t: number): number {
   const u = Math.max(0, Math.min(1, (t - ROLL.from - row * ROLL.gap) / ROLL.last));
@@ -55,7 +64,7 @@ export function resultsScreen(p: ResultParts): { root: HTMLElement; press: () =>
   const head = el('header', '', '', el('h2', '', p.title), el('p', '', p.small));
   if (p.big) head.append(el('strong', 'huge', p.big));
   const buttons = p.ways.map((o, i) => button(o.text, o.go, i ? '' : 'main'));
-  const root = el('section', 'screen shade results', '', head, el('div', 'result-cards', '', ...cards.map((o) => o.card)), el('div', 'row', '', ...buttons)); // prettier-ignore
+  const root = el('section', 'screen shade results early', '', head, el('div', 'result-cards', '', ...cards.map((o) => o.card)), el('div', 'row', '', ...buttons)); // prettier-ignore
   let t = 0;
   let landed = 0;
   let begun = false;
@@ -65,6 +74,8 @@ export function resultsScreen(p: ResultParts): { root: HTMLElement; press: () =>
     begun ||= root.isConnected;
     if (last) t += Math.min(6, Math.round((now - last) / (1000 / 60)));
     last = now;
+    // a thumb that is still smashing must not land on a button
+    root.classList.toggle('early', t < REST.quiet);
     for (const o of cards) {
       drawScene(o.g, p.sheets, o.scene, t + o.turn, 46, 62);
       ROWS.forEach(([key], n) => (o.cells[n]!.value.textContent = String(rolled(o.c.line[key], n, t))));
@@ -76,10 +87,12 @@ export function resultsScreen(p: ResultParts): { root: HTMLElement; press: () =>
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  /** The first press finishes the counting, the next one goes on. */
+  let pressAt = 0;
   const press = () => {
-    if (t < ROLLED) t = ROLLED;
-    else p.ways[0]?.go();
+    const does = pressed(t, pressAt);
+    pressAt = t;
+    if (does === 'land') pressAt = t = ROLLED;
+    else if (does === 'on') p.ways[0]?.go();
   };
   return { root, press };
 }
