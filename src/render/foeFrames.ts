@@ -50,7 +50,7 @@ function cheeseFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
 
 /** The small ones share one way of moving through their clips. What is special about each is in `special`. */
 function smallFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
-  if (f.kind === FOE.washer || f.kind === FOE.crop) return bossFrame(f, w, clip);
+  if (f.kind === FOE.washer || f.kind === FOE.crop || f.kind === FOE.hog) return bossFrame(f, w, clip);
   const own = clip(special(f));
   if (f.kind === FOE.can && f.tag && f.mode === MODE.calm) return frameAt(clip('act'), f.t);
   switch (f.mode) {

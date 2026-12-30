@@ -91,5 +91,6 @@ export const foeTuning = () => ({
     openMs: 4200,
     weight: 9,
   },
+  hog: { health: 1250, warnMs: 850, restMs: 620, damage: 26, speed: 390, bump: 22, bumpReach: 130, junk: 15, openMs: 2700, weight: 9 },
   crop: { health: 560, warnMs: 800, restMs: 700, damage: 25, dive: 38, speed: 150, openMs: 3400, weight: 9 },
 });

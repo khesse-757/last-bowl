@@ -42,6 +42,8 @@ export const FOE_SIZE = [
   { half: 13, high: 26 },
   { half: 34, high: 78 },
   { half: 46, high: 44 },
+  // the hog, chopper and all
+  { half: 30, high: 84 },
   // lever, vent, pot, topping, pigeon, scooter, string, crate, lantern
   { half: 9, high: 26 },
   { half: 20, high: 38 },
@@ -131,6 +133,10 @@ function solids(w: World, b: Body, half: number, was: number): void {
 
 export const toward = (v: number, goal: number, by: number): number => (v < goal ? Math.min(goal, v + by) : Math.max(goal, v - by));
 
+/** Floating things with an owner from here on are roofs of vehicles: solid from above, with edges to hang on to. */
+export const FIRM = 20;
+
 /** Brick is solid. Nobody drops through a roof by ducking on it. */
 export const solidUnder = (w: World, h: Hero): boolean =>
+  w.zones.some((z) => z.kind === ZONE.plat && z.owner >= FIRM && Math.abs(z.y - h.y) < 2 && Math.abs(h.x - z.x) < z.w / 2 + 5) ||
   w.room.platforms.some((p) => p.look === 'brick' && Math.abs(p.y - h.y) < 2 && h.x > p.x - 5 && h.x < p.x + p.w + 5);

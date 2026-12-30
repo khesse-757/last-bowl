@@ -420,3 +420,15 @@ and one already waiting in the next. Now a single curve starts where it was seen
 
 There is no curtain between scenes any more. The last picture is kept, the next one is set up beside it, and the crew runs along in front
 of both.
+
+## Nobody was on the truck
+
+For two gates socks were thrown at the noodle truck, and none of them ever arrived. A robot counted: 24 thrown, 0 aboard. Alone nobody
+noticed, because a quiet truck still moves. Now a throw starts from where it ends: the landing spot is picked next to the crew, and the
+speed follows from that. The test rides the whole convoy and fails when fewer than nine in ten land.
+
+The first version of that test failed for a good reason. Bean Cans explode when somebody throws them, and the catapult counted as
+somebody. Three socks were flattened by a girder in the air, which is funny once. The waves now leave room for the concrete.
+
+The truck itself used to be four flat boxes. Now there are a bus, a flatbed and a truck with a neon bowl on its side, drawn in code like
+everything else, and three places behind them. One brick gate hides the change: left of it is the city, right of it the tunnel.

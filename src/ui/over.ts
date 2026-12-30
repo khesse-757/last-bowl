@@ -17,6 +17,8 @@ const ENDS: Readonly<Record<number, readonly [string, string]>> = {
   [FOE.flies]: ['Fruit flies', 'They think you are ripe.'],
   [FOE.washer]: ['The Dishwasher', 'Rinse. Repeat. Mostly repeat.'],
   [FOE.crop]: ['The Crop Duster', 'The raccoon would like you to rate your flight.'],
+  [FOE.hog]: ['The Road Hog', 'He would like his plunger back.'],
+  [CAUSE.junk]: ['Something he ran over', 'It used to be a traffic cone.'],
   [CAUSE.stink]: ['The Stink', 'It was not you this time.'],
   [CAUSE.sign]: ['A sign', 'It said to look up.'],
   [CAUSE.crumb]: ['A loose ledge', 'It was hanging on, too.'],

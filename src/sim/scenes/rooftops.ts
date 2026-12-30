@@ -133,7 +133,7 @@ function roll(w: World): void {
     const pace = 0.46 - w.crew * 0.06;
     door.h -= pace;
     door.y -= pace;
-    if (run.partT % 40 === 0) w.emit('beep', door.x, 160, -1, 1);
+    if (run.partT % 40 === 0) w.emit('beep', door.x, 160, -1, 0);
   }
   if (run.partT % 56 === 0) {
     const low = (run.partT / 56) % 2;

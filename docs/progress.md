@@ -58,5 +58,5 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 ## Next actions
 
 1. The owner plays Part B from the main screen to the first results screen, and sends notes
-2. Part C of `prompts/gate-2.6-finish.md`: rooftops, truck, machines, the Champ, the ending. Then merge, and bump the version after a yes
+2. Part C, `prompts/gate-2.6-part-c.md`: C0, C1, C2 and C3 (convoy, Aim Help, Road Hog) are done. Next: machines and the Champ, the Big Cheese, Blue Moon, rooftops, full crew, bonus room. Then merge, and bump the version after a yes
 3. Gate 2.7: real backgrounds first for scenes 5 to 8, which still borrow the old street

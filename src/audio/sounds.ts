@@ -70,6 +70,9 @@ const READY: Readonly<Record<number, (s: Synth) => void>> = {
   [FOE.washer]: (s) =>
     [90, 120, 90, 140].forEach((f, i) => s.tone({ wave: 'square', from: f, to: f * 0.9, seconds: 0.1, gain: 0.2, delay: i * 0.12 })),
   [FOE.crop]: (s) => [0, 1, 2, 3, 4, 5].forEach((i) => s.hiss({ from: 260 + i * 60, to: 160, seconds: 0.07, gain: 0.34, delay: i * 0.08 })),
+  // an engine that wants to be noticed
+  [FOE.hog]: (s) =>
+    [60, 74, 92, 120].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 1.5, seconds: 0.16, gain: 0.26, delay: i * 0.13 })),
   [FOE.flies]: (s) => s.tone({ wave: 'sawtooth', from: 210, to: 420, seconds: 0.4, gain: 0.1 }),
 };
 
@@ -346,7 +349,13 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     s.hiss({ from: 700, to: 150, seconds: 0.4, gain: 0.5, type: 'lowpass' });
     s.fart(HERO.coach, 1.3, 0.4);
   },
-  beep: (s, e) => s.tone({ from: 700 + e.n * 200, seconds: 0.1, gain: 0.16 }),
+  // on the road, 1 is a truck horn for JUMP, 2 a high one for DUCK, 3 the hog's own
+  beep: (s, e) => {
+    if (!e.n) return s.tone({ from: 700, seconds: 0.1, gain: 0.16 });
+    const notes = [[], [196, 247], [392, 494], [110, 139, 165]][e.n] ?? [];
+    for (const delay of e.n === 2 ? [0, 0.16] : [0])
+      for (const from of notes) s.tone({ wave: 'sawtooth', from, to: from, seconds: e.n === 2 ? 0.11 : 0.34, gain: 0.11, delay });
+  },
   crack: (s) => {
     s.hiss({ from: 2600, to: 300, seconds: 0.16, gain: 0.5 });
     s.tone({ wave: 'sine', from: 160, to: 40, seconds: 0.3, gain: 0.6 });

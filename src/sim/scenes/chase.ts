@@ -4,7 +4,7 @@ import type { World } from '../world';
 import { EXIT, LAST, WRONG } from './booth';
 import { ROOF, ROOF_AT } from './escapeMap';
 import { lead } from './kit';
-import { DECK } from './truck';
+import { deckOf, HOME, right } from './convoy';
 
 /** Where the Stink is and what it is doing. `held` is only the bowl, shining inside something bigger that somebody else draws. */
 export interface Sighting {
@@ -72,6 +72,15 @@ function rooftops(w: World): Sighting | null {
   );
 }
 
+/** Always just ahead of the crew. On the truck it runs out of road, and holds on to the roof of the cab. */
+function convoy(w: World): Sighting {
+  const { part, partT } = w.run;
+  const u = part > 2 ? 1 : part === 2 ? Math.min(1, partT / 200) : 0;
+  const z = deckOf(w);
+  const [x, y] = [HOME + 56 + bob(w, 14), 72 + bob(w, 6)];
+  return see(part > 2 ? 'hurt' : 'fly', x + (right(z) + 40 - x) * u, y + (z.y - 74 - y) * u);
+}
+
 /** What the villain does right now. Null for the short moments nobody could see it anyway. */
 export function theStink(w: World): Sighting | null {
   switch (w.room.scene) {
@@ -84,7 +93,7 @@ export function theStink(w: World): Sighting | null {
     case 4:
       return rooftops(w);
     case 5:
-      return see('fly', DECK.cab + 34, DECK.y - 22 + bob(w, 1.5));
+      return convoy(w);
     case 6:
       return see(w.run.d ? 'hurt' : 'fly', 1210 + bob(w, 20), 40 + bob(w), -1);
     case 7:

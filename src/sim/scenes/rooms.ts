@@ -35,7 +35,7 @@ export const SCENE_ROOMS: readonly Room[] = [
     ],
   },
   {
-    name: 'scene', scene: 5, place: 'street', title: 'The noodle truck', words: 'Fight on a moving truck', width: 760, fog: 0, practice: false, start: 340,
+    name: 'scene', scene: 5, place: 'highway', title: 'The noodle truck', words: 'Fight on a moving truck', width: 1300, fog: 0, practice: false, start: 500,
     platforms: [],
   },
   {

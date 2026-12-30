@@ -1,60 +1,14 @@
 import { FLOOR } from '../../sim/rooms';
-import { PHASE, ZONE, type Zone } from '../../sim/state';
-import type { World } from '../../sim/world';
-import type { Flat } from './flat';
+import { PHASE } from '../../sim/state';
 import { PAINT } from './props';
 import { exit, seen, type Paint } from './setKit';
 import { HOLES } from '../../sim/scenes/block';
-import { BRIDGE, comingSoon, DECK, TRAPDOOR } from '../../sim/scenes/truck';
+import { deckOf, right } from '../../sim/scenes/convoy';
 
-export const truck: Paint = (to, w, t) => {
-  const { d } = w.run;
-  // the road, with lines that show how fast this is going
-  to.box(-10, 230, 900, 120, 0x2a2038);
-  for (let i = 0; i < 9; i++) to.box(i * 100 - (d % 100), 252, 48, 3, PAINT.gold);
-  const { x, y, cab, end } = DECK;
-  const jolt = Math.floor(t / 7) % 5 === 0 ? 1 : 0;
-  for (const wheel of [x + 50, x + 110, cab + 34]) {
-    to.disc(wheel, 236, 14, PAINT.ink);
-    to.disc(wheel, 236, 7, PAINT.steel);
-    const a = d * 0.06;
-    to.box(wheel + Math.cos(a) * 5 - 1, 236 + Math.sin(a) * 5 - 1, 3, 3, PAINT.cream);
-  }
-  to.block(x, y + jolt, cab - x, 40, 0xe5384f, PAINT.cream);
-  to.box(x + 40, y + 12, 250, 18, PAINT.cream);
-  for (let i = 0; i < 12; i++) to.box(x + 50 + i * 20, y + 16 + (i % 2) * 5, 14, 3, 0xd98a2f);
-  to.block(cab, y - 22 + jolt, end - cab, 62, 0x2c62e0, 0x5d93ff);
-  to.box(cab + 34, y - 14, 28, 22, 0x8fd8ff);
-  if (w.crew > 2) to.block(TRAPDOOR - 15, y - (seen(w, TRAPDOOR) ? 8 : 2), 30, 4, PAINT.wood, PAINT.woodTop);
-  // it stopped, so the door to the cab opens
-  if (w.run.t > BRIDGE + 200 || w.run.phase === PHASE.done) exit(to, cab - 26, y);
-  for (const z of w.zones) {
-    if (z.kind === ZONE.plat && z.owner === 9) bike(to, z.x, z.y);
-    if (z.kind === ZONE.hazard) sign(to, z);
-  }
+/** The convoy itself is drawn in `convoySet.ts`. When it has stopped, the door to the cab opens. */
+export const truck: Paint = (to, w) => {
+  if (w.run.phase === PHASE.done) exit(to, right(deckOf(w)) - 26, deckOf(w).y);
 };
-
-function sign(to: Flat, z: Zone): void {
-  const [left, top] = [z.x - z.w / 2, z.y - z.h];
-  if (z.owner === 2) {
-    to.box(z.x - 2, top - 200, 4, 200, PAINT.steel);
-    to.block(left, top, z.w, z.h, 0x2f9a5c, PAINT.cream);
-    to.box(left + 8, z.y - 14, z.w - 16, 4, PAINT.cream);
-  } else if (z.owner === 3) for (let i = 0; i < 3; i++) to.box(left + i * 6, top, 6, z.h, i % 2 ? PAINT.cream : PAINT.red);
-  else {
-    to.block(left, top - 60, z.w, z.h + 60, 0x5a4378, 0xc9a0dc);
-    for (let i = 0; i < z.w; i += 24) to.box(left + i, z.y - 10, 12, 8, PAINT.gold);
-  }
-}
-
-function bike(to: Flat, x: number, y: number): void {
-  for (const s of [-1, 1]) {
-    to.disc(x + s * 15, y + 12, 8, PAINT.ink);
-    to.disc(x + s * 15, y + 12, 3, PAINT.steelTop);
-  }
-  to.block(x - 14, y + 2, 28, 7, PAINT.red, 0xffb0b8);
-  to.box(x + 12, y - 12, 3, 14, PAINT.steelTop);
-}
 
 export const block: Paint = (to, w) => {
   // three houses with the front taken off, so you can see who is in there
@@ -80,21 +34,3 @@ export const block: Paint = (to, w) => {
     }
   }
 };
-
-/** What is about to hit the crew blinks at the edge it comes from, a second early. */
-export function danger(to: Flat, w: World, left: number, width: number): void {
-  if (w.room.scene !== 5) return;
-  const next = w.zones.find((z) => z.kind === ZONE.hazard && z.x > left + width - 10);
-  const soon = comingSoon(w);
-  if ((!next && !soon) || w.run.tick % 10 < 4) return;
-  const low = next ? next.owner === 3 : soon === 1;
-  const x = left + width - 26;
-  const y = low ? 160 : 112;
-  to.block(x - 12, y, 26, 26, PAINT.gold, PAINT.cream);
-  // an arrow: down means duck, up means jump
-  for (let i = 0; i < 8; i++) {
-    const half = low ? i : 7 - i;
-    to.box(x - half, y + (low ? 5 : 13) + i, half * 2 + 2, 1, PAINT.ink);
-  }
-  to.box(x - 2, y + (low ? 13 : 5), 6, 8, PAINT.ink);
-}

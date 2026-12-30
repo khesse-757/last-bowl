@@ -1,8 +1,8 @@
-import { HERO_SIZE, pieces } from './body';
+import { FIRM, HERO_SIZE, pieces } from './body';
 import { BTN, dirX } from './input';
 import { gravityOf } from './jump';
 import { statsOf } from './stats';
-import { ACT, type Hero } from './state';
+import { ACT, ZONE, type Hero } from './state';
 import { pps, steps } from './tuning';
 import type { World } from './world';
 
@@ -17,7 +17,10 @@ export function tryGrab(w: World, i: number, bits: number): boolean {
   const hands = h.y - reachOf(h);
   // the hands have to pass the edge on this very step
   const near = w.room.platforms.filter((p) => hands >= p.y - 5 && hands - h.vy <= p.y + 2);
-  for (const p of near.flatMap((o) => pieces(w, o))) {
+  const roofs = w.zones
+    .filter((z) => z.kind === ZONE.plat && z.owner >= FIRM && z.w > 0 && hands >= z.y - 5 && hands - h.vy <= z.y + 2)
+    .map((z) => ({ x: z.x - z.w / 2, y: z.y, w: z.w }));
+  for (const p of [...near.flatMap((o) => pieces(w, o)), ...roofs]) {
     for (const side of [-1, 1]) {
       const end = side < 0 ? p.x : p.x + p.w;
       const out = (h.x - end) * side;

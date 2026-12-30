@@ -40,7 +40,7 @@ this is about. The bowl always glows warm gold.
 | Booth and kitchen | It takes the bowl and drags it out through the kitchen |
 | Fire escape | It climbs after us with the bowl shining inside it. On the roof it sweeps past us and away |
 | Rooftops | It is ahead of us. The dinner bells hurt its ears, so it drops onto the noodle truck |
-| Truck | It drives. The bowl slides around on the dashboard. We almost have it when the bridge comes |
+| Truck | It holds on to the roof of the cab, bowl and all. We almost have it when the bridge comes |
 | Machines | It hides behind three machines that pump out its smoke, and behind the Champ |
 | Stoop | A quiet minute. The ember is almost out. One of us says why it matters |
 | The Big Cheese | Small, tired and cornered in the old street, it finds an old wheel of cheese behind a shop and pours itself in |

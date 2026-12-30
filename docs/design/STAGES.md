@@ -50,7 +50,7 @@ opens after every dive. Hit bags back, slam it from above, or hang from its skid
 **Big Coo** is a pigeon the size of a car, furious about the noise. She sweeps the roof, drops what pigeons drop, and pecks where you stood. A bell rung in her ear
 makes her dizzy.
 
-**The truck** is a character: a glowing noodle sign, steam, swinging lanterns, bouncing springs. The Stink drives, the bowl slides around on the dashboard. Boarders always get
+**The truck** is a character: a glowing noodle sign, steam, swinging lanterns, bouncing springs. The Stink holds on to the roof of the cab, bowl and all. Boarders always get
 aboard: from a catapult car, up the sides, off bridges. At least nine in ten land where somebody has to deal with them. The trucks pull close and drift apart, and the one you stand
 on breaks, burns or turns off, so you have to go. Everything on the road is announced 1.5 seconds ahead with a big JUMP or DUCK arrow at the height it will come, plus a horn.
 Obstacles weigh a ton and flatten enemies too. **The Road Hog** is a boar on a chopper who rams, jousts with a plunger and throws what he runs over.
@@ -96,7 +96,7 @@ Every one asks one question. Alone each is simple. Two together make you think.
 | Wet Dog | Will you be kind? | Shakes and soaks the lane | Crouch beside him and he joins you |
 | Porta Potty | When do you hit it? | A turret. The door opens, then it fires. Shut, everything bounces off | Hit it while the door is open |
 
-Last Call adds rooftop pigeons, and socks on scooters.
+Last Call adds rooftop pigeons.
 
 Plus one local per stage: exhaust pigeons, beach crabs, compost raccoons, frozen fish.
 

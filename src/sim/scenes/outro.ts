@@ -5,7 +5,7 @@ import { EXIT } from './booth';
 import { ROOF, ROOF_AT } from './escapeMap';
 import { FLOOR } from '../rooms';
 import { say } from './kit';
-import { DECK } from './truck';
+import { deckOf, right } from './convoy';
 
 /** The end of a scene, in steps: a beat of quiet, a pose, one line between friends, somebody farts, and out through the door. */
 export const OUTRO = { pose: 26, line: 54, fart: 146, leave: 176, run: 46, most: 330 } as const;
@@ -23,7 +23,7 @@ export function doorOf(w: World): Door | null {
   if (scene === 2) return { x: w.room.width - 40, y: FLOOR };
   if (scene === 3) return { x: ROOF_AT.x + ROOF_AT.w - 14, y: ROOF };
   if (scene === 4) return { x: 1660, y: FLOOR };
-  if (scene === 5) return { x: DECK.cab - 26, y: DECK.y };
+  if (scene === 5) return { x: right(deckOf(w)) - 26, y: deckOf(w).y };
   if (scene === 6) return { x: w.run.a || 935, y: FLOOR };
   if (scene === 7) return { x: 736, y: FLOOR };
   return null;

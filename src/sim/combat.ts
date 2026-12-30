@@ -27,10 +27,10 @@ export interface Hit {
   shake?: number;
 }
 
-export const FOE_KEYS = ['sock', 'sock', 'cologne', 'cheese', 'halfCheese', 'bug', 'raccoon', 'rat', 'duster', 'can', 'flies', 'washer', 'crop'] as const; // prettier-ignore
+export const FOE_KEYS = ['sock', 'sock', 'cologne', 'cheese', 'halfCheese', 'bug', 'raccoon', 'rat', 'duster', 'can', 'flies', 'washer', 'crop', 'hog'] as const; // prettier-ignore
 export const weightOf = (t: Tuning, f: Foe): number => (f.kind === FOE.dummy ? 3 : t[FOE_KEYS[f.kind] ?? 'sock'].weight);
 export const isBoss = (f: Foe): boolean =>
-  f.kind === FOE.cheese || f.kind === FOE.halfCheese || f.kind === FOE.washer || f.kind === FOE.crop;
+  f.kind === FOE.cheese || f.kind === FOE.halfCheese || f.kind === FOE.washer || f.kind === FOE.crop || f.kind === FOE.hog;
 /** Beating him is worth something: enemies, bosses, and the few things that fight back. */
 export const counts = (f: { kind: number }): boolean =>
   f.kind !== FOE.dummy && (f.kind < FOE.lever || f.kind === FOE.vent || f.kind === FOE.scooter || f.kind === FOE.string);

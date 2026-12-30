@@ -22,6 +22,10 @@ export function drawMissiles(w: World, put: Put, clip: ClipOf): void {
       put('missiles', clip('missiles', name).frames[forkFrame(m.vx, m.vy)] ?? 0, m.x, m.y, { rim });
       continue;
     }
+    if (m.kind === MISSILE.junk) {
+      put('junk', frameAt(clip('junk', 'spin'), m.t), m.x, m.y, { rim });
+      continue;
+    }
     const sheet = m.kind >= MISSILE.sneaker ? 'dropped' : 'missiles';
     put(sheet, frameAt(clip(sheet, name), m.t * 1.5), m.x, m.y, { face: Math.sign(m.vx) || 1, rim });
   }

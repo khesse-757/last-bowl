@@ -467,6 +467,8 @@
       "line": { "frames": [18, 19, 20], "holds": [1, 1, 1] }
     }
   },
+  "torn": { "w": 25, "h": 27, "room": 5, "cols": 1, "footX": 13, "footY": 11, "clips": { "end": { "frames": [0], "holds": [1] } } },
+  "moonfall": { "w": 68, "h": 64, "room": 4, "cols": 1, "footX": 34, "footY": 6, "clips": { "loop": { "frames": [0], "holds": [1] } } },
   "house": { "w": 148, "h": 110, "room": 5, "cols": 1, "footX": 74, "footY": 107, "clips": { "loop": { "frames": [0], "holds": [1] } } },
   "lamp": { "w": 52, "h": 114, "room": 6, "cols": 1, "footX": 26, "footY": 113, "clips": { "loop": { "frames": [0], "holds": [1] } } },
   "van": {
@@ -600,6 +602,17 @@
     "footY": 56,
     "clips": { "loop": { "frames": [0, 1], "holds": [5, 5] } }
   },
+  "villain": {
+    "w": 159,
+    "h": 88,
+    "room": 3,
+    "cols": 8,
+    "footX": 98,
+    "footY": 78,
+    "clips": { "fly": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] }, "hurt": { "frames": [4, 5, 6, 7], "holds": [1, 1, 1, 1] } }
+  },
+  "tired": { "w": 81, "h": 51, "room": 1, "cols": 2, "footX": 53, "footY": 46, "clips": { "loop": { "frames": [0, 1], "holds": [5, 5] } } },
+  "held": { "w": 42, "h": 38, "room": 11, "cols": 2, "footX": 21, "footY": 19, "clips": { "loop": { "frames": [0, 1], "holds": [3, 3] } } },
   "lantern": {
     "w": 28,
     "h": 84,
@@ -845,6 +858,75 @@
     "footY": 85,
     "clips": { "off": { "frames": [0], "holds": [1] }, "on": { "frames": [1, 2], "holds": [3, 3] } }
   },
+  "bus": {
+    "w": 367,
+    "h": 86,
+    "room": 5,
+    "cols": 5,
+    "footX": 183,
+    "footY": 21,
+    "clips": { "go": { "frames": [0, 1], "holds": [3, 3] }, "end": { "frames": [2, 3, 4], "holds": [4, 4, 4] } }
+  },
+  "flatbed": {
+    "w": 358,
+    "h": 68,
+    "room": 8,
+    "cols": 5,
+    "footX": 178,
+    "footY": 18,
+    "clips": { "go": { "frames": [0, 1], "holds": [3, 3] }, "end": { "frames": [2, 3, 4], "holds": [4, 4, 4] } }
+  },
+  "truck": {
+    "w": 414,
+    "h": 112,
+    "room": 12,
+    "cols": 5,
+    "footX": 208,
+    "footY": 48,
+    "clips": { "go": { "frames": [0, 1, 2, 3], "holds": [5, 5, 5, 5] }, "end": { "frames": [4], "holds": [1] } }
+  },
+  "fishvan": { "w": 82, "h": 48, "room": 9, "cols": 2, "footX": 39, "footY": 1, "clips": { "go": { "frames": [0, 1], "holds": [3, 3] } } },
+  "catapult": {
+    "w": 97,
+    "h": 92,
+    "room": 6,
+    "cols": 3,
+    "footX": 49,
+    "footY": 91,
+    "clips": { "go": { "frames": [0, 1], "holds": [3, 3] }, "end": { "frames": [2], "holds": [1] } }
+  },
+  "roadbike": {
+    "w": 56,
+    "h": 39,
+    "room": 7,
+    "cols": 2,
+    "footX": 28,
+    "footY": 10,
+    "clips": { "go": { "frames": [0, 1], "holds": [3, 3] } }
+  },
+  "stands": { "w": 44, "h": 88, "room": 5, "cols": 1, "footX": 22, "footY": 33, "clips": { "concrete": { "frames": [0], "holds": [1] } } },
+  "beam": { "w": 46, "h": 82, "room": 7, "cols": 1, "footX": 23, "footY": 23, "clips": { "beam": { "frames": [0], "holds": [1] } } },
+  "hangs": {
+    "w": 46,
+    "h": 162,
+    "room": 3,
+    "cols": 2,
+    "footX": 23,
+    "footY": 161,
+    "clips": { "sign": { "frames": [0], "holds": [1] }, "girder": { "frames": [1], "holds": [1] } }
+  },
+  "arch": { "w": 106, "h": 163, "room": 2, "cols": 1, "footX": 53, "footY": 162, "clips": { "arch": { "frames": [0], "holds": [1] } } },
+  "footbridge": { "w": 196, "h": 36, "room": 2, "cols": 1, "footX": 98, "footY": 35, "clips": { "go": { "frames": [0], "holds": [1] } } },
+  "mouth": { "w": 72, "h": 270, "room": 0, "cols": 1, "footX": 39, "footY": 236, "clips": { "go": { "frames": [0], "holds": [1] } } },
+  "warn": {
+    "w": 60,
+    "h": 64,
+    "room": 4,
+    "cols": 4,
+    "footX": 30,
+    "footY": 32,
+    "clips": { "jump": { "frames": [0, 1], "holds": [5, 5] }, "duck": { "frames": [2, 3], "holds": [5, 5] } }
+  },
   "bug": {
     "w": 43,
     "h": 44,
@@ -989,6 +1071,36 @@
       "hurt": { "frames": [29, 30, 31, 32], "holds": [1, 1, 1, 1] }
     }
   },
+  "hog": {
+    "w": 172,
+    "h": 142,
+    "room": 5,
+    "cols": 8,
+    "footX": 99,
+    "footY": 141,
+    "clips": {
+      "idle": { "frames": [0, 1, 2, 3], "holds": [3, 3, 3, 3] },
+      "warn0": { "frames": [4, 5, 6, 7], "holds": [4, 4, 4, 4] },
+      "act0": { "frames": [8, 9, 10, 11], "holds": [2, 2, 2, 2] },
+      "warn1": { "frames": [12, 13, 14, 15], "holds": [4, 4, 4, 4] },
+      "act1": { "frames": [16, 17, 18, 19], "holds": [2, 2, 2, 2] },
+      "warn2": { "frames": [20, 21, 22, 23], "holds": [4, 4, 4, 4] },
+      "act2": { "frames": [24, 25, 26, 27], "holds": [4, 4, 4, 4] },
+      "warn3": { "frames": [28, 29, 30, 31], "holds": [4, 4, 4, 4] },
+      "act3": { "frames": [32, 33, 34, 35], "holds": [6, 6, 6, 6] },
+      "dazed": { "frames": [36, 37, 38, 39], "holds": [5, 5, 5, 5] },
+      "hurt": { "frames": [40, 41, 42, 43], "holds": [4, 4, 4, 4] }
+    }
+  },
+  "junk": {
+    "w": 24,
+    "h": 26,
+    "room": 7,
+    "cols": 4,
+    "footX": 12,
+    "footY": 13,
+    "clips": { "spin": { "frames": [0, 1, 2, 3], "holds": [4, 4, 4, 4] } }
+  },
   "foam": {
     "w": 32,
     "h": 16,
@@ -1071,18 +1183,5 @@
       "roll": { "frames": [19, 20, 21, 22, 23, 24, 25, 26, 27, 28], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
       "dazed": { "frames": [29, 30, 31, 30], "holds": [2, 2, 2, 2] }
     }
-  },
-  "torn": { "w": 25, "h": 27, "room": 5, "cols": 1, "footX": 13, "footY": 11, "clips": { "end": { "frames": [0], "holds": [1] } } },
-  "moonfall": { "w": 68, "h": 64, "room": 4, "cols": 1, "footX": 34, "footY": 6, "clips": { "loop": { "frames": [0], "holds": [1] } } },
-  "villain": {
-    "w": 159,
-    "h": 88,
-    "room": 3,
-    "cols": 8,
-    "footX": 98,
-    "footY": 78,
-    "clips": { "fly": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] }, "hurt": { "frames": [4, 5, 6, 7], "holds": [1, 1, 1, 1] } }
-  },
-  "tired": { "w": 81, "h": 51, "room": 1, "cols": 2, "footX": 53, "footY": 46, "clips": { "loop": { "frames": [0, 1], "holds": [5, 5] } } },
-  "held": { "w": 42, "h": 38, "room": 11, "cols": 2, "footX": 21, "footY": 19, "clips": { "loop": { "frames": [0, 1], "holds": [3, 3] } } }
+  }
 }

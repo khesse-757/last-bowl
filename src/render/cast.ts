@@ -8,6 +8,7 @@ import { villain } from './villain';
 import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
+import { convoyFront, convoySet } from './convoySet';
 import { drawMissiles } from './missiles';
 import { ballFrame, ballOn } from './ball';
 import { blastSize } from '../sim/ink';
@@ -42,6 +43,7 @@ const FOE_SHEETS = [
   'flies',
   'washer',
   'crop',
+  'hog',
 ] as const;
 const ZONE_SHEETS = ['scent', 'camp', 'wall', 'table', 'plat', 'car', 'crane', 'tiger', 'petals'] as const;
 /** Things that go in front of everybody: a table hides knees, a car door hides more. */
@@ -69,6 +71,7 @@ export class Cast {
     if (w.room.scene === 1) boothSet(w, put, clip);
     if (w.room.scene === 2) kitchenSet(w, put, clip);
     if (w.room.scene === 3) climbSet(w, put, clip);
+    if (w.room.scene === 5) convoySet(w, put, clip);
     // on the climb it is in front, inside the big face
     if (!this.empty && (w.room.scene !== 3 || w.run.part > 2)) villain(w, put, clip);
     boards(w, put, clip);
@@ -133,6 +136,7 @@ export class Cast {
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     drawMissiles(w, put, clip);
     if (w.room.scene === 3) climbFront(w, put, clip, camera, this.width, lift + 270);
+    if (w.room.scene === 5 && !this.empty) convoyFront(w, put, clip, camera, this.width);
     for (const s of w.shots) {
       // chili on everything he throws, kicks or shoots
       if (w.heroes[s.owner]?.chili)

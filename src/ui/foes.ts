@@ -13,9 +13,10 @@ export const FOE_NAMES: Readonly<Record<number, string>> = {
   [FOE.flies]: 'Fruit Fly Cloud',
   [FOE.washer]: 'The Dishwasher',
   [FOE.crop]: 'The Crop Duster',
+  [FOE.hog]: 'The Road Hog',
 };
 /** Whose sheet has the picture. */
 export const FOE_PICTURES: Readonly<Record<number, string>> = {
   [FOE.sock]: 'sock', [FOE.cologne]: 'cologne', [FOE.cheese]: 'cheese', [FOE.halfCheese]: 'half', [FOE.bug]: 'bug', [FOE.raccoon]: 'raccoon',
-  [FOE.rat]: 'rat', [FOE.duster]: 'duster', [FOE.can]: 'can', [FOE.flies]: 'flies', [FOE.washer]: 'washer', [FOE.crop]: 'crop',
+  [FOE.rat]: 'rat', [FOE.duster]: 'duster', [FOE.can]: 'can', [FOE.flies]: 'flies', [FOE.washer]: 'washer', [FOE.crop]: 'crop', [FOE.hog]: 'hog',
 }; // prettier-ignore

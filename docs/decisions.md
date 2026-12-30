@@ -267,3 +267,8 @@ Newest first: date, choice, reason, how to undo it.
   and the crew runs in front of both. The world waits meanwhile, so robots, replays and tests do not know about it. The curtain is only for menus.
 - 2026-12-30, Part C: the Stink is one drawing with the bowl in its belly. `src/sim/scenes/chase.ts` says where it is in every scene.
 - 2026-12-30, Part C: Aim Help looks 40 degrees to each side of where you aim, 300 pixels far, 135 for JARL's bricks. It is off while crouching, because low shots are low on purpose. Robots always have it.
+- 2026-12-30, Part C: the convoy is a bus, then a flatbed, then the noodle truck. The bus burns, the flatbed smokes, and each falls behind five and a half seconds after it starts to give up. City, tunnel and bridge go with them, joined by a brick gate that drives past.
+- 2026-12-30, Part C: roofs of vehicles are solid from above and have edges to hang on to. A hit never carries anybody over an edge. The road costs a life.
+- 2026-12-30, Part C: the Stink rides on the roof of the cab instead of behind the wheel, because the bowl in its belly has to be seen.
+- 2026-12-30, Part C: the Road Hog rides beside the truck, so every hero can always hit him, and only his attacks hurt. Lance high: duck. Lance low: jump. If the lance finds nobody it gets stuck and he is open. Three of his own things thrown back open him too.
+- 2026-12-30, Part C: enemies on scooters are out. A catapult car, a van, the sides and footbridges bring them now, and where they land is worked out before they are thrown.

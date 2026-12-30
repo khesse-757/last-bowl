@@ -127,8 +127,9 @@ def one(name, module, clips="CLIPS"):
 
 
 HEROES = {n: (hero, (n,)) for n in ("jarl", "jarlgod", "coach", "spider", "ink")} | {f"{n}sign": (sign, (n,)) for n in ("jarl", "spider", "ink", "coach")}
-THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "living", "signs", "bowlart", "impact", "thrown", "furniture", "doors", "stinky", "villain", "gear", "climb", "mustdo")} | {
-    **{n: (one, (n, n)) for n in ("bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop")},
+THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "living", "signs", "bowlart", "impact", "thrown", "furniture", "doors", "stinky", "villain", "gear", "climb", "mustdo", "convoy")} | {
+    **{n: (one, (n, n)) for n in ("bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop", "hog")},
+    "junk": (sheets, ("hog",)),
     "foam": (sheets, ("washer",)),
     "dummy": (one, ("dummy", "dummy")), "sock": (one, ("sock", "sock")), "cologne": (one, ("cologne", "cologne")),
     "cheese": (one, ("cheese", "cheese", "WHOLE")), "half": (one, ("half", "cheese", "HALF")),
@@ -136,7 +137,7 @@ THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "livin
 
 
 # groups that hold somebody with a face
-LIVING = {"bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop", "dummy", "sock", "cologne", "cheese", "half", "stinky", "villain"}
+LIVING = {"bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop", "hog", "dummy", "sock", "cologne", "cheese", "half", "stinky", "villain"}
 
 BALLS = {"spider": spider_ball.SPOTS, "spidersign": spider_ball.SIGN}
 
@@ -158,7 +159,9 @@ def main():
     with ProcessPoolExecutor(max_workers=max(1, min(len(tasks), (os.cpu_count() or 4) - 2))) as pool:
         for _, folder, bad, book in pool.map(job, tasks):
             wrong += bad
-            made.setdefault(folder, {}).update(book)
+            twice = made.setdefault(folder, {}).keys() & book.keys()
+            wrong += [f"{name} is drawn by two groups, so one of them is lost" for name in sorted(twice)]
+            made[folder].update(book)
     for folder, book in made.items():
         file = folder / "book.json"
         old = json.loads(file.read_text()) if only and file.exists() else {}
@@ -166,7 +169,7 @@ def main():
         kept = {k: v for k, v in old.items() if (folder / f"{k}.png").exists()}
         file.write_text(json.dumps({**kept, **book}, separators=(",", ":")) + "\n")
     if wrong:
-        sys.exit("These drawings are cut off:\n  " + "\n  ".join(wrong))
+        sys.exit("These drawings are wrong:\n  " + "\n  ".join(wrong))
 
 
 if __name__ == "__main__":

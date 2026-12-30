@@ -15,7 +15,7 @@ import { Flat } from './blocks/flat';
 import { gadgets, props } from './blocks/props';
 import { SETS } from './blocks/sets';
 import { melted } from './blocks/setsLate';
-import { danger } from './blocks/setsRoad';
+import { places } from '../sim/scenes/truck';
 import { GasView } from './gasView';
 import { Thunder } from './thunder';
 import { Passage } from './passage';
@@ -111,7 +111,7 @@ export class GameView {
     return this.passage.step();
   }
 
-  async enter(room: Room['name'] | 'plain', far = 0): Promise<void> {
+  async enter(room: Room['name'] | NonNullable<Room['place']>, far = 0): Promise<void> {
     const next = await Backdrop.load(room, far);
     const { scene, normals, gas } = this.pipeline;
     scene.removeChildren();
@@ -200,7 +200,10 @@ export class GameView {
     const low = this.quality === 0;
     this.fog.clear.set(w.fog.clear);
     // a truck stands still and the world runs past it
-    this.backdrop.scroll(x + (w.room.scene === 5 ? Math.round(w.run.d) : 0), lift, x);
+    if (w.room.scene === 5) {
+      const p = places(w);
+      this.backdrop.scroll(x + Math.round(w.run.d), lift, x, { ...p, x: p.x - x });
+    } else this.backdrop.scroll(x, lift);
     this.under.begin(x, lift);
     if (w.room.scene) {
       SETS[w.room.scene]?.(this.under, w, w.run.tick);
@@ -220,7 +223,6 @@ export class GameView {
     this.dim(w);
     this.thunder.draw(this.over, w);
     if (!travels) aimMarks(this.over, w);
-    danger(this.over, w, x, this.view.width);
     melted(this.over, w);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
