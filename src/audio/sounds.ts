@@ -1,4 +1,4 @@
-import { FOE, HERO, type EventType, type SimEvent } from '../sim/state';
+import { FOE, FREE, HERO, type EventType, type SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
 import type { Synth } from './synth';
 
@@ -16,6 +16,24 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     s.hiss({ from: 240, to: 1400, seconds: 0.2, gain: 0.16 });
     s.tone({ wave: 'sine', from: 150, to: 52, seconds: 0.16, gain: 0.5 });
   },
+  free: (s, e) => {
+    if (e.n === FREE.vault) {
+      s.tone({ wave: 'sine', from: 170, to: 48, seconds: 0.2, gain: 0.6 });
+      s.hiss({ from: 400, to: 1800, seconds: 0.18, gain: 0.22 });
+    } else if (e.n === FREE.card) chord(s, [784, 1175], 0.05, 0.1);
+    else if (e.n === FREE.dash) {
+      s.hiss({ from: 700, to: 3600, seconds: 0.2, gain: 0.2, q: 2 });
+      s.tone({ wave: 'triangle', from: 520, to: 1040, seconds: 0.14, gain: 0.12 });
+    } else {
+      s.tone({ wave: 'triangle', from: 210, to: 90, seconds: 0.08, gain: 0.35 });
+      s.tone({ from: 330, to: 620, seconds: 0.09, gain: 0.08 });
+    }
+  },
+  grab: (s) => s.hiss({ from: 900, to: 300, seconds: 0.05, gain: 0.16 }),
+  pull: (s) => s.tone({ from: 180, to: 300, seconds: 0.12, gain: 0.07 }),
+  turn: (s, _, kind) => s.hiss({ from: kind === HERO.jarl ? 260 : 700, to: 200, seconds: 0.07, gain: 0.07, type: 'lowpass' }),
+  stop: (s, _, kind) =>
+    s.hiss({ from: kind === HERO.jarl ? 320 : 900, to: 180, seconds: kind === HERO.jarl ? 0.14 : 0.06, gain: 0.08, type: 'lowpass' }),
   toot: (s, _, kind) => s.fart(kind, 0.5, 0.25),
   swing: (s, e, kind) => {
     const jarl = kind === HERO.jarl;

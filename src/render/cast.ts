@@ -9,7 +9,7 @@ import type { Sheet, Stage } from './sheet';
 
 export const HERO_SHEETS = ['jarl', 'spider', 'ink', 'coach'] as const;
 const FOE_SHEETS = ['dummy', 'sock', 'cologne', 'cheese', 'half'] as const;
-const ZONE_SHEETS = ['scent', 'camp', 'wall'] as const;
+const ZONE_SHEETS = ['scent', 'camp', 'wall', 'table', 'step'] as const;
 
 /** Draws everyone from the sim's state alone. Back to front: scenery props, foes, heroes, shots. */
 export class Cast {
@@ -59,7 +59,7 @@ export class Cast {
   private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {
     const name = ZONE_SHEETS[z.kind] ?? 'wall';
     if (z.kind === ZONE.wall) return put(name, this.wall(z, w, clip), z.x, z.y);
-    if (z.life - z.t < 50 && z.t % 6 < 3) return;
+    if (z.life - z.t < (z.kind === ZONE.step ? 30 : 50) && z.t % 6 < 3) return;
     put(name, z.t < 20 && z.kind === ZONE.scent ? frameOver(clip(name, 'open'), z.t, 20) : frameAt(clip(name, 'loop'), z.t), z.x, z.y);
   }
 

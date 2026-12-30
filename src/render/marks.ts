@@ -1,5 +1,5 @@
 import { ACT, ZONE } from '../sim/state';
-import { statsOf } from '../sim/hero';
+import { statsOf } from '../sim/stats';
 import type { World } from '../sim/world';
 import { calmAt, campAt } from '../sim/zones';
 import { FOE_SIZE } from '../sim/body';

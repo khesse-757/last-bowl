@@ -1,10 +1,11 @@
 import { FOE_SIZE, toward } from './body';
 import { alive, hitFoe } from './combat';
 import { duckFirst } from './crouch';
-import { statsOf, walk } from './hero';
+import { walk } from './hero';
 import { BTN, dirX } from './input';
 import { tryJump } from './jump';
 import { shoot } from './shots';
+import { statsOf } from './stats';
 import { trySupport } from './supports';
 import { ACT, HERO, SWING, type Hero } from './state';
 import { pps, steps, type Move } from './tuning';

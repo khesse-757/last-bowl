@@ -19,8 +19,10 @@ const REACTION = 15;
 export class Bot {
   private readonly rng: Rng;
   private readonly memory: Glimpse[] = [];
-  private jumpFor = 0;
-  private boostIn = 0;
+  /** Jump presses still to come, how long this one is held, and the pause before the next. */
+  private presses = 0;
+  private holdFor = 0;
+  private pause = 0;
   private tapped = false;
   private sloppy = 0;
   private lazy = 0;
@@ -56,19 +58,23 @@ export class Bot {
 
   /** Holds and lets go of jump like a thumb would. */
   private legs(): number {
-    let bits = 0;
-    if (this.jumpFor > 0) {
-      this.jumpFor--;
-      bits |= BTN.jump;
+    if (this.holdFor > 0) {
+      if (--this.holdFor === 0) this.pause = 8;
+      return BTN.jump;
     }
-    if (this.boostIn > 0 && --this.boostIn === 0) this.jumpFor = 6;
-    return bits;
+    if (this.pause > 0) this.pause--;
+    else if (this.presses > 0) {
+      this.presses--;
+      this.holdFor = 7;
+    }
+    return 0;
   }
 
-  private jump(boost: boolean): void {
-    if (this.jumpFor > 0 || this.boostIn > 0) return;
-    this.jumpFor = 12;
-    if (boost) this.boostIn = 20;
+  /** One press jumps, two add the free move, three add the gas boost. */
+  private jump(presses: 1 | 2 | 3): void {
+    if (this.holdFor || this.pause || this.presses) return;
+    this.holdFor = 12;
+    this.presses = presses - 1;
   }
 
   private aim(w: World, me: Hero, seen: Glimpse): number {
@@ -94,7 +100,7 @@ export class Bot {
       const bowls = w.pickups.filter((p) => p.kind === PICKUP.topping);
       const bowl = bowls[this.wish % Math.max(1, bowls.length)];
       if (bowl && Math.abs(bowl.x - me.x) < 14 && me.grounded) {
-        this.jump(false);
+        this.jump(1);
         this.wish = this.rng.int(0, 2);
       }
       return bowl ? go(bowl.x, 8) : 0;
@@ -110,7 +116,7 @@ export class Bot {
     const gap = Math.abs(foe.x - me.x);
     const crowd = seen.foes.filter((f) => Math.abs(f.x - me.x) < 95).length;
     const riders = seen.foes.some((f) => f.riding);
-    if (riders && this.lazy > 0.5 && me.gas > 22) this.jump(true);
+    if (riders && this.lazy > 0.5 && me.gas > 22) this.jump(3);
     const full = me.gas >= 99.5 && (boss || crowd >= 2);
     if (full || (me.act === ACT.charge && me.gas > 99)) return BTN.support;
     if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
@@ -143,10 +149,10 @@ export class Bot {
     for (const f of seen.foes) {
       const dx = f.x - me.x;
       const coming = f.vx * dx < 0;
-      if (f.kind >= FOE.cheese && f.mode === MODE.act && coming && Math.abs(dx) < 135 + this.sloppy) this.jump(true);
-      if (f.kind >= FOE.cheese && f.mode === MODE.slam && Math.abs(dx) < 90 && f.vy > 2) this.jump(false);
-      if (f.kind === FOE.sock && f.mode === MODE.act && coming && Math.abs(dx) < 60 && this.lazy > 0.7) this.jump(false);
+      if (f.kind >= FOE.cheese && f.mode === MODE.act && coming && Math.abs(dx) < 135 + this.sloppy) this.jump(2);
+      if (f.kind >= FOE.cheese && f.mode === MODE.slam && Math.abs(dx) < 90 && f.vy > 2) this.jump(1);
+      if (f.kind === FOE.sock && f.mode === MODE.act && coming && Math.abs(dx) < 60 && this.lazy > 0.7) this.jump(1);
     }
-    if (seen.scents.some((x) => Math.abs(x - me.x) < 34) && this.lazy > 0.4) this.jump(me.gas > 40);
+    if (seen.scents.some((x) => Math.abs(x - me.x) < 34) && this.lazy > 0.4) this.jump(me.gas > 40 ? 3 : 2);
   }
 }

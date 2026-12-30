@@ -1,6 +1,6 @@
 import { FLOOR } from '../sim/rooms';
 import { Rng } from '../sim/rng';
-import { FOE, type SimEvent } from '../sim/state';
+import { FOE, FREE, type SimEvent } from '../sim/state';
 import { frameAt } from './clips';
 import type { Sheet, Stage } from './sheet';
 
@@ -66,6 +66,19 @@ export class Effects {
       case 'boost':
         this.add('burst', 'pop', x, y + 8);
         return this.dust(x, Math.min(FLOOR, y + 24), 6, 1.6);
+      case 'free':
+        if (n === FREE.vault) {
+          this.add('shock', 'shock', x, Math.min(FLOOR, y + 16));
+          return this.chips('dizzy', x, y + 12, 3, 1.6);
+        }
+        if (n === FREE.wallKick) return this.dust(x - dir * 12, y - 6, 5, 1.2);
+        if (n === FREE.card) return this.add('burst', 'pop', x, y + 4);
+        return this.dust(x, y, 3, 0.7);
+      case 'grab':
+        return this.dust(x, y, 2, 0.4);
+      case 'turn':
+      case 'stop':
+        return this.dust(x + (e.type === 'stop' ? dir * 8 : -dir * 8), y, 2, 0.7);
       case 'toot':
         return this.dust(x, y + 8, 2, 0.4);
       case 'hit':

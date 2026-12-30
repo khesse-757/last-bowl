@@ -87,9 +87,8 @@ describe('foes', () => {
     expect(seen.indexOf('warn')).toBeLessThan(seen.indexOf('cling'));
     expect(f.mode).toBe(MODE.cling);
     h.gas = 100;
-    hold(w, BTN.jump, 8);
-    hold(w, 0, 4);
-    hold(w, BTN.jump, 6);
+    // jump, his card, off the card, then the boost
+    for (let n = 0; n < 4; n++) hold(w, (hold(w, BTN.jump, 6), 0), 4);
     expect(f.mode).not.toBe(MODE.cling);
   });
 

@@ -1,3 +1,4 @@
+import { dashing, refreshAir, stepDash } from './air';
 import { stepAttack, tryAttack } from './attack';
 import { HERO_SIZE, moveBody, toward } from './body';
 import { standTall, stepCrouch } from './crouch';
@@ -5,20 +6,21 @@ import { stepEmote, tryEmote } from './emotes';
 import { fogThickness } from './gasRules';
 import { BTN, dirX, dirY } from './input';
 import { gravityOf, tryJump } from './jump';
+import { stepLedge, tryGrab } from './ledge';
 import { stepPassive } from './passives';
+import { statsOf } from './stats';
 import { stepSupport, trySupport } from './supports';
-import { ACT, HERO, ZONE, type Hero } from './state';
+import { ACT, FREE, ZONE, type Hero } from './state';
 import { pps, steps, type HeroStats, type Tuning } from './tuning';
 import type { World } from './world';
-
-export const statsOf = (t: Tuning, kind: number): HeroStats => (kind === HERO.jarl ? t.jarl : t.coach);
 
 export function newHero(kind: number, tune: Tuning): Hero {
   const s = statsOf(tune, kind);
   return {
     on: kind >= 0 ? 1 : 0, kind: Math.max(0, kind), act: ACT.free, t: 0, x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: 1, drop: 0,
     hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, smashBuf: 0, shootBuf: 0, runT: 0, supportBuf: 0, canCut: 0, freeze: 0, safe: 0,
-    combo: 0, comboT: 0, shootT: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255, passiveT: 0, shieldT: 0,
+    combo: 0, comboT: 0, shootT: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255,
+    airUsed: 0, airT: 255, airMove: 0, dashX: 0, dashY: 0, grabT: 0, ledgeY: 0, turnT: 255, stopT: 255, passiveT: 0, shieldT: 0,
     revive: 0, usedUp: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
   }; // prettier-ignore
 }
@@ -45,16 +47,15 @@ export function stepHero(w: World, i: number, bits: number): void {
     return;
   }
   h.t = Math.min(60000, h.t + 1);
-  for (const k of ['safe', 'comboT', 'shootT', 'coughT', 'shieldT', 'drop'] as const) h[k] = less(h[k]);
-  h.boostT = Math.min(255, h.boostT + 1);
-  h.landT = Math.min(255, h.landT + 1);
-  h.riseT = Math.min(255, h.riseT + 1);
+  for (const k of ['safe', 'comboT', 'shootT', 'coughT', 'shieldT', 'drop', 'grabT'] as const) h[k] = less(h[k]);
+  for (const k of ['boostT', 'landT', 'riseT', 'airT', 'turnT', 'stopT'] as const) h[k] = Math.min(255, h[k] + 1);
   if (h.egg && !h.eggReady && --h.eggT <= 0) h.eggReady = 1;
   refill(w, h);
   if ((h.act === ACT.emote || h.act === ACT.feast) && stepEmote(w, i, bits)) h.jumpBuf = h.smashBuf = h.shootBuf = h.supportBuf = 0;
   else act(w, i, h, s, bits, pressed);
   if (h.act !== ACT.free && h.act !== ACT.melee) standTall(h);
-  fall(w, i, h, s, bits);
+  if (h.act !== ACT.ledge) fall(w, i, h, s, bits);
+  tryGrab(w, i, bits);
   stepPassive(w, i);
 }
 
@@ -77,6 +78,9 @@ function act(w: World, i: number, h: Hero, s: HeroStats, bits: number, pressed: 
       h.vx = toward(h.vx, 0, 0.06);
       if (h.t >= steps(w.tune.hurt.stunMs)) h.act = ACT.free;
       break;
+    case ACT.ledge:
+      stepLedge(w, i, bits);
+      break;
     case ACT.getUp:
       h.vx = 0;
       if (h.t >= 24) h.act = ACT.free;
@@ -89,7 +93,16 @@ function act(w: World, i: number, h: Hero, s: HeroStats, bits: number, pressed: 
 /** Left and right: full speed in a few steps, and turns that snap. */
 export function walk(w: World, i: number, h: Hero, s: HeroStats, bits: number, share: number): void {
   const c = w.tune.control;
-  const dir = dirX(bits);
+  // for a moment a wall kick knows better than the stick
+  const dir = h.airMove === FREE.wallKick && h.airT < 9 ? 0 : dirX(bits);
+  const fast = h.grounded && Math.abs(h.vx) > pps(s.run) * 0.6;
+  if (fast && !dir && h.aimX) {
+    h.stopT = 0;
+    w.emit('stop', h.x, h.y, i, 0, Math.sign(h.vx));
+  } else if (fast && dir * h.vx < 0 && h.turnT > 10) {
+    h.turnT = 0;
+    w.emit('turn', h.x, h.y, i, 0, dir);
+  }
   // JARL gathers speed for as long as nothing stops him
   h.runT = dir && dir === Math.sign(h.vx || dir) ? Math.min(255, h.runT + 1) : 0;
   if (s.buildMs && h.grounded && h.runT === steps(s.buildMs)) w.emit('fullrun', h.x, h.y, i, 0, dir);
@@ -99,7 +112,7 @@ export function walk(w: World, i: number, h: Hero, s: HeroStats, bits: number, s
   const air = h.grounded ? 1 : c.airControl;
   if (dir) {
     const speed = h.vx * dir;
-    const gain = (pps(s.run) / Math.max(1, steps(s.startMs))) * (speed < 0 ? c.turnSnap : 1) * air;
+    const gain = (pps(s.run) / Math.max(1, steps(s.startMs))) * (speed < 0 ? s.turnSnap : 1) * air;
     h.vx = dir * (speed > top ? Math.max(top, speed - gain * 0.3) : Math.min(top, speed + gain));
     if (h.act === ACT.free) h.face = dir;
   } else {
@@ -115,8 +128,9 @@ function fall(w: World, i: number, h: Hero, s: HeroStats, bits: number): void {
     h.vy *= c.jumpCut;
     h.canCut = 0;
   }
+  if (stepDash(w, h)) h.canCut = 0;
   const near = Math.abs(h.vy) < 0.9 && !h.grounded && h.act !== ACT.hurt;
-  h.vy = Math.min(pps(c.maxFall), h.vy + gravityOf(s) * (near ? c.apexPull : h.vy > 0 ? c.fallPull : 1));
+  if (!dashing(w, h)) h.vy = Math.min(pps(c.maxFall), h.vy + gravityOf(s) * (near ? c.apexPull : h.vy > 0 ? c.fallPull : 1));
   const was = h.grounded;
   const hit = moveBody(w, h, (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).half, h.drop > 0);
   if (h.y < c.ceiling) {
@@ -129,6 +143,7 @@ function fall(w: World, i: number, h: Hero, s: HeroStats, bits: number): void {
     h.landT = 0;
     w.emit('land', h.x, h.y, i, hit);
   }
+  refreshAir(w, i);
   h.ledge = h.grounded ? steps(c.ledgeGraceMs) : was && h.vy < 0 ? 0 : less(h.ledge);
 }
 

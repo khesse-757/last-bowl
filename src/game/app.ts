@@ -157,7 +157,7 @@ export class App {
     this.session = new Session(seed, room, { heroes, robots: friend ? [1] : [] }, this.tune, this.view, this.hud, this.synth);
     this.resize();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
-    this.hud.say(ROOMS[room]?.title ?? '', keyText(this.controls.guide, 'Press {jump}, then {jump} again in the air.'), 2.6);
+    this.hud.say(ROOMS[room]?.title ?? '', keyText(this.controls.guide, 'Press {jump} again in the air, and then once more.'), 2.6);
     this.show(null);
   }
 

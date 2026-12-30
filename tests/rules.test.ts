@@ -10,7 +10,7 @@ import { BTN, hold, KITCHEN, STREET, world } from './helpers';
 
 const t = defaultTuning();
 const me = (w: ReturnType<typeof world>, i = 0): Hero => w.heroes[i] as Hero;
-const boost = (w: ReturnType<typeof world>) => [...hold(w, BTN.jump, 10), ...hold(w, 0, 4), ...hold(w, BTN.jump, 4)];
+const boost = (w: ReturnType<typeof world>) => [10, 4, 4].flatMap((count) => [...hold(w, BTN.jump, count), ...hold(w, 0, 4)]);
 
 describe('gas', () => {
   it('a boost costs its price, lifts, leaves puffs and opens the fog', () => {

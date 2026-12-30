@@ -1,10 +1,19 @@
 import { moveOf } from '../sim/attack';
 import { emoteSteps } from '../sim/emotes';
-import { ACT, type Hero } from '../sim/state';
+import { ACT, FREE, type Hero } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { campAt } from '../sim/zones';
 import { attackFrame, frameAt, frameOver, type SheetInfo } from './clips';
+
+/** How many steps each hero takes to get over a landing: JARL lands with everything he has, COACH with a nod. */
+const LANDING = [15, 7, 10, 6] as const;
+/** The same for turning around and for stopping. */
+const TURNING = [12, 9, 13, 6] as const;
+const STOPPING = [13, 14, 11, 7] as const;
+/** How long the drawing of each free air move lasts. */
+const FREE_STEPS = [24, 18, 22, 11, 16] as const;
+const FREE_CLIPS = ['free', 'wallkick', 'free', 'free', 'free'] as const;
 
 /** Pixels a hero covers per running drawing, so feet never slide. */
 const STRIDE = [9.5, 10.5, 10.5, 10.5] as const;
@@ -48,6 +57,11 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
       if (c) return frameAt(c, h.t);
       break;
     }
+    case ACT.ledge: {
+      const c = clip(h.combo ? 'pull' : 'hang');
+      if (c) return h.combo ? frameOver(c, h.t, steps(w.tune.air.pullMs)) : frameAt(c, h.t);
+      break;
+    }
     case ACT.getUp: {
       const c = clip('revive');
       if (c) return frameOver(c, h.t, 24);
@@ -55,6 +69,8 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
     }
   }
   const boost = clip('boost');
+  const free = freeFrame(h, info);
+  if (free !== null) return free;
   if (!h.grounded) {
     if (h.boostT < 26 && boost) return frameOver(boost, h.boostT, 26);
     const shoot = h.shootT > 0 && clip('airshoot');
@@ -70,6 +86,12 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   }
   const running = Math.abs(h.vx) > 0.35;
   const run = clip('run');
+  const turn = clip('turn');
+  const turning = TURNING[h.kind] ?? 9;
+  if (h.turnT < turning && turn && !h.shootT) return frameOver(turn, h.turnT, turning);
+  const stop = clip('stop');
+  const stopping = STOPPING[h.kind] ?? 9;
+  if (h.stopT < stopping && stop && !h.shootT && !h.aimX) return frameOver(stop, h.stopT, stopping);
   if (running && run) {
     const step = Math.floor((h.x * h.face) / (STRIDE[h.kind] ?? 10));
     const n = ((step % run.frames.length) + run.frames.length) % run.frames.length;
@@ -78,11 +100,21 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   }
   if (h.shootT > 0 && clip('shoot')) return shootFrame(w, h, info, 'shoot');
   const land = clip('land');
-  if (h.landT < 9 && land) return frameOver(land, h.landT, 9);
+  const landing = LANDING[h.kind] ?? 9;
+  if (h.landT < landing && land) return frameOver(land, h.landT, landing);
   const rise = clip('rise');
   if (h.riseT < 10 && rise) return frameOver(rise, h.riseT, 10);
   if (h.coughT > 60 && clip('cough')) return frameAt(clip('cough') ?? idle, 100 - h.coughT);
   return frameAt(idle, time);
+}
+
+/** The free move of the last few steps. INK has a drawing per direction. */
+function freeFrame(h: Hero, info: SheetInfo): number | null {
+  const last = FREE_STEPS[h.airMove] ?? 20;
+  if (h.airT >= last || h.shootT || (h.grounded && h.airMove !== FREE.card)) return null;
+  const dash = h.dashX ? (h.dashY < 0 ? 'dashrise' : h.dashY > 0 ? 'dashdive' : 'dash') : h.dashY > 0 ? 'dashdown' : 'dashup';
+  const c = info.clips[h.airMove === FREE.dash ? dash : (FREE_CLIPS[h.airMove] ?? 'free')];
+  return c ? frameOver(c, h.airT, last) : null;
 }
 
 /** Crouched: laying bricks, shooting, sitting at the camp, or just breathing. */

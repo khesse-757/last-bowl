@@ -25,6 +25,7 @@ export function stepCrouch(w: World, i: number, bits: number): boolean {
   h.aimY = 0;
   if (h.y < FLOOR - 1 && h.crouch >= steps(t.dropMs)) {
     h.drop = 10;
+    h.grabT = 40;
     h.crouch = h.grounded = h.ledge = 0;
   }
   return true;

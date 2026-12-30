@@ -4,7 +4,7 @@ import math
 from jarl_face import draw_face
 from px import Px, ang
 
-W, H, FX, FY = 144, 104, 62, 96  # canvas and where his feet stand
+W, H, FX, FY = 144, 124, 62, 96  # canvas and where his feet stand
 OUT = "ff7a2f"
 JACKET = ["15276b", "1e3fa8", "2c62e0", "5d93ff"]
 STRIPE = ["b9c6ee", "ffffff"]

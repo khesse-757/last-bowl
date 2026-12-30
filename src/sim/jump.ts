@@ -1,11 +1,12 @@
+import { freeMove } from './air';
 import { groundBelow } from './body';
 import { hitFoe } from './combat';
 import { BTN, dirX } from './input';
 import { FLOOR } from './rooms';
-import { MODE, type Hero } from './state';
+import { statsOf } from './stats';
+import { AIR, MODE, type Hero } from './state';
 import { pps, steps, type HeroStats } from './tuning';
 import type { World } from './world';
-import { statsOf } from './hero';
 
 /** Gravity per step that makes a full jump exactly as high and as long as its tuning says. */
 export function gravityOf(s: HeroStats): number {
@@ -13,13 +14,14 @@ export function gravityOf(s: HeroStats): number {
   return (2 * s.jumpHeight) / (time * time);
 }
 
-/** Jump from the ground, drop through a platform, or boost in the air. Returns true if anything happened. */
+/** Jump from the ground, drop through a platform, then the free move and the boost in the air. Returns true if anything happened. */
 export function tryJump(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
   if (!h.jumpBuf) return false;
   const s = statsOf(w.tune, h.kind);
   if (h.grounded && bits & BTN.down && h.y < FLOOR - 1) {
     h.drop = 10;
+    h.grabT = 40;
     h.jumpBuf = h.grounded = h.ledge = h.crouch = 0;
     return true;
   }
@@ -31,10 +33,12 @@ export function tryJump(w: World, i: number, bits: number): boolean {
     w.emit('jump', h.x, h.y, i);
     return true;
   }
-  // a press just above the ground means "jump again", not "spend gas"
+  // a press just above the ground means "jump again", not "waste it in the air"
   const room = groundBelow(w, h.x, h.y) - h.y;
   if (h.vy > 0 && room < h.vy * Math.min(h.jumpBuf, 4) + 3) return false;
+  if (freeMove(w, i, bits)) return true;
   h.jumpBuf = 0;
+  if (h.airUsed & AIR.boost) return false;
   if (h.gas < w.tune.gas.boostCost) {
     w.emit('toot', h.x, h.y - 14, i);
     return false;
@@ -49,6 +53,8 @@ export function boost(w: World, i: number, dir: number): void {
   const s = statsOf(w.tune, h.kind);
   const g = w.tune.gas;
   h.gas -= g.boostCost;
+  h.airUsed |= AIR.boost;
+  h.airT = 255;
   h.vy = -Math.sqrt(2 * gravityOf(s) * s.boostHeight);
   if (dir) h.vx = dir * Math.max(Math.abs(h.vx), pps(s.boostPush));
   h.canCut = h.drop = 0;

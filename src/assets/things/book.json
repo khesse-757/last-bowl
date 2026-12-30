@@ -99,6 +99,22 @@
       "seats4": { "frames": [2, 2, 2, 2, 2], "holds": [2, 2, 2, 2, 2] }
     }
   },
+  "step": {
+    "w": 38,
+    "h": 17,
+    "cols": 6,
+    "footX": 19,
+    "footY": 1,
+    "clips": { "open": { "frames": [0, 1], "holds": [1, 1] }, "loop": { "frames": [2, 3, 4, 5, 2, 3], "holds": [2, 2, 2, 2, 2, 2] } }
+  },
+  "shock": {
+    "w": 100,
+    "h": 21,
+    "cols": 5,
+    "footX": 50,
+    "footY": 14,
+    "clips": { "shock": { "frames": [0, 1, 2, 3, 4], "holds": [1, 1, 1, 1, 1] } }
+  },
   "dummy": {
     "w": 44,
     "h": 48,

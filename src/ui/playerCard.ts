@@ -1,4 +1,4 @@
-import { statsOf } from '../sim/hero';
+import { statsOf } from '../sim/stats';
 import { TOPPING, type Hero } from '../sim/state';
 import type { World } from '../sim/world';
 import { COLORS, FACE, type Painter } from './painter';

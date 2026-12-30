@@ -1,5 +1,5 @@
 import { HERO_SIZE, groundBelow } from './body';
-import { statsOf } from './hero';
+import { statsOf } from './stats';
 import { ACT, PICKUP, TOPPING, type Pickup } from './state';
 import type { World } from './world';
 

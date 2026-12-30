@@ -1,6 +1,6 @@
 import { HERO_SIZE, heroHigh } from './body';
 import { hurtHero } from './combat';
-import { statsOf } from './hero';
+import { statsOf } from './stats';
 import { ACT, ZONE, type Hero, type Zone } from './state';
 import { pps } from './tuning';
 import type { World } from './world';

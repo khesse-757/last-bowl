@@ -17,8 +17,6 @@ export const defaultTuning = () => ({
     /** Feet never go higher than this, so heads stay in the picture. */
     ceiling: 66,
     maxFall: 430,
-    /** How much faster a turn is than a normal start. */
-    turnSnap: 2.6,
     airControl: 0.8,
   },
   // JARL keeps gathering speed while he runs. `smallHit` is the most damage a swing of his shrugs off.
@@ -28,12 +26,43 @@ export const defaultTuning = () => ({
     runMax: 152,
     buildMs: 1300,
     startMs: 80,
-    stopMs: 70,
+    /** Long enough to skid. */
+    stopMs: 125,
+    /** How much faster a turn is than a normal start. */
+    turnSnap: 2.5,
     jumpHeight: 66,
     jumpMs: 330,
     boostHeight: 78,
     boostPush: 175,
     smallHit: 16,
+  },
+  spider: {
+    health: 78,
+    run: 176,
+    runMax: 192,
+    buildMs: 700,
+    startMs: 55,
+    stopMs: 85,
+    turnSnap: 3.2,
+    jumpHeight: 70,
+    jumpMs: 300,
+    boostHeight: 82,
+    boostPush: 225,
+    smallHit: 0,
+  },
+  ink: {
+    health: 98,
+    run: 138,
+    runMax: 138,
+    buildMs: 0,
+    startMs: 60,
+    stopMs: 70,
+    turnSnap: 2.6,
+    jumpHeight: 70,
+    jumpMs: 320,
+    boostHeight: 80,
+    boostPush: 190,
+    smallHit: 0,
   },
   coach: {
     health: 76,
@@ -42,6 +71,7 @@ export const defaultTuning = () => ({
     buildMs: 0,
     startMs: 50,
     stopMs: 45,
+    turnSnap: 2.8,
     jumpHeight: 72,
     jumpMs: 310,
     boostHeight: 82,
@@ -49,6 +79,26 @@ export const defaultTuning = () => ({
     smallHit: 0,
   },
   ...defaultMoves(),
+  // the second press in the air. Heights are above where he is.
+  air: {
+    vaultHeight: 58,
+    vaultDamage: 15,
+    vaultReach: 26,
+    vaultDepth: 52,
+    kickHeight: 60,
+    kickPush: 235,
+    /** Wall kicks between two landings. */
+    kicks: 3,
+    flickHeight: 60,
+    dashSpeed: 455,
+    dashMs: 170,
+    /** Share of the dash speed that is left afterwards. */
+    dashKeep: 0.42,
+    cardMs: 2000,
+    cardWidth: 34,
+    hangMs: 130,
+    pullMs: 300,
+  },
   melee: { chainMs: 420, moveWhileSwinging: 0.45 },
   // a short, wide shove that makes room. The hammer does the hurting.
   bricks: {

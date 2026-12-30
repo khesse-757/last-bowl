@@ -1,9 +1,10 @@
 import { alive, isBoss } from './combat';
 import { spawnFoe } from './enemies';
-import { newHero, statsOf } from './hero';
+import { newHero } from './hero';
 import { BTN } from './input';
 import { offerToppings } from './pickups';
 import { FLOOR } from './rooms';
+import { statsOf } from './stats';
 import { ACT, FOE, PHASE, PICKUP, TOPPING } from './state';
 import { steps } from './tuning';
 import type { World } from './world';

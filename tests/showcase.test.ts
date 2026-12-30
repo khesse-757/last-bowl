@@ -4,7 +4,7 @@ import things from '../src/assets/things/book.json';
 import { keyParts, type Guide } from '../src/input/layouts';
 import { defaultTuning } from '../src/sim/tuning';
 import { isReady, PAGES } from '../src/ui/roster';
-import { checklist, moveName } from '../src/ui/teacher';
+import { checklist, moveName } from '../src/ui/names';
 import { HERO, type SimEvent } from '../src/sim/state';
 
 const books: Record<string, { clips: Record<string, unknown> }> = { ...heroes, ...things };
@@ -20,7 +20,8 @@ describe('Meet the Crew', () => {
   it.each(PAGES.filter(isReady).map((p) => [p.name, p] as const))('%s has a drawn, named, priced card for every move', (_, page) => {
     const cards = page.moves(defaultTuning());
     const names = cards.map((c) => c.name).join(' ');
-    for (const word of ['Gas Boost', 'Crouch', 'Ramen', page.name === 'JARL' ? 'Brick Wall' : 'Whistle']) expect(names).toContain(word);
+    for (const word of ['Gas Boost', 'Ledge Grab', 'Crouch', 'Ramen', page.name === 'JARL' ? 'Brick Wall' : 'Whistle'])
+      expect(names).toContain(word);
     for (const c of cards) {
       expect(c.text.match(/[.!?]/g), c.name).toHaveLength(1);
       expect(c.cost).not.toBe('');
@@ -43,6 +44,7 @@ it.each([HERO.jarl, HERO.coach])('every line of the checklist can be ticked off,
     ...[1, 2, 3, 4, 5].map((n) => ev('swing', n)),
     ev('shoot'),
     ev('boost'),
+    ...[0, 1, 2, 3, 4].map((n) => ev('free', n)),
     ev('laugh'),
     ev('camp'),
     ev('print'),

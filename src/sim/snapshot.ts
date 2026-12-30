@@ -10,6 +10,7 @@ const HERO_SCHEMA: Schema<Hero> = {
   on: 'u8', kind: 'u8', act: 'u8', t: 'u16', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', face: 'i8', grounded: 'u8', drop: 'u8',
   hp: 'f32', gas: 'f32', held: 'u16', ledge: 'u8', jumpBuf: 'u8', smashBuf: 'u8', shootBuf: 'u8', runT: 'u8', supportBuf: 'u8', canCut: 'u8', freeze: 'u8',
   safe: 'u8', combo: 'u8', comboT: 'u8', shootT: 'u8', aimX: 'i8', aimY: 'i8', boostT: 'u8', landT: 'u8', coughT: 'u8', crouch: 'u8', riseT: 'u8',
+  airUsed: 'u8', airT: 'u8', airMove: 'u8', dashX: 'i8', dashY: 'i8', grabT: 'u8', ledgeY: 'f32', turnT: 'u8', stopT: 'u8',
   passiveT: 'u16', shieldT: 'u16', revive: 'u16', usedUp: 'u8', chili: 'u8', egg: 'u8', eggReady: 'u8', eggT: 'f32', garlic: 'u8', hurtT: 'u8',
 }; // prettier-ignore
 const FOE_SCHEMA: Schema<Foe> = {

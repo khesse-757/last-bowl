@@ -29,7 +29,14 @@ const card = (name: string, keys: string, text: string, cost: string, scene: Sce
 /** Moves every hero has. `who` is the sheet name. */
 const shared = (t: Tuning, who: string, emote: MoveCard): MoveCard[] => [
   card('Jump', '{jump}', 'Hold it to go higher.', FREE, air(who, 'jump', 13)),
-  card('Gas Boost', '{jump}, then {jump} again', 'A fart throws you up and stings everyone below.', `${t.gas.boostCost} gas`, air(who, 'boost', 18, [{ sheet: 'burst', clips: ['pop'], y: -4, from: 6 }])), // prettier-ignore
+  card('Gas Boost', '{jump} {jump} {jump}', 'A fart throws you up and stings everyone below.', `${t.gas.boostCost} gas`, air(who, 'boost', 18, [{ sheet: 'burst', clips: ['pop'], y: -4, from: 6 }])), // prettier-ignore
+  card(
+    'Ledge Grab',
+    'Fall past a ledge',
+    'Grabs the end of a platform and pulls you up.',
+    FREE,
+    act(who, ['hang', 'hang', 'pull', 'idle']),
+  ),
   card(
     'Crouch',
     '{down}',
@@ -45,6 +52,7 @@ const shared = (t: Tuning, who: string, emote: MoveCard): MoveCard[] => [
 ];
 
 const jarl = (t: Tuning): MoveCard[] => [
+  card('Hammer Vault', '{jump}, then {jump} again', 'Strikes down so hard that the shock throws him up.', FREE, air('jarl', 'free', 26, [{ sheet: 'shock', clips: ['shock'], y: 0, from: 12 }])), // prettier-ignore
   card(
     'Hammer Combo',
     '{smash} {smash} {smash}',
@@ -86,6 +94,7 @@ const jarl = (t: Tuning): MoveCard[] => [
 ];
 
 const coach = (t: Tuning): MoveCard[] => [
+  card('Step Card', '{jump}, then {jump} again', 'Puts a glowing card in the air to stand on, and friends can use it too.', FREE, { layers: [{ sheet: 'step', clips: ['open', 'loop', 'loop'], x: 0, y: -22, from: 18 }, { sheet: 'coach', clips: ['jump', 'free', 'idle', 'idle'], y: -22 }] }), // prettier-ignore
   card('Card Throw', '{shoot}', 'Fast cards that find their target from afar.', FREE, act('coach', ['shoot', 'shoot'], flying('card', 5))),
   card('Natural 20', 'One card in twenty', 'Every card rolls a die, and a 20 hits four times as hard.', FREE, act('coach', ['shoot', 'shoot'], [{ sheet: 'fx', clips: ['gold20'], x: 46, y: -40, from: 12, stay: true }, { sheet: 'burst', clips: ['bang'], x: 46, y: -24, from: 12 }])), // prettier-ignore
   card('High Throw', '{shoot} + {up}', 'Throws at whatever is above you.', FREE, act('coach', ['shootup', 'shootup'])),
