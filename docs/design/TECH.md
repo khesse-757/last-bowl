@@ -26,6 +26,15 @@ not need identical floats: the host's snapshot always wins.
 - UI draws at device resolution on the same pixel grid.
 - One shared WebGL2 path. Quality tiers: low, medium, high. Start at medium and adjust from measured frame time.
 
+## Phones
+
+- The first tap asks for full screen, then a sideways lock, and starts sound. All three may be refused, and the game goes on.
+- `src/input/glass.ts` knows how the game lies on the page. If a phone is upright, `#app` is turned a quarter turn and every touch
+  goes through `onGlass`. Never read `clientX`, `100vh` or a media query for size: `fitPage` sets the size from the part of the page
+  that can be seen, and the classes `short`, `tiny`, `big` and `upright`.
+- Every menu must fit 640 by 290 with nothing cut off, no scrolling and touch targets of at least 44 pixels.
+- `public/manifest.webmanifest` and the icons from `tools/ui/icons.py` make it a home screen game.
+
 ## Online play
 
 - Room code: four letters from `ROOM_ALPHABET`. Peer id is `lastbowl-v1-` plus the code. Also a link and a QR code.

@@ -1,9 +1,8 @@
 import { readPads } from './gamepad';
+import { canTouch } from './glass';
 import { Keyboard } from './keyboard';
 import type { Device, Guide } from './layouts';
 import { TouchControls } from './touch';
-
-export const canTouch = (): boolean => matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
 
 /** Every way to press a button, as one number. Also remembers which one was used last, so hints name the right keys. */
 export class Controls {

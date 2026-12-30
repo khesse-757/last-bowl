@@ -3,6 +3,7 @@ import { ROOMS } from '../sim/rooms';
 import { HERO } from '../sim/state';
 import { keyText, LAYOUTS, type Guide } from '../input/layouts';
 import { named } from './keycaps';
+import { logo } from './start';
 import { button, choice, el } from './dom';
 
 export interface Choices {
@@ -12,11 +13,9 @@ export interface Choices {
 }
 
 export function titleScreen(play: () => void, crew: () => void, settings: () => void, best: number): HTMLElement {
-  const h1 = el('h1', '', 'Fart Boyz');
-  h1.append(el('small', '', 'The Last Bowl'));
   const row = el('div', 'row', '', button('Play', play, 'main'), button('Meet the Crew', crew), button('Settings', settings));
   if (best) row.append(el('span', '', `Best wave ${best}`));
-  return el('section', 'screen title', '', h1, row);
+  return el('section', 'screen title', '', logo(), row);
 }
 
 const BLURBS = [
@@ -27,7 +26,7 @@ const BLURBS = [
 
 export function roomScreen(now: Choices, go: () => void, back: () => void): HTMLElement {
   const blurb = el('p', '', BLURBS[now.room]);
-  const panel = el('div', 'panel', '', el('h2', '', 'Pick a hero and a room'));
+  const panel = el('div', 'panel rooms', '', el('h2', '', 'Pick a hero and a room'));
   panel.append(
     choice('Hero', [[HERO.jarl, 'JARL, up close'], [HERO.coach, 'COACH, from afar']] as const, now.hero, (v) => (now.hero = v)), // prettier-ignore
     choice(

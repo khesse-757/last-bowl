@@ -52,6 +52,8 @@ export class Pipeline {
         format,
         scaleMode: smooth ? 'linear' : 'nearest',
         antialias: false,
+        // tells the picture when its size changes, or a turned phone keeps the old width
+        dynamic: true,
       });
     const gl = (renderer as unknown as { gl: WebGL2RenderingContext }).gl;
     const deep = gl.getExtension('EXT_color_buffer_float') ?? gl.getExtension('EXT_color_buffer_half_float');

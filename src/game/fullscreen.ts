@@ -1,0 +1,34 @@
+import { canTouch } from '../input/glass';
+
+type OldPage = Document & { webkitFullscreenElement?: Element | null };
+type OldRoot = HTMLElement & { webkitRequestFullscreen?: () => void };
+type Lockable = { lock?: (way: string) => Promise<void> };
+
+/** Also true when the game was opened from the home screen. */
+export const isFull = (): boolean =>
+  !!(document.fullscreenElement ?? (document as OldPage).webkitFullscreenElement) || matchMedia('(display-mode: fullscreen)').matches;
+
+function lockSideways(): void {
+  try {
+    void (screen.orientation as Lockable | undefined)?.lock?.('landscape')?.catch(() => undefined);
+  } catch {
+    // the game turns itself instead
+  }
+}
+
+/**
+ * Fills a phone's screen and holds it sideways. Only works inside a tap. Browsers may refuse either one, and an iPhone
+ * has neither, so nothing here may ever stop the game.
+ */
+export function fillScreen(): void {
+  if (!canTouch()) return;
+  if (isFull()) return lockSideways();
+  try {
+    const page = document.documentElement as OldRoot;
+    const asked: unknown = page.requestFullscreen ? page.requestFullscreen({ navigationUI: 'hide' }) : page.webkitRequestFullscreen?.();
+    // phones only lock a screen that is already filled
+    void Promise.resolve(asked).then(lockSideways, lockSideways);
+  } catch {
+    lockSideways();
+  }
+}

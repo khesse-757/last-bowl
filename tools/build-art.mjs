@@ -16,4 +16,6 @@ await Promise.all([
   python(['tools/sprites/pack.py', 'src/assets']),
   python(['tools/ui/font.py', 'src/ui/font.json', 'src/assets/ui/bowl.woff']),
 ]);
+// the icons are cut from the finished sprites
+await python(['tools/ui/icons.py', 'src/assets', 'public/icons']);
 console.log('Art rebuilt in src/assets/');

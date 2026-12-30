@@ -49,6 +49,11 @@
 - 2026-12-29: the new roadmap is 2.5 The full crew, 2.6 A reason to fight, 3 Online, 4 Spring, 4.5 Arcade, then 5 and 6. SPIDER and
   INK move from Gate 3 to Gate 2.5, with their crouch and emotes. The three new briefs win over anything older. The table is
   in `docs/progress.md`.
+- 2026-12-29: the thirteen open questions about the new briefs are settled and written into the briefs. Robot friends count for links
+  and The Big One, and without any friend there is no Big One. INK's signature sprint has his plain arm back and his tattooed
+  arm leading and glowing.
+- 2026-12-29: the game opens with Tap to Start. That tap fills the screen, locks it sideways and starts sound. An upright phone
+  gets the whole game drawn sideways, never a message to turn it. Every menu fits a short screen without scrolling.
 - 2026-12-29: Meet the Crew shows whole cards only, a page at a time. No scrolling.
 
 ## Defaults the owner can still change
@@ -61,8 +66,10 @@
 
 ## Claude decided
 
-- 2026-12-29, Gate 2: Spider Run with friends aboard and ball passes left the Gate 3 brief with SPIDER. The Gate 2.5 brief does not
-  mention them, so they wait for the owner.
+- 2026-12-29: turning the phone no longer pauses, because the picture stays the right way up. Losing full screen in the middle of
+  play does pause, so Resume can bring it back.
+- 2026-12-29: only touch devices go full screen or get turned. A tall window on a computer stays as it is, and any key starts.
+- 2026-12-29: the first screen shows a team poster on an upright phone, because the street is too wide for it.
 - 2026-12-29, Gate 2: Jump and Support pressed in the middle of a swing wait for the hit to land. They used to get lost.
 - 2026-12-29, Gate 2: too much cologne has to push through a wall. Socks may still leap over it, that is what they do.
 - 2026-12-29, Gate 2: enemies arrive faster and socks hop faster. More enemies alone never touched COACH.
@@ -83,7 +90,6 @@
   a sign at the edge. See `sight` in the tuning file.
 - 2026-12-29, Gate 2: heroes cannot fly above the picture. See `ceiling`.
 - 2026-12-29, Gate 2: friends who are down get up when the topping bowls appear, so everyone picks.
-- 2026-12-29, Gate 2: turning a phone upright pauses the game.
 - 2026-12-29, Gate 2: one attack button. Melee when a foe is close, shots when not. Fewer buttons for thumbs. Ranges are `closeRange` in the tuning file.
 - 2026-12-29, Gate 2: gas trickles in slowly, four times faster in practice rooms. The design only fills it from hits and food. An empty meter in a practice room is no fun. Set `gas.trickle` to 0 to undo.
 - 2026-12-29, Gate 2: a full shotgun blast pays about as much gas as one card. Paying per brick filled JARL's meter in seconds. See `gas.perBrick`.
