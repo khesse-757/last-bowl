@@ -1,7 +1,7 @@
 # Progress
 
-**Now:** Gate 2.6, last pass, Part B, on `gate-2.6/journey`. PR 5. The owner played Part A: much better, but he often can't tell what a thing is, what it
-does for him, or that a scene is over. The brief is `prompts/gate-2.6-finish.md`. Part B makes the game clear. Part C waits for his notes on Part B.
+**Now:** Gate 2.6, last pass, Part B is built on `gate-2.6/journey`, PR 5, and waits for the owner to play it. The brief is
+`prompts/gate-2.6-finish.md`. Part B makes the game clear. Part C is the rest of the stage and the big ending, and waits for his notes.
 
 ## Roadmap
 
@@ -27,7 +27,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - The Special meter, four signatures, links and The Big One: `special.ts`, `signatures.ts` and `links.ts` in `src/sim/`
 - Who is playing: four seats, each a person, a robot or empty. Keyboard or touch plus gamepads on one screen
 - Last Call: eight rough scenes in `src/sim/scenes/`, one file each, with `kit.ts` for what they share. Flat shapes in `src/render/blocks/`
-- Health and bowls: three hits hurt, no hit takes a healthy hero down, forty swirls fill a bowl, no bowls is game over (`src/sim/bowls.ts`)
+- Health and bowls: three hits hurt, no hit takes a healthy hero down, forty fish cakes make a life, no lives is game over (`src/sim/bowls.ts`)
 - Eight enemies and two small bosses, one file each in `src/sim/enemies/`. Things in the air that can be hit back: `missiles.ts`
 - Scenes 1 to 3 with drawn sprites: the booth goes wrong, the kitchen with the Dishwasher, and a 66 floor fire escape with the Crop Duster.
   The climb is a list in `src/sim/scenes/escapeMap.ts`. The helpers are `escapeParts.ts` and `doors.ts`
@@ -45,6 +45,11 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - `npm run art` rebuilds every sprite and layer. Only Python is needed.
 - Screenshots in `docs/art/gate-1/`, `gate-2/`, `gate-2.5/` and `gate-2.6/`
 
+- The opening story (`src/ui/story.ts`), then dinner goes wrong in the shop. Any button skips to the fight
+- Every scene ends on purpose (`outro.ts`), three chapters with results (`src/game/tally.ts`, `src/ui/results.ts`), and Sock Storm (`storm.ts`)
+- Best waves overall, for each hero alone and for crews of two to four (`src/game/waves.ts`)
+- How to Play (`src/ui/howPages.ts`) and Meet the Stink (`src/ui/stinkPages.ts`): little fights that play themselves, in the real game
+
 ## Not there yet
 
 - No real music, only a short loop for each scene. No code entry screen. No online play.
@@ -52,6 +57,6 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-1. The owner plays scenes 1 to 3 and Late Night, and sends notes
-2. Part B of `prompts/gate-2.6-refine.md`: scenes 4 to 8. Then merge, and bump the version after a yes
-3. Gate 2.7: real backgrounds first for scenes 5 to 8, which all borrow the old street
+1. The owner plays Part B from the main screen to the first results screen, and sends notes
+2. Part C of `prompts/gate-2.6-finish.md`: rooftops, truck, machines, the Champ, the ending. Then merge, and bump the version after a yes
+3. Gate 2.7: real backgrounds first for scenes 5 to 8, which still borrow the old street

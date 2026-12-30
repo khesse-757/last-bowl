@@ -9,6 +9,8 @@ import { checkpoint, finish, lastHit, FIRST, first, might, next, say, up, zonesO
 /** How far below the crew it starts, how far it sinks back after a catch, and how high an arm reaches. */
 const START = 150;
 const BURP = 130;
+/** Air under somebody who just lost a life. Falling off that landing once must not be the next one. */
+const AIR = 170;
 export const ARM = 104;
 /** The arm: a quiet time, a warning where it will come up, and the reach. */
 /** `partT` when the helicopter is scrap. A second later the way over it is open. */
@@ -60,7 +62,9 @@ export const escape: Scene = {
     if (w.run.part === 3) return void Object.assign(h, { x: 245, y: ROOF, vx: 0, vy: 0, grounded: 1 });
     // alone, a bowl lifts you onto the first landing with some air under it
     const p = ESCAPE_PLATFORMS.filter((o) => o.y < w.run.a - 100).sort((a, b) => b.y - a.y)[0];
-    if (p) Object.assign(h, { x: p.x + p.w / 2, y: p.y, homeX: p.x + p.w / 2, homeY: p.y, vx: 0, vy: 0, grounded: 1 });
+    if (!p) return;
+    Object.assign(h, { x: p.x + p.w / 2, y: p.y, homeX: p.x + p.w / 2, homeY: p.y, vx: 0, vy: 0, grounded: 1 });
+    w.run.a = Math.max(w.run.a, p.y + AIR);
   },
   floor: () => 900,
   far: (w) => (234 - highest(w)) / (234 - ROOF),

@@ -228,3 +228,16 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.6 second pass: on the street every enemy drops a swirl worth two, so bowls can fill in Late Night too.
 - 2026-12-30, Gate 2.6 second pass: two people at one screen can climb about three floors apart. Then the lower one gets the bubble, for free.
 - 2026-12-30, Gate 2.6 second pass: Jump pulls COACH out of a dive, and on the fire escape a dive ends by itself after about two floors. Before, one Smash in the climb was a bowl.
+- 2026-12-30, Gate 2.6 last pass: any button during the opening goes straight to the first fight, and losing scene 1 starts at the fight too. Nobody sits through dinner twice.
+- 2026-12-30, Gate 2.6 last pass: the opening starts before every scene 1, also from the scene list.
+- 2026-12-30, Gate 2.6 last pass: shelves in the Dishwasher's room glow and drop in turns, and forks go to whoever stays in one place. Shots do six percent while its door is shut.
+- 2026-12-30, Gate 2.6 last pass: scenes run into each other through a door and a round black hole that closes and opens. While a scene ends the crew walks by itself, and any button skips ahead.
+- 2026-12-30, Gate 2.6 last pass: the last hit runs at a third of the speed for a bit over a second. It is always the real last hit, not the moment the scene counts as done.
+- 2026-12-30, Gate 2.6 last pass: damage in the results is health that was really taken. Pots, lanterns and the punching bag do not count, and a hit counts for no more than what was left.
+- 2026-12-30, Gate 2.6 last pass: prizes in the results are matched by who stands out most. Nobody gets the same one twice, and none of them is an insult.
+- 2026-12-30, Gate 2.6 last pass: Play again on a results screen starts the chapter over with fresh lives. Next keeps lives, fish cakes and toppings.
+- 2026-12-30, Gate 2.6 last pass: Sock Storm carries lives and fish cakes over, so it is a real reward: a good one fills the lives. Nine is still the most.
+- 2026-12-30, Gate 2.6 last pass: NEW BEST shows once in a run, at the first wave that beats the old record, and only when there was a record to beat.
+- 2026-12-30, Gate 2.6 last pass: a crew record counts everybody on the street, robots too. One person with three robots plays for the record of four.
+- 2026-12-30, Gate 2.6 last pass: How to Play is one page of twelve moving pictures made with the real game, so they can never show something that is not true.
+- 2026-12-30, Gate 2.6 last pass: the main screen has two big buttons to play and a small row for everything to look at.

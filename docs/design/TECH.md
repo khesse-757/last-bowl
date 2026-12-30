@@ -28,6 +28,8 @@ not need identical floats: the host's snapshot always wins.
 
 - A scene is a room with a script: `src/sim/scenes/`. Each file builds its room, steps its own rules and says when it is done. Everything
   it remembers lives in `run` (`part`, `partT`, `a` to `d`), so a snapshot can restore any moment of it.
+- `outro.ts` ends every scene the same way: quiet, pose, one line, a fart, and out through the door. `CHAPTERS` in `scenes/rooms.ts` says where a results
+  screen comes. `src/game/tally.ts` counts for it from the events and never changes the game. Best waves are in `src/game/waves.ts`.
 - Things people can hit (levers, vents, pots, strings) are foes with a kind of `FOE.lever` or higher, so every attack works on them.
   Things people stand on, ride or get hurt by are zones. Both are plain numbers like everything else.
 - `spawnIn` is the only way a scene makes an enemy. It keeps the limit in view and needs a place to come from.

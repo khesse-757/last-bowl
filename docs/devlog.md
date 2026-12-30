@@ -376,3 +376,10 @@ moon.
 
 How to Play is twelve little fights that play themselves, with four words each at most. They are the real game, so they can never
 show something untrue, and a test checks that each one shows what its words say.
+
+## A robot with ten fingers
+
+Real play means real keys and real touches, so a robot decides and a browser presses. COACH on a phone lost seventy five lives at the
+bottom of the fire escape. That was the test tool: it could not lift one finger out of two, so Jump never came up. But watching it
+fail showed something true. Whoever climbs badly lost three lives in six seconds, because the landing he came back on was barely above
+the Stink. Now a lost life buys real air.
