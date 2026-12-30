@@ -27,10 +27,10 @@ export interface Hit {
   shake?: number;
 }
 
-export const FOE_KEYS = ['sock', 'sock', 'cologne', 'cheese', 'halfCheese', 'bug', 'raccoon', 'rat', 'duster', 'can', 'flies', 'washer', 'crop', 'hog'] as const; // prettier-ignore
+export const FOE_KEYS = ['sock', 'sock', 'cologne', 'cheese', 'halfCheese', 'bug', 'raccoon', 'rat', 'duster', 'can', 'flies', 'washer', 'crop', 'hog', 'champ', 'porta', 'dog', 'coo', 'moon'] as const; // prettier-ignore
 export const weightOf = (t: Tuning, f: Foe): number => (f.kind === FOE.dummy ? 3 : t[FOE_KEYS[f.kind] ?? 'sock'].weight);
-export const isBoss = (f: Foe): boolean =>
-  f.kind === FOE.cheese || f.kind === FOE.halfCheese || f.kind === FOE.washer || f.kind === FOE.crop || f.kind === FOE.hog;
+const BOSSES: readonly number[] = [FOE.cheese, FOE.halfCheese, FOE.washer, FOE.crop, FOE.hog, FOE.champ, FOE.coo, FOE.moon];
+export const isBoss = (f: Foe): boolean => BOSSES.includes(f.kind);
 /** Beating him is worth something: enemies, bosses, and the few things that fight back. */
 export const counts = (f: { kind: number }): boolean =>
   f.kind !== FOE.dummy && (f.kind < FOE.lever || f.kind === FOE.vent || f.kind === FOE.scooter || f.kind === FOE.string);
@@ -44,6 +44,9 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   if (f.kind === FOE.can) return void kickCan(w, f, hit);
   if (f.kind === FOE.rat && lidStops(w, f, hit)) return;
   if (f.kind === FOE.flies && makeRoom(w, f, hit)) return;
+  // a friend is a friend, and a closed door is a closed door
+  if (f.kind === FOE.dog && f.tag) return;
+  if (f.kind === FOE.porta && f.mode === MODE.calm) return w.emit('blocked', f.x, f.y - 24);
   // under his shell a bug only hears it
   if (f.kind === FOE.bug && f.tag > 0 && hit.from === 'shot' && !hit.above) return w.emit('lidclang', f.x, f.y - 12, hit.who, 1, -hit.dir);
   const hero = w.heroes[hit.who];
@@ -63,6 +66,7 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
     if (isBoss(f) || (f.kind >= FOE.lever && f.kind !== FOE.string && f.kind !== FOE.crate))
       damage = Math.min(damage, Math.max(0, f.hp - 1));
   }
+  if (sceneOf(w)?.spared?.(w, f)) damage = Math.min(damage, Math.max(0, f.hp - 1));
   if (hit.from !== 'burn' && hit.from !== 'signature') addSpecial(w, hit.who, Math.min(damage, Math.max(0, f.hp)) * t.special.perDamage);
   // what it really cost him, for the results. Pots, lamps and the dummy do not count
   if (f.hp > 0 && counts(f)) w.emit('dealt', f.x, f.y, hit.who, Math.min(damage, f.hp));

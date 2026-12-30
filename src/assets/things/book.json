@@ -1183,5 +1183,180 @@
       "roll": { "frames": [19, 20, 21, 22, 23, 24, 25, 26, 27, 28], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] },
       "dazed": { "frames": [29, 30, 31, 30], "holds": [2, 2, 2, 2] }
     }
+  },
+  "champ": {
+    "w": 161,
+    "h": 141,
+    "room": 9,
+    "cols": 8,
+    "footX": 83,
+    "footY": 138,
+    "clips": {
+      "idle": { "frames": [0, 1, 2, 3], "holds": [5, 5, 5, 5] },
+      "walk": { "frames": [4, 5, 6, 7], "holds": [6, 6, 6, 6] },
+      "warn0": { "frames": [8, 9, 10, 11], "holds": [4, 4, 4, 4] },
+      "act0": { "frames": [12, 13, 14, 15], "holds": [3, 3, 3, 3] },
+      "warn1": { "frames": [16, 17, 18, 19], "holds": [5, 5, 5, 5] },
+      "act1": { "frames": [20, 21], "holds": [8, 8] },
+      "warn2": { "frames": [22, 23, 24, 25], "holds": [5, 5, 5, 5] },
+      "slam": { "frames": [26, 27], "holds": [4, 4] },
+      "warn3": { "frames": [28, 29, 30, 31], "holds": [5, 5, 5, 5] },
+      "act3": { "frames": [32, 33, 34, 35], "holds": [5, 5, 5, 5] },
+      "hug": { "frames": [36, 37], "holds": [7, 7] },
+      "warn4": { "frames": [38, 39, 40, 41], "holds": [12, 26, 6, 34] },
+      "act4": { "frames": [42, 43], "holds": [4, 4] },
+      "act5": { "frames": [44, 45], "holds": [5, 5] },
+      "dazed": { "frames": [46, 47, 48, 47], "holds": [8, 8, 8, 8] },
+      "down": { "frames": [49, 50], "holds": [12, 12] },
+      "shake": { "frames": [51, 52], "holds": [6, 6] },
+      "wash": { "frames": [53, 54, 55, 56], "holds": [5, 5, 5, 5] },
+      "clean": { "frames": [57, 58], "holds": [8, 8] },
+      "hurt": { "frames": [46, 47, 48, 47], "holds": [8, 8, 8, 8] }
+    }
+  },
+  "pump": {
+    "w": 73,
+    "h": 78,
+    "room": 9,
+    "cols": 8,
+    "footX": 29,
+    "footY": 77,
+    "clips": {
+      "w0": { "frames": [0, 1, 2, 1], "holds": [6, 6, 6, 6] },
+      "w1": { "frames": [3, 4, 5, 4], "holds": [6, 6, 6, 6] },
+      "w2": { "frames": [6, 7, 8, 7], "holds": [6, 6, 6, 6] }
+    }
+  },
+  "lung": {
+    "w": 78,
+    "h": 84,
+    "room": 9,
+    "cols": 8,
+    "footX": 39,
+    "footY": 83,
+    "clips": {
+      "in0": { "frames": [0, 1, 2], "holds": [10, 10, 10] },
+      "in1": { "frames": [3, 4, 5], "holds": [10, 10, 10] },
+      "in2": { "frames": [6, 7, 8], "holds": [10, 10, 10] },
+      "out0": { "frames": [9, 10], "holds": [5, 5] }
+    }
+  },
+  "runner": {
+    "w": 63,
+    "h": 87,
+    "room": 8,
+    "cols": 8,
+    "footX": 30,
+    "footY": 85,
+    "clips": {
+      "w0": { "frames": [0, 1, 0, 2], "holds": [4, 4, 4, 4] },
+      "w1": { "frames": [3, 4, 3, 5], "holds": [4, 4, 4, 4] },
+      "w2": { "frames": [6, 7, 6, 8], "holds": [4, 4, 4, 4] },
+      "tired": { "frames": [9], "holds": [8] }
+    }
+  },
+  "porta": {
+    "w": 49,
+    "h": 75,
+    "room": 4,
+    "cols": 6,
+    "footX": 20,
+    "footY": 74,
+    "clips": {
+      "idle": { "frames": [0], "holds": [1] },
+      "warn": { "frames": [1, 2, 3], "holds": [5, 5, 5] },
+      "act": { "frames": [4, 5], "holds": [6, 6] },
+      "hurt": { "frames": [3], "holds": [1] }
+    }
+  },
+  "roll": {
+    "w": 35,
+    "h": 19,
+    "room": 3,
+    "cols": 4,
+    "footX": 9,
+    "footY": 9,
+    "clips": { "spin": { "frames": [0, 1, 2, 3], "holds": [3, 3, 3, 3] } }
+  },
+  "dog": {
+    "w": 69,
+    "h": 56,
+    "room": 6,
+    "cols": 8,
+    "footX": 34,
+    "footY": 45,
+    "clips": {
+      "idle": { "frames": [0, 1, 2, 3], "holds": [9, 9, 9, 9] },
+      "walk": { "frames": [0, 4, 2, 5], "holds": [6, 6, 6, 6] },
+      "warn": { "frames": [6, 7], "holds": [5, 5] },
+      "act": { "frames": [8, 9, 10, 11], "holds": [3, 3, 3, 3] },
+      "hurt": { "frames": [9], "holds": [1] },
+      "sit": { "frames": [12, 13], "holds": [7, 7] },
+      "run": { "frames": [12, 14, 12, 15], "holds": [4, 4, 4, 4] },
+      "bite": { "frames": [16], "holds": [1] }
+    }
+  },
+  "ringpost": {
+    "w": 20,
+    "h": 80,
+    "room": 3,
+    "cols": 2,
+    "footX": 10,
+    "footY": 75,
+    "clips": { "back": { "frames": [0], "holds": [1] }, "front": { "frames": [1], "holds": [1] } }
+  },
+  "ropes": {
+    "w": 48,
+    "h": 39,
+    "room": 0,
+    "cols": 2,
+    "footX": 0,
+    "footY": 45,
+    "clips": { "loop": { "frames": [0], "holds": [1] }, "wobble": { "frames": [0, 1], "holds": [3, 3] } }
+  },
+  "shower": {
+    "w": 37,
+    "h": 117,
+    "room": 4,
+    "cols": 4,
+    "footX": 19,
+    "footY": 6,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [3, 3, 3, 3] } }
+  },
+  "gaswall": {
+    "w": 76,
+    "h": 72,
+    "room": 10,
+    "cols": 4,
+    "footX": 38,
+    "footY": 36,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [5, 5, 5, 5] } }
+  },
+  "clapwave": {
+    "w": 44,
+    "h": 30,
+    "room": 2,
+    "cols": 3,
+    "footX": 24,
+    "footY": 27,
+    "clips": { "loop": { "frames": [0, 1, 2], "holds": [4, 4, 4] } }
+  },
+  "spot": {
+    "w": 24,
+    "h": 112,
+    "room": 5,
+    "cols": 2,
+    "footX": 12,
+    "footY": 110,
+    "clips": { "off": { "frames": [0], "holds": [1] }, "on": { "frames": [1], "holds": [1] } }
+  },
+  "frontdoor": {
+    "w": 37,
+    "h": 46,
+    "room": 3,
+    "cols": 2,
+    "footX": 16,
+    "footY": 43,
+    "clips": { "shut": { "frames": [0], "holds": [1] }, "open": { "frames": [1], "holds": [1] } }
   }
 }

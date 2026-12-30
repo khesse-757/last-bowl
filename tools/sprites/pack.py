@@ -127,8 +127,8 @@ def one(name, module, clips="CLIPS"):
 
 
 HEROES = {n: (hero, (n,)) for n in ("jarl", "jarlgod", "coach", "spider", "ink")} | {f"{n}sign": (sign, (n,)) for n in ("jarl", "spider", "ink", "coach")}
-THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "living", "signs", "bowlart", "impact", "thrown", "furniture", "doors", "stinky", "villain", "gear", "climb", "mustdo", "convoy")} | {
-    **{n: (one, (n, n)) for n in ("bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop", "hog")},
+THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "living", "signs", "bowlart", "impact", "thrown", "furniture", "doors", "stinky", "villain", "gear", "climb", "mustdo", "convoy", "block")} | {
+    **{n: (one, (n, n)) for n in ("bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop", "hog", "champ")},
     "junk": (sheets, ("hog",)),
     "foam": (sheets, ("washer",)),
     "dummy": (one, ("dummy", "dummy")), "sock": (one, ("sock", "sock")), "cologne": (one, ("cologne", "cologne")),
@@ -137,7 +137,7 @@ THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "livin
 
 
 # groups that hold somebody with a face
-LIVING = {"bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop", "hog", "dummy", "sock", "cologne", "cheese", "half", "stinky", "villain"}
+LIVING = {"bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop", "hog", "champ", "dummy", "sock", "cologne", "cheese", "half", "stinky", "villain"}
 
 BALLS = {"spider": spider_ball.SPOTS, "spidersign": spider_ball.SIGN}
 

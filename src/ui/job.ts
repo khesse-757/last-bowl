@@ -1,3 +1,4 @@
+import { RING } from '../sim/scenes/champ';
 import { sitting } from '../sim/scenes/stoop';
 import { stuckIn, TRICK } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
@@ -81,7 +82,9 @@ function rooftops(w: World): Job {
 
 function block(w: World): Job | null {
   const goals = left(w, FOE.vent);
-  return goals.length ? { text: 'BREAK THE MACHINES', done: 3 - goals.length, all: 3, goals } : null;
+  if (goals.length) return { text: 'BREAK THE MACHINES', done: 3 - goals.length, all: 3, goals };
+  if (w.run.part === 1) return go('FOLLOW THE LAMPS', RING.from + 60);
+  return w.run.part === 2 ? { text: 'GET CLOSE AND KNOCK HIM DIZZY' } : null;
 }
 
 function stoop(w: World): Job {

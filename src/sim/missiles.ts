@@ -26,6 +26,7 @@ export const MISSILES: readonly Rule[] = [
   { gravity: 0.12, size: 9, cause: CAUSE.bag, back: true, ring: true },
   { gravity: 0.02, size: 5, cause: CAUSE.fork, back: true, ring: false },
   { gravity: 0.15, size: 8, cause: CAUSE.junk, back: true, ring: true },
+  { gravity: 0, size: 7, cause: CAUSE.roll, back: true, ring: false },
 ];
 
 const damageOf = (w: World, kind: number): number =>
@@ -38,6 +39,7 @@ const damageOf = (w: World, kind: number): number =>
     w.tune.crop.damage,
     w.tune.washer.fork,
     w.tune.hog.junk,
+    w.tune.porta.damage,
   ][kind] ?? 13;
 
 type Thrown = Pick<Missile, 'kind' | 'x' | 'y' | 'vx' | 'vy' | 'from'>;

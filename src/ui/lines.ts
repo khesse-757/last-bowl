@@ -14,7 +14,7 @@ export const LINES: readonly string[] = [
   'Dinner is driving. Hold on.',
   'He wants his road back.',
   'He should have used the plunger at home.',
-  'Three vents. Any order.',
+  'Three machines. Any order.',
   'One down. Two to go.',
   'One left.',
   'Smell that? Me neither.',
@@ -45,6 +45,9 @@ export const LINES: readonly string[] = [
   'Everybody in? Good.',
   'We won. I am still hungry.',
   'That was a lot of laundry.',
+  'Who turned the lights on over there?',
+  'Undefeated. Unwashed.',
+  'Good match. I smell it now.',
 ];
 
 /** What a thing is for, the first time somebody touches it. */
@@ -62,4 +65,5 @@ export const FIRSTS: readonly string[] = [
   'The lid slides downhill.',
   'Cut the strings.',
   'Friends pull you up.',
+  'He is with us now.',
 ];

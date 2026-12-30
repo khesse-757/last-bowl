@@ -1,31 +1,37 @@
 import { toward } from '../body';
+import { spawnFoe } from '../enemies';
 import { FLOOR } from '../rooms';
-import { FOE, MODE, type Foe, type Hero } from '../state';
+import { ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
-import { arc, fighters, finish, lastHit, lead, FIRST, first, might, say, spawnIn, cakes, thing, things, up, type Scene } from './kit';
+import { champ, champSoak, CHAMP, MIDDLE, RING, theChamp, WAVE } from './champ';
+import { guards, litter, lung, pump, VENT } from './guards';
+import { arc, cakes, checkpoint, fighters, finish, first, FIRST, lastHit, might, next, say, SHOOK, spawnIn, thing, things, up, zonesOf, type Goal, type Scene } from './kit'; // prettier-ignore
 
-/** What each vent is: guarded by perfume, breathing behind a shell, or on legs. */
-export const VENT = { guarded: 0, breathing: 1, legs: 2 } as const;
-/** Doors and manholes: x, y, and the way out. The vent nearby decides how busy they are. */
-export const HOLES = [
-  { x: 112, y: 126, vx: 1.6, vent: VENT.guarded },
-  { x: 485, y: FLOOR, vx: -1, vent: VENT.guarded },
-  { x: 590, y: 126, vx: 1.6, vent: VENT.breathing },
-  { x: 950, y: FLOOR, vx: 1, vent: VENT.legs },
-  { x: 1385, y: 180, vx: -1.6, vent: VENT.legs },
-] as const;
-const OPEN = 130;
-const SHUT = 120;
+/** Hunt, the dark walk, the match, and shaking hands. */
+export const PART = { hunt: 0, dark: 1, match: 2, friend: 3 } as const;
+/** He walks in, and everybody gets a look at him. */
+const ENTRANCE = 110;
+/** After the last bell: down, up, a handshake, a shower, and off. */
+export const AFTER = { up: 50, shake: 120, shower: 190, done: 330 } as const;
 
-/** Hunt the three vents, in any order. Each one is its own small puzzle. */
 export const block: Scene = {
-  start(w) {
-    const hp = 240 + (might(w) - 1) * 300;
-    thing(w, FOE.vent, 350, 72, hp, VENT.guarded);
+  start(w, part) {
+    if (part >= PART.match) {
+      next(w, PART.match);
+      let n = 0;
+      for (const h of w.heroes) if (h.on) Object.assign(h, { x: RING.from + 90 + n++ * 34, homeX: MIDDLE - 80, homeY: FLOOR });
+      return enter(w);
+    }
+    const hp = 230 + (might(w) - 1) * 250;
+    thing(w, FOE.vent, 350, 126, hp, VENT.guarded);
     thing(w, FOE.vent, 760, FLOOR, hp, VENT.breathing);
     thing(w, FOE.vent, 1240, 126, hp * 0.6, VENT.legs);
-    spawnIn(w, FOE.cologne, 230, 72, 0.4, -1);
-    spawnIn(w, FOE.cologne, 280, 72, 0.4, -1);
+    // the lids stand in front of the Pump, and the nest is one floor down
+    for (const x of [240, 296]) stand(w, FOE.rat, x, 126, -1);
+    stand(w, FOE.bug, 330, 180, -1);
+    stand(w, FOE.porta, 520, FLOOR, 1);
+    stand(w, FOE.porta, 985, FLOOR, -1);
+    stand(w, FOE.dog, 610, FLOOR, 1);
     cakes(w, [
       ...arc(100, 106, 5),
       ...arc(180, 52, 6),
@@ -39,57 +45,168 @@ export const block: Scene = {
   },
   step(w) {
     const { run } = w;
-    if (run.t === 100) say(w, 14);
-    const left = things(w, FOE.vent);
-    if (!left.length) {
-      // the gap between the houses that is closest to whoever did it
-      if (!run.a) run.a = [485, 935, 1450].sort((x, y) => Math.abs(x - lead(w)) - Math.abs(y - lead(w)))[0] ?? 935;
-      if (++run.d === 40) finish(w);
-      return;
-    }
-    // only the holes next to a living vent let anybody out, and only when somebody is around to meet them
-    HOLES.forEach((o, n) => {
-      const vent = left.find((v) => v.tag === o.vent);
-      const crowd = fighters(w).filter((f) => Math.abs(f.x - o.x) < 260).length;
-      if (!vent || (run.t + n * 37) % 170 !== 0 || crowd > 2 || !up(w).some((h) => Math.abs(h.x - o.x) < 340)) return;
-      spawnIn(w, FOE.sock, o.x, o.y - 8, o.vx, -4);
-    });
+    if (run.part === PART.hunt) {
+      if (run.t === 100) say(w, 14);
+      if (things(w, FOE.vent).length) guards(w);
+      else if (++run.d === 70) darkness(w);
+      // nobody walks into the ring before the match
+      for (const h of w.heroes) if (h.on) h.x = Math.min(h.x, 1486);
+    } else if (run.part === PART.dark) dark(w);
+    else if (run.part === PART.match) match(w);
+    else friend(w);
   },
   brain(w, f) {
+    if (f.kind === FOE.champ) return (w.run.part === PART.match && w.run.partT > ENTRANCE && champ(w, f), true);
     if (f.kind !== FOE.vent) return false;
-    if (f.tag === VENT.breathing) breathe(w, f);
-    if (f.tag === VENT.legs) sneak(w, f);
+    if (f.tag === VENT.breathing) lung(w, f);
+    else if (f.tag === VENT.legs) {
+      sneak(w, f);
+      litter(w, f);
+    } else pump(w, f);
     return true;
   },
+  soak: (w, f, from) => (f.kind !== FOE.champ ? 1 : w.run.part === PART.match && w.run.partT > ENTRANCE ? champSoak(w, f, from) : 0),
+  spared: (w, f) => f.kind === FOE.champ && !w.run.b,
   killed(w, f, who) {
+    if (f.kind === FOE.champ) return void ((w.run.d = 1), lastHit(w, f.x, f.y - 50));
     if (f.kind !== FOE.vent) return;
     first(w, FIRST.vent, Math.max(0, who));
     w.emit('crack', f.x, f.y - 20);
+    w.emit('lights', f.x, f.y - 60);
+    w.fog.punch(f.x, f.y - 40, 260, 1);
     const left = things(w, FOE.vent).filter((v) => v !== f).length;
     if (!left) lastHit(w, f.x, f.y - 20);
     say(w, left ? 14 + 3 - left : 17);
   },
-  guide(w, i) {
-    const h = w.heroes[i] as Hero;
-    const left = things(w, FOE.vent);
-    if (!left.length) return null;
-    if (fighters(w).some((f) => Math.abs(f.x - h.x) < 90 && Math.abs(f.y - h.y) < 30)) return null;
-    const goal = left[i % left.length] as Foe;
-    // one floor at a time, inside the building the vent is in
-    const dy = h.y - goal.y;
-    if (dy > 60) {
-      const p = w.room.platforms.filter((o) => o.y < h.y - 10 && o.y >= goal.y - 2 && goal.x > o.x - 40 && goal.x < o.x + o.w + 40).sort((a, b) => b.y - a.y)[0]; // prettier-ignore
-      if (p) return { x: Math.max(p.x + 20, Math.min(p.x + p.w - 20, h.x)), y: p.y, hurry: true };
-    }
-    return { x: goal.x - Math.sign(goal.x - h.x) * 22, y: goal.y, hit: goal.mode !== MODE.warnSlam };
-  },
+  far: (w) =>
+    [0.2 * (3 - things(w, FOE.vent).length), 0.62, 0.65 + 0.3 * (1 - (theChamp(w)?.hp ?? 0) / (theChamp(w)?.max ?? 1)), 1][w.run.part] ?? 1,
+  guide,
 };
 
-/** Open, then shut. Hitting the shell only makes a noise. */
-function breathe(w: World, f: Foe): void {
-  const t = (w.run.t + 40) % (OPEN + SHUT);
-  f.mode = t < OPEN ? MODE.calm : MODE.warnSlam;
-  if (t === OPEN) w.emit('gate', f.x, f.y - 30);
+function stand(w: World, kind: number, x: number, y: number, face: number): void {
+  const f = spawnIn(w, kind, x, y, 0, 0);
+  if (f) Object.assign(f, { face, grounded: 1 });
+}
+
+/** The third one is gone. Out go the lights, and whoever is left runs home. */
+function darkness(w: World): void {
+  for (const f of fighters(w)) w.emit('poof', f.x, f.y - 14);
+  const gone = fighters(w);
+  w.foes = w.foes.filter((f) => !gone.includes(f));
+  w.missiles = [];
+  next(w, PART.dark);
+  w.emit('dark', 0, 0);
+  w.emit('rumble', MIDDLE, FLOOR);
+}
+
+/** One lamp after the other, all the way to a ring that was not there before. */
+function dark(w: World): void {
+  const { run } = w;
+  if (run.partT === 80) w.emit('rumble', MIDDLE, FLOOR);
+  if (run.partT === 110) say(w, 45);
+  const crew = up(w);
+  if (crew.length && crew.every((h) => h.x > RING.from + 34) && run.partT > 90) {
+    next(w, PART.match);
+    checkpoint(w, PART.match);
+    enter(w);
+  }
+}
+
+function enter(w: World): void {
+  const f = Object.assign(spawnFoe(w, FOE.champ, RING.to + 60, FLOOR), { face: -1, rest: 30 });
+  // more hands need a little more to do, and he gets another trick instead of a longer bar
+  f.max = f.hp = f.max * (1 + 0.32 * (w.crew - 1));
+  w.emit('ropes', MIDDLE, FLOOR - 40, -1, 1);
+}
+
+function match(w: World): void {
+  const { run } = w;
+  const f = theChamp(w);
+  if (run.partT === 40) say(w, 46);
+  if (run.partT === 60) w.emit('gong', MIDDLE, 100);
+  if (f && run.partT <= ENTRANCE) f.x = Math.max(RING.to - 110, f.x - 2.2);
+  ropes(w);
+  if (!run.d) return;
+  // down he goes. He does not break, he is only impressed
+  const [x, face] = [f?.x ?? MIDDLE, f?.face ?? -1];
+  w.foes = w.foes.filter((o) => o.kind !== FOE.champ);
+  w.zones = w.zones.filter((z) => z.kind !== ZONE.hazard);
+  next(w, PART.friend);
+  Object.assign(spawnFoe(w, FOE.champ, Math.max(RING.from + 60, Math.min(RING.to - 60, x)), FLOOR), { face, hp: 1, tag: SHOOK });
+}
+
+function ropes(w: World): void {
+  for (const h of w.heroes) {
+    if (!h.on) continue;
+    const x = Math.max(RING.from + 14, Math.min(RING.to - 14, h.x));
+    if (x === h.x) continue;
+    // ropes give, and then they give back
+    if (!w.run.a && Math.abs(h.vx) > 2 && h.act !== ACT.down) w.emit('twang', x, h.y - 24, -1, 0, Math.sign(h.vx));
+    h.x = x;
+  }
+}
+
+/** Up, a handshake that lifts you off the floor, and the first shower in eleven years. The drawing reads `partT`. */
+function friend(w: World): void {
+  const f = theChamp(w);
+  const { partT } = w.run;
+  ropes(w);
+  if (!f) return finish(w);
+  f.hp = 1;
+  const h = up(w).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0];
+  if (partT > AFTER.up && partT < AFTER.shake && h) {
+    f.face = Math.sign(h.x - f.x) || f.face;
+    const gap = Math.abs(h.x - f.x);
+    f.vx = gap > 52 ? f.face * 2.4 : gap < 44 ? -f.face * 1.6 : 0;
+    f.x = Math.max(RING.from + 40, Math.min(RING.to - 40, f.x + f.vx));
+  } else f.vx = 0;
+  if (partT === AFTER.shake) {
+    say(w, 47);
+    if (h) w.emit('friend', f.x, f.y - 60, w.heroes.indexOf(h), FOE.champ);
+  }
+  if (partT === AFTER.shower) w.emit('shower', f.x, 40);
+  if (partT === AFTER.done) finish(w);
+}
+
+function guide(w: World, i: number): Goal | null {
+  const h = w.heroes[i] as Hero;
+  const { part } = w.run;
+  if (part === PART.dark) return { x: RING.from + 80 + i * 40, y: FLOOR, hurry: true };
+  if (part === PART.friend) return { x: h.x, y: h.y };
+  if (part === PART.match) return ringside(w, h, i);
+  // be nice to the dog, it only takes a moment
+  const dog = w.foes.find((f) => f.kind === FOE.dog && !f.tag && f.mode === MODE.calm);
+  if (dog && i === 0 && Math.abs(dog.x - h.x) < 90 && Math.abs(dog.y - h.y) < 10)
+    return Math.abs(dog.x - h.x) < 38 ? { x: h.x, y: h.y, duck: true } : { x: dog.x, y: dog.y, hurry: true };
+  const left = things(w, FOE.vent);
+  if (!left.length) return null;
+  if (fighters(w).some((f) => f.kind !== FOE.porta && Math.abs(f.x - h.x) < 90 && Math.abs(f.y - h.y) < 30)) return null;
+  const goal = left[i % left.length] as Foe;
+  // one floor at a time, inside the building the machine is in
+  const dy = h.y - goal.y;
+  if (dy > 60) {
+    const p = w.room.platforms.filter((o) => o.y < h.y - 10 && o.y >= goal.y - 2 && goal.x > o.x - 40 && goal.x < o.x + o.w + 40).sort((a, b) => b.y - a.y)[0]; // prettier-ignore
+    if (p) return { x: Math.max(p.x + 20, Math.min(p.x + p.w - 20, h.x)), y: p.y, hurry: true };
+  }
+  return { x: goal.x - Math.sign(goal.x - h.x) * 22, y: goal.y, hit: goal.mode !== MODE.warnSlam };
+}
+
+function ringside(w: World, h: Hero, i: number): Goal | null {
+  const f = theChamp(w);
+  if (!f || w.run.partT < ENTRANCE) return { x: MIDDLE - 120 + i * 30, y: FLOOR };
+  const gap = h.x - f.x;
+  const over: Goal = { x: h.x, y: h.y - 60, hurry: true };
+  const wave = zonesOf(w, ZONE.hazard, WAVE).find((z) => (h.x - z.x) * z.hp > 0 && Math.abs(h.x - z.x) < 56);
+  if (wave) return over;
+  if (f.mode === MODE.act && f.bounces === CHAMP.charge && gap * f.face > 0 && Math.abs(gap) < 120) return over;
+  if (f.mode === MODE.act && f.bounces === CHAMP.hug && Math.abs(gap) < 74) return { x: h.x, y: h.y, duck: true };
+  if (f.mode === MODE.slam && Math.abs(f.x + f.vx * Math.max(0, 40 - f.t) - h.x) < 70)
+    return { x: h.x + (gap > 0 ? 90 : -90), y: h.y, hurry: true };
+  // out of the way of the big one, to the side he looks at
+  if (f.bounces === CHAMP.gas && (f.mode === MODE.warn || f.mode === MODE.act) && gap * f.face < 30)
+    return { x: f.x + f.face * 70, y: h.y, hurry: true };
+  if (f.mode === MODE.dazed || f.mode === MODE.calm) return { x: f.x + (Math.sign(gap) || 1) * 34, y: FLOOR, hit: true };
+  return null;
 }
 
 /** Runs from whoever is closest, and jumps a floor when it has nowhere left to go. */

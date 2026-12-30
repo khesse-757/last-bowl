@@ -25,7 +25,13 @@ const SONGS: readonly (Song | undefined)[] = [
   { bpm: 66, gain: 0.32, kick: '................', snare: '................', hat: '................', bass: '0...............', lead: '....7.......c...', root: 131 },
   { bpm: 144, gain: 1, kick: 'x..xx...x..xx...', snare: '....x.......x.x.', hat: 'x.x.x.x.x.x.x.x.', bass: '0.0.6.5.0.0.8.6.', lead: 'c.....b.a.....8.', root: 73 },
   { bpm: 176, gain: 1, kick: 'x.x.x.x.x.x.x.x.', snare: '..x...x...x..xxx', hat: 'xxxxxxxxxxxxxxxx', bass: '0.0.5.5.7.7.5.5.', lead: 'c.a.7.a.c.e.c.a.', root: 98 },
+  // the match: a marching band that learned to box
+  { bpm: 132, gain: 1, kick: 'x...x..xx...x...', snare: '..x...x...x.x.xx', hat: 'x.x.x.x.x.x.x.x.', bass: '0..00..7a..a5.7.', lead: '0.7.c...a.7.5.7.', root: 87 },
 ]; // prettier-ignore
+
+/** The song of this moment. Bosses at the end of a scene bring their own. */
+export const songOf = (scene: number, part: number): number => (scene === 6 && part ? (part === 2 ? MATCH : 7) : scene);
+const MATCH = 10;
 
 const digit = (c: string | undefined): number => (!c || c === '.' ? -1 : parseInt(c, 16));
 

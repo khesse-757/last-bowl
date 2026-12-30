@@ -272,3 +272,8 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: the Stink rides on the roof of the cab instead of behind the wheel, because the bowl in its belly has to be seen.
 - 2026-12-30, Part C: the Road Hog rides beside the truck, so every hero can always hit him, and only his attacks hurt. Lance high: duck. Lance low: jump. If the lance finds nobody it gets stuck and he is open. Three of his own things thrown back open him too.
 - 2026-12-30, Part C: enemies on scooters are out. A catapult car, a van, the sides and footbridges bring them now, and where they land is worked out before they are thrown.
+- 2026-12-30, Part C: the block starts at its left end, not in the middle. The Lung used to pull at the crew before they had looked around.
+- 2026-12-30, Part C: the Pump stands behind two Lid Rats with a Stink Bug one floor down, the Lung can only be hurt while it breathes in, the Runner gets tired when it is cornered. Every broken machine sends the next groups sooner.
+- 2026-12-30, Part C: the Champ can lose at most a quarter of his health in one dizzy spell, and nothing can finish him before he has turned round and winked. The best joke of the scene is not skipped by a good player.
+- 2026-12-30, Part C: shots do almost nothing to the Champ until he is dizzy. Smashes, tackles and dives fill the bar under his health. A hug that finds nobody, because everybody ducked, fills half of it.
+- 2026-12-30, Part C: with three and four players he claps twice and claps again after a charge. The bar grows by a third for each extra player.

@@ -1,6 +1,7 @@
 import { FOE_SIZE } from './body';
 import { alive } from './combat';
 import { dirX, dirY } from './input';
+import { isFriend } from './scenes/kit';
 import { FOE, HERO, type Foe, type Hero } from './state';
 import type { World } from './world';
 
@@ -30,7 +31,7 @@ export function aimedAt(w: World, i: number, bits: number): Foe | null {
   let best: Foe | null = null;
   let near = h.kind === HERO.jarl ? brickReach : reach;
   for (const f of w.foes) {
-    if (!alive(f) || DULL.includes(f.kind)) continue;
+    if (!alive(f) || DULL.includes(f.kind) || isFriend(f)) continue;
     const [dx, dy] = [f.x - h.x, middle(f) - chest(h)];
     const off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - plain), Math.cos(Math.atan2(dy, dx) - plain)));
     const gap = Math.max(0, Math.hypot(dx, dy) - (FOE_SIZE[f.kind] ?? FOE_SIZE[1]).half);
@@ -55,7 +56,7 @@ export function lean(w: World, s: { owner: number; x: number; y: number; vx: num
   let best: Foe | undefined;
   let near = w.tune.aim.leanReach;
   for (const f of w.foes) {
-    if (!alive(f) || DULL.includes(f.kind)) continue;
+    if (!alive(f) || DULL.includes(f.kind) || isFriend(f)) continue;
     const [dx, dy] = [f.x - s.x, middle(f) - s.y];
     const d = Math.hypot(dx, dy);
     // only what is still in front of it

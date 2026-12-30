@@ -18,7 +18,14 @@ interface Glimpse {
 const REACTION = 18;
 
 const rolls = (kind: number): boolean => kind === FOE.cheese || kind === FOE.halfCheese;
-const big = (kind: number): boolean => rolls(kind) || kind === FOE.washer || kind === FOE.crop || kind === FOE.hog;
+const big = (kind: number): boolean =>
+  rolls(kind) ||
+  kind === FOE.washer ||
+  kind === FOE.crop ||
+  kind === FOE.hog ||
+  kind === FOE.champ ||
+  kind === FOE.coo ||
+  kind === FOE.moon;
 
 /** A finger that taps, by something that changes every step. */
 const w20 = (seen: Glimpse): boolean => Math.round((seen.missiles[0]?.x ?? seen.foes[0]?.x ?? 0) * 0.35) % 2 === 0;

@@ -2,7 +2,7 @@ import { floorAt, HERO_SIZE, heroHigh } from './body';
 import { hurtHero } from './combat';
 import { BTN } from './input';
 import { FIRST, first } from './scenes/kit';
-import { ACT, CAUSE, HERO, ZONE, type Hero, type Zone } from './state';
+import { ACT, CAUSE, FOE, HERO, ZONE, type Hero, type Zone } from './state';
 import type { World } from './world';
 
 /** Awnings, laundry lines, fans and flying plates: the furniture of a scene. */
@@ -76,7 +76,7 @@ function hazard(w: World, z: Zone): void {
         w.tune.scenes.hazard,
         Math.sign(z.hp) || 1,
         false,
-        z.owner === 1 ? CAUSE.plate : z.owner === 5 ? CAUSE.crumb : CAUSE.sign,
+        z.owner === 1 ? CAUSE.plate : z.owner === 5 ? CAUSE.crumb : z.owner === 8 ? FOE.champ : CAUSE.sign,
       ) &&
       z.owner === 1
     ) {

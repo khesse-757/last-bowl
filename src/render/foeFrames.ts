@@ -3,6 +3,8 @@ import { flier } from '../sim/enemies';
 import { EVERY, plateHigh, TRICK } from '../sim/enemies/washer';
 import { BREATH } from '../sim/enemies/washerTricks';
 import { lidless } from '../sim/enemies/rat';
+import { AFTER, PART } from '../sim/scenes/block';
+import { CHAMP } from '../sim/scenes/champ';
 import { FOE, MODE, type Foe } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
@@ -50,7 +52,11 @@ function cheeseFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
 
 /** The small ones share one way of moving through their clips. What is special about each is in `special`. */
 function smallFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
-  if (f.kind === FOE.washer || f.kind === FOE.crop || f.kind === FOE.hog) return bossFrame(f, w, clip);
+  if (f.kind === FOE.champ && w.run.part === PART.friend) return afterwards(w, clip);
+  if (f.kind === FOE.champ && f.cling && f.mode === MODE.act && f.bounces === CHAMP.hug) return frameAt(clip('hug'), f.t);
+  if (f.kind === FOE.dog && f.tag) return frameAt(clip(f.mode === MODE.act ? 'bite' : Math.abs(f.vx) > 0.4 ? 'run' : 'sit'), w.run.tick);
+  if (f.kind === FOE.champ || f.kind === FOE.coo || f.kind === FOE.washer || f.kind === FOE.crop || f.kind === FOE.hog)
+    return bossFrame(f, w, clip);
   const own = clip(special(f));
   if (f.kind === FOE.can && f.tag && f.mode === MODE.calm) return frameAt(clip('act'), f.t);
   switch (f.mode) {
@@ -75,12 +81,25 @@ function bossFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
   if (f.mode === MODE.dazed) return frameAt(clip('dazed'), f.t);
   if (f.mode === MODE.dying) return frameAt(clip('hurt'), f.t);
   if (f.mode !== MODE.act)
-    return frameAt(clip(!washes ? (f.cling ? 'carry' : 'idle') : Math.abs(f.vx) > 0.2 ? 'walk' : 'idle'), w.run.tick);
+    return frameAt(
+      clip(!washes && f.kind !== FOE.champ ? (f.cling ? 'carry' : 'idle') : Math.abs(f.vx) > 0.2 ? 'walk' : 'idle'),
+      w.run.tick,
+    );
   if (!washes) return frameAt(clip(`act${f.bounces}`), f.t);
   if (f.bounces === TRICK.breath) return frameAt(clip(f.t < BREATH.in ? 'suck' : 'snap'), f.t);
   if (f.bounces === TRICK.forks) return frameAt(clip('forks'), f.t);
   if (f.bounces === TRICK.spin) return frameAt(clip('spin'), f.t);
   return frameAt(clip(plateHigh(Math.floor((f.t + 12) / EVERY), f) ? 'high' : 'low'), f.t);
+}
+
+/** The Champ after the last bell: flat, up, a handshake, and soap. */
+function afterwards(w: World, clip: (name: string) => Clip): number {
+  const { partT } = w.run;
+  const moves = Math.abs(w.foes.find((f) => f.kind === FOE.champ)?.vx ?? 0) > 0.4;
+  if (partT < AFTER.up) return frameAt(clip('down'), partT);
+  if (partT < AFTER.shake) return frameAt(clip(moves ? 'walk' : 'idle'), partT);
+  if (partT < AFTER.shower) return frameAt(clip('shake'), partT);
+  return frameAt(clip(partT < AFTER.done - 60 ? 'wash' : 'clean'), partT);
 }
 
 function special(f: Foe): string {

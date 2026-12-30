@@ -55,6 +55,20 @@ const PLACES: Record<string, Place> = {
     ],
     leaves: 44,
   },
+  // one long picture, because every house has something else in it
+  oldtown: {
+    layers: [
+      { art: 'fall-sky', speed: 0.04 },
+      { art: 'fall-hills', speed: 0.14, tint: 0xf0e4ff },
+      { art: 'fall-grove', speed: 0.32, tint: 0xdccdf0 },
+      { art: 'fall-cottages', speed: COTTAGES, tint: 0xd2c6ea },
+      { art: 'block-lane', speed: 1, tint: 0xe4d8f4 },
+    ],
+    ground: 'fall-ground',
+    groundY: fall.groundY,
+    lights: [],
+    leaves: 20,
+  },
   kitchen: {
     layers: [
       { art: 'kitchen-wall', speed: 0.7, tint: 0xd8cdec },

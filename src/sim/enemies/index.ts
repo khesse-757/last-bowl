@@ -11,9 +11,11 @@ import { can, flyingCan } from './can';
 import { cheese } from './cheese';
 import { cologne } from './cologne';
 import { crop, cropFalls } from './crop';
+import { dog } from './dog';
 import { duster } from './duster';
 import { flies } from './flies';
 import type { Brain } from './kit';
+import { porta } from './porta';
 import { raccoon } from './raccoon';
 import { rat } from './rat';
 import { sock } from './sock';
@@ -34,10 +36,12 @@ const BRAINS: Readonly<Record<number, Brain>> = {
   [FOE.flies]: flies,
   [FOE.washer]: washer,
   [FOE.crop]: crop,
+  [FOE.porta]: porta,
+  [FOE.dog]: dog,
 };
 const CLIMBS: readonly number[] = [FOE.bug, FOE.raccoon, FOE.rat, FOE.can];
 /** These stay up by themselves until somebody hits them. */
-export const flier = (f: Foe): boolean => f.kind === FOE.duster || f.kind === FOE.flies || f.kind === FOE.crop;
+export const flier = (f: Foe): boolean => f.kind === FOE.duster || f.kind === FOE.flies || f.kind === FOE.crop || f.kind === FOE.coo;
 
 /** One sock is laundry. Five socks are a problem. */
 function pack(w: World, f: Foe): number {

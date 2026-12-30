@@ -1,6 +1,7 @@
 import { aimMarks } from './aimMark';
 import { closeness } from './climbSet';
 import { WebGLRenderer, type Texture } from 'pixi.js';
+import { blockDark, blockGloom, blockLights, smoke } from './blockSet';
 import { FogHoles } from '../sim/fog';
 import { Rng } from '../sim/rng';
 import type { Room } from '../sim/rooms';
@@ -157,6 +158,7 @@ export class GameView {
         this.over.box(left + width - 8 - i * 12, top - 4, 14 + i * 12, 280, 0xb7c94a, beat);
       }
     }
+    if (w.room.scene === 6) blockDark(w, (...b) => this.over.box(...b), this.camera.x, this.camera.lift, this.view.width);
     if (w.room.scene !== 1) return;
     const { part, partT } = w.run;
     const flicker = this.cast.reduceFlash ? 0.35 : partT % 13 < 6 ? 0.5 : 0.15;
@@ -207,6 +209,7 @@ export class GameView {
     this.under.begin(x, lift);
     if (w.room.scene) {
       SETS[w.room.scene]?.(this.under, w, w.run.tick);
+      if (w.room.scene === 6) blockGloom(w, (...b) => this.under.box(...b), lift);
       props(this.under, w);
       gadgets(this.under, w);
     }
@@ -226,6 +229,7 @@ export class GameView {
     melted(this.over, w);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
+    if (w.room.scene === 6) lights.unshift(...blockLights(w, x, lift, this.view.width).slice(0, low ? 4 : 11));
     // when the crew travels, dinner has already left
     const dinner = this.cast.empty || travels ? null : bowlLight(w, x, lift, this.view.width);
     if (dinner) lights.unshift(dinner);
@@ -235,7 +239,7 @@ export class GameView {
       lift,
       time: this.time,
       fog: this.fogReach,
-      thick: w.room.fog,
+      thick: w.room.scene === 6 ? smoke(w) : w.room.fog,
       quality: this.quality,
       lights,
       shake,

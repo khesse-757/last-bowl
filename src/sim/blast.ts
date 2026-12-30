@@ -11,7 +11,8 @@ export function blast(w: World, x: number, y: number, reach: number, damage: num
     hurtHero(w, i, i === who ? damage * 0.4 : damage, Math.sign(h.x - x) || 1, false, cause);
   });
   for (const f of [...w.foes]) {
-    if (!alive(f) || (f.kind >= FOE.lever && f.kind !== FOE.crate) || Math.hypot(f.x - x, f.y - 14 - y) > reach + 8) continue;
+    if (!alive(f) || (f.kind >= FOE.lever && f.kind !== FOE.crate && f.kind !== FOE.vent) || Math.hypot(f.x - x, f.y - 14 - y) > reach + 8)
+      continue;
     const { blastDamage, push, lift, stunMs } = w.tune.missiles;
     hitFoe(w, f, {
       damage: blastDamage,

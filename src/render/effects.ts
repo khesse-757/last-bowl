@@ -135,6 +135,21 @@ export class Effects {
         else if (n === GATE.slats) for (let i = 0; i < 5; i++) this.add('slats', 'mid', x, y + 6 - i * 33, { vy: -6.5, life: 34 });
         else this.add('burst', 'poof', x, y);
         return;
+      case 'soak':
+        return this.chips('petal', x, y, 10, 3);
+      case 'friend':
+        for (let i = 0; i < 4; i++) this.add('fx', 'plus', x + (i - 1.5) * 12, y - (i % 2) * 8, { vy: -0.7, life: 44, loop: true });
+        return;
+      case 'pump':
+        return this.dust(x, y + 20, n ? 9 : 2, n ? 3 : 0.8);
+      case 'lights':
+      case 'clap':
+        return this.add('burst', 'pop', x, y);
+      case 'open':
+        return this.chips('dizzy', x, y, 10, 3);
+      case 'ropes':
+        for (let i = -4; i < 5; i++) this.dust(x + i * 56, y, 2, 1.6);
+        return;
       case 'cake':
         return this.add('fx', 'spark', x, y - 5);
       case 'splash':

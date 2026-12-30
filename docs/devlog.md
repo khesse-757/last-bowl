@@ -432,3 +432,14 @@ somebody. Three socks were flattened by a girder in the air, which is funny once
 
 The truck itself used to be four flat boxes. Now there are a bus, a flatbed and a truck with a neon bowl on its side, drawn in code like
 everything else, and three places behind them. One brick gate hides the change: left of it is the city, right of it the tunnel.
+
+## A wrestler with one weakness
+
+The block had three identical boxes to break and then simply stopped. Now the boxes are a pump that stamps, a lung that breathes and a
+boiler in red shoes that runs away. When the third one breaks, the lights go out, the shutter at the end of the street goes up, and there is
+a gym behind it with the whole neighborhood in the seats.
+
+The Champ was too easy first, and the reason was funny: his dizzy bar was full, but he was in the air, and by the time he landed it had
+leaked a little and did not count. Robots needed two minutes. With the bar fixed they needed 19 seconds, because one dizzy spell was enough
+to beat him, and nobody ever saw him wink. Now a spell costs him a quarter at most, and he cannot lose before the wink. Matches take 43 to
+70 seconds, and the robots get up close to do it.

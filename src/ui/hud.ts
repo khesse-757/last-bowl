@@ -1,8 +1,9 @@
 import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
+import { PART } from '../sim/scenes/block';
 import { bossLeft } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
-import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
+import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { waveOf } from '../sim/waves';
@@ -236,7 +237,8 @@ export class Hud {
 
   private boss(w: World): void {
     const parts = w.foes.filter(isBoss);
-    if (!parts.length) return;
+    // nobody counts the hits of somebody in the shower
+    if (!parts.length || (w.room.scene === 6 && w.run.part === PART.friend)) return;
     const share =
       w.room.scene === 8 ? bossLeft(w) : parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
     const width = 180;
@@ -244,6 +246,20 @@ export class Hud {
     // under the cards of a full crew, not on top of them
     const y = w.crew > 2 ? 56 : 50;
     this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
+    const [first] = parts;
+    if (first?.kind === FOE.champ) {
+      // how dizzy he is. Full means go
+      const full = first.mode === MODE.dazed;
+      this.paint.bar(
+        x + 24,
+        y + 19,
+        width - 48,
+        4,
+        full ? 1 : w.run.c / 100,
+        full && w.run.tick % 12 < 6 ? '#ffffff' : '#ffe27a',
+        '#b07ae0',
+      );
+    }
     drawText(this.g, FOE_NAMES[parts[0]?.kind ?? 0] ?? 'The Old Cheese', this.canvas.width / 2, y, '#fff6d8', 1, 'center');
   }
 }

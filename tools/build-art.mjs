@@ -14,6 +14,7 @@ await Promise.all([
   python(['tools/scene/fall.py', 'src/assets/scene']),
   python(['tools/scene/rooms.py', 'src/assets/scene']),
   python(['tools/scene/convoy.py', 'src/assets/scene']),
+  python(['tools/scene/block.py', 'src/assets/scene']),
   python(['tools/scene/story.py', 'src/assets/scene']),
   python(['tools/sprites/pack.py', 'src/assets']),
   python(['tools/ui/font.py', 'src/ui/font.json', 'src/assets/ui/bowl.woff']),

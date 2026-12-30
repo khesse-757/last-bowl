@@ -30,6 +30,8 @@ export interface Scene {
   killed?(w: World, f: Foe, who: number): void;
   /** How much of a hit counts. For bosses who want to be beaten their own way. */
   soak?(w: World, f: Foe, from: string): number;
+  /** True while nothing can finish him yet, because the best part is still to come. */
+  spared?(w: World, f: Foe): boolean;
   /** Where a bowl puts you, if the spot you fell on is no place to stand. */
   rescue?(w: World, h: Hero): void;
   /** How much of it is done, 0 to 1, where that is not simply how far right you are. */
@@ -43,7 +45,11 @@ export const HOLE = 21;
 
 /** Things that can be hit but never fight. */
 export const isThing = (f: Foe): boolean => f.kind >= FOE.lever;
-export const fighters = (w: World): Foe[] => w.foes.filter((f) => alive(f) && (!isThing(f) || f.kind === FOE.scooter));
+/** Somebody who joined the crew is nobody's enemy. */
+export const isFriend = (f: Foe): boolean => (f.kind === FOE.dog && f.tag > 0) || (f.kind === FOE.champ && f.tag === SHOOK);
+/** The Champ, once he has shaken hands. */
+export const SHOOK = 999;
+export const fighters = (w: World): Foe[] => w.foes.filter((f) => alive(f) && !isFriend(f) && (!isThing(f) || f.kind === FOE.scooter));
 /** Never more than this many of them at once. More friends mean more to do, not more bodies. */
 export const limitOf = (w: World): number => [8, 8, 9, 10][Math.max(0, w.crew - 1)] as number;
 
@@ -102,8 +108,9 @@ export function finish(w: World): void {
   if (w.run.phase === PHASE.done) return;
   Object.assign(w.run, { phase: PHASE.done, t: 0 });
   // whoever is still standing around has seen enough
-  for (const f of fighters(w)) w.emit('poof', f.x, f.y - 14);
-  w.foes = w.foes.filter((f) => !fighters(w).includes(f));
+  for (const f of fighters(w)) if (f.kind !== FOE.champ) w.emit('poof', f.x, f.y - 14);
+  const gone = fighters(w).filter((f) => f.kind !== FOE.champ);
+  w.foes = w.foes.filter((f) => !gone.includes(f));
   w.missiles = [];
   w.emit('sceneend', lead(w), 100, -1, w.room.scene ?? 0);
 }
@@ -134,6 +141,7 @@ export const FIRST = {
   lid: 10,
   string: 11,
   pull: 12,
+  dog: 13,
 } as const;
 
 /** From here on, losing only costs you what comes after this. */

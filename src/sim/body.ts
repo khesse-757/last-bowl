@@ -44,6 +44,12 @@ export const FOE_SIZE = [
   { half: 46, high: 44 },
   // the hog, chopper and all
   { half: 30, high: 84 },
+  // champ, porta, dog, coo, moon
+  { half: 30, high: 92 },
+  { half: 15, high: 50 },
+  { half: 14, high: 26 },
+  { half: 40, high: 58 },
+  { half: 62, high: 120 },
   // lever, vent, pot, topping, pigeon, scooter, string, crate, lantern
   { half: 9, high: 26 },
   { half: 20, high: 38 },

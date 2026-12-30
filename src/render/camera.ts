@@ -1,5 +1,6 @@
 import { FLOOR } from '../sim/rooms';
 import { middle } from '../sim/director';
+import { MIDDLE, RING, theChamp } from '../sim/scenes/champ';
 import type { World } from '../sim/world';
 
 /** Follows the crew, looks a little ahead, and holds still for small moves. */
@@ -22,6 +23,12 @@ export class Camera {
     const [left, right] = [Math.min(...mine), Math.max(...mine)];
     // a pair that stands far apart gets less room at the edges
     const edge = Math.min(width * 0.32, (width - (right - left)) / 2);
+    // a match has both corners in the picture, or at least both fighters
+    if (w.room.scene === 6 && w.run.part >= 2) {
+      const f = theChamp(w);
+      const mid = width > RING.to - RING.from ? MIDDLE : (middle(w) + (f?.x ?? MIDDLE)) / 2;
+      return Math.min(w.room.width - width, mid - width / 2);
+    }
     if (mine.length) x = Math.max(right - width + edge, Math.min(left - edge, x));
     // a tower narrower than the screen stands in the middle of it
     if (w.room.width < width) return (w.room.width - width) / 2;

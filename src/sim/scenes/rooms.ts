@@ -39,7 +39,7 @@ export const SCENE_ROOMS: readonly Room[] = [
     platforms: [],
   },
   {
-    name: 'scene', scene: 6, place: 'street', title: 'The block', words: 'Hunt the three vents', width: 1500, fog: 0, practice: false, start: 700,
+    name: 'scene', scene: 6, place: 'oldtown', title: 'The block', words: 'Break the three machines', width: 2100, fog: 0, practice: false, start: 130,
     platforms: [
       step(80, 180, 330), step(80, 126, 330), step(150, 72, 260), step(430, 153, 50), step(560, 180, 300), step(600, 126, 260), step(900, 153, 50),
       step(1010, 180, 400), step(1010, 126, 330), step(1080, 72, 300),

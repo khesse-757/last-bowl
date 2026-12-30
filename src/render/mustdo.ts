@@ -1,6 +1,6 @@
 import { ARENA } from '../sim/scenes/rooms';
 import { buttonsOf, GATES } from '../sim/scenes/kitchen';
-import { VENT } from '../sim/scenes/block';
+import { BREATH, VENT } from '../sim/scenes/guards';
 import { BELLS } from '../sim/scenes/rooftops';
 import { FOE, MODE, ZONE, type Foe, type Zone } from '../sim/state';
 import type { World } from '../sim/world';
@@ -60,19 +60,40 @@ function dust(x: number, y: number, t: number, put: Put, clip: ClipOf): void {
   if (u < 30) put('fx', frameAt(clip('fx', 'dust'), u), x - 14 + ((t - u) % 7) * 5, y + 2 + u * 0.6, { alpha: 0.7 - u / 50 });
 }
 
-/** The machines that make the Stink: boards over a green light. One of them shuts itself, one of them runs. */
+/** Three machines, three ways to be a problem: one stamps, one breathes, one runs away from you. */
 export function machines(w: World, put: Put, clip: ClipOf): void {
   const t = w.run.tick;
   for (const f of w.foes) {
     if (f.kind !== FOE.vent || (f.mode === MODE.dying && f.t % 4 < 2)) continue;
-    const shut = f.tag === VENT.breathing && f.mode === MODE.warnSlam;
-    const runs = f.tag === VENT.legs;
-    const name = shut ? 'shut' : `${runs ? 'legs' : 'open'}${wornOf(f)}`;
-    put('machine', frameAt(clip('machine', name), Math.abs(f.vx) > 0.2 ? t * 1.5 : t * 0.5), f.x, f.y, {
-      flash: f.flash > 0,
-      face: f.face,
-    });
-    if (!shut) dust(f.x, f.y - 6, t + f.id * 13, put, clip);
+    const worn = wornOf(f);
+    const more = { flash: f.flash > 0, face: f.tag === VENT.legs ? -f.face : 1 };
+    if (f.tag === VENT.guarded) put('pump', frameAt(clip('pump', `w${worn}`), t), f.x, f.y, more);
+    else if (f.tag === VENT.legs)
+      put('runner', frameAt(clip('runner', f.rest > 20 ? 'tired' : `w${worn}`), Math.abs(f.vx) > 0.4 ? t : 0), f.x, f.y, more);
+    else {
+      const breath = (w.run.t + 40) % (BREATH.in + BREATH.out);
+      const shut = f.mode === MODE.warnSlam;
+      const { frames } = clip('lung', `in${worn}`);
+      // it gets bigger and bigger, and you can see how close it is to letting go
+      put(
+        'lung',
+        shut ? frameAt(clip('lung', 'out0'), t) : (frames[Math.min(2, Math.floor((breath / BREATH.in) * 3))] ?? 0),
+        f.x,
+        f.y,
+        more,
+      );
+      if (!shut)
+        for (let i = 0; i < 6; i++) {
+          // air, on its way in
+          const u = 1 - ((t * 1.4 + i * 37) % 150) / 150;
+          for (const s of [-1, 1])
+            put('fx', frameAt(clip('fx', 'dust'), 8), f.x + s * u * 170, f.y - 22 - ((i * 13) % 40) * u, {
+              alpha: 0.75 - u * 0.5,
+              tint: 0xd9e85c,
+            });
+        }
+    }
+    if (f.tag === VENT.guarded) dust(f.x + 34, f.y - 96, t + f.id * 13, put, clip);
   }
 }
 

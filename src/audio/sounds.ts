@@ -73,6 +73,10 @@ const READY: Readonly<Record<number, (s: Synth) => void>> = {
   // an engine that wants to be noticed
   [FOE.hog]: (s) =>
     [60, 74, 92, 120].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 1.5, seconds: 0.16, gain: 0.26, delay: i * 0.13 })),
+  [FOE.champ]: (s) =>
+    [98, 98, 147].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 1.1, seconds: 0.11, gain: 0.24, delay: i * 0.12 })),
+  [FOE.porta]: (s) => s.tone({ wave: 'sawtooth', from: 240, to: 520, seconds: 0.3, gain: 0.12 }),
+  [FOE.dog]: (s) => s.tone({ wave: 'triangle', from: 520, to: 380, seconds: 0.25, gain: 0.16 }),
   [FOE.flies]: (s) => s.tone({ wave: 'sawtooth', from: 210, to: 420, seconds: 0.4, gain: 0.1 }),
 };
 
@@ -356,6 +360,38 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     for (const delay of e.n === 2 ? [0, 0.16] : [0])
       for (const from of notes) s.tone({ wave: 'sawtooth', from, to: from, seconds: e.n === 2 ? 0.11 : 0.34, gain: 0.11, delay });
   },
+  pump: (s, e) => {
+    if (e.n) return s.hiss({ from: 300, to: 1500, seconds: 0.5, gain: 0.34 });
+    s.hiss({ from: 900, to: 200, seconds: 0.2, gain: 0.12 });
+    s.tone({ wave: 'sine', from: 80, to: 46, seconds: 0.12, gain: 0.3 });
+  },
+  lights: (s) => chord(s, [523, 659, 784], 0.07, 0.14),
+  dark: (s) => s.tone({ wave: 'sawtooth', from: 220, to: 30, seconds: 0.9, gain: 0.3 }),
+  gong: (s, e) =>
+    [0, 0.2, 0.4]
+      .slice(0, e.n ? 1 : 3)
+      .forEach((delay) => [1180, 1770, 2360].forEach((from) => s.tone({ wave: 'triangle', from, seconds: 0.4, gain: 0.14, delay }))),
+  ropes: (s) =>
+    [0, 0.08, 0.16].forEach((delay, i) => s.tone({ wave: 'triangle', from: 300 - i * 60, to: 90, seconds: 0.3, gain: 0.3, delay })),
+  twang: (s) => s.tone({ wave: 'triangle', from: 120, to: 210, seconds: 0.18, gain: 0.3 }),
+  clap: (s) => {
+    s.hiss({ from: 3000, to: 500, seconds: 0.12, gain: 0.6 });
+    s.tone({ wave: 'sine', from: 130, to: 40, seconds: 0.3, gain: 0.6 });
+  },
+  hug: (s, e) => s.tone({ wave: 'triangle', from: e.n ? 300 : 500, to: e.n ? 120 : 620, seconds: 0.3, gain: 0.24 }),
+  wink: (s) => {
+    s.duck(0.6);
+    s.tone({ wave: 'sine', from: 1760, to: 2093, seconds: 0.14, gain: 0.16, delay: 0.3 });
+  },
+  bigfart: (s, e) => {
+    s.fart(0, 2.6, 1);
+    if (e.n) s.fart(3, 1.6, 1);
+    s.hiss({ from: 180, to: 1200, seconds: 0.8, gain: 0.35 });
+  },
+  soak: (s) => s.hiss({ from: 2400, to: 900, seconds: 0.3, gain: 0.3 }),
+  shower: (s) => s.hiss({ from: 5200, to: 4200, seconds: 1.8, gain: 0.16 }),
+  friend: (s) => chord(s, [523, 659, 784, 1047], 0.09, 0.16),
+  open: (s) => chord(s, [784, 988, 1175], 0.05, 0.16),
   crack: (s) => {
     s.hiss({ from: 2600, to: 300, seconds: 0.16, gain: 0.5 });
     s.tone({ wave: 'sine', from: 160, to: 40, seconds: 0.3, gain: 0.6 });
