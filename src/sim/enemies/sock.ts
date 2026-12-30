@@ -59,7 +59,7 @@ export function touches(w: World, f: Foe, h: Hero): boolean {
 
 function grab(w: World, f: Foe, slot: number): void {
   const riders = w.foes.filter((o) => o.cling === slot + 1).length;
-  if (!hurtHero(w, slot, w.tune.sock.bite, Math.sign(f.vx) || 1, true) || (w.heroes[slot]?.safe ?? 0) > 0 || riders >= 2) {
+  if (!hurtHero(w, slot, w.tune.sock.bite, Math.sign(f.vx) || 1, true, f.kind) || (w.heroes[slot]?.safe ?? 0) > 0 || riders >= 2) {
     f.mode = MODE.stunned;
     f.stun = 24;
     f.vx *= -0.6;
@@ -90,5 +90,5 @@ function cling(w: World, f: Foe): void {
   f.x = h.x + side * ((HERO_SIZE[h.kind] ?? HERO_SIZE[3]).half - 1);
   f.y = h.y - 12 - (f.id % 3) * 5;
   f.face = -side;
-  if (f.t % 34 === 0) hurtHero(w, slot, t.clingBite, side, true);
+  if (f.t % 34 === 0) hurtHero(w, slot, t.clingBite, side, true, f.kind);
 }

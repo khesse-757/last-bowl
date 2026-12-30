@@ -164,7 +164,20 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   },
   spring: (s) => s.tone({ wave: 'sine', from: 180, to: 720, seconds: 0.22, gain: 0.35 }),
   swirl: (s) => s.tone({ from: 1320, to: 1760, seconds: 0.07, gain: 0.09 }),
-  bowl: (s, e) => chord(s, e.n > 0 ? [523, 659, 784, 1047] : [330, 262], 0.08, 0.14),
+  bowl: (s, e) => {
+    if (e.n > 0) {
+      s.tone({ wave: 'sine', from: 120, to: 40, seconds: 0.3, gain: 0.8, delay: 0.36 });
+      return chord(s, [523, 659, 784, 1047, 1319], 0.09, 0.2);
+    }
+    // clay, breaking where it hurts
+    s.duck(0.2);
+    s.hiss({ from: 6200, to: 900, seconds: 0.16, gain: 0.7, delay: 0.23 });
+    for (let i = 0; i < 7; i++)
+      s.tone({ wave: 'triangle', from: 2600 - i * 260, to: 1400 - i * 120, seconds: 0.09, gain: 0.2, delay: 0.23 + i * 0.045 });
+    s.tone({ from: 290, to: 90, seconds: 0.6, gain: 0.2, delay: 0.3 });
+  },
+  fell: (s) => s.tone({ wave: 'sine', from: 900, to: 130, seconds: 0.5, gain: 0.3 }),
+  checkpoint: (s) => chord(s, [523, 698, 880], 0.07, 0.14),
   plate: (s) => s.hiss({ from: 2600, to: 3400, seconds: 0.1, gain: 0.14, q: 4 }),
   crash: (s) => {
     for (let i = 0; i < 4; i++) s.tone({ from: 2400 - i * 330, to: 1500, seconds: 0.05, gain: 0.09, delay: i * 0.022 });

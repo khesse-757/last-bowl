@@ -6,21 +6,24 @@ import type { Goal } from '../sim/scenes/kit';
 import type { World } from '../sim/world';
 import { Pilot } from './pilot';
 
-/** What a player sees, a quarter of a second late. */
+/** What a player sees, a third of a second late. */
 interface Glimpse {
   foes: { kind: number; mode: number; x: number; y: number; vx: number; vy: number; riding: boolean }[];
   scents: number[];
 }
 
 /** Steps between something happening and the robot knowing. */
-const REACTION = 15;
+const REACTION = 18;
+
+const rolls = (kind: number): boolean => kind === FOE.cheese || kind === FOE.halfCheese;
+const big = (kind: number): boolean => rolls(kind) || kind === FOE.washer || kind === FOE.crop;
 
 /** How far from a foe each hero likes to stand, and how close he has to be to use his hands or feet. */
 const LIKES = [34, 100, 84, 130] as const;
 const REACH = [48, 38, 38, 26] as const;
 
 /**
- * Plays about as well as a friend on the couch: 250 ms late, a bit sloppy with distance, and prone to button mashing.
+ * Plays about as well as a friend on the couch: 300 ms late, a bit sloppy with distance, and prone to button mashing.
  * It only presses buttons, so it can sit in any seat.
  */
 export class Bot {
@@ -167,18 +170,18 @@ export class Bot {
   /** Joins a friend's signature at once. Starts one for a boss or a crowd, and waits a little for a friend who is nearly there. */
   private showtime(w: World, me: Hero, seen: Glimpse): boolean {
     // a big one is worth walking up to first
-    const ahead = seen.foes.filter((f) => Math.abs(f.x - me.x) < (w.room.scene && f.kind >= FOE.cheese ? 130 : 280));
+    const ahead = seen.foes.filter((f) => Math.abs(f.x - me.x) < (w.room.scene && big(f.kind) ? 130 : 280));
     if (!ahead.length || me.act === ACT.signature) return false;
     if (w.room.scene && !ahead.some((f) => (f.x - me.x) * me.face > 0)) return false;
     if (w.run.linkT > 0 && w.run.linkT < 105) return true;
-    const boss = ahead.some((f) => f.kind >= FOE.cheese);
+    const boss = ahead.some((f) => big(f.kind));
     if (!boss && ahead.length < 4) return false;
     const nearly = w.heroes.some((h) => h !== me && h.on && h.act !== ACT.down && h.special > 78 && h.special < 100);
     return !nearly || w.run.tick % 900 < 12;
   }
 
   private fight(w: World, me: Hero, seen: Glimpse, foe: Glimpse['foes'][number], go: (x: number, near: number) => number): number {
-    const boss = foe.kind >= FOE.cheese;
+    const boss = big(foe.kind);
     const gap = Math.abs(foe.x - me.x);
     const crowd = seen.foes.filter((f) => Math.abs(f.x - me.x) < 95).length;
     const riders = seen.foes.some((f) => f.riding);
@@ -206,7 +209,7 @@ export class Bot {
   private punch(me: Hero, foe: Glimpse['foes'][number]): number {
     this.tapped = !this.tapped;
     if (this.lazy >= 0.75 && !this.tapped) return 0;
-    const reach = (REACH[me.kind] ?? 26) + (foe.kind >= FOE.cheese ? 16 : 6);
+    const reach = (REACH[me.kind] ?? 26) + (big(foe.kind) ? 16 : 6);
     const gap = Math.abs(foe.x - me.x);
     const near = gap < reach + this.sloppy * 0.3;
     // INK holds a shot until it glows, and dances when they get close
@@ -226,8 +229,8 @@ export class Bot {
     for (const f of seen.foes) {
       const dx = f.x - me.x;
       const coming = f.vx * dx < 0;
-      if (f.kind >= FOE.cheese && f.mode === MODE.act && coming && Math.abs(dx) < 135 + this.sloppy) this.jump(2);
-      if (f.kind >= FOE.cheese && f.mode === MODE.slam && Math.abs(dx) < 90 && f.vy > 2) this.jump(1);
+      if (rolls(f.kind) && f.mode === MODE.act && coming && Math.abs(dx) < 135 + this.sloppy) this.jump(2);
+      if (rolls(f.kind) && f.mode === MODE.slam && Math.abs(dx) < 90 && f.vy > 2) this.jump(1);
       if (f.kind === FOE.sock && f.mode === MODE.act && coming && Math.abs(dx) < 60 && this.lazy > 0.7) this.jump(1);
     }
     if (seen.scents.some((x) => Math.abs(x - me.x) < 34) && this.lazy > 0.4) this.jump(me.gas > 40 ? 3 : 2);

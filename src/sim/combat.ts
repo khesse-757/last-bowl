@@ -19,9 +19,10 @@ export interface Hit {
   shake?: number;
 }
 
-export const FOE_KEYS = ['sock', 'sock', 'cologne', 'cheese', 'halfCheese'] as const;
+export const FOE_KEYS = ['sock', 'sock', 'cologne', 'cheese', 'halfCheese', 'bug', 'raccoon', 'rat', 'duster', 'can', 'flies', 'washer', 'crop'] as const; // prettier-ignore
 export const weightOf = (t: Tuning, f: Foe): number => (f.kind === FOE.dummy ? 3 : t[FOE_KEYS[f.kind] ?? 'sock'].weight);
-export const isBoss = (f: Foe): boolean => f.kind === FOE.cheese || f.kind === FOE.halfCheese;
+export const isBoss = (f: Foe): boolean =>
+  f.kind === FOE.cheese || f.kind === FOE.halfCheese || f.kind === FOE.washer || f.kind === FOE.crop;
 export const alive = (f: Foe): boolean => f.mode !== MODE.dying;
 
 /** One place where foes get hurt, so every hit freezes, shakes and throws by the same rules. */
@@ -41,7 +42,8 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
     damage *= t.scenes.robot;
     if (f.kind === FOE.lever) return;
     // cutting strings is fine: that only hurts the cheese, and the last bite is still yours
-    if (f.kind > FOE.sock && f.kind !== FOE.string) damage = Math.min(damage, Math.max(0, f.hp - 1));
+    if (isBoss(f) || (f.kind >= FOE.lever && f.kind !== FOE.string && f.kind !== FOE.crate))
+      damage = Math.min(damage, Math.max(0, f.hp - 1));
   }
   if (hit.from !== 'burn' && hit.from !== 'signature') addSpecial(w, hit.who, Math.min(damage, Math.max(0, f.hp)) * t.special.perDamage);
   f.hp -= damage;
@@ -106,7 +108,7 @@ function kill(w: World, f: Foe, hit: Hit): void {
   const scene = sceneOf(w);
   scene?.killed?.(w, f, hit.who);
   if (f.kind === FOE.cheese && !scene) splitCheese(w, f);
-  else if (!w.room.practice && f.kind < FOE.lever && w.rng.next() < w.tune.waves.foodChance) dropFood(w, f.x, f.y - 20);
+  else if (!w.room.practice && f.kind < FOE.lever && w.rng.next() < w.tune.waves.foodChance * spiceOf(w).food) dropFood(w, f.x, f.y - 20);
   f.mode = MODE.dying;
   f.t = 0;
   f.cling = 0;
@@ -118,11 +120,19 @@ export function dropFood(w: World, x: number, y: number): void {
   w.pickups.push({ id: w.id(), kind: PICKUP.food, sub: w.rng.int(0, 3), x, y, vx: 0, vy: -2.6, t: 0, life: 900 });
 }
 
-/** Knocks a hero about. `soft` damage nibbles without a stagger. Returns true if it landed. */
-export function hurtHero(w: World, i: number, damage: number, dir: number, soft = false): boolean {
+export const spiceOf = (w: World) => w.tune.spice[w.run.spice] ?? w.tune.spice[1]!;
+
+/** What a hit really takes: meaner with friends and with spice, and never more than nearly half of COACH. */
+export function bite(w: World, h: Hero, damage: number): number {
+  const all = damage * (1 + (w.crew - 1) * w.tune.waves.hurtPerFriend) * spiceOf(w).hits * (h.godT ? w.tune.god.softer : 1);
+  return Math.min(w.tune.hurt.most, all);
+}
+
+/** Knocks a hero about. `soft` damage nibbles without a stagger. `by` says what it was. Returns true if it landed. */
+export function hurtHero(w: World, i: number, damage: number, dir: number, soft = false, by = 0): boolean {
   const h = w.heroes[i] as Hero;
   const t = w.tune.hurt;
-  if (h.act === ACT.down || h.act === ACT.support || h.act === ACT.signature || h.act === ACT.getUp || w.safeMode) return false;
+  if (h.act === ACT.down || h.act === ACT.signature || h.act === ACT.getUp || w.safeMode) return false;
   if (!soft && h.safe > 0) return false;
   if (!soft && (h.shieldT > 0 || h.eggReady)) {
     if (h.shieldT > 0) h.shieldT = 0;
@@ -134,15 +144,18 @@ export function hurtHero(w: World, i: number, damage: number, dir: number, soft 
     w.emit('shield', h.x, h.y - 26, i);
     return false;
   }
-  // more friends, more people to pick you up, so hits are a bit meaner
-  h.hp -= damage * (1 + (w.crew - 1) * w.tune.waves.hurtPerFriend) * (h.godT ? w.tune.god.softer : 1);
+  h.hp -= bite(w, h, damage);
+  h.hitBy = by;
   addSpecial(w, i, damage * w.tune.special.perHurt);
   h.hurtT = soft ? 6 : 14;
   if (!soft) {
     h.safe = steps(t.safeMs);
     h.freeze = steps(t.freezeMs);
     // nothing stops JARL's big swing, and small hits stop none of them
-    const armored = h.kind === HERO.jarl && (h.godT > 0 || (h.act === ACT.melee && (h.combo === 3 || damage <= w.tune.jarl.smallHit)));
+    // helping hurts, but nothing stops it
+    const busy = h.act === ACT.support || h.act === ACT.ride;
+    const armored =
+      busy || (h.kind === HERO.jarl && (h.godT > 0 || (h.act === ACT.melee && (h.combo === 3 || damage <= w.tune.jarl.smallHit))));
     if (armored) h.freeze = 0;
     w.emit('hurt', h.x, h.y - (HERO_SIZE[h.kind] ?? HERO_SIZE[3]).high / 2, i, damage, dir);
     w.emit('shake', h.x, h.y, i, t.shake, dir);
@@ -171,5 +184,5 @@ function goDown(w: World, i: number, dir: number): void {
     f.mode = MODE.calm;
     f.rest = 40;
   }
-  w.emit('down', h.x, h.y - 20, i);
+  w.emit('down', h.x, h.y - 20, i, h.hitBy);
 }

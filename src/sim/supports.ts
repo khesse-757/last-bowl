@@ -62,9 +62,10 @@ function laugh(w: World, i: number, h: Hero): void {
       });
     }
     w.zones = w.zones.filter((z) => z.kind !== ZONE.scent || Math.abs(z.x - h.x) > reach);
-    w.heroes.forEach((o, n) => {
-      if (!o.on || o.act === ACT.down || Math.abs(o.x - h.x) >= reach) return;
-      if (!o.shieldT) helped(w, i, n, 'shield');
+    w.heroes.forEach((o, who) => {
+      // the last and widest laugh is the one that helps
+      if (n < 3 || !o.on || o.act === ACT.down || Math.abs(o.x - h.x) >= reach) return;
+      if (!o.shieldT) helped(w, i, who, 'shield');
       o.shieldT = steps(t.shieldMs);
     });
   }

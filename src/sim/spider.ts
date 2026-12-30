@@ -58,12 +58,11 @@ export function stepCar(w: World, z: Zone): void {
 
 const riders = (w: World, id: number): number => w.heroes.filter((h) => h.on && h.act === ACT.ride && h.ride === id).length;
 
-/** In the car you are safe and may shoot. Jump gets you out early, otherwise he drops you off. */
+/** In the car you may shoot, and nothing knocks you out of it. Jump gets you out early, otherwise he drops you off. */
 export function stepRide(w: World, i: number, bits: number): void {
   const h = w.heroes[i] as Hero;
   const car = w.zones.find((z) => z.id === h.ride);
   let edge = !car || car.x < 60 || car.x > w.room.width - 60;
-  h.safe = Math.max(h.safe, 20);
   if (car) {
     h.x = car.x - car.hp * (h.combo - 1) * w.tune.car.seat;
     h.y = car.y - 9;

@@ -19,6 +19,8 @@ export class Sheet {
     readonly info: SheetInfo,
     readonly color: Texture[],
     readonly normal: Texture[],
+    /** The same drawings in plain white, for a colored rim around them. */
+    readonly shape: Texture[],
   ) {}
 
   static async load(folder: 'heroes' | 'things', name: string): Promise<Sheet> {
@@ -33,7 +35,7 @@ export class Sheet {
       });
     };
     const [color, normal] = await Promise.all([cut(''), cut('-n')]);
-    return new Sheet(info, color, normal);
+    return new Sheet(info, color, normal, folder === 'things' ? shapes(color) : []);
   }
 
   static async loadAll(): Promise<Record<string, Sheet>> {
@@ -42,6 +44,22 @@ export class Sheet {
     );
     return Object.fromEntries(await Promise.all(jobs));
   }
+}
+
+/** Paints a sheet white wherever it has a pixel. */
+function shapes(color: readonly Texture[]): Texture[] {
+  const from = color[0]?.source;
+  if (!from) return [];
+  const c = document.createElement('canvas');
+  [c.width, c.height] = [from.pixelWidth, from.pixelHeight];
+  const g = c.getContext('2d') as CanvasRenderingContext2D;
+  g.drawImage(from.resource as CanvasImageSource, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, c.width, c.height);
+  const { source } = Texture.from(c);
+  source.scaleMode = 'nearest';
+  return color.map((t) => new Texture({ source, frame: t.frame }));
 }
 
 export interface Look {
@@ -55,6 +73,8 @@ export interface Look {
   flash?: boolean;
   alpha?: number;
   tint?: number;
+  /** Two pixels of this color all around it. */
+  rim?: number;
 }
 
 /** Hands out sprites each frame in drawing order, and hides the ones nobody asked for. */
@@ -70,6 +90,22 @@ export class Stage {
 
   /** `solid` things show in front of gas and catch the light. */
   draw(look: Look, solid = true): void {
+    if (look.rim !== undefined && look.sheet.shape.length) {
+      const { rim, ...plain } = look;
+      const shape = { ...plain, sheet: { ...look.sheet, color: look.sheet.shape } as Sheet, tint: rim, flash: false };
+      for (const [dx, dy] of [
+        [2, 0],
+        [-2, 0],
+        [0, 2],
+        [0, -2],
+        [1, 1],
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+      ] as const)
+        // prettier-ignore
+        this.draw({ ...shape, rim: undefined, x: look.x + dx, y: look.y + dy }, false);
+    }
     let pair = this.pairs[this.used];
     if (!pair) {
       pair = [new Sprite(), new Sprite()];

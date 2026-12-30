@@ -12,6 +12,7 @@ export function sceneSelect(
   sheets: Readonly<Record<string, Sheet>>,
   go: (scene: number) => void,
   back: () => void,
+  spice: HTMLElement,
 ): HTMLElement {
   const note = el('p', '', 'Pick who plays, then a scene.');
   const seats = seatRow(now.seats, sheets, () => readPads().length);
@@ -25,5 +26,5 @@ export function sceneSelect(
     list.append(b);
   });
   const top = el('div', 'rooms-top', '', button('Back', back), el('h2', '', 'Last Call'), copyButton());
-  return el('section', 'screen shade', '', el('div', 'panel rooms', '', top, seats.root, list, note));
+  return el('section', 'screen shade', '', el('div', 'panel rooms', '', top, seats.root, spice, list, note));
 }

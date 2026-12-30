@@ -104,6 +104,7 @@ export class GameView {
     this.thunder.on(e);
     const { type, n, dir } = e;
     if (type === 'shake' || type === 'boost' || type === 'bigone') this.camera.shake(n * this.shakeScale, type === 'shake' ? dir : 0);
+    else if (type === 'bowl' && n < 0) this.camera.shake(8 * this.shakeScale, 0);
     else if (type === 'slam') this.camera.shake((2 + n * 1.5) * this.shakeScale, 0);
   }
 

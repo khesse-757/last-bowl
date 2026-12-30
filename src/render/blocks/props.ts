@@ -1,5 +1,5 @@
 import { FLOOR } from '../../sim/rooms';
-import { FOE, MODE, PICKUP, ZONE, type Foe } from '../../sim/state';
+import { FOE, MODE, ZONE, type Foe } from '../../sim/state';
 import type { World } from '../../sim/world';
 import type { Flat } from './flat';
 
@@ -32,7 +32,6 @@ export function props(to: Flat, w: World): void {
       to.box(x + 3, z.y - z.h / 2 - 1, z.w - 6, 2, 0x5d93ff);
     }
   }
-  for (const p of w.pickups) if (p.kind === PICKUP.swirl) swirl(to, p.x, p.y + Math.sin(w.run.tick * 0.06 + p.x) * 2);
 }
 
 function solid(to: Flat, x: number, y: number, w: number, h: number, owner: number): void {

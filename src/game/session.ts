@@ -33,12 +33,14 @@ export class Session {
     private readonly view: GameView,
     private readonly hud: Hud,
     private readonly synth: Synth,
+    spice: number,
   ) {
     this.seats = [0, 1, 2, 3].filter((i) => (seats.heroes[i] ?? -1) >= 0);
     this.world = new World(seed, room, seats.heroes, tune);
     // two or more people at this screen have to stay on it together
     const people = seats.heroes.reduce((n, kind, i) => (kind >= 0 && !seats.robots.includes(i) ? n | (1 << i) : n), 0);
     this.world.run.people = people > 1 ? people : 0;
+    this.world.run.spice = spice;
     this.world.run.robots = seats.robots.reduce((n, i) => n | (1 << i), 0);
     for (const seat of seats.robots) this.bots.set(seat, new Bot(seat, seed + seat));
   }
@@ -66,7 +68,7 @@ export class Session {
     if (w.room.scene) this.music.play(this.synth, w.room.scene);
     this.buzz();
     this.view.step(w);
-    this.hud.step();
+    this.hud.step(w);
   }
 
   /** The first words of a scene, which it said before anybody was listening. */

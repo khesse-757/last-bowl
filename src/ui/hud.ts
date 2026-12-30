@@ -2,9 +2,10 @@ import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
 import { bossLeft } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
-import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
+import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { BowlShow } from './bowls';
 import { Dice } from './dice';
 import { COLORS, Painter } from './painter';
 import { cardAt, playerCard } from './playerCard';
@@ -14,7 +15,14 @@ import { FIRSTS, LINES } from './lines';
 import { drawText } from './text';
 
 export const TOPPING_NAMES = ['Chili Oil', 'Soft Egg', 'Garlic'] as const;
-const TOPPING_NOTES = ['hits burn', 'blocks a hit', 'bigger clouds'] as const;
+/** What each one does, in words big enough to read while running. */
+const TOPPING_NOTES = ['YOUR HITS BURN', 'STOPS ONE HIT', 'FARTS TWICE THE SIZE'] as const;
+
+const BOSS_NAMES: Readonly<Record<number, string>> = {
+  [FOE.halfCheese]: 'Slightly Less Old Cheese',
+  [FOE.washer]: 'The Dishwasher',
+  [FOE.crop]: 'The Crop Duster',
+};
 
 /** Meters and messages, drawn over the finished picture on the same pixel grid. */
 export class Hud {
@@ -23,7 +31,10 @@ export class Hud {
   private readonly paint: Painter;
   private readonly dice = new Dice();
   private readonly teacher: Teacher;
-  private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false };
+  private readonly bowls: BowlShow;
+  private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false, big: false };
+  /** `?scenes` names every scene, the real game only the first. */
+  titles = false;
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
   /** Room for the pause button, which does not shrink with the picture. */
@@ -37,6 +48,7 @@ export class Hud {
     this.canvas.className = 'hud';
     this.g = this.canvas.getContext('2d') as CanvasRenderingContext2D;
     this.paint = new Painter(this.g, view);
+    this.bowls = new BowlShow(this.paint, view);
   }
 
   resize(): void {
@@ -58,16 +70,19 @@ export class Hud {
   clear(): void {
     this.dice.clear();
     this.teacher.clear();
+    this.bowls.clear();
     this.banner.t = 0;
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
-  say(text: string, small = '', seconds = 1.5, color = '#ffd34d', solid = false): void {
-    this.banner = { text, small, t: Math.round(seconds * 60), color, solid };
+  /** `big` writes the small line large as well. */
+  say(text: string, small = '', seconds = 1.5, color = '#ffd34d', solid = false, big = false): void {
+    this.banner = { text, small, t: Math.round(seconds * 60), color, solid, big };
   }
 
   on(e: SimEvent, w: World): void {
     this.teacher.on(e, w);
+    this.bowls.on(e);
     switch (e.type) {
       case 'roll':
         return this.dice.add(e);
@@ -83,20 +98,23 @@ export class Hud {
         return this.say('CLEARED!', 'It gets worse from here', 2.4, '#8affb0');
       case 'scene':
         this.banner.t = 0;
-        return this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.7);
+        // scenes run into each other, so only the first one has a title
+        return this.titles || w.room.scene === 1 ? this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.7) : undefined;
       case 'line':
         return this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
       case 'first':
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
       case 'bowl':
-        if (e.n > 0) return this.say('A NEW BOWL!', '', 1.6, '#ff8fb8');
-        return e.n ? undefined : this.say('NOT AGAIN', 'Three fresh bowls. Try that once more.', 2.2, '#ff7a2f', true);
+        return e.n > 0 ? this.say('EXTRA BOWL!', '', 1.8, '#ff8fb8', true) : undefined;
+      case 'checkpoint':
+        return this.say('', 'Checkpoint. Nobody can take that away.', 1.8, '#8affb0', true);
       case 'topping':
-        return this.say(TOPPING_NAMES[e.n]?.toUpperCase() ?? '', TOPPING_NOTES[e.n], 1.6);
+        return this.say(TOPPING_NAMES[e.n]?.toUpperCase() ?? '', TOPPING_NOTES[e.n], 2, '#ff9a4a', true, true);
     }
   }
 
-  step(): void {
+  step(w: World): void {
+    this.bowls.step(w);
     this.dice.step();
     this.teacher.step();
     if (this.banner.t > 0) this.banner.t--;
@@ -118,24 +136,23 @@ export class Hud {
     this.boss(w);
     this.warnings(w);
     const mid = this.canvas.width / 2;
-    if (w.room.scene) this.bowls(w);
-    else if (!w.room.practice && w.run.wave)
-      drawText(g, `Wave ${w.run.wave}`, this.canvas.width - this.inset.right - this.corner, 8, '#fff6d8', 1, 'right');
-    if (w.run.phase === PHASE.over) {
-      g.fillStyle = 'rgba(12,6,24,0.6)';
-      g.fillRect(0, 60, this.canvas.width, 76);
-      drawText(g, 'OUT OF GAS', mid, 74, '#ff7a2f', 3, 'center');
-      drawText(g, `You reached wave ${w.run.wave}. Jump to go again.`, mid, 110, '#fff6d8', 1, 'center');
-    } else if (this.banner.t > 0) {
-      const { text, small, color, solid } = this.banner;
+    if (!w.room.practice) {
+      const right = this.canvas.width - this.inset.right - this.corner;
+      // a full crew's cards need the whole first row
+      const row = this.inset.top + (w.crew > 2 && cards + w.run.bowls * 22 + 50 > right ? 34 : 0);
+      this.bowls.draw(w, right, row, mid);
+      if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 42, '#fff6d8', 1, 'right');
+    }
+    if (w.run.phase !== PHASE.over && this.banner.t > 0) {
+      const { text, small, color, solid, big } = this.banner;
       // step aside for anyone flying through the words
       const { x, lift } = this.view.camera;
       const flying = w.heroes.some((h) => h.on && h.y - lift < 112 && Math.abs(h.x - x - mid) < 120);
       g.globalAlpha = flying && !solid ? 0.3 : 1;
       // a boss keeps his name, the words go below it
-      const y = w.foes.some(isBoss) ? 70 : w.crew > 2 ? 46 : 30;
-      drawText(g, text, mid, y, color, 2, 'center');
-      if (small) drawText(g, small, mid, y + 19, '#fff6d8', 1, 'center');
+      const y = w.foes.some(isBoss) || w.crew > 2 ? 74 : 54;
+      drawText(g, text, mid, y, color, big ? 3 : 2, 'center');
+      if (small) drawText(g, small, mid, y + (big ? 27 : 19), '#fff6d8', big ? 2 : 1, 'center');
       g.globalAlpha = 1;
     }
   }
@@ -164,23 +181,6 @@ export class Hud {
     this.dice.draw(g, this.paint, this.view.sheets.fx, cx, cy);
   }
 
-  /** The bowls the crew shares, and the swirls on the way to the next one. */
-  private bowls(w: World): void {
-    const right = this.canvas.width - this.inset.right - this.corner;
-    const { g } = this;
-    for (let i = 0; i < w.run.bowls; i++) {
-      const x = right - 11 - i * 14;
-      g.fillStyle = '#120a20';
-      g.fillRect(x - 1, 7, 13, 8);
-      g.fillStyle = '#e5384f';
-      g.fillRect(x, 9, 11, 3);
-      g.fillRect(x + 2, 12, 7, 2);
-      g.fillStyle = '#ffe08a';
-      g.fillRect(x, 8, 11, 1);
-    }
-    drawText(g, `${w.run.swirls} of ${w.tune.bowls.swirls}`, right, 20, '#ff8fb8', 1, 'right');
-  }
-
   /** Whoever is about to do something nasty off screen gets a sign at the edge. */
   private warnings(w: World): void {
     const { width } = this.canvas;
@@ -201,20 +201,13 @@ export class Hud {
   private boss(w: World): void {
     const parts = w.foes.filter(isBoss);
     if (!parts.length) return;
-    const share = w.room.scene ? bossLeft(w) : parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
+    const share =
+      w.room.scene === 8 ? bossLeft(w) : parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
     const width = 180;
     const x = Math.round((this.canvas.width - width) / 2);
     // under the cards of a full crew, not on top of them
-    const y = w.crew > 2 ? 46 : 28;
+    const y = w.crew > 2 ? 56 : 50;
     this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
-    drawText(
-      this.g,
-      parts.length > 1 || parts[0]?.kind === 4 ? 'Slightly Less Old Cheese' : 'The Old Cheese',
-      this.canvas.width / 2,
-      y,
-      '#fff6d8',
-      1,
-      'center',
-    );
+    drawText(this.g, BOSS_NAMES[parts[0]?.kind ?? 0] ?? 'The Old Cheese', this.canvas.width / 2, y, '#fff6d8', 1, 'center');
   }
 }

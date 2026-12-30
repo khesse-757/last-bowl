@@ -20,14 +20,28 @@ export const FOE = {
   cologne: 2,
   cheese: 3,
   halfCheese: 4,
-  lever: 5,
-  vent: 6,
-  pot: 7,
-  topping: 8,
-  pigeon: 9,
-  scooter: 10,
-  string: 11,
+  bug: 5,
+  raccoon: 6,
+  rat: 7,
+  duster: 8,
+  can: 9,
+  flies: 10,
+  washer: 11,
+  crop: 12,
+  /** From here on they are things: they can be hit, but they never fight. */
+  lever: 13,
+  vent: 14,
+  pot: 15,
+  topping: 16,
+  pigeon: 17,
+  scooter: 18,
+  string: 19,
+  crate: 20,
 } as const;
+/** What hurt somebody last: a foe's kind, or one of these. */
+export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, pine: 59, egg: 60, pellet: 61, bomb: 62 } as const; // prettier-ignore
+/** How hot the player ordered it. */
+export const SPICE = { mild: 0, spicy: 1, fire: 2 } as const;
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;
 export const SHOT = { brick: 0, card: 1, ball: 2, blast: 3 } as const;
 /** The free air moves, by number. */
@@ -121,7 +135,10 @@ export interface Hero {
   passiveT: number;
   shieldT: number;
   revive: number;
-  usedUp: number;
+  /** The last good place he stood, for coming back after a fall, and what hurt him last. */
+  homeX: number;
+  homeY: number;
+  hitBy: number;
   chili: number;
   egg: number;
   eggReady: number;
@@ -229,7 +246,6 @@ export interface Run {
   wave: number;
   spawned: number;
   spawnT: number;
-  lives: number;
   /** Players who already took a topping this round, one bit each. */
   picked: number;
   kills: number;
@@ -246,6 +262,10 @@ export interface Run {
   /** Last Call: ramen bowls the crew shares as lives, and swirls on the way to the next one. */
   bowls: number;
   swirls: number;
+  /** See SPICE. */
+  spice: number;
+  /** The last checkpoint of this scene. Try again starts here. */
+  mark: number;
   /** Which things somebody has touched for the first time, one bit each. */
   firsts: number;
   /** Where a scene is: its part, the steps since that part began, and four numbers that mean what the scene says. */

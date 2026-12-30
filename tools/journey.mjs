@@ -28,15 +28,17 @@ if (process.send) {
   const { playJourney } = await vite.ssrLoadModule('/src/bot/journey.ts');
   process.on('message', (job) => {
     if (!job) return vite.close().then(() => process.exit(0));
-    process.send({ ...job, scenes: playJourney(job.seed, job.heroes, job.scenes, job.robots) });
+    process.send({ ...job, scenes: playJourney(job.seed, job.heroes, job.scenes, job.robots, job.spice) });
   });
   process.send('ready');
 } else {
-  const [range = '1-8', count = '4'] = process.argv.slice(2);
+  // `node tools/journey.mjs 1-3 6 alone 2` plays only single heroes, on Ring of Fire
+  const [range = '1-8', count = '4', who = 'all', spice = '1'] = process.argv.slice(2);
   const [from, to = from] = range.split('-').map(Number);
   const scenes = Array.from({ length: to - from + 1 }, (_, i) => from + i);
-  const jobs = CREWS.flatMap(([name, heroes, robots = 0]) =>
-    Array.from({ length: Number(count) }, (_, i) => ({ name, heroes, robots, scenes, seed: i + 1 })),
+  const crews = CREWS.filter((c) => who === 'all' || (c[1].length === 1) === (who === 'alone'));
+  const jobs = crews.flatMap(([name, heroes, robots = 0]) =>
+    Array.from({ length: Number(count) }, (_, i) => ({ name, heroes, robots, scenes, seed: i + 1, spice: Number(spice) })),
   );
   // the crew of four takes longest, so it goes first and nobody waits for it at the end
   jobs.reverse();
@@ -56,7 +58,7 @@ if (process.send) {
         }),
     ),
   );
-  for (const [name] of CREWS) {
+  for (const [name] of crews) {
     const runs = done.filter((d) => d.name === name).sort((a, b) => a.seed - b.seed);
     const cells = scenes.map((s) => {
       const all = runs.flatMap((r) => r.scenes.filter((x) => x.scene === s));
@@ -67,6 +69,16 @@ if (process.send) {
     const whole = runs.filter((r) => r.scenes.length === scenes.length && r.scenes.every((s) => s.done));
     const minutes = whole.reduce((n, r) => n + r.scenes.reduce((a, s) => a + s.seconds, 0), 0) / 60 / Math.max(1, whole.length);
     console.log(`${name.padEnd(9)} finished ${whole.length}/${runs.length}, ${minutes.toFixed(1)} min | ${cells.join(' | ')}`);
+    const causes = {};
+    for (const r of runs) for (const x of r.scenes) for (const [k, n] of Object.entries(x.causes)) causes[k] = (causes[k] ?? 0) + n;
+    const lost = runs.map((r) => r.scenes.reduce((n, x) => n + x.bowls, 0));
+    const why = Object.entries(causes)
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, n]) => `${k} ${n}`)
+      .join(', ');
+    console.log(
+      `          bowls lost per run ${lost.join(' ')}, least hits taken ${Math.min(...runs.map((r) => r.scenes.reduce((n, x) => n + x.hurt, 0)))} | ${why}`,
+    );
     for (const r of runs)
       for (const s of r.scenes) if (!s.done) console.log(`   stuck: seed ${r.seed} scene ${s.scene} part ${s.part} at ${s.at}`);
   }

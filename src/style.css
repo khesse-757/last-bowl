@@ -865,3 +865,23 @@ button .early {
   line-height: 10px;
   color: var(--gold);
 }
+.spice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.over .broken {
+  position: static;
+  display: block;
+  margin: 0 auto 8px;
+  width: 120px;
+  height: 90px;
+}
+.short .over .broken {
+  width: 80px;
+  height: 60px;
+}
+.over .far {
+  color: var(--gold);
+}

@@ -5,7 +5,7 @@ import { stepProp } from './props';
 import { addSpecial } from './special';
 import { stepCar } from './spider';
 import { statsOf } from './stats';
-import { ACT, ZONE, type Hero, type Zone } from './state';
+import { ACT, CAUSE, ZONE, type Hero, type Zone } from './state';
 import { pps } from './tuning';
 import type { World } from './world';
 
@@ -36,8 +36,8 @@ function scent(w: World, z: Zone): void {
     if (Math.abs(h.x - z.x) > z.w / 2 + half - 4 || h.y < z.y - z.h || h.y - heroHigh(w, h) >= z.y - w.tune.cologne.clearance) return;
     const damage = w.tune.cologne.sprayDamage;
     // the first puff out of the bottle stings, after that it is just unpleasant
-    if (z.t < 14) hurtHero(w, i, damage, Math.sign(h.x - z.x) || 1);
-    else if (z.t % 36 === 0 && hurtHero(w, i, damage * 0.6, 1, true) && !h.coughT) {
+    if (z.t < 14) hurtHero(w, i, damage, Math.sign(h.x - z.x) || 1, false, CAUSE.cloud);
+    else if (z.t % 36 === 0 && hurtHero(w, i, damage * 0.6, 1, true, CAUSE.cloud) && !h.coughT) {
       h.coughT = 70;
       w.emit('cough', h.x, h.y - 34, i);
     }

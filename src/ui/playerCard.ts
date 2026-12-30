@@ -1,5 +1,5 @@
 import { statsOf } from '../sim/stats';
-import { TOPPING, type Hero } from '../sim/state';
+import { ACT, PHASE, TOPPING, type Hero } from '../sim/state';
 import type { World } from '../sim/world';
 import { COLORS, FACE, type Painter } from './painter';
 import { drawText, textWidth } from './text';
@@ -13,7 +13,16 @@ const slim = (w: World, slot: number): boolean => w.crew > 2 && slot > 0;
 /** Where a card starts, from the left edge. */
 export const cardAt = (w: World, slot: number): number => 6 + (slot && WIDE) + Math.max(0, slot - 1) * (w.crew > 2 ? SLIM : WIDE);
 
-/** Face, health, gas, Special, lives and toppings of one player. `hint` shows when the Special is full. */
+const before = [1, 1, 1, 1];
+/** Health a moment ago, sliding down to what is left. */
+function lately(w: World, i: number, share: number): number {
+  const last = before[i] ?? share;
+  const h = w.heroes[i];
+  before[i] = share >= last ? share : h && h.hurtT > 8 ? last : Math.max(share, last - 0.012);
+  return before[i];
+}
+
+/** Face, health, gas, Special and toppings of one player. `hint` shows when the Special is full. */
 export function playerCard(
   p: Painter,
   w: World,
@@ -25,7 +34,9 @@ export function playerCard(
 ): void {
   const { g } = p;
   const small = slim(w, slot);
-  const x = inset.left + cardAt(w, slot);
+  // the whole card jumps when he is hit
+  const jolt = h.hurtT > 0 && w.run.phase !== PHASE.over ? (h.hurtT % 4 < 2 ? 2 : -2) : 0;
+  const x = inset.left + cardAt(w, slot) + jolt;
   const y = 6 + inset.top;
   const color = COLORS[h.kind] ?? '#fff';
   g.fillStyle = '#120a20';
@@ -37,7 +48,17 @@ export function playerCard(
   const long = small ? 48 : 82;
   const share = h.hp / statsOf(w.tune, h.kind).health;
   const danger = share < 0.3 && w.run.tick % 30 < 15;
+  const was = lately(w, i, share);
+  if (share < 0.3 && h.act !== ACT.down) {
+    g.fillStyle = danger ? '#ffffff' : '#ff3b4e';
+    g.fillRect(bx - 1, y - 1, long + 2, 10);
+  }
   p.bar(bx, y, long, 8, share, danger ? '#ffffff' : share < 0.3 ? '#ff3b4e' : '#8fe05a', danger ? '#ff3b4e' : '#4f9a3c');
+  // what the last hit took stays white for a moment
+  if (was > share) {
+    g.fillStyle = '#ffffff';
+    g.fillRect(bx + 1 + Math.round((long - 2) * share), y + 1, Math.round((long - 2) * (was - share)), 6);
+  }
   const g0 = w.tune.gas;
   const ready = h.gas >= g0.supportCost;
   p.bar(bx, y + 9, long, 6, h.gas / 100, color, ready ? '#fff3b8' : '#5a3a6a');
@@ -58,16 +79,6 @@ export function playerCard(
   if (label) drawText(g, label, bx, y + 25, full ? '#fff3b8' : color);
   if (small) return;
   let tx = bx + (label ? Math.max(textWidth(label) + 5, w.crew > 1 ? 50 : 0) : 0);
-  if (w.crew === 1 && !w.room.practice) {
-    for (let n = 0; n < w.run.lives; n++) {
-      g.fillStyle = '#120a20';
-      g.fillRect(tx, y + 24, 7, 7);
-      g.fillStyle = '#ff5f6b';
-      g.fillRect(tx + 1, y + 25, 5, 5);
-      tx += 8;
-    }
-    tx += 4;
-  }
   for (const [n, sub] of [
     [h.chili, TOPPING.chili],
     [h.egg, TOPPING.egg],
@@ -75,8 +86,8 @@ export function playerCard(
   ] as const) {
     // prettier-ignore
     if (!n) continue;
-    p.item(`topping${sub}`, tx, y + 22, 0.5);
-    if (n > 1) drawText(g, String(n), tx + 12, y + 26, '#fff6d8');
-    tx += n > 1 ? 22 : 15;
+    p.item(`topping${sub}`, tx, y + 23, 0.75);
+    if (n > 1) drawText(g, String(n), tx + 17, y + 30, '#fff6d8');
+    tx += n > 1 ? 27 : 20;
   }
 }

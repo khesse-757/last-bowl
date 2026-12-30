@@ -2,7 +2,7 @@ import { floorAt, HERO_SIZE, heroHigh } from './body';
 import { hurtHero } from './combat';
 import { BTN } from './input';
 import { FIRST, first } from './scenes/kit';
-import { ACT, HERO, ZONE, type Hero, type Zone } from './state';
+import { ACT, CAUSE, HERO, ZONE, type Hero, type Zone } from './state';
 import type { World } from './world';
 
 /** Awnings, laundry lines, fans and flying plates: the furniture of a scene. */
@@ -20,6 +20,8 @@ function spring(w: World, z: Zone): void {
   w.heroes.forEach((h, i) => {
     if (!awake(h) || h.fly || h.vy < 0.6 || h.held & BTN.down || Math.abs(h.x - z.x) > z.w / 2 + 6) return;
     if (h.y < z.y - 1 || h.y - h.vy > z.y + 4) return;
+    // a laundry line counts as somewhere he stood
+    if (z.owner === 1) Object.assign(h, { homeX: z.x, homeY: z.y });
     // JARL is a lot of JARL
     Object.assign(h, {
       y: z.y,
@@ -67,7 +69,17 @@ function hazard(w: World, z: Zone): void {
     if (!awake(h)) return;
     const { half } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
     if (Math.abs(h.x - z.x) > z.w / 2 + half - 3 || h.y - heroHigh(w, h) > z.y || h.y < z.y - z.h) return;
-    if (hurtHero(w, i, w.tune.scenes.hazard, Math.sign(z.hp) || 1) && z.owner === 1) {
+    if (
+      hurtHero(
+        w,
+        i,
+        w.tune.scenes.hazard,
+        Math.sign(z.hp) || 1,
+        false,
+        z.owner === 1 ? CAUSE.plate : z.owner === 5 ? CAUSE.crumb : CAUSE.sign,
+      ) &&
+      z.owner === 1
+    ) {
       z.t = z.life;
       w.emit('crash', z.x, z.y);
     }

@@ -87,6 +87,8 @@ export type EventType =
   | 'spring'
   | 'swirl'
   | 'bowl'
+  | 'fell'
+  | 'checkpoint'
   | 'plate'
   | 'crash'
   | 'clang'

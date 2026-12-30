@@ -1,6 +1,6 @@
 import { dashing, refreshAir, stepDash } from './air';
 import { stepAttack, tryAttack } from './attack';
-import { HERO_SIZE, moveBody, toward } from './body';
+import { HERO_SIZE, moveBody, roomBelow, toward } from './body';
 import { standTall, stepCrouch } from './crouch';
 import { stepEmote, tryEmote } from './emotes';
 import { fogThickness } from './gasRules';
@@ -29,7 +29,7 @@ export function newHero(kind: number, tune: Tuning): Hero {
     hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, smashBuf: 0, shootBuf: 0, runT: 0, supportBuf: 0, special: 0, specialBuf: 0, canCut: 0, freeze: 0, safe: 0,
     combo: 0, comboT: 0, shootT: 0, charge: 0, beat: 0, ride: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255,
     airUsed: 0, airT: 255, airMove: 0, dashX: 0, dashY: 0, grabT: 0, ledgeY: 0, turnT: 255, stopT: 255, passiveT: 0, shieldT: 0,
-    revive: 0, usedUp: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
+    revive: 0, homeX: 0, homeY: 0, hitBy: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
     ammo: kind === HERO.jarl ? tune.bricks.shells : kind === HERO.spider ? 1 : 0, reloadT: 0, heat: 0, fly: 0, fuel: steps(tune.fly.lastMs), godT: 0,
   }; // prettier-ignore
 }
@@ -173,7 +173,15 @@ function fall(w: World, i: number, h: Hero, s: HeroStats, bits: number): void {
     w.emit('land', h.x, h.y, i, hit);
   }
   refreshAir(w, i);
+  keepHome(w, h);
   h.ledge = h.grounded ? steps(c.ledgeGraceMs) : was && h.vy < 0 ? 0 : less(h.ledge);
+}
+
+/** Remembers the last solid place he stood on, not something that moves or falls apart. */
+function keepHome(w: World, h: Hero): void {
+  if (!h.grounded || w.run.tick % 12 || Math.abs(roomBelow(w, h.x, h.y) - h.y) > 1) return;
+  h.homeX = h.x;
+  h.homeY = h.y;
 }
 
 /** A slow trickle of gas. Thick fog chokes it, so blowing the fog open pays for itself. */

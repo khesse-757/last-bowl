@@ -4,6 +4,8 @@ import { onPads } from '../input/gamepad';
 import { canTouch, glass } from '../input/glass';
 import { keyText } from '../input/layouts';
 import { GameView } from '../render/gameView';
+import { tryAgain } from '../sim/bowls';
+import { BTN } from '../sim/input';
 import { HERO, PHASE } from '../sim/state';
 import { defaultTuning, type Tuning } from '../sim/tuning';
 import { ROOMS } from '../sim/rooms';
@@ -11,7 +13,7 @@ import type { World } from '../sim/world';
 import { debugPanel, savedTuning } from '../ui/debugPanel';
 import { button } from '../ui/dom';
 import { Hud } from '../ui/hud';
-import { pauseScreen, roomScreen, settingsScreen, titleScreen } from '../ui/menus';
+import { pauseScreen, roomScreen, settingsScreen, spiceRow, titleScreen } from '../ui/menus';
 import { relabel } from '../ui/keycaps';
 import { startScreen } from '../ui/start';
 import { firstChoices, seated, type Choices } from '../ui/choices';
@@ -21,6 +23,7 @@ import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } fro
 import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
+import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
 import { enterRoom } from '../sim/scenes';
@@ -48,6 +51,12 @@ export class App {
   private screen: HTMLElement | null = null;
   /** The first tap has happened. Until then an upright phone shows an upright poster. */
   private started = false;
+  /** While the game over screen is up: how to go on, how long it has been there, and what was held. */
+  private again: (() => void) | null = null;
+  private waited = 0;
+  /** True while the next scene loads. */
+  private moving = false;
+  private was = 0;
 
   static async start(root: HTMLElement): Promise<App> {
     const view = await GameView.create();
@@ -103,10 +112,12 @@ export class App {
 
   private show(screen: HTMLElement | null): void {
     this.screen?.remove();
+    if (!screen) this.again = null;
     this.screen = screen;
     if (screen) this.root.append(screen);
     const playing = !!this.session && !screen;
-    this.controls.enable(playing);
+    // out of bowls, Jump and Smash still work
+    this.controls.enable(playing || !!this.again);
     this.controls.touch.root.classList.toggle('on', !!this.session && canTouch());
     this.pauseButton.hidden = !playing;
   }
@@ -130,14 +141,21 @@ export class App {
     this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), crew: () => this.showCrew(() => void this.showTitle()), settings: () => this.showSettings(() => void this.showTitle()) }, best)); // prettier-ignore
   }
 
+  private spice(): HTMLElement {
+    return spiceRow(this.settings.spice, (v) => {
+      this.settings.spice = v;
+      saveSettings(this.settings);
+    });
+  }
+
   /** Last Call: who is playing, then straight to dinner. */
   private showSeats(): void {
-    this.show(roomScreen(this.choices, this.view.sheets, () => void this.playScene(1), () => void this.showTitle(), false)); // prettier-ignore
+    this.show(roomScreen(this.choices, this.view.sheets, () => void this.playScene(1), () => void this.showTitle(), this.spice(), false)); // prettier-ignore
   }
 
   private async showScenes(): Promise<void> {
     if (this.session) await this.showTitle();
-    this.show(sceneSelect(this.choices, this.view.sheets, (n) => void this.playScene(n), () => void this.showTitle())); // prettier-ignore
+    this.show(sceneSelect(this.choices, this.view.sheets, (n) => void this.playScene(n), () => void this.showTitle(), this.spice())); // prettier-ignore
   }
 
   /** Starts Last Call at a scene. */
@@ -151,24 +169,46 @@ export class App {
   private sceneDone(): void {
     const s = this.session;
     const scene = s?.world.room.scene;
-    if (!s || !scene) return;
+    if (!s || !scene || this.moving) return;
     const last = scene === SCENE_ROOMS.length;
+    const rated = this.link.has('scenes');
     const back = () => void (this.link.has('scenes') ? this.showScenes() : this.showTitle());
     const on = async () => {
       if (last) return back();
+      // the pictures take a moment to load, and this is asked again every frame until they are there
+      this.moving = true;
       this.hud.clear();
       const room = ROOMS[FIRST_SCENE + scene];
-      await this.view.enter(room?.place ?? 'street');
+      await this.view.enter(room?.place ?? 'street').finally(() => (this.moving = false));
+      if (this.session !== s) return;
       enterRoom(s.world, FIRST_SCENE + scene);
       s.opened();
       this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
       this.show(null);
     };
+    // the real game never stops to ask
+    if (!rated) return void on();
     this.show(ratingScreen(scene, s.crew, last, () => void on()));
   }
 
+  /** No bowls left. */
+  private gameOver(): void {
+    const s = this.session;
+    if (!s) return;
+    const again = () => {
+      tryAgain(s.world);
+      s.opened();
+      this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
+      this.show(null);
+    };
+    const leave = () => void (this.link.has('scenes') ? this.showScenes() : this.showTitle());
+    this.waited = 0;
+    this.again = again;
+    this.show(overScreen(s.world, this.view.sheets, loadSave().bestWave ?? 0, again, leave));
+  }
+
   private showRooms(): void {
-    this.show(roomScreen(this.choices, this.view.sheets, () => void this.play(), () => void this.showTitle())); // prettier-ignore
+    this.show(roomScreen(this.choices, this.view.sheets, () => void this.play(), () => void this.showTitle(), this.spice())); // prettier-ignore
   }
 
   private showCrew(back: () => void): void {
@@ -207,7 +247,8 @@ export class App {
     await this.view.enter(ROOMS[room]?.place ?? ROOMS[room]?.name ?? 'street');
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
-    this.session = new Session(seed, room, seated(seats), this.tune, this.view, this.hud, this.synth);
+    this.session = new Session(seed, room, seated(seats), this.tune, this.view, this.hud, this.synth, this.settings.spice);
+    this.hud.titles = this.link.has('scenes');
     this.controls.deal(this.session.people.length);
     this.resize();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
@@ -222,7 +263,7 @@ export class App {
     if (!this.session) return;
     const { run } = this.session.world;
     // the card after a scene has its own way on. Closing it would leave everybody standing there
-    if (this.screen && run.phase === PHASE.done && run.t >= 75) return;
+    if (this.screen && (run.phase === PHASE.over || (run.phase === PHASE.done && run.t >= 75))) return;
     if (this.screen) return this.show(null);
     const again = () => (this.show(null), this.togglePause());
     this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showCrew(again), () => this.showSettings(again), () => void (this.link.has('scenes') ? this.showScenes() : this.showTitle()))); // prettier-ignore
@@ -282,13 +323,22 @@ export class App {
       this.view.step(this.title);
       return;
     }
+    if (this.again && this.session.world.run.phase === PHASE.over) {
+      // a fresh press of Jump or Smash is as good as the button
+      const now = people.reduce((all, bits) => all | bits, 0) & (BTN.jump | BTN.smash);
+      if (++this.waited > 40 && now & ~this.was) this.again();
+      this.was = now;
+      return;
+    }
     if (this.screen) return;
     this.session.step(people);
     if (this.link.has('crowd')) keepCrowd(this.session.world);
     const { world } = this.session;
     const [me] = world.heroes;
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
-    if (world.run.phase === PHASE.done && world.run.t === 75) return this.sceneDone();
+    const pause = this.link.has('scenes') ? 75 : (world.room.scene ?? 0) > 3 ? 60 : 14;
+    if (world.run.phase === PHASE.done && world.run.t >= pause) return this.sceneDone();
+    if (world.run.phase === PHASE.over && world.run.t === 50) return this.gameOver();
     // every new wave and every ending starts a fresh count
     if (world.run.t === 1) saveBestWave(world.run.bestWave);
   }

@@ -190,3 +190,8 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-29, Gate 2.6: a robot friend counts as half a person when the health of vents and the cheese is worked out. Robots may cut cheese strings.
 - 2026-12-29, Gate 2.6: with no bowls left and only robots standing, the scene starts again instead of leaving you on the ground.
 - 2026-12-29, Gate 2.6: a bowl on the fire escape puts you on the first landing well above the Stink.
+- 2026-12-30, Gate 2.6 second pass: no single hit takes more than 50 health points, whatever multiplies it. A test holds that for every number in the tuning.
+- 2026-12-30, Gate 2.6 second pass: robot friends never cost a bowl. Nobody should lose a life because a computer fell off a ladder.
+- 2026-12-30, Gate 2.6 second pass: when the Stink catches somebody it burps and sinks back a little, so one mistake costs one bowl and not three.
+- 2026-12-30, Gate 2.6 second pass: helping and riding along no longer protect you, but hits do not interrupt them either.
+- 2026-12-30, Gate 2.6 second pass: spice changes how hard and how fast they are and how much food there is. It never changes their health.

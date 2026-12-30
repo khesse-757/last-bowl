@@ -34,6 +34,7 @@ export function roomScreen(
   sheets: Readonly<Record<string, Sheet>>,
   go: () => void,
   back: () => void,
+  spice: HTMLElement,
   rooms = true,
 ): HTMLElement {
   const blurb = el('p', '', rooms ? BLURBS[now.room] : 'Last Call: eight small scenes and one large cheese.');
@@ -69,8 +70,13 @@ export function roomScreen(
     blurb,
   );
   if (!rooms) panel.children[2]?.remove();
+  blurb.before(spice);
   return el('section', 'screen shade', '', panel);
 }
+
+/** How hard the game hits back. The same row wherever somebody starts to play. */
+export const spiceRow = (now: number, pick: (v: number) => void): HTMLElement =>
+  el('div', 'spice', 'Spice level', choice('Spice level', [[0, 'Mild'], [1, 'Spicy'], [2, 'Ring of Fire']] as const, now, pick)); // prettier-ignore
 
 /** `news` says when somebody's gamepad is gone. */
 export function pauseScreen(

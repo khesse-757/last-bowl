@@ -6,7 +6,7 @@ import { spawnFoe } from '../src/sim/enemies';
 import { FLOOR } from '../src/sim/rooms';
 import { ACT, FOE, HERO, PHASE, PICKUP, TOPPING, type Hero } from '../src/sim/state';
 import { defaultTuning, steps } from '../src/sim/tuning';
-import { BTN, hold, KITCHEN, STREET, world } from './helpers';
+import { BTN, hold, KITCHEN, STREET, world, knockDown } from './helpers';
 
 const t = defaultTuning();
 const me = (w: ReturnType<typeof world>, i = 0): Hero => w.heroes[i] as Hero;
@@ -46,7 +46,7 @@ describe('going down', () => {
   it('a friend standing close gets you up with half health', () => {
     const w = world(STREET, [HERO.jarl, HERO.coach]);
     me(w, 1).x = me(w).x;
-    hurtHero(w, 0, 999, 1);
+    knockDown(w, 0, 1);
     expect(me(w).act).toBe(ACT.down);
     me(w, 1).x = me(w).x;
     expect(hold(w, 0, steps(t.down.reviveMs) + 20)).toContain('revived');
@@ -56,19 +56,9 @@ describe('going down', () => {
   it('nobody close means nobody gets up', () => {
     const w = world(STREET, [HERO.jarl, HERO.coach]);
     me(w, 1).x = 900;
-    hurtHero(w, 0, 999, -1);
+    knockDown(w, 0, -1);
     expect(hold(w, 0, 300)).not.toContain('revived');
     expect(me(w).act).toBe(ACT.down);
-  });
-
-  it('alone you get up once per section, then a life goes', () => {
-    const w = world(STREET);
-    hurtHero(w, 0, 999, 1);
-    expect(hold(w, 0, steps(t.down.getUpMs) + 5)).toContain('getup');
-    Object.assign(me(w), { act: ACT.free, safe: 0 });
-    hurtHero(w, 0, 999, 1);
-    expect(hold(w, 0, steps(t.down.getUpMs) + 5)).toContain('restart');
-    expect(w.run.lives).toBe(t.down.lives - 1);
   });
 });
 

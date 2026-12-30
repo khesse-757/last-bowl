@@ -97,7 +97,7 @@ describe('SPIDER', () => {
     expect(w.zones.filter((z) => z.kind === ZONE.car)).toHaveLength(0);
   });
 
-  it('friends in the way ride along, safe, can shoot, and hop off with Jump', () => {
+  it('friends in the way ride along, can shoot, are not knocked out of it, and hop off with Jump', () => {
     const w = street([HERO.spider, HERO.coach]);
     me(w).gas = 60;
     hold(w, BTN.support, 1);
@@ -106,7 +106,8 @@ describe('SPIDER', () => {
     const x = me(w, 1).x;
     expect(hold(w, 0, 20, [BTN.shoot, 0, 0])).toContain('shoot');
     expect(me(w, 1).x).toBeGreaterThan(x + 60);
-    expect(hurtHero(w, 1, 20, 1)).toBe(false);
+    expect(hurtHero(w, 1, 20, 1)).toBe(true);
+    expect(me(w, 1).act).toBe(ACT.ride);
     hold(w, 0, 1, [BTN.jump, 0, 0]);
     expect(me(w, 1).act).toBe(ACT.free);
     hold(w, 0, 120);

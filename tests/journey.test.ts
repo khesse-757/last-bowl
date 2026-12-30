@@ -24,7 +24,7 @@ describe.each(SCENES)('scene %i, %s', (n) => {
       expect(h.x).toBeGreaterThan(0);
       expect(h.x).toBeLessThan(w.room.width);
     }
-    expect(w.run.bowls).toBe(3);
+    expect(w.run.bowls).toBe(6);
     expect(() => goalFor(w, 0)).not.toThrow();
   });
 
@@ -55,10 +55,10 @@ describe.each(SCENES)('scene %i, %s', (n) => {
 
 it('nobody can squeeze one more enemy in', () => {
   for (const [crew, most] of [
-    [[0], 6],
-    [[0, 1], 6],
-    [[0, 1, 2], 7],
-    [[0, 1, 2, 3], 8],
+    [[0], 8],
+    [[0, 1], 8],
+    [[0, 1, 2], 9],
+    [[0, 1, 2, 3], 10],
   ] as const) {
     // prettier-ignore
     const w = enter(4, crew);

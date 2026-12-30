@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { addSwirls } from '../src/sim/bowls';
+import { addSwirls, lose, tryAgain } from '../src/sim/bowls';
+import { BTN } from '../src/sim/input';
 import { FIRST_SCENE } from '../src/sim/scenes/rooms';
-import { ACT, PICKUP } from '../src/sim/state';
+import { ACT, CAUSE, PHASE, PICKUP } from '../src/sim/state';
 import { defaultTuning } from '../src/sim/tuning';
 import { World } from '../src/sim/world';
 
@@ -27,7 +28,7 @@ describe('bowls', () => {
     drop(w, 0);
     idle(w, 60 * 3);
     expect(w.heroes[0]!.act).not.toBe(ACT.down);
-    expect(w.run.bowls).toBe(3);
+    expect(w.run.bowls).toBe(4);
   });
 
   it('out of reach, it costs a bowl after ten seconds and not before', () => {
@@ -35,44 +36,70 @@ describe('bowls', () => {
     w.heroes[1]!.x = w.heroes[0]!.x + 200;
     drop(w, 0);
     idle(w, 60 * 9);
-    expect(w.run.bowls).toBe(3);
+    expect(w.run.bowls).toBe(4);
     idle(w, 60 * 2);
-    expect(w.run.bowls).toBe(2);
+    expect(w.run.bowls).toBe(3);
   });
 
-  it('with none left the scene starts again with three', () => {
+  it('at zero the game is over, holds still, and starts again at the last checkpoint with every bowl', () => {
     const w = kitchen(0);
-    w.run.bowls = 0;
-    w.heroes[0]!.x = 600;
-    w.run.part = 1;
+    w.run.bowls = 1;
     drop(w, 0);
-    let again = false;
-    for (let i = 0; i < 60 * 4; i++) {
+    let over = false;
+    for (let i = 0; i < 60 * 3 && !over; i++) {
       w.step([0, 0, 0, 0]);
-      again ||= w.events.some((e) => e.type === 'restart');
+      over = w.events.some((e) => e.type === 'over');
     }
-    expect(again).toBe(true);
-    expect(w.run.bowls).toBe(3);
-    expect(w.run.part).toBe(0);
-    expect(w.heroes[0]!.x).toBeLessThan(200);
+    expect(over).toBe(true);
+    expect(w.run).toMatchObject({ bowls: 0, phase: PHASE.over });
+    const foes = w.foes.map((f) => f.x);
+    idle(w, 70);
+    expect(w.foes.map((f) => f.x)).toEqual(foes);
+    w.run.mark = 1;
+    w.step([BTN.jump, 0, 0, 0]);
+    expect(w.run).toMatchObject({ bowls: 3, phase: PHASE.fight, part: 1 });
+    expect(w.heroes[0]!.act).not.toBe(ACT.down);
+  });
+
+  it('one more for every friend', () => {
+    expect([kitchen(0), kitchen(0, 1), kitchen(0, 1, 2), kitchen(0, 1, 2, 3)].map((w) => w.run.bowls)).toEqual([3, 4, 5, 6]);
+  });
+
+  it('a fall and the Stink take one at once, whatever the health bar says, and put him back somewhere safe', () => {
+    for (const by of [CAUSE.fall, CAUSE.stink]) {
+      const w = kitchen(3);
+      idle(w, 80);
+      const h = w.heroes[0]!;
+      const { homeX } = h;
+      Object.assign(h, { x: homeX + 200, hp: 80 });
+      lose(w, 0, by);
+      expect(w.run.bowls).toBe(2);
+      expect(h.x).toBe(homeX);
+      expect(h.safe).toBeGreaterThan(60);
+    }
+  });
+
+  it('a robot friend never costs one', () => {
+    const w = kitchen(0, 1);
+    w.run.robots = 2;
+    lose(w, 1, CAUSE.fall);
+    expect(w.run.bowls).toBe(4);
   });
 
   it('the last fight starts again at the part you lost in', () => {
     const w = new World(1, FIRST_SCENE + 7, [0], defaultTuning());
     w.run.part = 1;
-    w.run.bowls = 0;
-    drop(w, 0);
-    idle(w, 60 * 3);
+    tryAgain(w);
     expect(w.run.part).toBe(1);
     expect(w.run.bowls).toBe(3);
   });
 });
 
 describe('swirls', () => {
-  it('fifty make a bowl and the rest stays', () => {
+  it('forty make a bowl and the rest stays', () => {
     const w = kitchen(0);
-    addSwirls(w, 0, 49);
-    expect(w.run).toMatchObject({ bowls: 3, swirls: 49 });
+    addSwirls(w, 0, 39);
+    expect(w.run).toMatchObject({ bowls: 3, swirls: 39 });
     addSwirls(w, 0, 4);
     expect(w.run).toMatchObject({ bowls: 4, swirls: 3 });
   });
@@ -101,23 +128,11 @@ describe('swirls', () => {
 });
 
 describe('with robot friends', () => {
-  it('a person down with no bowls is never left lying there', () => {
-    const w = new World(1, FIRST_SCENE + 3, [1, 3], defaultTuning());
-    w.run.robots = 2;
-    w.run.bowls = 0;
-    w.heroes[1]!.x = 800;
-    drop(w, 0);
-    idle(w, 60 * 11);
-    expect(w.heroes[0]!.act).not.toBe(ACT.down);
-    expect(w.run.bowls).toBe(3);
-  });
-
   it('one far away on the ground does not stop another from being helped', () => {
     const w = new World(1, FIRST_SCENE + 5, [0, 1, 2], defaultTuning());
-    w.run.bowls = 0;
     w.heroes[0]!.x = 1400;
     drop(w, 0);
-    w.heroes[0]!.t = 700;
+    w.heroes[0]!.t = 500;
     drop(w, 1);
     w.heroes[2]!.x = w.heroes[1]!.x;
     let helped = false;

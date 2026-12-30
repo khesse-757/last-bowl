@@ -3,6 +3,8 @@ import { BRIGHT } from '../sim/shots';
 import { ACT, FOE, FREE, HERO, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { FOE_SIZE } from '../sim/body';
+import { MOOD, moodOf } from '../sim/danger';
 import { calmAt, campAt } from '../sim/zones';
 import { frameAt, frameOver, type Clip } from './clips';
 import { campMarks, campRings, SLOW_TINT } from './marks';
@@ -33,7 +35,13 @@ export class Cast {
     for (const z of w.zones) if (!FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     campRings(w, put);
     for (const p of w.pickups) {
-      if (p.t < 0 || p.kind === PICKUP.swirl) continue;
+      if (p.t < 0) continue;
+      if (p.kind === PICKUP.swirl) {
+        put('swirl', frameAt(clip('swirl', 'spin'), time + Math.round(p.x)), p.x, p.y + Math.sin(time * 0.06 + p.x) * 2, {
+          rim: time % 40 < 20 ? 0xffb0dc : undefined,
+        });
+        continue;
+      }
       const fading = p.life - p.t < 120 && p.t % 8 < 4;
       if (fading) continue;
       const bob = p.kind === PICKUP.topping ? Math.sin(p.t * 0.07 + p.sub) * 3 : 0;
@@ -60,8 +68,7 @@ export class Cast {
         put('fx', frameAt(clip('fx', 'ball'), Math.floor(h.x * 0.6)), h.x + h.face * 13, h.y - 5 - back);
       if (h.act === ACT.down) this.stars(put, clip, h.x, h.y - 48, time);
       if (h.shieldT > 0 && (h.shieldT > 60 || time % 8 < 4)) put('burst', frameAt(clip('burst', 'bubble'), time), h.x, h.y - 25);
-      else if (h.eggReady)
-        put('fx', frameAt(clip('fx', 'dizzy'), time), h.x + Math.cos(time * 0.08) * 22, h.y - 28 + Math.sin(time * 0.08) * 8);
+      powers(h, time, h.y - back, put, clip);
     }
     for (const z of w.zones) {
       if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
@@ -70,6 +77,9 @@ export class Cast {
     inFrontSigns(w, put, clip);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     for (const s of w.shots) {
+      // chili on everything he throws, kicks or shoots
+      if (w.heroes[s.owner]?.chili)
+        put('marks', frameAt(clip('marks', 'flame'), time + s.id), s.x - s.vx, s.y + 4, { alpha: shotAlpha(w, s.owner) });
       if (s.kind === SHOT.blast) {
         put('blast', frameAt(clip('blast', `size${s.look}`), s.t), s.x, s.y, { face: Math.sign(s.vx) || 1, alpha: shotAlpha(w, s.owner) });
         continue;
@@ -115,10 +125,14 @@ export class Cast {
       face: f.face,
       flash: f.flash > 0 && !this.reduceFlash,
       tint: calmAt(w, f.x, f.y) < 1 ? SLOW_TINT : undefined,
+      rim: rimOf(f, w.run.tick),
     });
+    if (f.burn > 0) for (const s of [-1, 1]) put('marks', frameAt(clip('marks', 'flame'), f.t + s * 9), f.x + s * 6, f.y - 2);
     const top = f.y - (this.sheets[name]?.info.footY ?? 30);
     if (f.mode === MODE.warn || f.mode === MODE.warnSlam) put('fx', frameAt(clip('fx', 'warn'), f.t), f.x, top - 8);
-    else if (f.mode === MODE.dazed || (f.stun > 24 && f.kind !== FOE.dummy)) this.stars(put, clip, f.x, top, f.t);
+    else if (moodOf(f) === MOOD.open)
+      hitMe(put, clip, f.x, f.x + f.face * ((FOE_SIZE[f.kind]?.half ?? 10) * 0.5), top, f.y - (FOE_SIZE[f.kind]?.high ?? 30) * 0.45, f.t);
+    else if (f.stun > 24 && f.kind !== FOE.dummy) this.stars(put, clip, f.x, top, f.t);
     if (f.mark > 0) put('fx', frameAt(clip('fx', 'mark'), f.mark), f.x, f.y - 16);
   }
 
@@ -128,6 +142,37 @@ export class Cast {
       put('fx', frameAt(clip('fx', 'dizzy'), t + i * 7), x + Math.cos(a) * 15, y + Math.sin(a) * 4);
     }
   }
+}
+
+/** Red means do not touch. It breathes, so it reads even for eyes that do not see red well. */
+export function rimOf(f: Foe, time: number): number | undefined {
+  return moodOf(f) === MOOD.danger ? (time % 16 < 8 ? 0xff2a3c : 0xff8a6a) : undefined;
+}
+
+/** Gold stars around the head and a tongue hanging out: hit me now. */
+export function hitMe(put: Put, clip: ClipOf, x: number, mouth: number, top: number, chin: number, t: number): void {
+  for (let i = 0; i < 4; i++) {
+    const a = t * 0.08 + (i * Math.PI) / 2;
+    put('marks', frameAt(clip('marks', 'gold'), t + i * 5), x + Math.cos(a) * 20, top - 2 + Math.sin(a) * 6);
+  }
+  put('marks', frameAt(clip('marks', 'tongue'), t), mouth, chin);
+}
+
+/** Toppings are worn: chili burns on his shoulders, an egg circles him, garlic hangs around. */
+function powers(h: Hero, time: number, y: number, put: Put, clip: ClipOf): void {
+  if (h.act === ACT.down || h.act === ACT.signature) return;
+  const round = (n: number) => [Math.cos(time * 0.07 + n) * 22, Math.sin(time * 0.07 + n) * 7] as const;
+  if (h.chili)
+    for (const [dx, dy, late] of [
+      [-9, -30, 0],
+      [-13, -20, 7],
+      [7, -3, 3],
+      [-7, -3, 11],
+    ] as const)
+      // prettier-ignore
+      put('marks', frameAt(clip('marks', 'flame'), time + late), h.x + dx * h.face, y + dy);
+  if (h.eggReady) put('marks', frameAt(clip('marks', 'egg'), time), h.x + round(0)[0], y - 24 + round(0)[1], { rim: 0xffe27a });
+  if (h.garlic) for (const n of [2.1, 4.2]) put('marks', frameAt(clip('marks', 'clove'), time), h.x + round(n)[0], y - 20 + round(n)[1]);
 }
 
 /** Friends stand a step behind and a shade darker. Whoever plays at this screen is in front, at full brightness. */
@@ -163,7 +208,7 @@ export type Put = (
   frame: number,
   x: number,
   y: number,
-  more?: { face?: number; flash?: boolean; tint?: number; alpha?: number },
+  more?: { face?: number; flash?: boolean; tint?: number; alpha?: number; rim?: number },
 ) => void;
 export type ClipOf = (sheet: string, name: string) => Clip;
 

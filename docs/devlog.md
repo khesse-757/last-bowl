@@ -232,3 +232,18 @@ that a robot could wait on the rooftops for ever while you lay on the ground.
 ![The fire escape](art/gate-2.6/scene-3-one.png)
 ![The rooftops with four](art/gate-2.6/scene-4-four.png)
 ![Fondue with four](art/gate-2.6/scene-82-four.png)
+
+## Gate 2.6, second pass: it was too easy
+
+The owner played it and said so. So the first thing to change was not an enemy, it was what a hit means.
+
+**Lives you can see.** Lives are ramen bowls, big, at the top. Losing one breaks it in the middle of the screen. Forty swirls fill the empty one in
+five steps: noodles, broth, egg, greens, steam. At zero there is now a real game over, with a joke about whatever got you.
+
+![Bowls, and one of them breaking](art/gate-2.6b/bowls.png)
+
+**A robot that changed its mind in the air.** With the Stink no longer throwing people back up, robots fell off the fire escape 22 times a run. It looked
+like the laundry lines were too weak. Four bounce strengths later nothing had changed. The robots picked the next landing the moment their feet
+passed the last one, and steered off the edge they were about to stand on. Now the last thing you stood on decides what comes next. 22 became 2.
+
+**Drawing faster.** Rebuilding every sprite took 30 seconds in one process. Now each group has its own, and one group alone takes less than half a second.

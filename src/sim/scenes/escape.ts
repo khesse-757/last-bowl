@@ -1,5 +1,5 @@
-import { hurtHero } from '../combat';
-import { ACT, FOE, ZONE, type Hero } from '../state';
+import { lose } from '../bowls';
+import { ACT, CAUSE, FOE, ZONE, type Hero } from '../state';
 import type { World } from '../world';
 import { LINES_AT, ROOF } from './rooms';
 import { arc, finish, FIRST, first, say, spawnIn, swirls, up, zone, type Goal, type Scene } from './kit';
@@ -7,6 +7,7 @@ import { arc, finish, FIRST, first, say, spawnIn, swirls, up, zone, type Goal, t
 /** Windows somebody may lean out of: x, y, and which way they come out. */
 export const WINDOWS = [0, 1, 2, 3, 4, 5, 6].map((n) => [n % 2 ? 60 : 430, 26 - n * 246, n % 2 ? 1.4 : -1.4] as const);
 const START = 330;
+const BURP = 130;
 
 const top = (w: World): number => Math.min(...up(w).map((h) => h.y), 234);
 
@@ -55,7 +56,7 @@ export const escape: Scene = {
   guide: (w, i) => climb(w, w.heroes[i] as Hero, i),
 };
 
-/** Touch it and it stings, and then it throws you out, which is its opinion of you. The beaten float on it. */
+/** Touch it and it has you, and that is a bowl. The beaten float on it. */
 function stink(w: World, i: number, h: Hero, level: number): void {
   if (h.y < level) return;
   if (h.act === ACT.down) {
@@ -63,10 +64,9 @@ function stink(w: World, i: number, h: Hero, level: number): void {
     return;
   }
   if (h.act === ACT.ledge) h.act = ACT.free;
-  hurtHero(w, i, w.crew > 1 ? 6 : 12, h.x > 245 ? -1 : 1, true);
-  if (h.act === ACT.down) return;
-  Object.assign(h, { y: level - 2, vy: -8.6, grounded: 0, airUsed: 0, canCut: 0, act: ACT.free });
-  w.emit('splash', h.x, level, i);
+  lose(w, i, CAUSE.stink);
+  // it swallows, burps and sinks back, so one mistake is one mistake
+  w.run.a = level + BURP;
 }
 
 /** Somebody who hangs next to a friend is up in no time. */
@@ -86,8 +86,18 @@ function pullUp(w: World): void {
 /** The next landing above him, seen from where he stands. */
 export function climb(w: World, h: Hero, i: number): Goal {
   const lines = w.zones.filter((z) => z.kind === ZONE.spring && z.owner === 1).map((z) => ({ x: z.x - z.w / 2, y: z.y, w: z.w }));
-  const above = [...w.room.platforms, ...lines].filter((p) => p.y < h.y - 10).sort((a, b) => b.y - a.y)[0];
+  const all = [...w.room.platforms, ...lines];
+  // what he last stood on decides what comes next, so nobody changes his mind in the air
+  const from = h.y > h.homeY + 6 ? h.y : h.homeY;
+  const next = (y: number) => all.filter((p) => p.y < y - 10).sort((a, b) => b.y - a.y)[0];
+  let above = next(from);
+  if (above && h.y < above.y - 40) above = next(h.y);
   if (!above) return { x: h.x, y: h.y };
   const edge = 14 + (i % 4) * 8;
+  // too short: back over whatever is below him, for another go
+  if (!h.grounded && h.vy > 1 && h.y - above.y > 24) {
+    const below = all.filter((p) => p.y >= h.y).sort((a, b) => a.y - b.y)[0];
+    if (below) return { x: Math.max(below.x + edge, Math.min(below.x + below.w - edge, h.x)), y: h.y, hurry: true };
+  }
   return { x: Math.max(above.x + edge, Math.min(above.x + above.w - edge, h.x)), y: above.y, hurry: true };
 }

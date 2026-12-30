@@ -7,9 +7,20 @@ export interface Settings {
   farts: number;
   /** Which keyboard layout, see input/layouts.ts. */
   keys: number;
+  /** How hard it hits back, see SPICE. */
+  spice: number;
 }
 
-export const DEFAULTS: Settings = { buttonSize: 1, leftHanded: false, shake: 1, reduceFlash: false, effects: 0.8, farts: 1, keys: 0 };
+export const DEFAULTS: Settings = {
+  buttonSize: 1,
+  leftHanded: false,
+  shake: 1,
+  reduceFlash: false,
+  effects: 0.8,
+  farts: 1,
+  keys: 0,
+  spice: 1,
+};
 const KEY = 'lastbowl.save.v1';
 
 interface Save {

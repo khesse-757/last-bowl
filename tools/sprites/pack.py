@@ -1,37 +1,16 @@
-"""Pack every sprite into a color sheet, a matching normal sheet and one JSON per folder. `pack.py <assets dir>`"""
+"""Pack every sprite into a color sheet, a matching normal sheet and one JSON per folder.
+
+`pack.py <assets dir>` rebuilds everything, every group in a process of its own. `pack.py <assets dir> foes bowlart` rebuilds only
+those groups and leaves the rest as they are.
+"""
+import importlib
 import json
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-import bigstage
-import car
-import cheese
-import coach_air
-import coach_low
-import coach_moves
-import coach_sign
-import cologne
-import ink_low
-import ink_moves
-import ink_sign
-import jarl_air
-import jarl_b
-import jarl_god
-import jarl_low
-import jarl_moves
-import jarl_sign
-import living
 import numpy as np
-import powers
-import props
-import rig
-import signs
-import sock
-import spider_low
-import spider_moves
-import spider_sign
-import things
-from dummy import CLIPS as DUMMY
 from PIL import Image
 
 COLS = 8
@@ -67,31 +46,68 @@ def pack(out, name, foot, anims, hits=None):
     return {"w": w, "h": h, "cols": cols, "footX": int(foot[0] - x0), "footY": int(foot[1] - y0), "clips": clips}
 
 
-def write(out, book):
-    (out / "book.json").write_text(json.dumps(book, separators=(",", ":")) + "\n")
+def load(name):
+    return importlib.import_module(name)
+
+
+def hero(name):
+    """One hero: his body module gives the point between his feet, the others give clips and the drawing where a hit lands."""
+    body, moves, hits, extra = {
+        "jarl": ("jarl_b", ("jarl_moves", "jarl_low", "jarl_air"), ("jarl_moves", "jarl_low"), {}),
+        "jarlgod": ("jarl_god", ("jarl_god",), ("jarl_moves", "jarl_low"), {}),
+        "coach": ("coach_moves", ("coach_moves", "coach_low", "coach_air"), ("coach_moves", "coach_low"), {"dive": 1}),
+        "spider": ("rig", ("spider_moves", "spider_low"), ("spider_moves",), {}),
+        "ink": ("rig", ("ink_moves", "ink_low"), ("ink_moves",), {}),
+    }[name]
+    clips, hit = {}, dict(extra)
+    for m in moves:
+        clips.update(load(m).clips())
+    for m in hits:
+        hit.update(load(m).HITS)
+    at = load(body)
+    return {name: ((at.FX, at.FY), clips, hit)}
+
+
+def sign(name):
+    at = load("bigstage")
+    return {f"{name}sign": ((at.FX, at.FY), load(f"{name}_sign").clips(), None)}
+
+
+def sheets(module):
+    return {name: (foot, anims, None) for name, (anims, foot) in load(module).SHEETS.items()}
+
+
+def one(name, module, clips="CLIPS"):
+    m = load(module)
+    return {name: (getattr(m, "FOOT", (32, 58)), getattr(m, clips), None)}
+
+
+HEROES = {n: (hero, (n,)) for n in ("jarl", "jarlgod", "coach", "spider", "ink")} | {f"{n}sign": (sign, (n,)) for n in ("jarl", "spider", "ink", "coach")}
+THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "living", "signs", "bowlart")} | {
+    "dummy": (one, ("dummy", "dummy")), "sock": (one, ("sock", "sock")), "cologne": (one, ("cologne", "cologne")),
+    "cheese": (one, ("cheese", "cheese", "WHOLE")), "half": (one, ("half", "cheese", "HALF")),
+}
+
+
+def job(task):
+    group, folder, make, args = task
+    return group, folder, {name: pack(folder, name, foot, anims, hits) for name, (foot, anims, hits) in make(*args).items()}
 
 
 def main():
-    root = Path(sys.argv[1])
-    heroes, things_dir = root / "heroes", root / "things"
-    for d in (heroes, things_dir):
-        d.mkdir(parents=True, exist_ok=True)
-    clips = {**jarl_moves.clips(), **jarl_low.clips(), **jarl_air.clips()}
-    book = {"jarl": pack(heroes, "jarl", (jarl_b.FX, jarl_b.FY), clips, {**jarl_moves.HITS, **jarl_low.HITS})}
-    book["jarlgod"] = pack(heroes, "jarlgod", (jarl_god.FX, jarl_god.FY), jarl_god.clips(), {**jarl_moves.HITS, **jarl_low.HITS})
-    book["coach"] = pack(heroes, "coach", (coach_moves.FX, coach_moves.FY), {**coach_moves.clips(), **coach_low.clips(), **coach_air.clips()}, {**coach_moves.HITS, **coach_low.HITS, "dive": 1})
-    book["spider"] = pack(heroes, "spider", (rig.FX, rig.FY), {**spider_moves.clips(), **spider_low.clips()}, spider_moves.HITS)
-    book["ink"] = pack(heroes, "ink", (rig.FX, rig.FY), {**ink_moves.clips(), **ink_low.clips()}, ink_moves.HITS)
-    for name, module in (("jarl", jarl_sign), ("spider", spider_sign), ("ink", ink_sign), ("coach", coach_sign)):
-        book[f"{name}sign"] = pack(heroes, f"{name}sign", (bigstage.FX, bigstage.FY), module.clips())
-    write(heroes, book)
-    book = {name: pack(things_dir, name, foot, anims) for name, (anims, foot) in {**things.SHEETS, **props.SHEETS, **powers.SHEETS, **car.SHEETS, **living.SHEETS, **signs.SHEETS}.items()}
-    book["dummy"] = pack(things_dir, "dummy", (32, 58), DUMMY)
-    book["sock"] = pack(things_dir, "sock", sock.FOOT, sock.CLIPS)
-    book["cologne"] = pack(things_dir, "cologne", cologne.FOOT, cologne.CLIPS)
-    book["cheese"] = pack(things_dir, "cheese", cheese.FOOT, cheese.WHOLE)
-    book["half"] = pack(things_dir, "half", cheese.FOOT, cheese.HALF)
-    write(things_dir, book)
+    root, only = Path(sys.argv[1]), sys.argv[2:]
+    tasks = [(g, root / d, *how) for d, groups in (("heroes", HEROES), ("things", THINGS)) for g, how in groups.items() if not only or g in only]
+    if len(only) > len(tasks):
+        sys.exit(f"Groups are {', '.join([*HEROES, *THINGS])}")
+    made = {}
+    with ProcessPoolExecutor(max_workers=max(1, min(len(tasks), (os.cpu_count() or 4) - 2))) as pool:
+        for _, folder, book in pool.map(job, tasks):
+            made.setdefault(folder, {}).update(book)
+    for folder, book in made.items():
+        file = folder / "book.json"
+        old = json.loads(file.read_text()) if only and file.exists() else {}
+        file.write_text(json.dumps({**old, **book}, separators=(",", ":")) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

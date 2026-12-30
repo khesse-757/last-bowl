@@ -255,6 +255,52 @@
     "footY": 205,
     "clips": { "nova": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] } }
   },
+  "bigbowl": {
+    "w": 40,
+    "h": 43,
+    "cols": 8,
+    "footX": 20,
+    "footY": 37,
+    "clips": {
+      "fill0": { "frames": [0], "holds": [2] },
+      "fill1": { "frames": [1], "holds": [2] },
+      "fill2": { "frames": [2], "holds": [2] },
+      "fill3": { "frames": [3], "holds": [2] },
+      "fill4": { "frames": [4], "holds": [2] },
+      "fill5": { "frames": [5, 6, 7], "holds": [2, 2, 2] },
+      "crack": { "frames": [8, 9, 10, 11], "holds": [1, 1, 1, 1] }
+    }
+  },
+  "swirl": {
+    "w": 26,
+    "h": 26,
+    "cols": 8,
+    "footX": 13,
+    "footY": 23,
+    "clips": { "spin": { "frames": [0, 1, 2, 3, 4, 5, 6, 7], "holds": [1, 1, 1, 1, 1, 1, 1, 1] } }
+  },
+  "marks": {
+    "w": 22,
+    "h": 21,
+    "cols": 8,
+    "footX": 11,
+    "footY": 13,
+    "clips": {
+      "flame": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] },
+      "egg": { "frames": [4], "holds": [1] },
+      "clove": { "frames": [5, 6], "holds": [3, 3] },
+      "tongue": { "frames": [7, 8, 9, 8], "holds": [1, 1, 1, 1] },
+      "gold": { "frames": [10, 11, 12, 13], "holds": [1, 1, 1, 1] }
+    }
+  },
+  "target": {
+    "w": 41,
+    "h": 13,
+    "cols": 5,
+    "footX": 20,
+    "footY": 6,
+    "clips": { "close": { "frames": [0, 1, 2, 3, 4], "holds": [1, 1, 1, 1, 1] } }
+  },
   "dummy": {
     "w": 44,
     "h": 48,

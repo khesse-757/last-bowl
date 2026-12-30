@@ -11,7 +11,7 @@ const HERO_SCHEMA: Schema<Hero> = {
   hp: 'f32', gas: 'f32', held: 'u16', ledge: 'u8', jumpBuf: 'u8', smashBuf: 'u8', shootBuf: 'u8', runT: 'u8', supportBuf: 'u8', special: 'f32', specialBuf: 'u8', canCut: 'u8', freeze: 'u8',
   safe: 'u8', combo: 'u8', comboT: 'u8', shootT: 'u8', charge: 'u8', beat: 'u8', ride: 'u16', aimX: 'i8', aimY: 'i8', boostT: 'u8', landT: 'u8', coughT: 'u8', crouch: 'u8', riseT: 'u8',
   airUsed: 'u8', airT: 'u8', airMove: 'u8', dashX: 'i8', dashY: 'i8', grabT: 'u8', ledgeY: 'f32', turnT: 'u8', stopT: 'u8',
-  passiveT: 'u16', shieldT: 'u16', revive: 'u16', usedUp: 'u8', chili: 'u8', egg: 'u8', eggReady: 'u8', eggT: 'f32', garlic: 'u8', hurtT: 'u8',
+  passiveT: 'u16', shieldT: 'u16', revive: 'u16', homeX: 'f32', homeY: 'f32', hitBy: 'u8', chili: 'u8', egg: 'u8', eggReady: 'u8', eggT: 'f32', garlic: 'u8', hurtT: 'u8',
   ammo: 'u8', reloadT: 'u8', heat: 'u8', fly: 'u8', fuel: 'u8', godT: 'u16',
 }; // prettier-ignore
 const FOE_SCHEMA: Schema<Foe> = {
@@ -30,8 +30,8 @@ const PUFF_SCHEMA: Schema<Puff> = {
   id: 'u16', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', radius: 'f32', age: 'u16', life: 'u16', color: 'u8', owner: 'u8', bite: 'f32',
 }; // prettier-ignore
 const RUN_SCHEMA: Schema<Run> = {
-  tick: 'u32', room: 'u8', phase: 'u8', t: 'u32', wave: 'u16', spawned: 'u8', spawnT: 'f32', lives: 'u8', picked: 'u8', kills: 'u16',
-  made: 'u16', bestWave: 'u16', linkMask: 'u8', people: 'u8', linkT: 'u8', bigT: 'u8', robots: 'u8', bowls: 'u8', swirls: 'u16', firsts: 'u32',
+  tick: 'u32', room: 'u8', phase: 'u8', t: 'u32', wave: 'u16', spawned: 'u8', spawnT: 'f32', picked: 'u8', kills: 'u16',
+  made: 'u16', bestWave: 'u16', linkMask: 'u8', people: 'u8', linkT: 'u8', bigT: 'u8', robots: 'u8', bowls: 'u8', swirls: 'u16', spice: 'u8', mark: 'u8', firsts: 'u32',
   part: 'u8', partT: 'u32', a: 'f32', b: 'f32', c: 'f32', d: 'f32',
 }; // prettier-ignore
 

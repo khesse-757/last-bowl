@@ -1,3 +1,4 @@
+import { fullBowls } from './bowls';
 import { stepDirector, startRoom } from './director';
 import { stepFeast } from './emotes';
 import { stepFoe } from './enemies';
@@ -12,7 +13,19 @@ import { Rng } from './rng';
 import { FLOOR, ROOMS, type Room } from './rooms';
 import { stepShots } from './shots';
 import { settle } from './snapshot';
-import { ACT, type EventType, type Foe, type Hero, type Pickup, type Run, type Shot, type SimEvent, type Zone } from './state';
+import {
+  ACT,
+  PHASE,
+  SPICE,
+  type EventType,
+  type Foe,
+  type Hero,
+  type Pickup,
+  type Run,
+  type Shot,
+  type SimEvent,
+  type Zone,
+} from './state';
 import type { Tuning } from './tuning';
 import { stepZones } from './zones';
 
@@ -52,7 +65,6 @@ export class World {
       wave: 0,
       spawned: 0,
       spawnT: 0,
-      lives: 0,
       picked: 0,
       kills: 0,
       made: 1,
@@ -64,6 +76,8 @@ export class World {
       robots: 0,
       bowls: tune.bowls.start,
       swirls: 0,
+      spice: SPICE.spicy,
+      mark: 0,
       firsts: 0,
       part: 0,
       partT: 0,
@@ -72,6 +86,7 @@ export class World {
       c: 0,
       d: 0,
     };
+    this.run.bowls = fullBowls(this);
     startRoom(this);
   }
 
@@ -97,6 +112,11 @@ export class World {
     this.events = [];
     this.run.tick++;
     const pressed = inputs.map((bits, i) => bits & ~(this.heroes[i]?.held ?? 0));
+    // out of bowls: the picture holds still until somebody wants to go again
+    if (this.run.phase === PHASE.over) {
+      this.heroes.forEach((h, i) => (h.held = inputs[i] ?? 0));
+      return stepDirector(this, pressed);
+    }
     this.heroes.forEach((h, i) => h.on && stepHero(this, i, inputs[i] ?? 0));
     stepLinks(this);
     stepFeast(this);

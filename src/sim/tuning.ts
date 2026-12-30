@@ -190,7 +190,7 @@ export const defaultTuning = () => ({
     petalsReach: 50,
     range: 240,
   },
-  chai: { everyMs: 7000, heals: 21, below: 0.65 },
+  chai: { everyMs: 14000, heals: 12, below: 0.5 },
   gas: {
     start: 60,
     trickle: 2,
@@ -211,7 +211,7 @@ export const defaultTuning = () => ({
     push: 34,
   },
   laugh: { damage: 9, radius: 150, push: 260, lift: 170, lastMs: 950, shieldMs: 5000, shake: 4 },
-  camp: { radius: 74, lastMs: 5000, slow: 0.4, healNow: 15, healPerSecond: 14, harder: 1.2 },
+  camp: { radius: 74, lastMs: 5000, slow: 0.4, healNow: 9, healPerSecond: 5, harder: 1.2 },
   // what fills the Special meter: per point of damage or health, or per kindness
   special: { perDamage: 0.09, perHurt: 0.25, perHeal: 0.8, perWall: 0.4, revive: 40, shield: 9, ride: 14, chai: 12, practice: 4 },
   // damage is JARL, SPIDER, INK, COACH. Every friend in the link adds a quarter
@@ -232,24 +232,33 @@ export const defaultTuning = () => ({
   emote: { jarlMs: 3700, coachMs: 4300, feastMs: 6000, feastRange: 80, seatWidth: 36 },
   wall: { holdMs: 500, printMs: 700, lastMs: 9000, restMs: 12000, health: 40, bump: 4, cheeseHit: 26, width: 30, height: 20 },
   whistle: { everyMs: 5000, lastMs: 3500, times: 1.35, range: 260 },
-  hurt: { stunMs: 260, safeMs: 950, freezeMs: 80, push: 150, lift: 120, shake: 4 },
-  down: { reviveMs: 2000, reach: 30, getUpMs: 1700, healthBack: 0.5, lives: 3 },
-  toppings: { burnDamage: 3, burnMs: 1600, eggRestMs: 9000, garlicSize: 0.22, garlicBite: 0.4, pickMs: 14000 },
-  bowls: { start: 3, swirls: 50, waitMs: 10000, climbMs: 3000, aloneMs: 1700, foodSwirls: 5 },
+  // `most` is the cap on any single hit, in health points. It is just under half of what COACH has
+  hurt: { stunMs: 260, safeMs: 750, freezeMs: 80, push: 150, lift: 120, shake: 5, most: 50 },
+  // the three sizes of a hit: about a tenth, a fifth and a third of SPIDER
+  hits: { small: 13, strong: 25, boss: 42 },
+  // Mild, Spicy, Ring of Fire. Never their health, only how hard and how fast
+  spice: [
+    { hits: 0.65, pace: 0.85, food: 2 },
+    { hits: 1, pace: 1, food: 1 },
+    { hits: 1.3, pace: 1.2, food: 0.3 },
+  ] as readonly { hits: number; pace: number; food: number }[],
+  down: { reviveMs: 2000, reach: 30, getUpMs: 1700, healthBack: 0.5 },
+  toppings: { burnDamage: 5, burnMs: 1600, eggRestMs: 12000, garlicSize: 0.65, garlicBite: 0.8, pickMs: 14000 },
+  bowls: { start: 3, swirls: 40, waitMs: 10000, climbMs: 3000, aloneMs: 1700, foodSwirls: 5, safeMs: 1900 },
   // enemies in Last Call fall fast: a sock in one or two hits. `robot` is what a robot friend's hits are worth next to people
-  scenes: { sock: 15, cologne: 46, hazard: 12, robot: 0.6 },
+  scenes: { sock: 15, cologne: 46, hazard: 20, robot: 0.6 },
   ...foeTuning(),
   waves: {
     healthPerLoop: 0.35,
     speedPerLoop: 0.08,
     healthPerFriend: 0.6,
     bossPerFriend: 1.9,
-    hurtPerFriend: 0.42,
+    hurtPerFriend: 0.12,
     spawnMs: 450,
     // how many go for somebody at the same time
     attackers: 3,
     attackersPerFriend: 1,
-    foodChance: 0.16,
+    foodChance: 0.045,
     foodHeals: 26,
   },
 });

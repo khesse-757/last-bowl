@@ -12,7 +12,7 @@ import { kitchen } from './kitchen';
 import { rooftops } from './rooftops';
 import { stoop } from './stoop';
 import { truck } from './truck';
-import type { Goal, Scene } from './kit';
+import { lead, type Goal, type Scene } from './kit';
 
 const SCENES: readonly (Scene | undefined)[] = [undefined, booth, kitchen, escape, rooftops, truck, block, stoop, cheeseFight];
 
@@ -64,8 +64,7 @@ export function startScene(w: World, part = 0): void {
 }
 
 export function restartScene(w: World): void {
-  const part = sceneOf(w)?.parts ? w.run.part : 0;
-  startScene(w, part);
+  startScene(w, sceneOf(w)?.parts ? w.run.part : w.run.mark);
   w.emit('restart', 0, 0);
 }
 
@@ -78,9 +77,20 @@ export function stepScene(w: World): void {
   sceneOf(w)?.step(w);
 }
 
+/** From here on, losing only costs you what comes after this. */
+export function checkpoint(w: World, mark: number): void {
+  if (mark <= w.run.mark) return;
+  w.run.mark = mark;
+  w.emit('checkpoint', 0, 0, -1, mark);
+}
+
+/** How much of the scene is behind the crew, 0 to 1. */
+export const farOf = (w: World): number => Math.max(0, Math.min(1, sceneOf(w)?.far?.(w) ?? lead(w) / w.room.width));
+
 /** On to the next one. Toppings, gas, Special, bowls and swirls come along. */
 export function enterRoom(w: World, room: number): void {
   w.run.room = room;
+  w.run.mark = 0;
   w.fog.clear.fill(0);
   startScene(w);
 }

@@ -1,12 +1,18 @@
-import { ACT, PHASE } from './state';
+import { ACT, CAUSE, PHASE } from './state';
 import { standUp } from './director';
 import { restartScene, sceneOf } from './scenes';
 import { FIRST, first } from './scenes/kit';
 import { helped } from './special';
+import { startRoom } from './director';
+import { statsOf } from './stats';
 import { steps } from './tuning';
 import type { World } from './world';
 
-/** Swirls count for the whole crew. Enough of them make a bowl. */
+/** What the crew starts with, and gets back when it tries again. */
+export const fullBowls = (w: World): number => w.tune.bowls.start + Math.max(0, w.crew - 1);
+export const isRobot = (w: World, i: number): boolean => ((w.run.robots >> i) & 1) === 1;
+
+/** Swirls count for the whole crew. Enough of them fill a bowl. */
 export function addSwirls(w: World, i: number, count: number): void {
   const { run } = w;
   first(w, FIRST.swirl, i);
@@ -18,39 +24,63 @@ export function addSwirls(w: World, i: number, count: number): void {
   w.emit('bowl', h?.x ?? 0, (h?.y ?? 0) - 40, i, 1);
 }
 
-/** Friends help you up for free. Alone, or after ten seconds, a bowl does it. With no bowls left the scene starts again. */
+/** A bowl breaks and he is back on his feet. The last one ends the run. Robots never cost anybody a bowl. */
+export function spendBowl(w: World, i: number): void {
+  const h = w.heroes[i];
+  if (!h || w.run.phase === PHASE.over || w.run.phase === PHASE.done) return;
+  if (!isRobot(w, i)) {
+    w.run.bowls--;
+    w.emit('bowl', h.x, h.y - 40, i, -Math.max(1, h.hitBy));
+    if (w.run.bowls <= 0) return gameOver(w);
+    first(w, FIRST.bowl, i);
+  }
+  standUp(w, i, 'getup');
+  Object.assign(h, { hp: statsOf(w.tune, h.kind).health, safe: steps(w.tune.bowls.safeMs) });
+  sceneOf(w)?.rescue?.(w, h);
+}
+
+/** Falling off and the rising Stink do not bother with the health bar. */
+export function lose(w: World, i: number, by: number): void {
+  const h = w.heroes[i];
+  if (!h?.on || h.act === ACT.signature || w.safeMode) return;
+  h.hitBy = by;
+  for (const f of w.foes) if (f.cling === i + 1) f.cling = 0;
+  w.emit(by === CAUSE.stink ? 'splash' : 'fell', h.x, h.y, i);
+  Object.assign(h, { x: h.homeX, y: h.homeY, vx: 0, vy: 0, grounded: 1, fly: 0, godT: 0, freeze: 0 });
+  spendBowl(w, i);
+}
+
+function gameOver(w: World): void {
+  w.run.bowls = 0;
+  Object.assign(w.run, { phase: PHASE.over, t: 0 });
+  w.emit('over', 0, 0, -1, w.run.wave);
+}
+
+/** From the last checkpoint, with every bowl back. Late Night starts over. */
+export function tryAgain(w: World): void {
+  w.run.bowls = fullBowls(w);
+  w.run.phase = PHASE.fight;
+  if (w.room.scene) return restartScene(w);
+  startRoom(w);
+  w.emit('restart', 0, 0);
+}
+
+/** Friends help you up for free. Alone, or after ten seconds, a bowl does it. */
 export function stepBowls(w: World): void {
   const t = w.tune.down;
   const { bowls: b } = w.tune;
-  const crew = w.heroes.filter((h) => h.on);
-  const standing = crew.filter((h) => h.act !== ACT.down);
-  let lost = false;
+  const standing = w.heroes.filter((h) => h.on && h.act !== ACT.down);
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act !== ACT.down) return;
-    const near = (o: (typeof crew)[number]) => standing.includes(o) && Math.hypot(o.x - h.x, o.y - h.y) < t.reach;
+    const near = (o: (typeof standing)[number]) => standing.includes(o) && Math.hypot(o.x - h.x, o.y - h.y) < t.reach;
     h.revive = standing.some(near) ? h.revive + 1 : Math.max(0, h.revive - 2);
     if (h.revive >= steps(t.reviveMs)) {
       w.heroes.forEach((o, n) => near(o) && helped(w, n, i, 'revive'));
       return standUp(w, i, 'revived');
     }
-    // nobody can climb back down into the Stink for a friend
-    const wait = w.room.top ? b.climbMs : b.waitMs;
-    if (h.t < steps(standing.length ? wait : b.aloneMs)) return;
-    if (w.run.bowls > 0) {
-      w.run.bowls--;
-      first(w, FIRST.bowl, i);
-      w.emit('bowl', h.x, h.y - 40, i, -1);
-      standUp(w, i, 'getup');
-      // a bowl fills you all the way up
-      h.hp *= 1 / w.tune.down.healthBack;
-      sceneOf(w)?.rescue?.(w, h);
-    } else lost = true;
+    // nobody can climb back down into the Stink for a friend. Robots alone are not worth waiting for
+    const people = w.heroes.some((o, n) => standing.includes(o) && !isRobot(w, n));
+    const wait = w.room.top ? b.climbMs : people || !isRobot(w, i) ? b.waitMs : b.climbMs;
+    if (h.t >= steps(standing.length ? wait : b.aloneMs)) spendBowl(w, i);
   });
-  // robots alone do not carry on without you, and a person who still stands can go and help
-  const people = w.heroes.some((h, i) => standing.includes(h) && !((w.run.robots >> i) & 1));
-  if (!lost || people) return;
-  w.run.bowls = b.start;
-  w.run.phase = PHASE.fight;
-  w.emit('bowl', 0, 0, -1, 0);
-  restartScene(w);
 }

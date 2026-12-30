@@ -1,5 +1,5 @@
 import { FOE_SIZE, moveBody, toward } from '../body';
-import { alive, FOE_KEYS, hitFoe, isBoss } from '../combat';
+import { alive, FOE_KEYS, hitFoe, isBoss, spiceOf } from '../combat';
 import { sceneBrain } from '../scenes';
 import { FOE, MODE, type Foe, type Hero } from '../state';
 import { steps } from '../tuning';
@@ -56,13 +56,15 @@ function think(w: World, f: Foe): void {
     return;
   }
   const slow = calmAt(w, f.x, f.y);
-  if (f.rest > 0 && (slow === 1 || w.run.tick % 2)) f.rest--;
+  const { pace } = spiceOf(w);
+  if (f.rest > 0 && (slow === 1 || w.run.tick % 2) && (pace >= 1 || w.run.tick % 6)) f.rest--;
+  if (pace > 1 && f.rest > 0 && w.run.tick % 4 === 0) f.rest--;
   const brain: (w: World, f: Foe, hero: Hero, slot: number, pace: number) => void = isBoss(f)
     ? cheese
     : f.kind === FOE.cologne
       ? cologne
       : sock;
-  brain(w, f, hero, slot, f.speed * slow);
+  brain(w, f, hero, slot, f.speed * slow * pace);
 }
 
 function recover(f: Foe): void {

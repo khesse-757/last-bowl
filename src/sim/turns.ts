@@ -8,5 +8,5 @@ const BUSY: readonly number[] = [MODE.warn, MODE.act, MODE.cling];
 export function mayAttack(w: World): boolean {
   const { attackers, attackersPerFriend } = w.tune.waves;
   const busy = w.foes.filter((f) => !isBoss(f) && BUSY.includes(f.mode)).length;
-  return busy < attackers + (w.crew - 1) * attackersPerFriend;
+  return busy < attackers + w.run.spice - 1 + (w.crew - 1) * attackersPerFriend;
 }

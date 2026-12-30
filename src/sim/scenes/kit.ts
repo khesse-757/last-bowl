@@ -30,6 +30,8 @@ export interface Scene {
   soak?(w: World, f: Foe, from: string): number;
   /** Where a bowl puts you, if the spot you fell on is no place to stand. */
   rescue?(w: World, h: Hero): void;
+  /** How much of it is done, 0 to 1, where that is not simply how far right you are. */
+  far?(w: World): number;
   /** True when losing starts the current part again and not the whole scene. */
   parts?: boolean;
 }
@@ -38,7 +40,7 @@ export interface Scene {
 export const isThing = (f: Foe): boolean => f.kind >= FOE.lever;
 export const fighters = (w: World): Foe[] => w.foes.filter((f) => alive(f) && (!isThing(f) || f.kind === FOE.scooter));
 /** Never more than this many of them at once. More friends mean more to do, not more bodies. */
-export const limitOf = (w: World): number => [6, 6, 7, 8][Math.max(0, w.crew - 1)] as number;
+export const limitOf = (w: World): number => [8, 8, 9, 10][Math.max(0, w.crew - 1)] as number;
 
 /** The only way an enemy gets into a scene: out of something. Null when there are enough of them already. */
 export function spawnIn(w: World, kind: number, x: number, y: number, vx = 0, vy = -3.4): Foe | null {
