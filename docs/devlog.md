@@ -271,3 +271,10 @@ found two things no test had: a bean can that stayed on a roof forever because I
 Now everybody jumps down after you, and helicopters keep their distance from each other.
 
 ![Late Night](art/gate-2.6b/night.png)
+
+**Dinner goes wrong for real.** The lamps fail, a green wall comes down through the roof, the windows go, and for one second it has a face. My first version
+had its arms on upside down and looked like a field of asparagus. Then a table goes over and forty seconds of socks come through the windows.
+The kitchen got the same idea: nothing appears from nothing. The vent drips, the sink bubbles, a can on the shelf turns red, and then they come.
+It ends with a dishwasher that chokes on its own plates.
+
+![The shop and the kitchen](art/gate-2.6b/shop.png)

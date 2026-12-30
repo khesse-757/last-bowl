@@ -6,7 +6,9 @@ import { goalFor, startScene } from '../src/sim/scenes';
 import { fighters, limitOf, spawnIn } from '../src/sim/scenes/kit';
 import { FIRST_SCENE, SCENE_ROOMS } from '../src/sim/scenes/rooms';
 import { pack, unpack } from '../src/sim/snapshot';
-import { FOE, PHASE, ZONE } from '../src/sim/state';
+import { hitFoe } from '../src/sim/combat';
+import { spawnFoe } from '../src/sim/enemies';
+import { FOE, HERO, PHASE, ZONE } from '../src/sim/state';
 import { defaultTuning } from '../src/sim/tuning';
 import { World } from '../src/sim/world';
 
@@ -69,7 +71,7 @@ it('nobody can squeeze one more enemy in', () => {
 
 it('the scene is over when it is over', () => {
   const [r] = playJourney(5, [3], [1]);
-  expect(r!.seconds).toBeLessThan(20);
+  expect(r!.seconds).toBeLessThan(75);
   expect(PHASE.done).toBe(5);
 });
 
@@ -92,15 +94,71 @@ it('nobody starts the fire escape in the Stink', () => {
   expect(w.heroes.map((h) => h.hp)).toEqual(before);
 });
 
-it('the fridge door can be pushed all the way by just walking', () => {
-  const w = enter(2, [1]);
-  w.run.part = 2;
-  w.zones = w.zones.filter((z) => z.kind !== ZONE.solid || z.owner === 2);
-  Object.assign(w.heroes[0]!, { x: 1150, y: 234 });
-  for (let t = 0; t < 60 * 30 && w.run.phase !== PHASE.done; t++) {
-    w.foes = [];
-    w.heroes[0]!.hp = 100;
-    w.step([BTN.right, 0, 0, 0]);
-  }
-  expect(w.run.phase).toBe(PHASE.done);
+describe('the booth', () => {
+  const booth = (heroes: number[] = [HERO.ink]) => {
+    const w = enter(1, heroes);
+    return w;
+  };
+  it('goes wrong by itself: the table becomes a wall, dinner leaves, and nobody is hurt before the first door rattles', () => {
+    const w = booth();
+    const seen: string[] = [];
+    while (w.run.part < 2) {
+      w.step([0, 0, 0, 0]);
+      seen.push(...w.events.map((e) => e.type));
+      expect(w.run.t).toBeLessThan(60 * 12);
+    }
+    for (const e of ['flicker', 'rumble', 'glass', 'roar', 'scream', 'flip'] as const) expect(seen).toContain(e);
+    expect(seen.filter((e) => e === 'scream')).toHaveLength(3);
+    expect(w.zones.some((z) => z.kind === ZONE.wall)).toBe(true);
+    expect(w.heroes[0]!.hp).toBe(131);
+  });
+
+  it('a lantern falls on whoever is under it', () => {
+    const w = booth();
+    startScene(w, 1);
+    const lamp = w.foes.find((f) => f.kind === FOE.lantern)!;
+    const under = Object.assign(spawnFoe(w, FOE.cologne, lamp.x, 234), { rest: 9999 });
+    hitFoe(w, lamp, { damage: 1, dir: 1, push: 0, lift: 0, stunMs: 0, who: 0, from: 'shot' });
+    for (let t = 0; t < 60; t++) w.step([0, 0, 0, 0]);
+    expect(under.hp).toBeLessThan(under.max);
+    expect(w.foes).not.toContain(lamp);
+  });
+});
+
+describe('the kitchen', () => {
+  it('everybody comes out of a door that rattled first', () => {
+    const w = enter(2, [HERO.jarl]);
+    w.heroes[0]!.x = 300;
+    let last = -99;
+    let came = 0;
+    for (let t = 0; t < 60 * 20; t++) {
+      w.heroes[0]!.hp = 999;
+      w.step([0, 0, 0, 0]);
+      for (const e of w.events) {
+        if (e.type === 'rustle') last = t;
+        if (e.type === 'door') {
+          came++;
+          expect(t - last).toBeGreaterThanOrEqual(30);
+        }
+      }
+    }
+    expect(came).toBeGreaterThan(4);
+  });
+
+  it('ends with the Dishwasher, and the door only opens once it is scrap', () => {
+    const w = enter(2, [HERO.jarl]);
+    startScene(w, 2);
+    Object.assign(w.heroes[0]!, { x: 1300 });
+    for (let t = 0; t < 30; t++) w.step([0, 0, 0, 0]);
+    const it = w.foes.find((f) => f.kind === FOE.washer)!;
+    w.heroes[0]!.x = 1650;
+    for (let t = 0; t < 30; t++) w.step([0, 0, 0, 0]);
+    expect(w.run.phase).toBe(PHASE.fight);
+    hitFoe(w, it, { damage: 99999, dir: 1, push: 0, lift: 0, stunMs: 0, who: 0, from: 'back' });
+    for (let t = 0; t < 300 && w.run.phase !== PHASE.done; t++) {
+      Object.assign(w.heroes[0]!, { x: 1650, hp: 100 });
+      w.step([0, 0, 0, 0]);
+    }
+    expect(w.run.phase).toBe(PHASE.done);
+  });
 });

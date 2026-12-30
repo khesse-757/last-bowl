@@ -41,7 +41,7 @@ export const FOE_SIZE = [
   { half: 13, high: 26 },
   { half: 34, high: 78 },
   { half: 46, high: 44 },
-  // lever, vent, pot, topping, pigeon, scooter, string, crate
+  // lever, vent, pot, topping, pigeon, scooter, string, crate, lantern
   { half: 9, high: 26 },
   { half: 20, high: 38 },
   { half: 13, high: 22 },
@@ -50,6 +50,7 @@ export const FOE_SIZE = [
   { half: 24, high: 34 },
   { half: 8, high: 70 },
   { half: 14, high: 28 },
+  { half: 11, high: 26 },
 ] as const;
 
 /** The ground at this spot. Flat, unless the scene has other ideas. */

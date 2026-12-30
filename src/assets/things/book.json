@@ -613,5 +613,142 @@
       "peek": { "frames": [1, 0], "holds": [2, 2] },
       "open": { "frames": [2], "holds": [1] }
     }
-  }
+  },
+  "stinkface": {
+    "w": 155,
+    "h": 117,
+    "cols": 7,
+    "footX": 77,
+    "footY": 59,
+    "clips": { "calm": { "frames": [0, 1, 2, 3], "holds": [3, 3, 1, 3] }, "roar": { "frames": [4, 5, 6], "holds": [1, 1, 1] } }
+  },
+  "goo": { "w": 32, "h": 32, "cols": 4, "footX": 0, "footY": 8, "clips": { "edge": { "frames": [0, 1, 2, 3], "holds": [2, 2, 2, 2] } } },
+  "goofill": {
+    "w": 32,
+    "h": 32,
+    "cols": 4,
+    "footX": 0,
+    "footY": 0,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [3, 3, 3, 3] } }
+  },
+  "stinkarm": { "w": 40, "h": 135, "cols": 3, "footX": 20, "footY": 11, "clips": { "reach": { "frames": [0, 1, 2], "holds": [2, 2, 2] } } },
+  "bubble": { "w": 54, "h": 60, "cols": 2, "footX": 27, "footY": 56, "clips": { "loop": { "frames": [0, 1], "holds": [5, 5] } } },
+  "doors": {
+    "w": 78,
+    "h": 94,
+    "cols": 8,
+    "footX": 39,
+    "footY": 86,
+    "clips": {
+      "window-shut": { "frames": [0], "holds": [1] },
+      "window-peek": { "frames": [1, 1], "holds": [2, 2] },
+      "window-open": { "frames": [2], "holds": [1] },
+      "front-shut": { "frames": [3], "holds": [1] },
+      "front-peek": { "frames": [4, 3], "holds": [2, 2] },
+      "front-open": { "frames": [5], "holds": [1] },
+      "vent-shut": { "frames": [6], "holds": [1] },
+      "vent-peek": { "frames": [7, 6], "holds": [2, 2] },
+      "vent-open": { "frames": [8], "holds": [1] },
+      "freezer-shut": { "frames": [9], "holds": [1] },
+      "freezer-peek": { "frames": [10, 9], "holds": [2, 2] },
+      "freezer-open": { "frames": [11], "holds": [1] },
+      "hatch-shut": { "frames": [12], "holds": [1] },
+      "hatch-peek": { "frames": [13, 12], "holds": [2, 2] },
+      "hatch-open": { "frames": [14], "holds": [1] },
+      "sink-shut": { "frames": [15], "holds": [1] },
+      "sink-peek": { "frames": [16, 15], "holds": [2, 2] },
+      "sink-open": { "frames": [17], "holds": [1] },
+      "shelf-shut": { "frames": [18], "holds": [1] },
+      "shelf-peek": { "frames": [19, 18], "holds": [2, 2] },
+      "shelf-open": { "frames": [20], "holds": [1] },
+      "flat-shut": { "frames": [21], "holds": [1] },
+      "flat-peek": { "frames": [22, 21], "holds": [2, 2] },
+      "flat-open": { "frames": [23], "holds": [1] },
+      "shutter-shut": { "frames": [24], "holds": [1] },
+      "shutter-peek": { "frames": [25, 24], "holds": [2, 2] },
+      "shutter-open": { "frames": [26], "holds": [1] },
+      "hole-shut": { "frames": [27], "holds": [2] },
+      "hole-peek": { "frames": [28, 27], "holds": [2, 2] },
+      "hole-open": { "frames": [27], "holds": [1] },
+      "hole-whole": { "frames": [29], "holds": [1] },
+      "window-broken": { "frames": [2], "holds": [1] }
+    }
+  },
+  "lantern": {
+    "w": 28,
+    "h": 84,
+    "cols": 4,
+    "footX": 14,
+    "footY": 83,
+    "clips": { "on": { "frames": [0, 1, 2, 1], "holds": [8, 8, 8, 8] }, "off": { "frames": [3], "holds": [1] } }
+  },
+  "pot": { "w": 42, "h": 94, "cols": 1, "footX": 21, "footY": 95, "clips": { "hang": { "frames": [0], "holds": [1] } } },
+  "potfly": {
+    "w": 33,
+    "h": 33,
+    "cols": 4,
+    "footX": 16,
+    "footY": 24,
+    "clips": { "spin": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } }
+  },
+  "lever": { "w": 38, "h": 36, "cols": 2, "footX": 19, "footY": 31, "clips": { "loop": { "frames": [0, 1], "holds": [4, 4] } } },
+  "topping": {
+    "w": 30,
+    "h": 22,
+    "cols": 6,
+    "footX": 15,
+    "footY": 21,
+    "clips": {
+      "run0": { "frames": [0, 1], "holds": [1, 1] },
+      "run1": { "frames": [2, 3], "holds": [1, 1] },
+      "run2": { "frames": [4, 5], "holds": [1, 1] }
+    }
+  },
+  "flipped": {
+    "w": 37,
+    "h": 39,
+    "cols": 4,
+    "footX": 14,
+    "footY": 38,
+    "clips": {
+      "worn0": { "frames": [0], "holds": [1] },
+      "worn1": { "frames": [1], "holds": [1] },
+      "worn2": { "frames": [2], "holds": [1] },
+      "worn3": { "frames": [3], "holds": [1] }
+    }
+  },
+  "stove": {
+    "w": 58,
+    "h": 56,
+    "cols": 4,
+    "footX": 29,
+    "footY": 55,
+    "clips": {
+      "calm": { "frames": [0], "holds": [1] },
+      "rattle": { "frames": [1, 2], "holds": [1, 1] },
+      "empty": { "frames": [3], "holds": [1] }
+    }
+  },
+  "bench": { "w": 34, "h": 48, "cols": 1, "footX": 17, "footY": 47, "clips": { "loop": { "frames": [0], "holds": [1] } } },
+  "gate": { "w": 18, "h": 32, "cols": 1, "footX": 9, "footY": 32, "clips": { "loop": { "frames": [0], "holds": [1] } } },
+  "way": {
+    "w": 52,
+    "h": 102,
+    "cols": 3,
+    "footX": 26,
+    "footY": 101,
+    "clips": { "loop": { "frames": [0, 1], "holds": [5, 5] }, "dark": { "frames": [2], "holds": [1] } }
+  },
+  "awning": {
+    "w": 72,
+    "h": 28,
+    "cols": 3,
+    "footX": 36,
+    "footY": 4,
+    "clips": { "idle": { "frames": [0], "holds": [1] }, "press": { "frames": [1, 2], "holds": [2, 1] } }
+  },
+  "aircon": { "w": 44, "h": 31, "cols": 3, "footX": 22, "footY": 1, "clips": { "loop": { "frames": [0, 1, 2], "holds": [1, 1, 1] } } },
+  "gust": { "w": 7, "h": 27, "cols": 4, "footX": 3, "footY": 25, "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } } },
+  "stinkhang": { "w": 40, "h": 135, "cols": 3, "footX": 20, "footY": 4, "clips": { "reach": { "frames": [0, 1, 2], "holds": [2, 2, 2] } } },
+  "goohang": { "w": 32, "h": 32, "cols": 4, "footX": 0, "footY": 0, "clips": { "edge": { "frames": [0, 1, 2, 3], "holds": [2, 2, 2, 2] } } }
 }

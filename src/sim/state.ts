@@ -37,6 +37,7 @@ export const FOE = {
   scooter: 18,
   string: 19,
   crate: 20,
+  lantern: 21,
 } as const;
 /** What hurt somebody last: a foe's kind, or one of these. */
 export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, pine: 59, egg: 60, pellet: 61, bomb: 62 } as const; // prettier-ignore

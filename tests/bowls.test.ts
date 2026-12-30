@@ -33,7 +33,7 @@ describe('bowls', () => {
 
   it('out of reach, it costs a bowl after ten seconds and not before', () => {
     const w = kitchen(0, 1);
-    w.heroes[1]!.x = w.heroes[0]!.x + 200;
+    w.heroes[1]!.x = w.heroes[0]!.x + 110;
     drop(w, 0);
     idle(w, 60 * 9);
     expect(w.run.bowls).toBe(4);

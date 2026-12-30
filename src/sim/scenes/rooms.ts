@@ -24,11 +24,11 @@ export const ROOF = landingY(FLOORS);
 export const SCENE_ROOMS: readonly Room[] = [
   {
     name: 'scene', scene: 1, place: 'kitchen', title: 'The booth', words: 'Dinner goes very wrong', width: 860, fog: 0, practice: false, start: 250,
-    platforms: [step(470, 194, 70), step(620, 194, 70)],
+    platforms: [{ ...step(430, 180, 84), look: 'wood' }, { ...step(640, 152, 90), look: 'wood' }],
   },
   {
-    name: 'scene', scene: 2, place: 'kitchen', title: 'The kitchen', words: 'Catch dinner in the kitchen', width: 1960, fog: 0, practice: false, start: 70,
-    platforms: [step(150, 192, 120), step(300, 146, 110), step(450, 192, 100), step(990, 188, 80), step(1010, 138, 74), step(740, 160, 60)],
+    name: 'scene', scene: 2, place: 'kitchen', title: 'The kitchen', words: 'Catch dinner in the kitchen', width: 1700, fog: 0, practice: false, start: 70,
+    platforms: [step(150, 188, 120), step(300, 142, 110), step(450, 188, 100), step(990, 188, 84), step(1006, 138, 74), step(740, 160, 60), step(1270, 182, 100), step(1450, 150, 90)].map((p) => ({ ...p, look: 'wood' })),
   },
   {
     name: 'scene', scene: 3, place: 'plain', title: 'The fire escape', words: 'Climb or stink', width: 490, fog: 0, practice: false, start: 200, top: ROOF - 260,

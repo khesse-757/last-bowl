@@ -224,6 +224,32 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
       s.tone({ wave: 'triangle', from: 1900 - i * 150, to: 900 - i * 70, seconds: 0.1, gain: 0.12, delay: i * 0.07 });
     s.tone({ wave: 'sine', from: 120, to: 36, seconds: 0.8, gain: 0.5 });
   },
+  flicker: (s) => [0, 0.09, 0.22].forEach((delay) => s.tone({ wave: 'square', from: 120, to: 118, seconds: 0.05, gain: 0.12, delay })),
+  rumble: (s) => {
+    s.tone({ wave: 'sawtooth', from: 46, to: 88, seconds: 1.3, gain: 0.36 });
+    s.hiss({ from: 180, to: 700, seconds: 1.2, gain: 0.26 });
+  },
+  glass: (s) => {
+    for (let i = 0; i < 7; i++)
+      s.tone({ wave: 'sine', from: 3600 - i * 310, to: 2500 - i * 200, seconds: 0.09, gain: 0.08, delay: i * 0.03 });
+    s.hiss({ from: 6000, seconds: 0.18, gain: 0.3 });
+  },
+  roar: (s) => {
+    s.tone({ wave: 'sawtooth', from: 150, to: 52, seconds: 0.95, gain: 0.42 });
+    s.tone({ wave: 'square', from: 76, to: 40, seconds: 0.9, gain: 0.22 });
+  },
+  scream: (s, e) => s.tone({ wave: 'square', from: 900 + e.n * 170, to: 1500 + e.n * 200, seconds: 0.5, gain: 0.09 }),
+  flip: (s) => {
+    s.tone({ wave: 'triangle', from: 210, to: 70, seconds: 0.18, gain: 0.45 });
+    s.hiss({ from: 900, seconds: 0.12, gain: 0.3 });
+  },
+  suck: (s) => s.hiss({ from: 300, to: 3200, seconds: 1.4, gain: 0.3 }),
+  lampfall: (s) => {
+    s.hiss({ from: 3400, to: 900, seconds: 0.25, gain: 0.34 });
+    s.tone({ wave: 'triangle', from: 320, to: 90, seconds: 0.14, gain: 0.34 });
+  },
+  bossin: (s) =>
+    [92, 92, 69].forEach((f, i) => s.tone({ wave: 'sawtooth', from: f, to: f * 0.96, seconds: 0.24, gain: 0.34, delay: i * 0.27 })),
   pinedrop: (s) => s.tone({ wave: 'sine', from: 1300, to: 700, seconds: 0.09, gain: 0.1 }),
   stomp: (s) => s.tone({ wave: 'square', from: 200, to: 620, seconds: 0.1, gain: 0.18 }),
   // it whistles higher and higher, like a kettle that has made up its mind

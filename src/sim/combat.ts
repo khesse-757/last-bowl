@@ -92,6 +92,12 @@ function throwFoe(t: Tuning, f: Foe, hit: Hit): void {
     f.face = hit.dir;
     return;
   }
+  // a lantern lets go of its chain
+  if (f.kind === FOE.lantern) {
+    f.rest = 1;
+    f.hp = f.max;
+    return;
+  }
   // a lever stays where it is
   if (f.kind >= FOE.lever && f.kind !== FOE.pigeon) {
     f.face = hit.dir || f.face;

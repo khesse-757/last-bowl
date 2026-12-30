@@ -175,6 +175,16 @@ export class Effects {
       case 'lidclang':
       case 'batback':
         return this.add('burst', 'pop', x, y);
+      case 'glass':
+        for (const s of [-1, 0, 1]) this.add('splat', 'glass', x + s * 12, y + s * 6, { life: 22 });
+        return this.chips('brick', x, y, 5, 3);
+      case 'lampfall':
+        this.add('burst', 'bang', x, y - 8);
+        for (const s of [-1, 0, 1]) this.add('marks', 'flame', x + s * 9, y - 2, { life: 50, loop: true });
+        return this.dust(x, y, 6, 1.6);
+      case 'flip':
+      case 'bossin':
+        return this.dust(x, y + 20, 10, 2);
       case 'lidsplit':
         for (const s of [-1, 1]) this.add('missiles', 'lidhalf', x, y, { vx: s * 2.4, vy: -3.4, pull: 0.2, life: 44 });
         return this.add('burst', 'bang', x, y);

@@ -110,6 +110,15 @@ export class GameView {
     else if (type === 'slam') this.camera.shake((2 + n * 1.5) * this.shakeScale, 0);
   }
 
+  /** The lamps fail, come back, and fail again. The last light of the shop goes out through the kitchen door. */
+  private dim(w: World): void {
+    if (w.room.scene !== 1) return;
+    const { part, partT } = w.run;
+    const flicker = this.cast.reduceFlash ? 0.35 : partT % 13 < 6 ? 0.5 : 0.15;
+    const dark = part === 1 ? (partT < 170 ? flicker : 0.2) : part === 2 ? 0.12 : part === 3 ? Math.min(0.55, partT / 120) : 0;
+    if (dark) this.over.box(this.camera.x - 4, this.camera.lift - 4, this.view.width + 8, 290, 0x0a0618, dark);
+  }
+
   /** One line for the tuning drawer. */
   get stats(): string {
     const { auto, view, quality } = this;
@@ -153,10 +162,12 @@ export class GameView {
       gadgets(this.under, w);
     }
     this.stage.begin();
+    this.cast.width = this.view.width;
     this.cast.draw(this.stage, w, x, lift);
     this.effects.draw(this.stage, x, lift);
     this.stage.end();
     this.over.begin(x, lift);
+    this.dim(w);
     this.thunder.draw(this.over, w);
     if (w.room.scene === 3) rising(this.over, w);
     danger(this.over, w, x, this.view.width);

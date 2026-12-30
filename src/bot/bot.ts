@@ -1,6 +1,6 @@
 import { BTN } from '../sim/input';
 import { Rng } from '../sim/rng';
-import { ACT, FOE, HERO, MODE, PHASE, PICKUP, ZONE, type Hero } from '../sim/state';
+import { ACT, FOE, HERO, MISSILE, MODE, PHASE, PICKUP, ZONE, type Hero } from '../sim/state';
 import { goalFor } from '../sim/scenes';
 import type { Goal } from '../sim/scenes/kit';
 import type { World } from '../sim/world';
@@ -10,6 +10,8 @@ import { Pilot } from './pilot';
 interface Glimpse {
   foes: { kind: number; mode: number; x: number; y: number; vx: number; vy: number; riding: boolean }[];
   scents: number[];
+  missiles: { kind: number; x: number; y: number; vx: number }[];
+  foam: { x: number; w: number }[];
 }
 
 /** Steps between something happening and the robot knowing. */
@@ -17,6 +19,9 @@ const REACTION = 18;
 
 const rolls = (kind: number): boolean => kind === FOE.cheese || kind === FOE.halfCheese;
 const big = (kind: number): boolean => rolls(kind) || kind === FOE.washer || kind === FOE.crop;
+
+/** A finger that taps, by something that changes every step. */
+const w20 = (seen: Glimpse): boolean => Math.round((seen.missiles[0]?.x ?? seen.foes[0]?.x ?? 0) * 0.35) % 2 === 0;
 
 /** How far from a foe each hero likes to stand, and how close he has to be to use his hands or feet. */
 const LIKES = [34, 100, 84, 130] as const;
@@ -55,6 +60,8 @@ export class Bot {
         .filter((f) => f.kind !== FOE.dummy && f.mode !== MODE.dying && f.kind < FOE.lever)
         .map((f) => ({ kind: f.kind, mode: f.mode, x: f.x, y: f.y, vx: f.vx, vy: f.vy, riding: f.cling === this.seat + 1 })),
       scents: w.zones.filter((z) => z.kind === ZONE.scent).map((z) => z.x),
+      missiles: w.missiles.filter((m) => !m.back).map((m) => ({ kind: m.kind, x: m.x, y: m.y, vx: m.vx })),
+      foam: w.zones.filter((z) => z.kind === ZONE.foam).map((z) => ({ x: z.x, w: z.w })),
     });
     if (this.memory.length > REACTION + 1) this.memory.shift();
     const seen = this.memory[0];
@@ -109,6 +116,8 @@ export class Bot {
     );
     if (me.special >= 100 && w.run.tick % 8 < 4 && this.showtime(w, me, seen)) return BTN.special;
     this.dodge(me, seen);
+    const quick = this.duckAndBat(me, seen);
+    if (quick) return quick;
     const plan = w.room.scene ? this.follow(w, me, foe, seen) : null;
     if (plan !== null) return plan;
     // never leave a friend emoting alone
@@ -194,8 +203,11 @@ export class Bot {
     const like = blocked ? 34 : (LIKES[me.kind] ?? 120);
     const open = foe.mode === MODE.dazed;
     const wanted = open ? 30 : boss ? Math.max(like, 80) : like;
+    // he is standing on something above it: down there is where the fight is
+    if (w.room.platforms.length && me.grounded && foe.y - me.y > 24 && gap < 150)
+      return this.walk(w, me, { x: foe.x + (me.x < foe.x ? -like : like) * 0.7, y: foe.y });
     // it is standing on something above him
-    const over = w.room.scene && gap < 70 && me.y - foe.y > 24;
+    const over = w.room.platforms.length > 0 && gap < 70 && me.y - foe.y > 24;
     if (over && me.grounded) this.jump(2);
     let bits = 0;
     if (gap > wanted + 16 + this.sloppy) bits |= go(foe.x, 0);
@@ -222,6 +234,38 @@ export class Bot {
     // SPIDER presses again when the ball is back
     if (me.kind === HERO.spider) return me.ammo && this.tapped ? BTN.shoot : 0;
     return BTN.shoot;
+  }
+
+  /** What is in the air, a third of a second ago: hit it back, get under it, or get out from under it. */
+  private duckAndBat(me: Hero, seen: Glimpse): number {
+    if (me.act !== ACT.free && me.act !== ACT.melee) return 0;
+    const away = (x: number) => (x > me.x ? BTN.left : BTN.right);
+    for (const m of seen.missiles) {
+      const dx = m.x - me.x;
+      const flat = m.kind === MISSILE.pellet || m.kind === MISSILE.plate;
+      if (!flat) {
+        // it is coming down on him
+        if (Math.abs(dx + m.vx * 24) < 24 && m.y < me.y - 12 && this.lazy < 0.8) return away(m.x + m.vx * 30);
+        continue;
+      }
+      if (m.vx * dx > 0 || Math.abs(dx) > 120 || Math.abs(m.y - (me.y - 24)) > 34) continue;
+      if (m.kind === MISSILE.plate && this.lazy < 0.55) {
+        const face = dx > 0 ? BTN.right : BTN.left;
+        return Math.abs(dx) < 104 ? (me.face === Math.sign(dx) ? (w20(seen) ? BTN.smash : 0) : face) : 0;
+      }
+      if (this.lazy > 0.86) continue;
+      if (m.y < me.y - 26) return me.grounded ? BTN.down : 0;
+      this.jump(1);
+    }
+    for (const z of seen.foam) if (Math.abs(z.x - me.x) < z.w / 2 + 10) this.jump(2);
+    for (const f of seen.foes) {
+      const gap = Math.abs(f.x - me.x);
+      if (f.kind === FOE.crop && f.mode === MODE.warnSlam && gap < 60 && this.lazy < 0.8) return away(f.x);
+      if (f.kind === FOE.washer && f.mode === MODE.warn && gap < 100 && this.lazy < 0.7) return away(f.x);
+      if (f.kind === FOE.can && f.mode === MODE.act && gap < 90 && this.lazy < 0.7)
+        return (f.x - me.x) * me.face > 0 ? (w20(seen) ? BTN.smash : 0) : f.x > me.x ? BTN.right : BTN.left;
+    }
+    return 0;
   }
 
   /** Jumps over what it noticed in time, and sometimes too late. */

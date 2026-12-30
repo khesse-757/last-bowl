@@ -1,6 +1,4 @@
 import { FLOOR } from '../../sim/rooms';
-import { POT } from '../../sim/scenes/booth';
-import { BIN, HATCH, SINK, WASHER } from '../../sim/scenes/kitchen';
 import { WINDOWS } from '../../sim/scenes/escape';
 import { ROOF } from '../../sim/scenes/rooms';
 import { CHIMNEYS, LAST, PLATES, STAIRS } from '../../sim/scenes/rooftops';
@@ -10,42 +8,6 @@ import type { World } from '../../sim/world';
 import type { Flat } from './flat';
 import { PAINT } from './props';
 import { exit, seen, type Paint } from './setKit';
-
-const booth: Paint = (to, w, t) => {
-  // red benches on both sides, and the pot on its stove
-  to.block(128, 196, 22, 38, 0x8f1c34, PAINT.red);
-  to.block(350, 214, 50, 20, 0x3a2438, PAINT.steelTop);
-  const shake = w.run.part === 0 && w.run.partT > 270 ? (t % 4 < 2 ? 2 : -2) : 0;
-  to.block(POT - 17 + shake, 194, 34, 20, PAINT.steel, PAINT.steelTop);
-  if (w.run.part === 0) to.box(POT - 19 + shake, 190 - (shake ? Math.abs(shake) * 2 : 0), 38, 4, PAINT.gold);
-  exit(to, 806);
-};
-
-const kitchen: Paint = (to, w) => {
-  // the laundry bin: its lid stands up while somebody climbs out
-  const lid = seen(w, BIN) ? 16 : 0;
-  to.block(BIN - 26, FLOOR - 40, 52, 40, 0x2c62e0, 0x5d93ff);
-  to.block(BIN - 28 + lid, FLOOR - 47 - lid, 56 - lid, 6, PAINT.steel, PAINT.steelTop);
-  to.box(BIN - 12, FLOOR - 26, 24, 12, PAINT.cream);
-  to.block(HATCH - 24, FLOOR - 48, 48, 48, PAINT.wood, PAINT.woodTop);
-  to.box(HATCH - 19, FLOOR - 42, 38, 42, seen(w, HATCH) ? PAINT.ink : 0x5c3a28);
-  to.block(WASHER - 26, FLOOR - 50, 52, 50, 0xdce6f2, 0xffffff);
-  to.box(WASHER - 20, FLOOR - 40, 40, 32, seen(w, WASHER) ? PAINT.ink : PAINT.steel);
-  // the hood the pots hang from
-  to.block(770, 88, 200, 8, PAINT.steel, PAINT.steelTop);
-  // the sink with a very cross broth in it
-  if (w.run.part === 2) {
-    const y = FLOOR - 40;
-    to.disc(SINK + 6, y - 10, 15, PAINT.ink);
-    to.disc(SINK + 6, y - 10, 14, 0xd98a2f);
-    to.disc(SINK + 1, y - 14, 3, PAINT.cream);
-    to.disc(SINK + 9, y - 14, 3, PAINT.cream);
-    to.box(SINK, y - 15, 2, 3, PAINT.ink);
-    to.box(SINK + 8, y - 15, 2, 3, PAINT.ink);
-    to.box(SINK - 2, y - 5, 12, 2, PAINT.ink);
-  }
-  to.block(SINK - 14, FLOOR - 38, 60, 38, PAINT.steel, PAINT.steelTop);
-};
 
 /** The back of a brick building at night, and the thing that is coming up it. */
 const escape: Paint = (to, w) => {
@@ -97,4 +59,4 @@ const rooftops: Paint = (to, w) => {
 };
 
 /** What stands behind everybody, by scene number. Rough on purpose: Gate 2.7 draws the ones that were fun. */
-export const SETS: readonly (Paint | undefined)[] = [undefined, booth, kitchen, escape, rooftops, truck, block, stoop, cheese];
+export const SETS: readonly (Paint | undefined)[] = [undefined, undefined, undefined, escape, rooftops, truck, block, stoop, cheese];

@@ -1,4 +1,6 @@
 import { boards, street } from './furniture';
+import { boothSet, boothStink, gear, kitchenSet } from './scenery';
+import { COVER } from '../sim/scenes/booth';
 import { foeFrame } from './foeFrames';
 import { drawMissiles } from './missiles';
 import { ballOn } from './ball';
@@ -42,6 +44,8 @@ const SHOTS = ['', 'card', 'ball'] as const;
 /** Draws everyone from the sim's state alone. Back to front: scenery props, foes, heroes, shots. */
 export class Cast {
   reduceFlash = false;
+  /** How much of the world is on screen. */
+  width = 480;
 
   constructor(private readonly sheets: Record<string, Sheet>) {}
 
@@ -53,7 +57,11 @@ export class Cast {
     const clip = (sheet: string, name: string): Clip => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     const time = w.run.tick;
     if (w.room.name === 'street') street(w, put, clip);
+    if (w.room.scene === 1) boothSet(w, put, clip);
+    if (w.room.scene === 2) kitchenSet(w, put, clip);
     boards(w, put, clip);
+    gear(w, put, clip);
+    if (w.room.scene === 1) boothStink(w, put, clip, camera, this.width);
     for (const z of w.zones) if (!FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     campRings(w, put);
     for (const p of w.pickups) {
@@ -136,6 +144,7 @@ export class Cast {
     // flat shapes, see blocks/
     if (z.kind === ZONE.plat || z.kind >= ZONE.solid) return;
     const name = ZONE_SHEETS[z.kind] ?? 'wall';
+    if (z.kind === ZONE.wall && z.owner === COVER) return;
     if (z.kind === ZONE.wall) return put(name, this.wall(z, w, clip), z.x, z.y);
     if (z.kind === ZONE.car) return put(name, frameAt(clip(name, 'loop'), z.t), z.x, z.y, { face: z.hp });
     if (z.kind >= ZONE.crane) return this.living(name, z, put, clip);
