@@ -4,7 +4,7 @@ import type { World } from '../world';
 import { up, zone } from './kit';
 
 /** Steps of flight between two crumbs, and how far ahead of a flier the shadow lands. */
-const EVERY = 60;
+export const EVERY = 44;
 const AHEAD = 18;
 
 /** Who floats over a cheese gets a crumb: first its shadow, then the crumb. Turning round is enough to miss it. */

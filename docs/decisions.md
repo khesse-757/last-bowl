@@ -308,3 +308,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C, after the review: the finale has no cuts. The pot drops in from the sky and floats away again, the bell comes down on its post, the roofs hold until the moon breaks them, and after the last fart everybody falls home next to the roof.
 - 2026-12-30, Part C, after the review: only somebody who has seen the ending may skip its changes. Getting to the last scene is not enough.
 - 2026-12-30, Part C: Meet the Stink still has eleven pages. The six new ones (Porta Potty, Wet Dog, Road Hog, Champ, Big Coo, Blue Moon) are for Gate 2.7, with the real Stink Report.
+- 2026-12-30, Part C: crumbs fall a little more often on whoever floats over a cheese, and socks run a little faster at far shooters. With that all four heroes lose 7 to 10 lives on average with robots, over 16 runs each.

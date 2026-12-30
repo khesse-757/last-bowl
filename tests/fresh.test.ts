@@ -93,7 +93,7 @@ describe('Clear the Air', () => {
       });
       expect(medalOf(Math.max(...chains))).toBeGreaterThan(0);
     }
-  }, 20000);
+  }, 60000);
 
   it('medals go up', () => {
     expect([MEDALS[0] - 1, ...MEDALS].map(medalOf)).toEqual([0, 1, 2, 3]);

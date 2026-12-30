@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { spawnFoe } from '../src/sim/enemies';
 import { FLOOR } from '../src/sim/rooms';
-import { overFliers } from '../src/sim/scenes/crumbs';
+import { EVERY, overFliers } from '../src/sim/scenes/crumbs';
 import { FIRST_SCENE } from '../src/sim/scenes/rooms';
 import { FOE, HERO, MODE, ZONE } from '../src/sim/state';
 import { defaultTuning } from '../src/sim/tuning';
@@ -55,7 +55,7 @@ describe('nobody is safe just because he floats', () => {
     const w = world(FIRST_SCENE + 7, [HERO.coach]);
     const h = w.heroes[0]!;
     const crumbs = () => w.zones.filter((z) => z.kind === ZONE.hazard && z.owner === 5);
-    Object.assign(h, { fly: 0, fuel: 110, y: FLOOR - 80 });
+    Object.assign(h, { fly: 0, fuel: EVERY * 3 - 10, y: FLOOR - 80 });
     overFliers(w);
     expect(crumbs()).toHaveLength(0);
     h.fly = 1;
