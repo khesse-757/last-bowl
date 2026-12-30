@@ -78,7 +78,7 @@ function rise(w: World): void {
   const gap = run.a - last;
   // a slow start on the first floors, so there is time to look at it
   const wake = run.part ? 1 : Math.min(1, 0.45 + run.t / 1500);
-  const pace = run.t < 130 ? 0 : (PACE[run.part] ?? 0.5) * wake * (gap < 56 ? 0.55 : 1) + Math.max(0, (gap - 122) * 0.013) * wake;
+  const pace = run.t < 130 ? 0 : (PACE[run.part] ?? 0.5) * wake * (gap < 56 ? 0.55 : 1) + Math.max(0, (gap - 122) * 0.013) * wake * wake;
   // it can be heard before it can be touched, and faster the closer it is
   if (gap < 100 && run.t % (gap < 50 ? 18 : 36) === 0) w.emit('gurgle', run.d || 245, run.a, -1, Math.round(gap));
   run.a -= w.crew > 1 ? pace * 0.9 : pace;
@@ -127,7 +127,7 @@ function stink(w: World, i: number, h: Hero): void {
 /** The Stink stays just below the edge, and somebody very proud is waiting. */
 function roof(w: World): void {
   const { run } = w;
-  run.a += (ROOF + 96 - run.a) * 0.03;
+  run.a += (ROOF + 52 - run.a) * 0.03;
   const it = w.foes.find((f) => f.kind === FOE.crop);
   // a swing or a dive of your own never carries you off the edge
   for (const h of w.heroes)

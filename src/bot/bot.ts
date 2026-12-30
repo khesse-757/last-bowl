@@ -174,6 +174,8 @@ export class Bot {
     const danger = close && !goal.duck;
     if (danger && !goal.hurry) return null;
     const bits = this.walk(w, me, goal);
+    // COACH's dive goes all the way down, and down there is the Stink
+    if (w.room.top && me.kind === HERO.coach && !me.grounded) return bits | (danger ? BTN.shoot : 0);
     if (me.fly && this.holdFor && me.y > goal.y - 6) this.holdFor = Math.max(this.holdFor, 6);
     // on the run he still swings at whatever stands in front of him
     return bits | (danger && foe && seen.foes.length ? this.punch(me, foe) : 0);

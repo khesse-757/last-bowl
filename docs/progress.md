@@ -10,7 +10,7 @@
 | 1 The look        | One street, the crew, gas and fog                                                                                   | Approved     |
 | 2 The feel        | Moving, hitting, shooting, Meet the Crew                                                                            | Approved     |
 | 2.5 The full crew | SPIDER and INK, unique movement, signature moves, links, crowds                                                     | Approved     |
-| 2.6 The journey   | Refined heroes and the first stage, rough                                                                           | To be played |
+| 2.6 The journey   | Refined heroes and the first stage. Part A of the second pass is built: danger, enemies, three scenes, two bosses   | To be played |
 | 2.7 Last Call     | The scenes that were fun, with real art, music, sound and story. Also the Stink Report page and recipe card secrets |              |
 | 3 Online          | Room codes and four devices                                                                                         |              |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                                      |              |
@@ -27,7 +27,12 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - The Special meter, four signatures, links and The Big One: `special.ts`, `signatures.ts` and `links.ts` in `src/sim/`
 - Who is playing: four seats, each a person, a robot or empty. Keyboard or touch plus gamepads on one screen
 - Last Call: eight rough scenes in `src/sim/scenes/`, one file each, with `kit.ts` for what they share. Flat shapes in `src/render/blocks/`
-- Bowls and swirls in `src/sim/bowls.ts`. Late Night is the old street with a game over
+- Health and bowls: three hits hurt, no hit takes a healthy hero down, forty swirls fill a bowl, no bowls is game over (`src/sim/bowls.ts`)
+- Eight enemies and two small bosses, one file each in `src/sim/enemies/`. Things in the air that can be hit back: `missiles.ts`
+- Scenes 1 to 3 with drawn sprites: the booth goes wrong, the kitchen with the Dishwasher, and a 66 floor fire escape with the Crop Duster.
+  The climb is a list in `src/sim/scenes/escapeMap.ts`. The helpers are `escapeParts.ts` and `doors.ts`
+- Late Night: waves with an idea each (`waves.ts`), roofs, doors that rattle, both small bosses
+- The training room has a button for every enemy. Keys 1 and up do the same, 0 clears
 - `?scenes` plays any scene with any hero and any mix of robots. A card after each scene asks how fun it was, and one button copies the scores
 - `node tools/journey.mjs 1-8 8` has robots play it all, `node tools/shares.mjs` shows who does the damage
 - `tests/review.test.ts` holds everything the Gate 2.5 reviewer found
@@ -47,6 +52,6 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-1. The owner plays Last Call on a Mac and a phone and copies the ratings
-2. Change, swap or cut the scenes that were dull. Then merge, and bump the version after a yes
+1. The owner plays scenes 1 to 3 and Late Night, and sends notes
+2. Part B of `prompts/gate-2.6-refine.md`: scenes 4 to 8. Then merge, and bump the version after a yes
 3. Gate 2.7: real backgrounds first for scenes 5 to 8, which all borrow the old street

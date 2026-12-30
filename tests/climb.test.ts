@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { startScene } from '../src/sim/scenes';
 import { ARM, armUp, LUNGE } from '../src/sim/scenes/escape';
-import { FIXTURES, FLOORS, floorY, GRATES, MOODS, ROOF } from '../src/sim/scenes/escapeMap';
+import { ESCAPE_PLATFORMS, FIXTURES, FLOORS, floorY, GRATES, MOODS, ROOF } from '../src/sim/scenes/escapeMap';
 import { BOARD, HOLDS, inBubble } from '../src/sim/scenes/escapeParts';
 import { RATTLE } from '../src/sim/scenes/doors';
 import { ACT, FOE, HERO, PHASE, ZONE, type EventType } from '../src/sim/state';
@@ -125,5 +125,14 @@ describe('the fire escape', () => {
     expect(w.run.c).toBe(2);
     seen(w, 400, 'hurt', BTN.right);
     expect(w.run.phase).toBe(PHASE.done);
+  });
+});
+
+describe('what is on the building', () => {
+  it('has a floor under every window', () => {
+    const loose = FIXTURES.filter((f) => f.is === 'door').filter(
+      (f) => !ESCAPE_PLATFORMS.some((p) => p.y === floorY(f.n) && f.x >= p.x - 2 && f.x <= p.x + p.w + 2),
+    );
+    expect(loose.map((f) => [f.n, f.x])).toEqual([]);
   });
 });

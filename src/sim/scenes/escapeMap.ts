@@ -62,13 +62,13 @@ const shutter = (n: number, x: number): Fixture => ({ n, is: 'door', x, look: 1,
 
 const list: Fixture[] = [
   // the sprint
-  { n: 1, is: 'awning', x: 440 }, { n: 2, is: 'swirls', x: 400, count: 4 }, door(3, 60, sock, true), { n: 4, is: 'fan', x: 450 },
+  { n: 1, is: 'awning', x: 440 }, { n: 2, is: 'swirls', x: 400, count: 4 }, door(3, 262, sock, true), { n: 4, is: 'fan', x: 450 },
   { n: 5, is: 'awning', x: 36 }, door(6, 430, sock, true), { n: 7, is: 'swirls', x: 30, count: 4 }, shutter(8, 60),
   // the fork: stairs on the left, and on the right a ladder of old ledges with something golden at the end
   { n: 9, is: 'crumble', x: 330, w: 64 }, { n: 10, is: 'crumble', x: 420, w: 64 }, { n: 10, is: 'swirls', x: 396, count: 4 },
   { n: 11, is: 'crumble', x: 330, w: 64 }, { n: 12, is: 'crumble', x: 420, w: 64 }, { n: 12, is: 'swirls', x: 396, count: 4 },
   { n: 13, is: 'crumble', x: 340, w: 64 }, { n: 14, is: 'crumble', x: 430, w: 64 }, { n: 14, is: 'gold', x: 436 },
-  door(11, 60, sock), door(13, 200, bug), door(16, 430, raccoon), { n: 17, is: 'awning', x: 36 }, shutter(18, 250), door(20, 60, sock, true), { n: 20, is: 'fan', x: 450 },
+  door(11, 60, sock), door(13, 56, bug), door(16, 90, raccoon), { n: 17, is: 'awning', x: 36 }, shutter(18, 380), door(20, 60, sock, true), { n: 20, is: 'fan', x: 450 },
   // the leaps
   { n: 23, is: 'sign', x: 245, far: 66 }, { n: 25, is: 'sign', x: 245, far: 66 }, { n: 27, is: 'washers', x: 245, far: 76 }, { n: 29, is: 'line', x: 245, w: 150 },
   { n: 31, is: 'sign', x: 245, far: 66 }, { n: 25, is: 'swirls', x: 218, count: 4 }, { n: 29, is: 'swirls', x: 218, count: 4 },

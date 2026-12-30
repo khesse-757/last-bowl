@@ -101,7 +101,7 @@ export function climbFront(w: World, put: Put, clip: ClipOf, left: number, width
       'stinkface',
       frameAt(clip('stinkface', near < 80 || reach ? 'roar' : 'calm'), t),
       245 + Math.sin(t * 0.013) * 130,
-      a + 32 - Math.max(0, 60 - near * 0.4),
+      a + (w.run.part < 3 ? 32 - Math.max(0, 60 - near * 0.4) : 66),
       {},
     );
   for (let x = Math.floor(left / 32) * 32; x < left + width + 32; x += 32) {

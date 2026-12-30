@@ -34,7 +34,7 @@ export class Camera {
     const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y);
     const mid = mine.reduce((a, b) => a + b, 0) / Math.max(1, mine.length);
     // on the roof it looks up, because that is where the helicopter is
-    const lift = mid - (w.room.scene === 3 && w.run.part === 3 ? 206 : 165) + raise * 0.4;
+    const lift = mid - (w.room.scene === 3 && w.run.part === 3 ? 226 : 165) + raise * 0.4;
     // on the fire escape the picture leans down a little to keep the Stink in it
     const lean = w.room.scene === 3 && w.run.part < 3 ? Math.max(0, Math.min(44, w.run.a + 20 - (lift + 270))) : 0;
     return Math.max(w.room.top, Math.min(raise, lift + lean));

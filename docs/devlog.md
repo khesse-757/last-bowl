@@ -284,6 +284,10 @@ The first version cost the robots about thirty bowls each. It looked like it was
 JARL was two pixels too tall to land under a nailed floor, and pressing Down on the roof dropped you through it to your death. The last two would have hit
 every player too. With those gone, two wide landings and wider signs brought it to one or two bowls.
 
+I played all three scenes in one go with real keys. The first try stood still in the kitchen for six minutes: the game forgot every held key when a scene
+changed, so anyone running through the door stopped dead. That was a bug for every player, and no robot could see it. The clean run took under four minutes,
+six bowls and one game over. Four of the six went to the Stink.
+
 Another good one: the game did not start in the browser while every test was green, because two files loaded each other in the wrong order.
 
 ![The climb, from the first landing to the wreck](art/gate-2.6b/climb.png)

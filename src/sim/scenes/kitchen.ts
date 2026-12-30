@@ -146,6 +146,8 @@ function fightWasher(w: World): void {
     return;
   }
   if (run.c === 1) {
+    // nobody flies out over the shutter, or gets washed out under it
+    for (const h of w.heroes) if (h.on) h.x = Math.max(ARENA.from + 18, h.x);
     if (!it || it.mode === MODE.dying) {
       Object.assign(run, { c: 2, d: 0 });
       return;
