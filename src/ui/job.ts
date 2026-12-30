@@ -8,7 +8,7 @@ import { ARENA } from '../sim/scenes/rooms';
 import { buttonsOf, HOT, PREP } from '../sim/scenes/kitchen';
 import { BELLS, ROOFS_PART } from '../sim/scenes/rooftops';
 import { BOOTH_GUESTS, EXIT } from '../sim/scenes/booth';
-import { things, up } from '../sim/scenes/kit';
+import { fighters, things, up } from '../sim/scenes/kit';
 import { FLOOR } from '../sim/rooms';
 import { ACT, FOE, MODE, PHASE } from '../sim/state';
 import type { World } from '../sim/world';
@@ -29,9 +29,12 @@ const at = (f: Spot): Spot => ({ x: f.x, y: f.y - 20 });
 const left = (w: World, kind: number): Spot[] => things(w, kind).map(at);
 const go = (text: string, x: number, y = FLOOR): Job => ({ text, goals: [{ x, y: y - 24 }] });
 
+/** Groups that are really gone. The one that is still here does not count yet, so a full count means done. */
+const beaten = (w: World): number => Math.max(0, w.run.a - (fighters(w).length ? 1 : 0));
+
 const booth = (w: World): Job | null =>
   w.run.part === 2
-    ? { text: 'CLEAR THE SHOP', done: w.run.a, all: BOOTH_GUESTS.length }
+    ? { text: 'CLEAR THE SHOP', done: beaten(w), all: BOOTH_GUESTS.length }
     : w.run.part === 3
       ? go('OUT THE DOOR', EXIT)
       : null;
@@ -45,13 +48,13 @@ const DODGE: Partial<Record<number, string>> = {
 
 function kitchen(w: World): Job {
   const { part, a, c } = w.run;
-  if (part === 0) return a ? { text: 'CLEAR THE KITCHEN', done: a, all: PREP.length } : go('GO RIGHT', 260);
+  if (part === 0) return a ? { text: 'CLEAR THE KITCHEN', done: beaten(w), all: PREP.length } : go('GO RIGHT', 260);
   if (part === 1) {
     const buttons = left(w, FOE.lever);
     const all = buttonsOf(w).length;
     if (buttons.length)
       return { text: all > 1 ? 'HIT THE RED BUTTONS' : 'HIT THE RED BUTTON', done: all - buttons.length, all, goals: buttons };
-    return { text: 'CLEAR THE KITCHEN', done: a, all: HOT.length };
+    return { text: 'CLEAR THE KITCHEN', done: beaten(w), all: HOT.length };
   }
   const it = w.foes.find((f) => f.kind === FOE.washer);
   if (c === 1 && it?.mode === MODE.dazed) return { text: 'DOOR OPEN! HIT IT', goals: [at(it)] };
@@ -90,7 +93,8 @@ function block(w: World): Job | null {
 
 function stoop(w: World): Job {
   const sat = w.heroes.filter((h) => h.on && (h.act === ACT.emote || h.act === ACT.feast || sitting(h))).length;
-  return { text: 'SIT DOWN TOGETHER', done: sat, all: w.crew };
+  // a count is for company. Alone it said 1/1 and looked finished
+  return w.crew > 1 ? { text: 'SIT DOWN TOGETHER', done: sat, all: w.crew } : { text: sat ? 'ENJOY YOUR DINNER' : 'SIT DOWN AND EAT' };
 }
 
 function cheese(w: World): Job | null {
@@ -109,6 +113,6 @@ function cheese(w: World): Job | null {
 /** The one line at the top. Null when there is nothing to do but look. */
 export function jobOf(w: World): Job | null {
   if (w.run.phase === PHASE.done || w.run.phase === PHASE.over) return null;
-  const by = [null, booth, kitchen, escape, rooftops, () => ({ text: 'STAY ON THE TRUCK' }), block, stoop, cheese][w.room.scene ?? 0];
+  const by = [null, booth, kitchen, escape, rooftops, () => ({ text: 'DO NOT FALL OFF' }), block, stoop, cheese][w.room.scene ?? 0];
   return by?.(w) ?? null;
 }

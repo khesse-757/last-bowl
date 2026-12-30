@@ -484,3 +484,11 @@ who shoots from afar and floats. A sock would only pounce at its own height. Now
 Clear the Air is the first room where the fart is the whole game. Crates and tanks of fresh air hang from balloons in thick Stink, and only gas opens
 them. Every pop gives the next boost back, so a good player never lands. The first version of a bursting tank threw green puffs, which looked exactly like
 more Stink. Fresh air is made of bubbles now.
+
+## The theft nobody saw
+
+At the very end a model that had never seen the game looked at one picture per scene. It found the villain at once. "What was stolen?" got a guess.
+So we watched the opening without touching anything, ten pictures in a row, and there it was: dinner is a move that ends after six seconds, and the
+bowl is taken in second eight. The hero stood up, the table vanished, and the bowl flew out of an empty floor. We had looked at that scene many times,
+but always with a finger on a button. Now they sit at the table until it goes over, a very big mouth closes around the bowl, and it leaves through
+the roof with it.

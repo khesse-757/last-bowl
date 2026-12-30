@@ -21,6 +21,8 @@ export const emoteSteps = (w: World, h: Hero): number => steps(h.kind === HERO.j
 export function stepEmote(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
   const last = h.act === ACT.feast ? steps(w.tune.emote.feastMs) : emoteSteps(w, h);
+  // a table that was laid by the story keeps everybody in their seats until the story takes it away
+  if (h.act === ACT.feast && w.zones.some((z) => z.kind === ZONE.table && z.life > last + 1)) return true;
   if (bits & ~BTN.emote || h.t >= last || !h.grounded) {
     h.act = ACT.free;
     return false;

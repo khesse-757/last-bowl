@@ -64,6 +64,6 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-1. The owner plays Part B from the main screen to the first results screen, and sends notes
-2. Part C, `prompts/gate-2.6-part-c.md`: C0, C1, C2, C3 (convoy, Aim Help, Road Hog) and C4 (three machines, the Champ) are done. The Big Cheese, Blue Moon, the rooftops and the full crew are in too. The bonus room is in. Next: the proofs under Done when. Then merge, and bump the version after a yes
+1. The owner plays all eight scenes from the main screen to TO BE CONTINUED, and sends notes
+2. Part C, `prompts/gate-2.6-part-c.md`: C0, C1, C2, C3 (convoy, Aim Help, Road Hog) and C4 (three machines, the Champ) are done. The Big Cheese, Blue Moon, the rooftops and the full crew are in too. The bonus room is in, and full runs with real keys are done. Next: the owner plays it and answers the DECISION NEEDED message. Then merge, and bump the version after a yes
 3. Gate 2.7: real backgrounds first for scenes 5 to 8, which still borrow the old street

@@ -6,7 +6,7 @@ import { FOE, MODE, ZONE, type Foe } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
 import { frameAt } from './clips';
-import { bowlLeaves, theCook } from './storyBits';
+import { upAgain, bowlLeaves, theCook } from './storyBits';
 import { shelves } from './washRoom';
 
 /** Shut, rattling, or open for a moment. */
@@ -111,12 +111,13 @@ export function boothStink(w: World, put: Put, clip: ClipOf, left: number, width
       for (let y = depth - 32; y > -32; y -= 32) put('goofill', frameAt(clip('goofill', 'loop'), t), x, y);
       put('goohang', frameAt(clip('goohang', 'edge'), t), x, depth);
     }
-    if (partT >= WRONG.face - 6 && partT < WRONG.gone)
+    // got it: the mouth shuts, and up it goes with the bowl, the way it came
+    if (partT >= WRONG.face - 6)
       put(
         'stinkface',
-        frameAt(clip('stinkface', partT > WRONG.face + 14 ? 'roar' : 'calm'), t),
+        frameAt(clip('stinkface', partT > WRONG.face + 14 && partT < WRONG.gone + 4 ? 'roar' : 'calm'), t),
         left + width / 2,
-        Math.min(96, 20 + (partT - WRONG.face + 6) * 7),
+        Math.min(96, 20 + (partT - WRONG.face + 6) * 7) - upAgain(partT),
       );
   }
   bowlLeaves(w, put, clip);

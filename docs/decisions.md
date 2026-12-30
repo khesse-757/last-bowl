@@ -298,3 +298,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: COACH's camp heals friends as before and COACH only a fifth of it. Alone it gave a third of the health back every time. SPIDER's chai comes every 9 seconds and heals 18.
 - 2026-12-30, Part C: the booth and the kitchen end with raccoons and rats, because nothing in there could reach somebody who stays far away. The first two scenes are a little longer now.
 - 2026-12-30, Part C: during the fight in the booth the Stink looks in through the ceiling every eight seconds, with the bowl glowing in its belly. Before, the bowl glowed behind a door that was often off screen.
+- 2026-12-30, Part C: nobody gets up from dinner before the table goes over. The shared ramen used to end by itself after six seconds, so the table was gone before the bowl was taken.
+- 2026-12-30, Part C: the big face leaves through the roof with the bowl in its mouth, and the Stink comes down through the same hole with the bowl in its belly.
+- 2026-12-30, Part C: a count at the top only counts what is really done. Alone, the stoop has no count. The truck scene says DO NOT FALL OFF, because the first thing you stand on is a bus.
+- 2026-12-30, Part C: Big Coo has a little less health and the Dishwasher hits a little softer. With real keys those two took more lives than most.

@@ -21,14 +21,18 @@ const see = (look: Sighting['look'], x: number, y: number, face = 1): Sighting =
 const rush = (from: number, to: number, t: number, long: number): number => from + (to - from) * Math.min(1, t / long) ** 2;
 const bob = (w: World, high = 5): number => Math.sin(w.run.tick * 0.09) * high;
 
+/** The big face goes up through the roof, and this long after that the rest of it comes down through the same hole. */
+const DROPS = { after: 30, long: 34 } as const;
 /** How often it looks in, for how long, and where the hole is. */
 const PEEK = { every: 480, long: 150, x: 470 } as const;
 
 function booth(w: World): Sighting | null {
   const { part, partT } = w.run;
-  // it is behind the green wall that came through the roof, and there it is when the wall goes back up
-  if (part === 1 && partT > WRONG.gone + 2)
-    return see('fly', rush(320, EXIT, partT - WRONG.gone - 50, 90), 118 + bob(w) + Math.max(0, partT - WRONG.gone - 50) * 0.6);
+  const out = partT - WRONG.gone - DROPS.after;
+  if (part === 1 && out > 0) {
+    const down = Math.max(0, 1 - out / DROPS.long) ** 2 * 190;
+    return see('fly', rush(320, EXIT, out - DROPS.long, 90), 118 + bob(w) - down + Math.max(0, out - DROPS.long) * 0.6);
+  }
   // dinner glows in the dark of the kitchen door while the crew has other things to do
   // now and then it looks in through the hole in the ceiling, with your dinner, to see how you are doing
   const peek = part === 2 ? (partT + PEEK.every / 2) % PEEK.every : PEEK.long;
