@@ -59,7 +59,7 @@ Three presses, three steps. Landing gives them all back.
 - Walls are the two ends of a room and JARL's brick wall.
 - **Flight:** letting go of jump drops him, landing refills it, and a small ring shows what is left. Shoot keeps him up too, so one
   thumb can roll from Jump to Shoot. Pressing jump again is the gas boost. Shooting from up there rains cards down at an angle.
-- **The dive punch:** Smash in the air crosses the screen diagonally, hits hard and bounces him back up with some flight returned.
+- **The dive punch:** Smash in the air crosses the screen diagonally, hits hard and bounces him back up with some flight returned. Jump pulls him out of it.
 - A press just above the ground is still a jump, never a wasted free move or a wasted boost.
 
 **Ledges.** Everyone grabs the end of a platform when he falls past it with his hands at the right height. Up, jump or a push toward the

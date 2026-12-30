@@ -15,7 +15,7 @@ export const LUNGE = { rest: 400, warn: 48, up: 44 } as const;
 /** How far apart two people at one screen can climb. */
 export const SHARED = 176;
 /** How fast it rises in each mood. */
-const PACE = [0.52, 0.44, 0.48] as const;
+const PACE = [0.52, 0.41, 0.46] as const;
 
 const highest = (w: World): number => Math.min(...up(w).map((h) => h.y), floorY(MOODS[w.run.part] ?? 0) + 52);
 

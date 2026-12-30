@@ -212,6 +212,18 @@ describe('Card Flight', () => {
     hold(w, 0, 12);
     expect(hold(w, BTN.jump, 2)).toContain('free');
   });
+
+  it('Jump pulls COACH out of a dive and back onto the cards', () => {
+    const w = flying(HERO.coach, STREET);
+    Object.assign(me(w), { x: 430, y: 40, face: 1, fuel: 60, airUsed: 1 });
+    hold(w, BTN.smash, 1);
+    hold(w, 0, 16);
+    expect(me(w).vy).toBeGreaterThan(3);
+    hold(w, BTN.jump, 6);
+    expect(me(w).act).toBe(ACT.free);
+    expect(me(w).fly).toBe(1);
+    expect(me(w).vy).toBeLessThan(1);
+  });
 });
 
 describe('ledges', () => {

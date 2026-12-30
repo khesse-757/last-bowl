@@ -139,8 +139,8 @@ export const defaultTuning = () => ({
     burst: 8,
     burstReach: 46,
   },
-  // COACH on his cards. `backMs` is the flight a dive punch gives back
-  fly: { lastMs: 2500, speed: 190, grip: 0.16, diveX: 400, diveY: 330, bounce: 62, backMs: 1100 },
+  // COACH on his cards. `backMs` is the flight a dive punch gives back, `towerMs` how long one lasts on the fire escape
+  fly: { lastMs: 2500, speed: 190, grip: 0.16, diveX: 400, diveY: 330, bounce: 62, backMs: 1100, towerMs: 300 },
   // one ball. `windowMs` is how long he can strike it again after it comes back
   ball: {
     damage: 9.8,

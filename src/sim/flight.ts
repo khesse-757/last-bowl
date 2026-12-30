@@ -52,6 +52,19 @@ export function stepDive(w: World, i: number, m: Move): void {
     return;
   }
   const t = w.tune.fly;
+  // Jump pulls him out of it, back onto the cards if there is any flight left. In a tower it also ends by itself after two floors
+  const down = h.t - start;
+  if ((h.jumpBuf && down > 3) || (w.room.top && down > steps(t.towerMs))) {
+    Object.assign(h, {
+      act: ACT.free,
+      t: 0,
+      combo: 0,
+      vx: h.face * 1.2,
+      vy: -1.5,
+      airUsed: h.fuel > 0 ? h.airUsed & ~AIR.free : h.airUsed,
+    });
+    return;
+  }
   h.vx = h.face * pps(t.diveX);
   h.vy = pps(t.diveY);
   h.safe = Math.max(h.safe, 3);
