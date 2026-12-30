@@ -4,6 +4,7 @@ import { dirX, dirY } from './input';
 import { gravityOf } from './jump';
 import { FLOOR } from './rooms';
 import { statsOf } from './stats';
+import { helped } from './special';
 import { ACT, AIR, FREE, HERO, ZONE, type Hero } from './state';
 import { pps, steps } from './tuning';
 import type { World } from './world';
@@ -111,5 +112,8 @@ export const cardUnder = (w: World, h: Hero) =>
 /** Landing gives everything back, except on your own card. */
 export function refreshAir(w: World, i: number): void {
   const h = w.heroes[i] as Hero;
-  if (h.airUsed && h.grounded && cardUnder(w, h)?.owner !== i) h.airUsed = 0;
+  if (!h.grounded || (!h.airUsed && h.landT)) return;
+  const card = cardUnder(w, h);
+  if (card && card.owner !== i && !h.landT) helped(w, card.owner, i, 'card');
+  if (card?.owner !== i) h.airUsed = 0;
 }

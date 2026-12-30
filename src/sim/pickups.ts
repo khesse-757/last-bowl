@@ -1,6 +1,7 @@
 import { HERO_SIZE, groundBelow } from './body';
+import { helped } from './special';
 import { statsOf } from './stats';
-import { ACT, PICKUP, TOPPING, type Pickup } from './state';
+import { ACT, HERO, PICKUP, TOPPING, type Pickup } from './state';
 import type { World } from './world';
 
 /** The bowl each hero loves, by hero kind. It is also the food number. */
@@ -34,6 +35,7 @@ function eat(w: World, i: number, p: Pickup): boolean {
   const h = w.heroes[i];
   if (!h) return false;
   const twice = FAVORITE[h.kind] === p.sub ? 2 : 1;
+  if (p.sub === CHAI) w.heroes.forEach((o, n) => o.on && o.kind === HERO.spider && helped(w, n, i, 'chai'));
   const heals = p.sub === CHAI ? w.tune.chai.heals : w.tune.waves.foodHeals * twice;
   h.hp = Math.min(statsOf(w.tune, h.kind).health, h.hp + heals);
   h.gas = Math.min(100, h.gas + 12);

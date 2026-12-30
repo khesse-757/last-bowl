@@ -6,7 +6,7 @@ import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { Dice } from './dice';
 import { COLORS, Painter } from './painter';
-import { playerCard } from './playerCard';
+import { cardAt, playerCard } from './playerCard';
 import { Teacher } from './teacher';
 import { drawText } from './text';
 
@@ -65,6 +65,10 @@ export class Hud {
     switch (e.type) {
       case 'roll':
         return this.dice.add(e);
+      case 'link':
+        return this.say(e.n > 2 ? `LINK OF ${e.n}!` : 'LINK!', '', 0.9, '#fff3b8', true);
+      case 'bigone':
+        return this.say('THE BIG ONE', '', 1.8, '#ffd34d', true);
       case 'wave':
         return this.say(e.n % 5 === 0 ? 'THE OLD CHEESE' : `WAVE ${e.n}`, e.n % 5 === 0 ? 'Do not breathe in' : '', 1.6);
       case 'pick':
@@ -87,11 +91,11 @@ export class Hud {
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     let slot = 0;
     const { x: camX, lift: camY } = this.view.camera;
-    const cards = this.inset.left + 6 + w.crew * 122;
+    const cards = this.inset.left + cardAt(w, w.crew);
     // the cards step aside for anyone flying behind them
     g.globalAlpha = w.heroes.some((h) => h.on && h.y - camY < 100 && h.x - camX < cards + 16) ? 0.35 : 1;
     w.heroes.forEach((h, i) => {
-      if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, `Hold ${keyFor(this.guide, 'support')}!`);
+      if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
     this.world(w);
@@ -135,7 +139,6 @@ export class Hud {
         drawText(g, 'HELP!', x, y - 68, w.run.tick % 40 < 20 ? '#fff6d8' : (COLORS[h.kind] ?? '#fff'), 1, 'center');
         if (h.revive) this.paint.bar(x - 16, y - 58, 32, 5, h.revive / steps(down.reviveMs), '#8affb0', '#2f9a5c');
       } else if (w.crew > 1) drawText(g, String(i + 1), x, y - (h.kind === 0 ? 68 : 62), COLORS[h.kind] ?? '#fff', 1, 'center');
-      if (h.act === ACT.charge) this.paint.bar(x - 16, y - 64, 32, 5, h.t / steps(w.tune.bigOne.holdMs), '#fff3b8', '#ffc145');
     });
     this.teacher.draw(g, w, cx, cy, this.canvas.width - this.inset.right - 6);
     this.dice.draw(g, this.paint, this.view.sheets.fx, cx, cy);

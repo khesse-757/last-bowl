@@ -642,6 +642,43 @@ kbd {
 .pad-support.full {
   border-color: #fff;
 }
+/* Special: a dark coin with a bold ring that fills up like a clock */
+.pad-special {
+  border-width: 3px;
+  font-size: 11px;
+  background: rgba(18, 10, 32, 0.78);
+}
+.pad-special i {
+  background: conic-gradient(#5be3d8 calc(var(--fill, 0) * 360deg), rgba(255, 246, 216, 0.2) 0);
+  -webkit-mask: radial-gradient(closest-side, transparent 78%, #000 80%);
+  mask: radial-gradient(closest-side, transparent 78%, #000 80%);
+}
+.pad-special:not(.ready) {
+  opacity: 0.8;
+}
+.pad-special span {
+  opacity: 0.6;
+}
+.pad-special.ready {
+  border-color: #fff;
+  background: #ff7a2f;
+  color: #fff;
+  animation: glow 0.7s steps(4) infinite alternate;
+}
+.pad-special.ready i {
+  background: var(--gold, #ffd34d);
+}
+.pad-special.ready span {
+  opacity: 1;
+}
+@keyframes glow {
+  from {
+    box-shadow: 0 0 0 0 rgba(255, 211, 77, 0.9);
+  }
+  to {
+    box-shadow: 0 0 0 9px rgba(255, 211, 77, 0.35);
+  }
+}
 .pad.held {
   border-color: var(--cream);
   transform: scale(0.94);

@@ -12,6 +12,7 @@ import { Effects } from './effects';
 import { GasView } from './gasView';
 import { Pipeline } from './pipeline';
 import { AutoQuality } from './quality';
+import { ScreenShow } from './screenShow';
 import { Sheet, Stage } from './sheet';
 import { fitView, WORLD, type View } from './view';
 
@@ -41,6 +42,7 @@ export class GameView {
   private bits: Texture[] = [];
   private backdrop: Backdrop | null = null;
   private drift: Drift | null = null;
+  private readonly screenShow = new ScreenShow();
   private time = 0;
 
   private constructor(private readonly renderer: WebGLRenderer) {
@@ -85,6 +87,7 @@ export class GameView {
 
   on(e: SimEvent): void {
     this.effects.on(e);
+    this.screenShow.on(e);
     const { type, n, dir } = e;
     if (type === 'shake' || type === 'boost' || type === 'bigone') this.camera.shake(n * this.shakeScale, type === 'shake' ? dir : 0);
     else if (type === 'slam') this.camera.shake((2 + n * 1.5) * this.shakeScale, 0);
@@ -103,6 +106,7 @@ export class GameView {
     this.camera.follow(w, width, this.raise);
     this.effects.share = this.quality === 0 ? 0.5 : 1;
     this.effects.step();
+    this.screenShow.step();
     this.drift?.update(
       this.time,
       this.camera.x,
@@ -129,6 +133,16 @@ export class GameView {
     this.gas.update(w.gas.puffs, x, lift, low);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     const shake = [Math.round(this.camera.shakeX), Math.round(this.camera.shakeY)] as const;
-    this.pipeline.render({ camera: x, lift, time: this.time, fog: this.fogReach, thick: w.room.fog, quality: this.quality, lights, shake });
+    this.pipeline.render({
+      camera: x,
+      lift,
+      time: this.time,
+      fog: this.fogReach,
+      thick: w.room.fog,
+      quality: this.quality,
+      lights,
+      shake,
+      show: this.screenShow.pick(w, x, lift, this.cast.reduceFlash),
+    });
   }
 }

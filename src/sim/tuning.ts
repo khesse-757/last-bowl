@@ -180,7 +180,20 @@ export const defaultTuning = () => ({
   },
   laugh: { damage: 9, radius: 150, push: 260, lift: 170, lastMs: 950, shieldMs: 5000, shake: 4 },
   camp: { radius: 74, lastMs: 7000, slow: 0.4, healPerSecond: 5 },
-  bigOne: { holdMs: 550, damage: 90, shake: 9, freezeMs: 100 },
+  // what fills the Special meter: per point of damage or health, or per kindness
+  special: { perDamage: 0.13, perHurt: 0.45, perHeal: 0.8, perWall: 0.4, revive: 40, shield: 9, ride: 14, card: 9, chai: 12, practice: 4 },
+  // damage is JARL, SPIDER, INK, COACH. Every friend in the link adds a quarter
+  sign: {
+    damage: [95, 85, 90, 80] as readonly [number, number, number, number],
+    perLink: 0.25,
+    linkMs: 2000,
+    reach: 380,
+    push: 230,
+    lift: 260,
+    freezeMs: 90,
+    shake: 7,
+  },
+  bigOne: { afterMs: 2500, damage: 40, perHero: 40, shake: 10, freezeMs: 120 },
   crouch: { jarlHigh: 34, coachHigh: 30, dropMs: 200 },
   emote: { jarlMs: 3700, coachMs: 4300, feastMs: 6000, feastRange: 80, seatWidth: 36 },
   wall: { holdMs: 500, printMs: 700, lastMs: 9000, restMs: 12000, health: 40, bump: 4, cheeseHit: 26, width: 30, height: 20 },

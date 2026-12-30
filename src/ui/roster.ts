@@ -44,7 +44,8 @@ const shared = (t: Tuning, who: string, emote: MoveCard): MoveCard[] => [
     FREE,
     act(who, ['crouch', 'crouched', 'crouched', 'rise']),
   ),
-  card('The Big One', 'Everyone holds {support}', 'With every meter full, the crew clears the street.', 'All your gas', act(who, Array<string>(5).fill(who === 'jarl' || who === 'coach' ? 'charge' : 'support'), [{ sheet: 'burst', clips: ['bang'], y: -24, from: 50 }])), // prettier-ignore
+  card('Link', '{special} after a friend', 'Join within two seconds and both of you hit harder.', 'Full Special', { layers: [{ sheet: `${who}sign`, clips: ['sign'], x: -20 }, { sheet: `${who === 'coach' ? 'jarl' : 'coach'}sign`, clips: ['sign'], x: 26, face: -1, from: 20 }] }), // prettier-ignore
+  card('The Big One', 'Everyone: {special}', 'When the whole crew links up, nothing on the street stays standing.', 'Full Special', act(`${who}sign`, ['wait', 'wait', 'wait', 'wait', 'wait', 'wait'], [{ sheet: 'burst', clips: ['bang'], y: -24, from: 60 }])), // prettier-ignore
   emote,
   card('Ramen for Everyone', 'Everyone: {emote}', 'Emote close together and you all sit down to eat.', FREE, {
     layers: [{ sheet: 'jarl', clips: ['eat', 'eat'], x: -4 }, { sheet: 'coach', clips: ['eat', 'eat'], x: 32, face: -1, stay: true }, { sheet: 'table', clips: ['seats2'], x: 14, stay: true }],
@@ -52,6 +53,23 @@ const shared = (t: Tuning, who: string, emote: MoveCard): MoveCard[] => [
 ];
 
 const jarl = (t: Tuning): MoveCard[] => [
+  card('Thunderclap', '{special}', 'His hammer grows into an axe, and the lane splits.', 'Full Special', {
+    layers: [
+      { sheet: 'split', clips: ['split'], x: 58, from: 96 },
+      { sheet: 'jarlsign', clips: ['sign'], x: -16 },
+    ],
+    pan: [
+      [0, 0],
+      [8, 26],
+      [66, 26],
+      [70, 6],
+      [77, 6],
+      [80, 40],
+      [92, 40],
+      [97, 0],
+      [400, 0],
+    ],
+  }),
   card('Hammer Vault', '{jump}, then {jump} again', 'Strikes down so hard that the shock throws him up.', FREE, air('jarl', 'free', 26, [{ sheet: 'shock', clips: ['shock'], y: 0, from: 12 }])), // prettier-ignore
   card(
     'Hammer Combo',
@@ -94,6 +112,7 @@ const jarl = (t: Tuning): MoveCard[] => [
 ];
 
 const spider = (t: Tuning): MoveCard[] => [
+  card('Kickstart', '{special}', 'Off a motorbike, over his head, and through everyone.', 'Full Special', { layers: [{ sheet: 'bike', clips: ['loop'], x: -160, vx: 3.2, from: 0 }, { sheet: 'spidersign', clips: ['sign'] }, { sheet: 'fireball', clips: ['loop', 'loop'], x: 0, y: -132, vx: 7, from: 90 }], pan: [[0, 0], [58, 10], [68, 76], [100, 80], [116, 0], [400, 0]] }),
   card('Flick Jump', '{jump}, then {jump} again', 'Flicks up a ball, stamps on it and leaves it for whoever is below.', FREE, air('spider', 'free', 20)),
   card('Wall Kick', '{jump} next to a wall', 'Kicks off walls and brick walls, up to three times.', FREE, air('spider', 'wallkick', 22)),
   card('Volley Combo', '{smash} {smash} {smash}', 'A sliding tackle, a flick up, and a volley that sends them flying.', FREE, act('spider', ['jab1', 'jab2', 'jab3'])),
@@ -108,6 +127,7 @@ const spider = (t: Tuning): MoveCard[] => [
 ]; // prettier-ignore
 
 const ink = (t: Tuning): MoveCard[] => [
+  card('Full Send', '{special}', 'A sprint, a breath, and a wave that clears the lane.', 'Full Special', { layers: [{ sheet: 'inksign', clips: ['sign'], x: -16 }, { sheet: 'wave', clips: ['loop', 'loop'], x: 30, y: 4, vx: 3, from: 66 }] }),
   card('Petal Dash', '{jump}, then {jump} again', 'Hold a direction to dash that way, or none to go straight up.', FREE, act('ink', ['jump', 'dash', 'dash', 'dashrise', 'dashrise', 'jump', 'land'])),
   card('Violet Blast', '{shoot}', 'A quick tap throws a small one.', FREE, act('ink', ['shoot', 'shoot'], [blasting(0, 4), blasting(0, 34)])),
   card('Full Charge', 'Hold {shoot}, let go', 'Wait for the glow, and it goes right through a crowd.', FREE, act('ink', ['hold', 'hold', 'shoot'], [{ sheet: 'blast', clips: ['glow0', 'glow1', 'glow2', 'glow2'], x: 21, y: -22 }, blasting(2, 82)])),
@@ -122,6 +142,14 @@ const ink = (t: Tuning): MoveCard[] => [
 ]; // prettier-ignore
 
 const coach = (t: Tuning): MoveCard[] => [
+  card('Silent But Deadly', '{special}', 'One tap on the ground, half a second of nothing, then everything.', 'Full Special', {
+    layers: [
+      { sheet: 'seal', clips: ['open', 'loop'], y: 3, from: 58 },
+      { sheet: 'pillar', clips: ['slim'], x: -44, y: 4, from: 99 },
+      { sheet: 'pillar', clips: ['slim'], x: 46, y: 4, from: 99 },
+      { sheet: 'coachsign', clips: ['sign'] },
+    ],
+  }),
   card('Step Card', '{jump}, then {jump} again', 'Puts a glowing card in the air to stand on, and friends can use it too.', FREE, { layers: [{ sheet: 'step', clips: ['open', 'loop', 'loop'], x: 0, y: -22, from: 18 }, { sheet: 'coach', clips: ['jump', 'free', 'idle', 'idle'], y: -22 }] }), // prettier-ignore
   card('Card Throw', '{shoot}', 'Fast cards that find their target from afar.', FREE, act('coach', ['shoot', 'shoot'], flying('card', 5))),
   card('Natural 20', 'One card in twenty', 'Every card rolls a die, and a 20 hits four times as hard.', FREE, act('coach', ['shoot', 'shoot'], [{ sheet: 'fx', clips: ['gold20'], x: 46, y: -40, from: 12, stay: true }, { sheet: 'burst', clips: ['bang'], x: 46, y: -24, from: 12 }])), // prettier-ignore

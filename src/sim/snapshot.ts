@@ -8,14 +8,14 @@ type Row = Record<string, number>;
 
 const HERO_SCHEMA: Schema<Hero> = {
   on: 'u8', kind: 'u8', act: 'u8', t: 'u16', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', face: 'i8', grounded: 'u8', drop: 'u8',
-  hp: 'f32', gas: 'f32', held: 'u16', ledge: 'u8', jumpBuf: 'u8', smashBuf: 'u8', shootBuf: 'u8', runT: 'u8', supportBuf: 'u8', canCut: 'u8', freeze: 'u8',
+  hp: 'f32', gas: 'f32', held: 'u16', ledge: 'u8', jumpBuf: 'u8', smashBuf: 'u8', shootBuf: 'u8', runT: 'u8', supportBuf: 'u8', special: 'f32', specialBuf: 'u8', canCut: 'u8', freeze: 'u8',
   safe: 'u8', combo: 'u8', comboT: 'u8', shootT: 'u8', charge: 'u8', beat: 'u8', ride: 'u16', aimX: 'i8', aimY: 'i8', boostT: 'u8', landT: 'u8', coughT: 'u8', crouch: 'u8', riseT: 'u8',
   airUsed: 'u8', airT: 'u8', airMove: 'u8', dashX: 'i8', dashY: 'i8', grabT: 'u8', ledgeY: 'f32', turnT: 'u8', stopT: 'u8',
   passiveT: 'u16', shieldT: 'u16', revive: 'u16', usedUp: 'u8', chili: 'u8', egg: 'u8', eggReady: 'u8', eggT: 'f32', garlic: 'u8', hurtT: 'u8',
 }; // prettier-ignore
 const FOE_SCHEMA: Schema<Foe> = {
   id: 'u16', kind: 'u8', mode: 'u8', t: 'u16', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', face: 'i8', grounded: 'u8', hp: 'f32', max: 'f32',
-  freeze: 'u8', flash: 'u8', stun: 'u16', hits: 'u8', burn: 'u16', burnBy: 'u8', mark: 'u16', cling: 'u8', gasT: 'u8', rest: 'u16', speed: 'f32',
+  freeze: 'u8', flash: 'u8', stun: 'u16', hits: 'u8', signs: 'u8', burn: 'u16', burnBy: 'u8', mark: 'u16', cling: 'u8', gasT: 'u8', rest: 'u16', speed: 'f32',
   bounces: 'u8',
 }; // prettier-ignore
 const SHOT_SCHEMA: Schema<Shot> = {
@@ -30,7 +30,7 @@ const PUFF_SCHEMA: Schema<Puff> = {
 }; // prettier-ignore
 const RUN_SCHEMA: Schema<Run> = {
   tick: 'u32', room: 'u8', phase: 'u8', t: 'u32', wave: 'u16', spawned: 'u8', spawnT: 'f32', lives: 'u8', picked: 'u8', kills: 'u16',
-  made: 'u16', bestWave: 'u16',
+  made: 'u16', bestWave: 'u16', linkMask: 'u8', linkT: 'u8', bigT: 'u8',
 }; // prettier-ignore
 
 const LISTS = [

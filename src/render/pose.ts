@@ -1,4 +1,5 @@
 import { moveOf } from '../sim/attack';
+import { signOf } from '../sim/signatures';
 import { shotEvery } from '../sim/shots';
 import { emoteSteps } from '../sim/emotes';
 import { ACT, FREE, type Hero } from '../sim/state';
@@ -45,10 +46,15 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
       if (c) return attackFrame(c, h.t, steps(m.startMs), steps(m.hitMs) + steps(m.endMs));
       break;
     }
-    case ACT.support:
-    case ACT.charge: {
-      const c = clip(h.act === ACT.charge ? 'charge' : 'support');
-      if (c) return h.act === ACT.charge ? frameAt(c, h.t) : frameOver(c, h.t, h.kind === 0 ? steps(w.tune.laugh.lastMs) : 26);
+    case ACT.signature: {
+      const { last } = signOf(h.kind);
+      const c = clip(h.t >= last ? 'wait' : 'sign');
+      if (c) return h.t >= last ? frameAt(c, time) : frameOver(c, h.t, last);
+      break;
+    }
+    case ACT.support: {
+      const c = clip('support');
+      if (c) return frameOver(c, h.t, h.kind === 0 ? steps(w.tune.laugh.lastMs) : 26);
       break;
     }
     case ACT.hurt: {

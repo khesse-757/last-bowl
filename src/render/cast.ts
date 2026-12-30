@@ -6,6 +6,7 @@ import { calmAt, campAt } from '../sim/zones';
 import { frameAt, frameOver, type Clip } from './clips';
 import { campMarks, campRings, SLOW_TINT } from './marks';
 import { CHARGE_SHOWS, heroFrame } from './pose';
+import { behindSigns, inFrontSigns } from './signs';
 import type { Sheet, Stage } from './sheet';
 
 export const HERO_SHEETS = ['jarl', 'spider', 'ink', 'coach'] as const;
@@ -37,9 +38,11 @@ export class Cast {
       const bob = p.kind === PICKUP.topping ? Math.sin(p.t * 0.07 + p.sub) * 3 : 0;
       put('items', frameAt(clip('items', `${p.kind === PICKUP.topping ? 'topping' : 'food'}${p.sub}`), p.t), p.x, p.y + bob);
     }
+    behindSigns(w, put, clip);
     for (const f of w.foes) this.foe(f, w, put, clip);
     w.heroes.forEach((h) => {
-      const name = HERO_SHEETS[h.kind] ?? 'jarl';
+      const own = HERO_SHEETS[h.kind] ?? 'jarl';
+      const name = h.act === ACT.signature ? `${own}sign` : own;
       const sheet = this.sheets[name];
       if (!h.on || !sheet) return;
       const over = w.run.phase === PHASE.over;
@@ -59,6 +62,7 @@ export class Cast {
       if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
       else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     }
+    inFrontSigns(w, put, clip);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     for (const s of w.shots) {
       if (s.kind === SHOT.blast) {
@@ -120,7 +124,7 @@ export class Cast {
 }
 
 /** Safe because of a move, not because he was just hit: no blinking, or he vanishes in the middle of it. */
-const untouched = (h: Hero): boolean => h.act === ACT.ride || (h.airMove === FREE.dash && h.airT < 24);
+const untouched = (h: Hero): boolean => h.act === ACT.ride || h.act === ACT.signature || (h.airMove === FREE.dash && h.airT < 24);
 
 /** Guests at the camp turn toward its table. */
 function facing(w: World, h: Hero): number {
@@ -128,8 +132,14 @@ function facing(w: World, h: Hero): number {
   return camp ? Math.sign(camp.x - h.x) || h.face : h.face;
 }
 
-export type Put = (name: string, frame: number, x: number, y: number, more?: { face?: number; flash?: boolean; tint?: number }) => void;
-type ClipOf = (sheet: string, name: string) => Clip;
+export type Put = (
+  name: string,
+  frame: number,
+  x: number,
+  y: number,
+  more?: { face?: number; flash?: boolean; tint?: number; alpha?: number },
+) => void;
+export type ClipOf = (sheet: string, name: string) => Clip;
 
 function foeFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
   const t = w.tune;

@@ -88,6 +88,7 @@ export class Bot {
       (best, f) => (!best || Math.abs(f.x - me.x) < Math.abs(best.x - me.x) ? f : best),
       undefined,
     );
+    if (me.special >= 100 && this.showtime(w, me, seen)) return BTN.special;
     this.dodge(me, seen);
     // never leave a friend emoting alone
     const party = w.heroes.find((h) => h !== me && h.on && h.act === ACT.emote);
@@ -115,14 +116,23 @@ export class Bot {
     return this.fight(w, me, seen, foe, go);
   }
 
+  /** Joins a friend's signature at once. Starts one for a boss or a crowd, and waits a little for a friend who is nearly there. */
+  private showtime(w: World, me: Hero, seen: Glimpse): boolean {
+    const ahead = seen.foes.filter((f) => Math.abs(f.x - me.x) < 280);
+    if (!ahead.length || me.act === ACT.signature) return false;
+    if (w.run.linkT > 0 && w.run.linkT < 105) return true;
+    const boss = ahead.some((f) => f.kind >= FOE.cheese);
+    if (!boss && ahead.length < 4) return false;
+    const nearly = w.heroes.some((h) => h !== me && h.on && h.act !== ACT.down && h.special > 78 && h.special < 100);
+    return !nearly || w.run.tick % 900 < 12;
+  }
+
   private fight(w: World, me: Hero, seen: Glimpse, foe: Glimpse['foes'][number], go: (x: number, near: number) => number): number {
     const boss = foe.kind >= FOE.cheese;
     const gap = Math.abs(foe.x - me.x);
     const crowd = seen.foes.filter((f) => Math.abs(f.x - me.x) < 95).length;
     const riders = seen.foes.some((f) => f.riding);
     if (riders && this.lazy > 0.5 && me.gas > 22) this.jump(3);
-    const full = me.gas >= 99.5 && (boss || crowd >= 2);
-    if (full || (me.act === ACT.charge && me.gas > 99)) return BTN.support;
     if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
     // JARL wants to be close. COACH keeps his distance unless they come to him.
     const blocked = seen.scents.some((x) => (x - me.x) * (x - foe.x) < 0);

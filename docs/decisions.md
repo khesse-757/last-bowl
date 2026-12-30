@@ -112,6 +112,11 @@
 - 2026-12-29, Gate 2.5: INK holds Shoot to charge and lets go to fire, so he does not fire again and again like the others.
 - 2026-12-29, Gate 2.5: INK's kicks go round without end. Pressing in rhythm makes them hit up to 40 percent harder.
 - 2026-12-29, Gate 2.5: SPIDER's ball would rather fly on than back, so one kick reaches a whole row.
+- 2026-12-29, Gate 2.5: each signature hits everyone in its reach once, for a set amount. Every friend in the link adds a quarter.
+- 2026-12-29, Gate 2.5: nothing can interrupt a signature. Started in the air, the hero drops to the ground first.
+- 2026-12-29, Gate 2.5: The Big One goes off two and a half seconds after the last friend joined, once every show is over.
+- 2026-12-29, Gate 2.5: the Special meter survives a restarted section, and practice rooms fill it four times as fast.
+- 2026-12-29, Gate 2.5: on very short screens the lane sits 20 pixels higher, so the Special button is not on top of a fight.
 
 Newest first: date, choice, reason, how to undo it.
 

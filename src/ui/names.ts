@@ -6,6 +6,7 @@ interface Names {
   shots: { straight: string; up: string; low: string };
   support: string;
   emote: string;
+  signature: string;
   /** The free air move. */
   air: string;
 }
@@ -16,6 +17,7 @@ export const NAMES: readonly Names[] = [
     shots: { straight: 'Brick Blaster', up: 'High Blast', low: 'Low Blast' },
     support: 'Belly Laugh',
     emote: 'Tiny Viking',
+    signature: 'Thunderclap',
     air: 'Hammer Vault',
   },
   {
@@ -23,6 +25,7 @@ export const NAMES: readonly Names[] = [
     shots: { straight: 'Curling Shot', up: 'High Cross', low: 'Daisy Cutter' },
     support: 'Spider Run',
     emote: 'Keepy Uppies',
+    signature: 'Kickstart',
     air: 'Flick Jump',
   },
   {
@@ -30,6 +33,7 @@ export const NAMES: readonly Names[] = [
     shots: { straight: 'Violet Blast', up: 'Sky Blast', low: 'Ground Blast' },
     support: 'Living Ink',
     emote: 'Two Step',
+    signature: 'Full Send',
     air: 'Petal Dash',
   },
   {
@@ -37,6 +41,7 @@ export const NAMES: readonly Names[] = [
     shots: { straight: 'Card Throw', up: 'High Throw', low: 'Low Throw' },
     support: 'Cozy Camp',
     emote: 'Tea Time',
+    signature: 'Silent But Deadly',
     air: 'Step Card',
   },
 ];
@@ -59,6 +64,8 @@ export function moveName(e: SimEvent, kind: number, aim: 'low' | 'up' | ''): str
     case 'chai': return 'Chai Thermos';
     case 'ink': return 'Living Ink';
     case 'charged': return 'Full Charge';
+    case 'sign': return of(kind).signature;
+    case 'link': return 'Link';
     case 'bigone': return 'The Big One';
     case 'print': return 'Brick Wall';
     case 'whistle': return 'Whistle';
@@ -81,6 +88,7 @@ export function checklist(kind: number): { name: string; keys: string }[] {
     { name: 'Gas Boost', keys: '{jump} x3' },
     kind === 0 ? { name: 'Brick Wall', keys: 'Hold {down}' } : { name: n.shots.low, keys: '{down} + {shoot}' },
     { name: n.support, keys: '{support}' },
+    { name: n.signature, keys: '{special}, when full' },
     { name: n.emote, keys: '{emote}' },
   ];
 }

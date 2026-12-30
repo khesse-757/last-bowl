@@ -177,6 +177,84 @@
       "glow2": { "frames": [18, 19, 18, 20], "holds": [1, 1, 1, 1] }
     }
   },
+  "bike": {
+    "w": 84,
+    "h": 40,
+    "cols": 8,
+    "footX": 46,
+    "footY": 39,
+    "clips": { "loop": { "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } }
+  },
+  "bolt": {
+    "w": 55,
+    "h": 250,
+    "cols": 4,
+    "footX": 24,
+    "footY": 248,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } }
+  },
+  "split": {
+    "w": 58,
+    "h": 86,
+    "cols": 6,
+    "footX": 29,
+    "footY": 78,
+    "clips": { "split": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] } }
+  },
+  "fireball": {
+    "w": 134,
+    "h": 46,
+    "cols": 4,
+    "footX": 110,
+    "footY": 23,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } }
+  },
+  "wave": {
+    "w": 103,
+    "h": 178,
+    "cols": 4,
+    "footX": 83,
+    "footY": 178,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } }
+  },
+  "seal": {
+    "w": 184,
+    "h": 36,
+    "cols": 8,
+    "footX": 92,
+    "footY": 18,
+    "clips": {
+      "open": { "frames": [0, 1], "holds": [1, 1] },
+      "loop": { "frames": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] }
+    }
+  },
+  "bigcard": {
+    "w": 18,
+    "h": 23,
+    "cols": 6,
+    "footX": 9,
+    "footY": 12,
+    "clips": { "loop": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] } }
+  },
+  "pillar": {
+    "w": 62,
+    "h": 194,
+    "cols": 8,
+    "footX": 31,
+    "footY": 194,
+    "clips": {
+      "rise": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] },
+      "slim": { "frames": [6, 7, 8, 9, 10, 11], "holds": [1, 1, 1, 1, 1, 1] }
+    }
+  },
+  "nova": {
+    "w": 409,
+    "h": 231,
+    "cols": 6,
+    "footX": 204,
+    "footY": 205,
+    "clips": { "nova": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] } }
+  },
   "dummy": {
     "w": 44,
     "h": 48,

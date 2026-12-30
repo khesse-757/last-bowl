@@ -9,6 +9,7 @@ import { gravityOf, tryJump } from './jump';
 import { stepLedge, tryGrab } from './ledge';
 import { friendDown, stepPassive } from './passives';
 import { statsOf } from './stats';
+import { stepSignature, trySignature } from './signatures';
 import { stepRide } from './spider';
 import { stepSupport, trySupport } from './supports';
 import { ACT, FREE, HERO, ZONE, type Hero } from './state';
@@ -19,7 +20,7 @@ export function newHero(kind: number, tune: Tuning): Hero {
   const s = statsOf(tune, kind);
   return {
     on: kind >= 0 ? 1 : 0, kind: Math.max(0, kind), act: ACT.free, t: 0, x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: 1, drop: 0,
-    hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, smashBuf: 0, shootBuf: 0, runT: 0, supportBuf: 0, canCut: 0, freeze: 0, safe: 0,
+    hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, smashBuf: 0, shootBuf: 0, runT: 0, supportBuf: 0, special: 0, specialBuf: 0, canCut: 0, freeze: 0, safe: 0,
     combo: 0, comboT: 0, shootT: 0, charge: 0, beat: 0, ride: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255,
     airUsed: 0, airT: 255, airMove: 0, dashX: 0, dashY: 0, grabT: 0, ledgeY: 0, turnT: 255, stopT: 255, passiveT: 0, shieldT: 0,
     revive: 0, usedUp: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
@@ -42,6 +43,8 @@ export function stepHero(w: World, i: number, bits: number): void {
   h.smashBuf = pressed & BTN.smash ? buffer : frozen ? h.smashBuf : less(h.smashBuf);
   h.shootBuf = pressed & BTN.shoot ? buffer : frozen ? h.shootBuf : less(h.shootBuf);
   h.supportBuf = pressed & BTN.support ? buffer : busy ? h.supportBuf : less(h.supportBuf);
+  // Special waits longer: it works as soon as he is back on his feet
+  h.specialBuf = pressed & BTN.special ? buffer * 3 : busy ? h.specialBuf : less(h.specialBuf);
   h.hurtT = less(h.hurtT);
   if (frozen) {
     h.freeze--;
@@ -52,7 +55,8 @@ export function stepHero(w: World, i: number, bits: number): void {
   for (const k of ['boostT', 'landT', 'riseT', 'airT', 'turnT', 'stopT'] as const) h[k] = Math.min(255, h[k] + 1);
   if (h.egg && !h.eggReady && --h.eggT <= 0) h.eggReady = 1;
   refill(w, h);
-  if ((h.act === ACT.emote || h.act === ACT.feast) && stepEmote(w, i, bits)) h.jumpBuf = h.smashBuf = h.shootBuf = h.supportBuf = 0;
+  if (trySignature(w, i)) h.jumpBuf = h.smashBuf = h.shootBuf = h.supportBuf = 0;
+  else if ((h.act === ACT.emote || h.act === ACT.feast) && stepEmote(w, i, bits)) h.jumpBuf = h.smashBuf = h.shootBuf = h.supportBuf = 0;
   else act(w, i, h, s, bits, pressed);
   if (h.act !== ACT.free && h.act !== ACT.melee) {
     standTall(h);
@@ -67,15 +71,17 @@ function act(w: World, i: number, h: Hero, s: HeroStats, bits: number, pressed: 
   switch (h.act) {
     case ACT.free:
       if (tryEmote(w, i, pressed, bits)) break;
-      if (!trySupport(w, i, bits) && !tryAttack(w, i, bits)) tryJump(w, i, bits);
+      if (!trySupport(w, i) && !tryAttack(w, i, bits)) tryJump(w, i, bits);
       if (h.act === ACT.free && !stepCrouch(w, i, bits)) walk(w, i, h, s, bits, 1);
       break;
     case ACT.melee:
       stepAttack(w, i, bits);
       break;
+    case ACT.signature:
+      stepSignature(w, i);
+      break;
     case ACT.support:
-    case ACT.charge:
-      stepSupport(w, i, bits);
+      stepSupport(w, i);
       h.vx = toward(h.vx, 0, 0.2);
       break;
     case ACT.hurt:

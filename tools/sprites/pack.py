@@ -3,26 +3,32 @@ import json
 import sys
 from pathlib import Path
 
+import bigstage
 import car
 import cheese
 import coach_air
 import coach_low
 import coach_moves
+import coach_sign
 import cologne
 import ink_low
 import ink_moves
+import ink_sign
 import jarl_air
 import jarl_b
 import jarl_low
 import jarl_moves
+import jarl_sign
 import living
 import numpy as np
 import powers
 import props
 import rig
+import signs
 import sock
 import spider_low
 import spider_moves
+import spider_sign
 import things
 from dummy import CLIPS as DUMMY
 from PIL import Image
@@ -74,8 +80,10 @@ def main():
     book["coach"] = pack(heroes, "coach", (coach_moves.FX, coach_moves.FY), {**coach_moves.clips(), **coach_low.clips(), **coach_air.clips()}, {**coach_moves.HITS, **coach_low.HITS})
     book["spider"] = pack(heroes, "spider", (rig.FX, rig.FY), {**spider_moves.clips(), **spider_low.clips()}, spider_moves.HITS)
     book["ink"] = pack(heroes, "ink", (rig.FX, rig.FY), {**ink_moves.clips(), **ink_low.clips()}, ink_moves.HITS)
+    for name, module in (("jarl", jarl_sign), ("spider", spider_sign), ("ink", ink_sign), ("coach", coach_sign)):
+        book[f"{name}sign"] = pack(heroes, f"{name}sign", (bigstage.FX, bigstage.FY), module.clips())
     write(heroes, book)
-    book = {name: pack(things_dir, name, foot, anims) for name, (anims, foot) in {**things.SHEETS, **props.SHEETS, **powers.SHEETS, **car.SHEETS, **living.SHEETS}.items()}
+    book = {name: pack(things_dir, name, foot, anims) for name, (anims, foot) in {**things.SHEETS, **props.SHEETS, **powers.SHEETS, **car.SHEETS, **living.SHEETS, **signs.SHEETS}.items()}
     book["dummy"] = pack(things_dir, "dummy", (32, 58), DUMMY)
     book["sock"] = pack(things_dir, "sock", sock.FOOT, sock.CLIPS)
     book["cologne"] = pack(things_dir, "cologne", cologne.FOOT, cologne.CLIPS)

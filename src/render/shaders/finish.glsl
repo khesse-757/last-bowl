@@ -15,10 +15,31 @@ uniform vec3 uAmbient;
 uniform vec4 uLights[12];
 uniform vec4 uLightColors[12];
 uniform int uLightCount;
+// signatures: how dark the street goes, then x, y, reach and strength of the light rolling over it, in two colors
+uniform float uDim;
+uniform vec4 uBlast;
+uniform vec3 uBlastA;
+uniform vec3 uBlastB;
 in vec2 vUv;
 out vec4 finalColor;
 
 //PARTS
+
+// the street steps back, the fighters stay lit, and one wave of flat color bands rolls outward
+vec3 signature(vec3 color, vec2 p, float solid, float dither) {
+  color = mix(color, color * vec3(0.3, 0.28, 0.5), uDim * (1.0 - solid * 0.85));
+  if (uBlast.w <= 0.0) return color;
+  float d = length((p - uBlast.xy) * vec2(1.0, 1.25));
+  float behind = uBlast.z - d;
+  if (behind < 0.0) return color;
+  float edge = step(behind, 7.0);
+  float band = floor(behind / 34.0 + dither * 0.5);
+  vec3 tone = mod(band, 2.0) < 1.0 ? uBlastA : uBlastB;
+  float fade = floor(max(0.0, 1.0 - behind / 330.0) * 5.0 + dither) / 5.0;
+  float share = uBlast.w * fade * mix(0.62, 0.12, solid);
+  color = mix(color, tone, share);
+  return mix(color, vec3(1.0, 0.98, 0.9), edge * uBlast.w * (1.0 - solid * 0.7));
+}
 
 void main() {
   ivec2 cell = ivec2(vUv * uSize);
@@ -51,6 +72,7 @@ void main() {
   color = stinkFog(color, p, world, normal.a, dither, density);
   // gas drifts behind whoever is fighting, so nobody is ever lost in a cloud
   if (normal.a < 0.5) color = gasCloud(color, p, world, dither);
+  if (uDim > 0.0 || uBlast.w > 0.0) color = signature(color, p, normal.a, dither);
   // dusk grade: a little warmth on top, violet in the shadows, more saturation
   float luma = dot(color, vec3(0.3, 0.59, 0.11));
   color = mix(vec3(luma), color, 1.1);

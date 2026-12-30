@@ -9,6 +9,8 @@ const BUTTONS = [
   { name: 'shoot', bit: BTN.shoot, label: 'Shoot', size: 78 },
   { name: 'support', bit: BTN.support, label: 'Support', size: 66 },
 ] as const;
+/** The one button above the row, in the dip between Smash and Shoot. */
+const SPECIAL = { name: 'special', bit: BTN.special, label: 'Special', size: 62 } as const;
 
 interface Inset {
   left: number;
@@ -16,7 +18,7 @@ interface Inset {
   bottom: number;
 }
 
-/** One row of buttons along the bottom. The stick gets its half of the screen, or what the buttons leave of it. */
+/** One row of buttons along the bottom, and Special above it. The stick gets its half of the screen, or what the buttons leave of it. */
 export function arrange(width: number, height: number, inset: Inset, s: Settings): Omit<TouchLayout, 'spots'> {
   const gap = 10;
   let edge = (s.leftHanded ? inset.left : inset.right) + 12;
@@ -26,6 +28,12 @@ export function arrange(width: number, height: number, inset: Inset, s: Settings
     edge += size + gap;
     return { bit: b.bit, x, y: height - Math.max(8, inset.bottom * 0.6) - size / 2, r: size / 2 };
   });
+  const [, smash, shoot] = pads as [Pad, Pad, Pad];
+  // on a short screen it would sit on the lane, so it shrinks a little
+  const r = (SPECIAL.size * s.buttonSize * Math.max(0.84, Math.min(1, height / 375))) / 2;
+  const x = (smash.x + shoot.x) / 2;
+  // as low as it goes without touching its neighbors
+  pads.push({ bit: SPECIAL.bit, x, y: smash.y - Math.sqrt((smash.r + r + 7) ** 2 - (smash.x - x) ** 2), r });
   const half = width / 2;
   return s.leftHanded
     ? { pads, stickFrom: Math.max(half, edge), stickTo: width }
@@ -35,7 +43,7 @@ export function arrange(width: number, height: number, inset: Inset, s: Settings
 /** Buttons, panels and the tuning drawer handle their own touches. */
 const onMenu = (target: EventTarget | null): boolean => !!(target as Element | null)?.closest?.('button, input, .panel, .debug');
 
-/** On screen controls: a stick that appears under the left thumb and four buttons under the right one. */
+/** On screen controls: a stick that appears under the left thumb and five buttons under the right one. */
 export class TouchControls {
   readonly root = document.createElement('div');
   private readonly reader = new TouchReader();
@@ -53,7 +61,7 @@ export class TouchControls {
     this.knob.className = 'knob';
     this.base.append(this.knob);
     this.root.append(this.base);
-    for (const b of BUTTONS) {
+    for (const b of [...BUTTONS, SPECIAL]) {
       const el = document.createElement('div');
       el.className = `pad pad-${b.name}`;
       el.innerHTML = `<i></i><span>${b.label}</span>`;
@@ -102,8 +110,11 @@ export class TouchControls {
     this.base.style.setProperty('--rest-y', `${height - Math.max(8, inset.bottom * 0.6) - 46}px`);
   }
 
-  /** Lights the support button when it is ready. `gas` is 0 to 100. */
-  meter(gas: number, support: number, boost: number): void {
+  /** Lights the support button and fills the ring around Special. `gas` and `special` are 0 to 100. */
+  meter(gas: number, support: number, boost: number, special: number): void {
+    const ring = this.buttons.get(BTN.special);
+    ring?.classList.toggle('ready', special >= 100);
+    ring?.style.setProperty('--fill', String(special / 100));
     const pad = this.buttons.get(BTN.support);
     pad?.classList.toggle('ready', gas >= support);
     pad?.classList.toggle('full', gas >= 99.5);

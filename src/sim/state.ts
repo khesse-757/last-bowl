@@ -6,7 +6,7 @@ export const ACT = {
   support: 2,
   hurt: 3,
   down: 4,
-  charge: 5,
+  signature: 5,
   getUp: 6,
   emote: 7,
   feast: 8,
@@ -50,6 +50,9 @@ export interface Hero {
   /** Steps of running one way without a break, stops at 255. JARL gets faster with it. */
   runT: number;
   supportBuf: number;
+  /** 0 to 100. Full means the Special button works. */
+  special: number;
+  specialBuf: number;
   /** 1 while letting go of jump can still shorten it. */
   canCut: number;
   freeze: number;
@@ -118,6 +121,8 @@ export interface Foe {
   stun: number;
   /** One bit per player whose current swing already hit. */
   hits: number;
+  /** The same for signatures, one bit per player. */
+  signs: number;
   burn: number;
   burnBy: number;
   mark: number;
@@ -188,6 +193,10 @@ export interface Run {
   kills: number;
   made: number;
   bestWave: number;
+  /** Players whose signatures are linked, one bit each, how long a friend can still join, and when The Big One goes off. */
+  linkMask: number;
+  linkT: number;
+  bigT: number;
 }
 
 /** Everything the renderer, the sound and the phone's buzz need to know about this step. */
@@ -218,7 +227,11 @@ export type EventType =
   | 'chai'
   | 'camp'
   | 'bigone'
-  | 'charge'
+  | 'ready'
+  | 'sign'
+  | 'hush'
+  | 'finish'
+  | 'link'
   | 'hurt'
   | 'shield'
   | 'down'

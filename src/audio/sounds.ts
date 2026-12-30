@@ -7,6 +7,58 @@ type Player = (s: Synth, e: SimEvent, kind: number) => void;
 const chord = (s: Synth, notes: readonly number[], gap: number, gain = 0.14) =>
   notes.forEach((from, i) => s.tone({ from, seconds: 0.16, gain, delay: i * gap }));
 
+type Cue = (s: Synth, kind?: number) => void;
+
+/** The way up to each signature: JARL's bricks, SPIDER's engine, INK's breath, COACH's cards. */
+const SIGNS: readonly Cue[] = [
+  (s) => {
+    for (let i = 0; i < 12; i++) s.tone({ from: 420 + i * 45, to: 300 + i * 40, seconds: 0.05, gain: 0.13, delay: 0.05 + i * 0.062 });
+    s.hiss({ from: 5000, to: 900, seconds: 0.3, gain: 0.35, delay: 0.92 });
+    s.tone({ wave: 'sawtooth', from: 1400, to: 90, seconds: 0.25, gain: 0.14, delay: 0.92 });
+    s.hiss({ from: 300, to: 1600, seconds: 0.3, gain: 0.2, delay: 1.26 });
+  },
+  (s) => {
+    s.tone({ wave: 'sawtooth', from: 70, to: 260, seconds: 0.5, gain: 0.2 });
+    s.tone({ wave: 'sawtooth', from: 110, to: 330, seconds: 0.35, gain: 0.2, delay: 0.5 });
+    s.hiss({ from: 900, to: 3200, seconds: 0.7, gain: 0.12, delay: 0.1 });
+    s.tone({ from: 300, to: 900, seconds: 0.3, gain: 0.1, delay: 0.9 });
+  },
+  (s) => {
+    for (let i = 0; i < 6; i++) s.hiss({ from: 500, to: 200, seconds: 0.05, gain: 0.14, delay: i * 0.1, type: 'lowpass' });
+    s.hiss({ from: 300, to: 4200, seconds: 0.45, gain: 0.24, delay: 0.64, q: 2 });
+    chord(s, [220, 277, 330, 440], 0.1, 0.12);
+  },
+  (s) => {
+    s.tone({ wave: 'sine', from: 1760, seconds: 0.08, gain: 0.1, delay: 0.25 });
+    for (let i = 0; i < 9; i++) s.hiss({ from: 2400 + i * 180, to: 1500, seconds: 0.05, gain: 0.12, q: 3, delay: 0.42 + i * 0.07 });
+  },
+];
+
+const boom = (s: Synth, from: number, seconds: number, gain: number) => s.tone({ wave: 'sine', from, to: 28, seconds, gain });
+
+const FINISHES: readonly Cue[] = [
+  (s) => {
+    boom(s, 150, 0.8, 0.9);
+    s.hiss({ from: 5200, to: 160, seconds: 0.7, gain: 0.5 });
+    for (let i = 0; i < 7; i++) s.tone({ from: 260 - i * 18, to: 70, seconds: 0.07, gain: 0.16, delay: 0.05 + i * 0.05 });
+  },
+  (s) => {
+    boom(s, 190, 0.4, 0.8);
+    s.hiss({ from: 900, to: 4200, seconds: 0.8, gain: 0.34 });
+    s.tone({ from: 700, to: 180, seconds: 0.7, gain: 0.12 });
+  },
+  (s) => {
+    boom(s, 120, 0.9, 0.8);
+    chord(s, [440, 554, 659, 880, 1109], 0.03, 0.2);
+    s.hiss({ from: 400, to: 5200, seconds: 0.8, gain: 0.34 });
+  },
+  (s, kind = 3) => {
+    s.fart(kind, 2.2, 1);
+    boom(s, 90, 1, 0.8);
+    chord(s, [392, 587, 784, 1175], 0.04, 0.2);
+  },
+];
+
 /** What each event sounds like. Bigger hits are lower, longer and louder. */
 const PLAYERS: Partial<Record<EventType, Player>> = {
   jump: (s) => s.tone({ from: 220, to: 420, seconds: 0.1, gain: 0.1 }),
@@ -104,7 +156,15 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     else s.hiss({ from: 500, to: 1600, seconds: 0.2, gain: 0.1 });
   },
   camp: (s) => chord(s, [262, 330, 392], 0.07, 0.1),
-  charge: (s) => s.tone({ wave: 'sawtooth', from: 60, to: 240, seconds: 0.6, gain: 0.16 }),
+  ready: (s) => chord(s, [523, 784, 1047, 1568], 0.05, 0.16),
+  link: (s, e) => chord(s, [392, 523, 659, 784, 1047].slice(0, e.n + 1), 0.05, 0.2),
+  sign: (s, _, kind) => SIGNS[kind]?.(s),
+  // everything stops. Then one small tap, and nothing
+  hush: (s) => {
+    s.duck(0.5);
+    s.tone({ wave: 'sine', from: 1320, seconds: 0.05, gain: 0.1 });
+  },
+  finish: (s, _, kind) => FINISHES[kind]?.(s, kind),
   bigone: (s, _, kind) => {
     s.fart(kind, 1.9, 1);
     s.fart(0, 2.4, 0.9);

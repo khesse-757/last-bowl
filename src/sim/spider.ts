@@ -3,6 +3,7 @@ import { alive, hitFoe } from './combat';
 import { BTN, dirX } from './input';
 import { gravityOf } from './jump';
 import { shoot, aimAt } from './shots';
+import { helped } from './special';
 import { statsOf } from './stats';
 import { ACT, ZONE, type Foe, type Hero, type Shot, type Zone } from './state';
 import { pps, steps } from './tuning';
@@ -97,6 +98,7 @@ export function stepCar(w: World, z: Zone): void {
     if (!h.on || h.act !== ACT.free || h.ride === z.id || z.t < 4) return;
     if (riders(w, z.id) > 3 || Math.abs(h.x - z.x) > z.w / 2 - 6 || h.y < z.y - z.h - 6 || h.y > z.y + 2) return;
     Object.assign(h, { act: ACT.ride, t: 0, ride: z.id, combo: riders(w, z.id), vx: 0, vy: 0, crouch: 0, airUsed: 0, face: z.hp });
+    helped(w, z.owner, i, 'ride');
     w.emit('ride', h.x, h.y - 30, i, z.owner, z.hp);
   });
 }

@@ -20,7 +20,15 @@ describe('Meet the Crew', () => {
   it.each(PAGES.map((p) => [p.name, p] as const))('%s has a drawn, named, priced card for every move', (_, page) => {
     const cards = page.moves(defaultTuning());
     const names = cards.map((c) => c.name).join(' ');
-    for (const word of ['Gas Boost', 'Ledge Grab', 'Crouch', 'Ramen', ['Brick Wall', 'Chai Thermos', 'Rush', 'Whistle'][page.kind]!])
+    for (const word of [
+      ['Thunderclap', 'Kickstart', 'Full Send', 'Silent But Deadly'][page.kind]!,
+      'Link',
+      'Gas Boost',
+      'Ledge Grab',
+      'Crouch',
+      'Ramen',
+      ['Brick Wall', 'Chai Thermos', 'Rush', 'Whistle'][page.kind]!,
+    ])
       expect(names).toContain(word);
     for (const c of cards) {
       expect(c.text.match(/[.!?]/g), c.name).toHaveLength(1);
@@ -47,6 +55,7 @@ it.each([HERO.jarl, HERO.spider, HERO.ink, HERO.coach])('every line of the check
     ...[0, 1, 2, 3, 4].map((n) => ev('free', n)),
     ev('laugh'),
     ev('camp'),
+    ev('sign'),
     ev('car'),
     ev('ink'),
     ev('print'),

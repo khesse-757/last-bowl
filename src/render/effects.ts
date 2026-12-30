@@ -1,7 +1,7 @@
 import { FLOOR } from '../sim/rooms';
 import { Rng } from '../sim/rng';
 import { FOE, FREE, type SimEvent } from '../sim/state';
-import { frameAt } from './clips';
+import { frameAt, frameOver } from './clips';
 import type { Sheet, Stage } from './sheet';
 
 interface Bit {
@@ -126,7 +126,15 @@ export class Effects {
         for (const s of [-1, 1]) this.add('ha', 'ha', x + s * 26, y - 14, { vx: s * 1.6, vy: -0.7, life: 26 });
         return this.add('burst', 'pop', x, y + 20);
       case 'bigone':
-        return this.add('burst', 'bang', x, y);
+        this.add('nova', 'nova', x, FLOOR, { life: 40 });
+        return this.chips('dizzy', x, y, 16, 4.6);
+      case 'ready':
+        this.add('burst', 'pop', x, y + 26);
+        return this.chips('dizzy', x, y, 7, 2.2);
+      case 'link':
+        return this.chips('dizzy', x, y, 4 + n * 3, 2.8);
+      case 'finish':
+        return this.dust(x, y, 10, 2.4);
       case 'blocked':
         return this.add('fx', 'spark', x, y);
       case 'wallbreak':
@@ -168,7 +176,12 @@ export class Effects {
       const sheet = this.sheets[b.sheet];
       const clip = sheet?.info.clips[b.clip];
       if (!sheet || !clip) continue;
-      const frame = b.sheet === 'ha' ? (clip.frames[Math.min(2, Math.floor(b.t / 5))] ?? 0) : frameAt(clip, b.t, b.loop);
+      const frame =
+        b.sheet === 'nova'
+          ? frameOver(clip, b.t, b.life)
+          : b.sheet === 'ha'
+            ? (clip.frames[Math.min(2, Math.floor(b.t / 5))] ?? 0)
+            : frameAt(clip, b.t, b.loop);
       stage.draw({ sheet, frame, x: b.x - camera, y: b.y - lift }, b.solid);
     }
   }

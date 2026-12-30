@@ -21,6 +21,8 @@ import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe
 import { Session } from './session';
 
 const TOUCH_RAISE = 46;
+/** A bit more on very short screens, where the Special button would sit on the lane. */
+const SHORT_RAISE = 66;
 
 /** Title, room picker, play and pause. Wires input, sim, picture and sound together. */
 export class App {
@@ -192,7 +194,7 @@ export class App {
   private resize(): void {
     this.view.resize(glass.width, glass.height);
     // the title keeps its buttons under everyone's feet too
-    this.view.raise = !this.session || canTouch() ? TOUCH_RAISE : 0;
+    this.view.raise = !this.session || canTouch() ? (glass.height < 340 ? SHORT_RAISE : TOUCH_RAISE) : 0;
     this.view.fogReach = this.session ? 1 : 0.42;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
@@ -219,7 +221,7 @@ export class App {
     this.session.step(people);
     const { world } = this.session;
     const [me] = world.heroes;
-    if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost);
+    if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     // every new wave and every ending starts a fresh count
     if (world.run.t === 1) saveBestWave(world.run.bestWave);
   }

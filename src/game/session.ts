@@ -60,6 +60,8 @@ export class Session {
       if (e.who !== 0) continue;
       if (e.type === 'boost') ms = Math.max(ms, 22);
       else if (e.type === 'hurt' || (e.type === 'hit' && e.n >= 20)) ms = Math.max(ms, 30);
+      else if (e.type === 'ready') ms = Math.max(ms, 40);
+      else if (e.type === 'finish') ms = Math.max(ms, 70);
       else if (e.type === 'bigone') ms = 90;
     }
     if (ms) navigator.vibrate(ms);

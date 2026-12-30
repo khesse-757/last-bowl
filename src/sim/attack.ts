@@ -80,7 +80,7 @@ export function stepAttack(w: World, i: number, bits: number): void {
   if (h.t === start && h.combo === 3 && h.kind === HERO.jarl && h.grounded) w.emit('slam', h.x + h.face * 43, h.y, i, 1);
   if (h.t < start + hit) return;
   // the hit is out, so Support, a jump or the next swing may cut the rest short
-  if (trySupport(w, i, bits)) return;
+  if (trySupport(w, i)) return;
   if (tryJump(w, i, bits)) {
     h.act = ACT.free;
     h.comboT = steps(w.tune.melee.chainMs);
