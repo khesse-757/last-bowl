@@ -17,7 +17,7 @@ const zig = (n: number): Platform => at(n, [60, 196, 320, 196][n % 4]!, [110, 90
 export const GRATES: readonly { n: number; crates: readonly number[]; gold?: number }[] = [
   { n: 48, crates: [130, 245, 360] },
   { n: 54, crates: [100, 390], gold: 245 },
-  { n: 60, crates: [170, 320] },
+  { n: 60, crates: [110, 245, 380] },
 ];
 const barred = GRATES.map((g) => g.n);
 
