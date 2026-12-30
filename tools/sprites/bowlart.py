@@ -88,6 +88,18 @@ def flame(t):
     return bare(p)
 
 
+def glow(t):
+    """Hot hands: a small warm light with a white heart. No flame, because a flame means that something burns."""
+    p = Px(24, 24)
+    r = (5.2, 6.2, 6.8, 6)[t % 4]
+    for k, col in ((1, "ff7a2f"), (0.74, "ffb52c"), (0.44, "fff3b8")):
+        p.ellipse(12, 12, r * k, r * k, [col])
+    for i in range(4):
+        a = i * math.pi / 2 + (t % 2) * math.pi / 4
+        p.dots([(12 + math.cos(a) * (r + 1.6) - 0.5, 12 + math.sin(a) * (r + 1.6) - 0.5)], "ffd34d")
+    return bare(p)
+
+
 def egg_half():
     p = Px(24, 24)
     p.ellipse(12, 12, 5, 6.2, ["cdb7a4", "fffaf0", "ffffff"])
@@ -137,7 +149,7 @@ SHEETS = {
     "bigbowl": ({"full": [(bowl(1, t), 9) for t in range(3)]}, (22, 44)),
     "hugebowl": ({"full": [(bowl(3, t), 9) for t in range(3)], "crack": [(bowl(3, 0, c), 1) for c in (1, 2, 3, 4)]}, (66, 132)),
     "cake": ({"hop": [(cake(t), h) for t, h in enumerate((5, 3, 4, 6, 6, 4, 3, 5))]}, (15, 36)),
-    "marks": ({"flame": [(flame(t), 1) for t in range(4)], "egg": [(egg_half(), 1)], "clove": [(clove(t), 3) for t in range(2)], "tongue": [(tongue(t), 1) for t in range(4)],
+    "marks": ({"flame": [(flame(t), 1) for t in range(4)], "glow": [(glow(t), 1) for t in range(4)], "egg": [(egg_half(), 1)], "clove": [(clove(t), 3) for t in range(2)], "tongue": [(tongue(t), 1) for t in range(4)],
                "gold": [(gold(t), 1) for t in range(4)]}, (12, 14)),
     "target": ({"close": [(shadow(k), 1) for k in range(5)]}, (24, 8)),
 }

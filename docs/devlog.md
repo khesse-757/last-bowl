@@ -302,3 +302,9 @@ number, and the slices of fish cake have a counter of their own. The loss happen
 shakes, breaks, and the number drops. Forty slices jump into the same bowl from both sides, it slams down, and +1 LIFE
 is as wide as the kitchen. Food used to turn into fish cakes for anybody who was full, which gave one drawing two
 meanings. Now food is health, and a full hero leaves it on the floor for later.
+
+COACH used to fall the moment a thumb let go, and on glass that thumb has four other jobs. Now two taps put him up there
+and he stays, hands free, until the ring runs out. SPIDER's ball had gone missing on every menu, because the menus drew
+the hero by themselves. There is one function now that knows where the ball is, and a test that looks at every card at
+every moment and counts exactly one. Chili Oil wore flames, which is also how somebody on fire looks. Now his hands glow
+and his edge is warm. The hands are found by the art tool: they are the skin that is not a face.

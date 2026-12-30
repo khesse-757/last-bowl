@@ -74,6 +74,8 @@ export class Bot {
     }
     let bits = this.aim(w, me, seen);
     bits |= this.legs();
+    // he stays up by himself now, so whoever wants to come down has to say so
+    if (me.fly && !this.holdFor && !this.presses && !(bits & (BTN.up | BTN.shoot))) bits |= BTN.down;
     if (w.room.scene && !(bits & BTN.down) && me.grounded) {
       const aside = this.makeRoom(w, me);
       if (aside) bits = (bits & ~(BTN.left | BTN.right)) | aside;

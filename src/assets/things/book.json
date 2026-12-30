@@ -264,10 +264,11 @@
     "footY": 13,
     "clips": {
       "flame": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] },
-      "egg": { "frames": [4], "holds": [1] },
-      "clove": { "frames": [5, 6], "holds": [3, 3] },
-      "tongue": { "frames": [7, 8, 9, 8], "holds": [1, 1, 1, 1] },
-      "gold": { "frames": [10, 11, 12, 13], "holds": [1, 1, 1, 1] }
+      "glow": { "frames": [4, 5, 6, 7], "holds": [1, 1, 1, 1] },
+      "egg": { "frames": [8], "holds": [1] },
+      "clove": { "frames": [9, 10], "holds": [3, 3] },
+      "tongue": { "frames": [11, 12, 13, 12], "holds": [1, 1, 1, 1] },
+      "gold": { "frames": [14, 15, 16, 17], "holds": [1, 1, 1, 1] }
     }
   },
   "target": {

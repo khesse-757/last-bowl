@@ -1,5 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { act, piecesOf, sceneLength, type Scene } from '../src/ui/scenes';
+import { defaultTuning } from '../src/sim/tuning';
+import { PAGES } from '../src/ui/roster';
 import { ablaze, ballOn } from '../src/render/ball';
 import type { SheetInfo } from '../src/render/clips';
 import { spawnFoe } from '../src/sim/enemies';
@@ -104,5 +107,32 @@ describe('exactly one ball, at every moment', () => {
       const frames = new Set(Object.values(info.clips).flatMap((c) => c.frames));
       for (const f of frames) expect(info.balls?.[f], `${name} ${f}`).toHaveLength(3);
     }
+  });
+});
+
+describe('in every menu too', () => {
+  const things = JSON.parse(readFileSync('src/assets/things/book.json', 'utf8')) as Record<string, SheetInfo>;
+  const sheets = Object.fromEntries(Object.entries({ ...book, ...things }).map(([name, info]) => [name, { info }]));
+  const balls = new Set(things.fx!.clips.ball!.frames);
+  const shows = (s: Scene, t: number) =>
+    piecesOf(sheets, s, t).filter((p) => (p.sheet === 'fx' && balls.has(p.frame)) || p.sheet === 'fireball').length;
+
+  it('standing in his seat, on the poster and on his page, at his feet', () => {
+    const [him, ball] = piecesOf(sheets, act('spider', ['idle']), 0);
+    expect(him!.sheet).toBe('spider');
+    expect(ball).toMatchObject({ sheet: 'fx', x: 13, y: -4 });
+  });
+
+  it.each(PAGES[1]!.moves(defaultTuning()).map((m) => [m.name, m.scene] as const))(
+    '%s: one ball, never none and never two',
+    (name, scene) => {
+      for (let t = 0; t < sceneLength(sheets, scene); t += 3) expect(shows(scene, t), `${name} at ${t}`).toBe(1);
+    },
+  );
+
+  it('nobody else gets a ball', () => {
+    for (const n of [0, 2, 3])
+      for (const m of PAGES[n]!.moves(defaultTuning()))
+        for (let t = 0; t < sceneLength(sheets, m.scene); t += 5) expect(shows(m.scene, t), m.name).toBe(0);
   });
 });

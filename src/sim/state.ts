@@ -165,6 +165,8 @@ export interface Hero {
   /** 1 while COACH stands on his cards, and the steps of flight he has left. */
   fly: number;
   fuel: number;
+  /** COACH: steps left in which a second tap of Down is a dive. */
+  tapT: number;
   /** Steps left as a thunder god. */
   godT: number;
 }

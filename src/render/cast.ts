@@ -4,7 +4,7 @@ import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
 import { drawMissiles } from './missiles';
-import { ballOn } from './ball';
+import { ballFrame, ballOn } from './ball';
 import { blastSize } from '../sim/ink';
 import { BRIGHT } from '../sim/shots';
 import { ACT, FOE, FREE, HERO, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
@@ -89,7 +89,12 @@ export class Cast {
       const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;
       if (!blink || flash)
-        put(name, heroFrame(w, h, sheet.info), h.x, h.y - back, { face: facing(w, h), flash, tint: friend ? FRIEND_TINT : undefined });
+        put(name, heroFrame(w, h, sheet.info), h.x, h.y - back, {
+          face: facing(w, h),
+          flash,
+          tint: friend ? FRIEND_TINT : undefined,
+          rim: h.chili && h.act !== ACT.down ? warm(time) : undefined,
+        });
       if (h.charge > CHARGE_SHOWS)
         put('blast', frameAt(clip('blast', `glow${blastSize(w, h.charge)}`), time), h.x + h.face * 21, h.y - (h.crouch ? 13 : 22), {
           face: h.face,
@@ -98,15 +103,14 @@ export class Cast {
       if (ball) {
         const balls = clip('fx', 'ball').frames;
         const face = facing(w, h);
-        const spin = ((ball.turn % balls.length) + balls.length) % balls.length;
-        put('fx', balls[spin] ?? 0, h.x + face * ball.x, h.y - back + ball.y, {
+        put('fx', ballFrame(balls, ball.turn), h.x + face * ball.x, h.y - back + ball.y, {
           rim: ball.hot ? 0xff7a2f : undefined,
           tint: friend ? FRIEND_TINT : undefined,
         });
       }
       if (h.act === ACT.down) this.stars(put, clip, h.x, h.y - 48, time);
       if (h.shieldT > 0 && (h.shieldT > 60 || time % 8 < 4)) put('burst', frameAt(clip('burst', 'bubble'), time), h.x, h.y - 25);
-      powers(h, time, h.y - back, put, clip);
+      powers(h, time, h.y - back, put, clip, sheet.info.hands?.[heroFrame(w, h, sheet.info)]);
     }
     for (const z of w.zones) {
       if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
@@ -212,22 +216,21 @@ export function hitMe(put: Put, clip: ClipOf, x: number, mouth: number, top: num
   put('marks', frameAt(clip('marks', 'tongue'), t), mouth, chin);
 }
 
-/** Toppings are worn: chili burns on his shoulders, an egg circles him, garlic hangs around. */
-function powers(h: Hero, time: number, y: number, put: Put, clip: ClipOf): void {
+/** Toppings are worn: chili makes his hands glow, an egg circles him, garlic hangs around. Flames are for whoever burns. */
+function powers(h: Hero, time: number, y: number, put: Put, clip: ClipOf, hands: readonly number[] = []): void {
   if (h.act === ACT.down || h.act === ACT.signature) return;
   const round = (n: number) => [Math.cos(time * 0.07 + n) * 22, Math.sin(time * 0.07 + n) * 7] as const;
   if (h.chili)
-    for (const [dx, dy, late] of [
-      [-9, -30, 0],
-      [-13, -20, 7],
-      [7, -3, 3],
-      [-7, -3, 11],
-    ] as const)
-      // prettier-ignore
-      put('marks', frameAt(clip('marks', 'flame'), time + late), h.x + dx * h.face, y + dy);
+    for (let i = 0; i + 1 < hands.length; i += 2)
+      put('marks', frameAt(clip('marks', 'glow'), time + i * 7), h.x + (hands[i] ?? 0) * h.face, y + (hands[i + 1] ?? 0) + 2, {
+        alpha: 0.85,
+      });
   if (h.eggReady) put('marks', frameAt(clip('marks', 'egg'), time), h.x + round(0)[0], y - 24 + round(0)[1], { rim: 0xffe27a });
   if (h.garlic) for (const n of [2.1, 4.2]) put('marks', frameAt(clip('marks', 'clove'), time), h.x + round(n)[0], y - 20 + round(n)[1]);
 }
+
+/** The edge of somebody with chili on his hands: warm, and never the red of danger. */
+const warm = (time: number): number => (time % 24 < 12 ? 0xffa53c : 0xffc96a);
 
 /** Friends stand a step behind and a shade darker. Whoever plays at this screen is in front, at full brightness. */
 const FRIEND_TINT = 0xd0c8e4;

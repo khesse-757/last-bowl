@@ -35,7 +35,7 @@ export class Sheet {
       });
     };
     const [color, normal] = await Promise.all([cut(''), cut('-n')]);
-    return new Sheet(info, color, normal, folder === 'things' ? shapes(color) : []);
+    return new Sheet(info, color, normal, shapes(color));
   }
 
   static async loadAll(): Promise<Record<string, Sheet>> {

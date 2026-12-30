@@ -31,6 +31,7 @@ import { sceneSelect } from '../ui/sceneSelect';
 import { enterRoom } from '../sim/scenes';
 import { FIRST_SCENE, SCENE_ROOMS } from '../sim/scenes/rooms';
 import { Session } from './session';
+import { TitleLife } from './titleLife';
 
 const TOUCH_RAISE = 46;
 /** A bit more on very short screens, where the Special button would sit on the lane. */
@@ -50,6 +51,7 @@ export class App {
   private readonly link = new URLSearchParams(location.search);
   private session: Session | null = null;
   private title: World;
+  private readonly life = new TitleLife();
   private screen: HTMLElement | null = null;
   /** The first tap has happened. Until then an upright phone shows an upright poster. */
   private started = false;
@@ -333,7 +335,7 @@ export class App {
   private step(): void {
     const people = this.controls.read();
     if (!this.session) {
-      this.title.run.tick++;
+      this.life.step(this.title);
       this.view.step(this.title);
       return;
     }

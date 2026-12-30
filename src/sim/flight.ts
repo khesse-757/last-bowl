@@ -10,26 +10,39 @@ import type { World } from './world';
 
 export const fullTank = (w: World): number => steps(w.tune.fly.lastMs);
 
+/** Steps between two taps of Down that make a dive. */
+const TAPS = 16;
+/** A fart under the cards lifts him for this long, then he floats on from there. */
+const LIFTED = 20;
+
 /**
- * COACH stands on his cards for as long as Jump is held. Shoot keeps him up as well, so one thumb can roll from one button to
- * the other. With no direction he rises. Returns true while he flies.
+ * COACH stands on his cards until he lands or runs out, with his thumbs free. The stick steers, holding Jump rises, and
+ * a second tap of Down in a row is a dive. Returns true while he flies.
  */
 export function stepFly(w: World, h: Hero, bits: number): boolean {
   if (!h.fly) return false;
-  if (!(bits & (BTN.jump | BTN.shoot)) || h.fuel <= 0 || h.grounded || h.act !== ACT.free) {
+  if (h.fuel <= 0 || h.grounded || h.act !== ACT.free) {
     h.fly = 0;
     return false;
   }
   const t = w.tune.fly;
   h.fuel--;
   const x = dirX(bits);
-  const y = dirY(bits) || (x || bits & BTN.shoot ? 0 : -0.6);
+  const y = dirY(bits) || (bits & BTN.jump && !(bits & BTN.shoot) && !x ? -0.6 : 0);
   const v = pps(t.speed) / (x && y ? Math.SQRT2 : 1);
   h.vx += (x * v - h.vx) * t.grip;
-  h.vy += (y * v - h.vy) * t.grip;
+  h.vy += (y * v - h.vy) * (h.boostT < LIFTED ? 0.07 : t.grip);
   // a small green trail, which bites nobody
   if (h.fuel % 9 === 0) w.gas.emit(h.x - h.face * 5, h.y + 5, -h.vx * 0.2, 0.5, h.kind, 0.34, w.heroes.indexOf(h), 0);
   return true;
+}
+
+/** Two quick taps of Down on the cards are as good as Smash. */
+export function tapDown(h: Hero, pressed: number): void {
+  if (h.tapT > 0) h.tapT--;
+  if (!(pressed & BTN.down)) return;
+  if (h.fly && h.tapT > 0) h.smashBuf = 5;
+  h.tapT = TAPS;
 }
 
 /** The dive punch: a straight line down across the screen. Whoever is in the way sends him back up with some flight in the tank. */

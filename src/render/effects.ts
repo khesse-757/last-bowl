@@ -30,6 +30,8 @@ export class Effects {
   share = 1;
   /** Players at this screen, one bit each. A friend's hits are only small sparks, so you never lose yourself. */
   people = 1;
+  /** Who has Chili Oil, by player. */
+  hot: readonly boolean[] = [];
 
   constructor(private readonly sheets: Record<string, Sheet>) {}
 
@@ -88,6 +90,16 @@ export class Effects {
       case 'toot':
         return this.dust(x, y + 8, 2, 0.4);
       case 'hit':
+        // chili: every hit of his spits fire
+        if (this.hot[e.who])
+          for (const s of [-1, 0, 1])
+            this.add('marks', 'flame', x + s * 7, y + 4, {
+              vx: s * 0.9 + dir * 0.6,
+              vy: -1.1 - (s ? 0 : 0.6),
+              pull: 0.05,
+              life: 20,
+              loop: true,
+            });
         if (e.who >= 0 && !((this.people >> e.who) & 1)) return this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
         if (n >= 20) this.add('burst', 'bang', x, y);
         else this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });

@@ -156,15 +156,59 @@ describe('Petal Dash', () => {
 describe('Card Flight', () => {
   const tank = steps(t.fly.lastMs);
 
-  it('holds him up while Jump is held, for the whole tank and no longer', () => {
+  it('floats by himself with no button held, for the whole tank and no longer', () => {
     const w = flying(HERO.coach, STREET);
-    hold(w, BTN.jump | BTN.right, tank - 5);
+    me(w).y = FLOOR - 120;
+    hold(w, BTN.jump, 3);
+    hold(w, 0, 20);
+    const { y } = me(w);
+    hold(w, 0, tank - 35);
     expect(me(w)).toMatchObject({ fly: 1, grounded: 0 });
-    hold(w, BTN.jump | BTN.right, 12);
+    // he stays where he is, he does not sink and does not climb away
+    expect(Math.abs(me(w).y - y)).toBeLessThan(4);
+    hold(w, 0, 20);
     expect(me(w)).toMatchObject({ fly: 0, fuel: 0 });
-    hold(w, BTN.jump, 90);
+    hold(w, 0, 90);
     expect(me(w).grounded).toBe(1);
     expect(me(w).fuel).toBe(tank);
+  });
+
+  it('two taps of Jump from the ground are all it takes', () => {
+    const w = world(STREET, [HERO.coach]);
+    presses(w, 2);
+    hold(w, 0, 60);
+    expect(me(w)).toMatchObject({ fly: 1, grounded: 0 });
+  });
+
+  it('holding Jump still works, and takes him higher', () => {
+    const w = flying(HERO.coach, STREET);
+    hold(w, BTN.jump, 40);
+    expect(me(w).fly).toBe(1);
+    expect(me(w).y).toBeLessThan(FLOOR - 110);
+  });
+
+  it('Jump again is a gas push, and he floats on from up there', () => {
+    const w = flying(HERO.coach, STREET);
+    me(w).gas = 60;
+    hold(w, BTN.jump, 3);
+    hold(w, 0, 10);
+    const { y } = me(w);
+    expect(hold(w, BTN.jump, 2)).toContain('boost');
+    hold(w, 0, 40);
+    expect(me(w).fly).toBe(1);
+    expect(y - me(w).y).toBeGreaterThan(30);
+  });
+
+  it('two quick taps of Down dive, one tap only steers', () => {
+    const w = flying(HERO.coach, STREET);
+    me(w).y = FLOOR - 140;
+    hold(w, BTN.jump, 3);
+    hold(w, 0, 5);
+    hold(w, BTN.down, 4);
+    hold(w, 0, 4);
+    expect(me(w)).toMatchObject({ fly: 1, act: ACT.free });
+    hold(w, BTN.down, 3);
+    expect(me(w)).toMatchObject({ fly: 0, act: ACT.melee });
   });
 
   it.each([
@@ -179,17 +223,16 @@ describe('Card Flight', () => {
     expect([me(w).x - 400, me(w).y - (FLOOR - 120)].map((d) => (Math.abs(d) < 3 ? 0 : Math.sign(d)))).toEqual(way);
   }); // prettier-ignore
 
-  it('letting go drops him, and there is no second flight before he lands', () => {
+  it('there is no second flight before he lands', () => {
     const w = flying(HERO.coach, STREET);
-    hold(w, BTN.jump, 20);
-    hold(w, 0, 2);
+    hold(w, BTN.jump, 3);
+    Object.assign(me(w), { fuel: 0, gas: 0 });
+    hold(w, 0, 3);
     expect(me(w).fly).toBe(0);
-    expect(me(w).vy).toBeGreaterThan(-3);
-    me(w).gas = 0;
     expect(hold(w, BTN.jump, 2)).not.toContain('free');
   });
 
-  it('Shoot keeps him up as well, and his cards rain down at an angle', () => {
+  it('his cards rain down at an angle', () => {
     const w = flying(HERO.coach, STREET);
     me(w).y = FLOOR - 130;
     hold(w, BTN.jump, 4);

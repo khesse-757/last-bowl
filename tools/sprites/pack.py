@@ -48,7 +48,43 @@ def pack(out, name, foot, anims, hits=None, balls=None):
             r, c = divmod(i, cols)
             sheet[r * h : r * h + h, c * w : c * w + w] = f[k][y0:y1, x0:x1]
         Image.fromarray(sheet).save(out / f"{name}{suffix}.png", optimize=True)
-    return {"w": w, "h": h, "cols": cols, "footX": int(foot[0] - x0), "footY": int(foot[1] - y0), "clips": clips, **({"balls": spots} if balls else {})}
+    return {"w": w, "h": h, "cols": cols, "footX": int(foot[0] - x0), "footY": int(foot[1] - y0), "clips": clips, **({"balls": spots} if balls else {}),
+            **({"hands": [hands(f, foot, SKINS[name[:-3] if name == "jarlgod" else name], 1.35 if name == "jarlgod" else 1, name in ("jarlgod", "coach")) for f in store]} if name in (*SKINS, "jarlgod") else {})}
+
+
+SKINS = {n: [tuple(int(c[i : i + 2], 16) for i in (0, 2, 4)) for c in ramp] for n, ramp in {
+    "jarl": ("c77f5e", "f4b790", "ffdcb6"), "spider": ("7a4826", "ae6f41", "d1965f"), "ink": ("a5653c", "dd9d68", "f7c791"), "coach": ("c98d6b", "f2bd96", "ffe0bf")}.items()}  # fmt: skip
+
+
+def hands(f, foot, skin, k=1.0, pieces=False):
+    """Where his hands are in a drawing: the skin that is not his face. x ahead of his feet, y above them as a minus."""
+    c = f[0]
+    mask = np.zeros(c.shape[:2], bool)
+    for tone in skin:
+        mask |= (c[..., 3] > 0) & (c[..., :3] == tone).all(-1)
+    spots, seen = [], np.zeros_like(mask)
+    for y, x in zip(*np.where(mask)):
+        if seen[y, x]:
+            continue
+        todo, blob = [(y, x)], []
+        seen[y, x] = True
+        while todo:
+            b, a = todo.pop()
+            blob.append((b, a))
+            for q, p in ((b + 1, a), (b - 1, a), (b, a + 1), (b, a - 1)):
+                if 0 <= q < mask.shape[0] and 0 <= p < mask.shape[1] and mask[q, p] and not seen[q, p]:
+                    seen[q, p] = True
+                    todo.append((q, p))
+        spots.append((len(blob), sum(a for _, a in blob) / len(blob), sum(b for b, _ in blob) / len(blob)))
+    spots.sort(reverse=True)
+    # his face is the biggest patch, and what touches it are his ears and neck
+    above = [s for s in spots if s[0] >= 0.3 * spots[0][0] and abs(s[1] - foot[0]) < 14 * k and foot[1] - s[2] > 26 * k] or spots[:1]
+    face = min(above, key=lambda s: abs(s[1] - foot[0]) - s[0] / 4) if above else (0, 0, 0)
+    if pieces:  # glasses and a beard cut his face into bits
+        spots = [s for s in spots if not (abs(s[1] - foot[0]) < 15 * k and foot[1] - s[2] > 26 * k)]
+        face = (0, -99, -99)
+    near = [s for s in spots if s is not face and s[0] >= 5 and abs(s[1] - face[1]) + abs(s[2] - face[2]) > 12 * k][:2]
+    return [round(v) for s in near for v in (s[1] - foot[0], s[2] - foot[1])]
 
 
 def load(name):

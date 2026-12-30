@@ -88,7 +88,9 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
     }
   }
   const boost = clip('boost');
-  const disc = h.fly ? clip(h.shootT > 6 ? 'flyshoot' : 'fly') : undefined;
+  // the cards flicker before they give out
+  const giving = h.fuel < 40 && h.fuel % 8 < 3;
+  const disc = h.fly && !giving ? clip(h.shootT > 6 ? 'flyshoot' : 'fly') : undefined;
   if (disc) return h.shootT > 6 ? shootFrame(w, h, info, 'flyshoot') : frameAt(disc, time);
   const free = freeFrame(h, info);
   if (free !== null) return free;

@@ -1,7 +1,7 @@
 import type { Tuning } from '../sim/tuning';
 import { HERO } from '../sim/state';
 import type { Scene } from './scenes';
-import { act, air, beside, blasting, flying } from './scenes';
+import { act, air, beside, blasting, flying, strike } from './scenes';
 
 export interface MoveCard {
   name: string;
@@ -48,7 +48,7 @@ const shared = (t: Tuning, who: string, emote: MoveCard): MoveCard[] => [
   card('The Big One', 'Everyone: {special}', 'When the whole crew links up, nothing on the street stays standing.', 'Full Special', act(`${who}sign`, ['wait', 'wait', 'wait', 'wait', 'wait', 'wait'], [{ sheet: 'burst', clips: ['bang'], y: -24, from: 60 }])), // prettier-ignore
   emote,
   card('Ramen for Everyone', 'Everyone: {emote}', 'Emote close together and you all sit down to eat.', FREE, {
-    layers: [{ sheet: 'jarl', clips: ['eat', 'eat'], x: -4 }, { sheet: 'coach', clips: ['eat', 'eat'], x: 32, face: -1, stay: true }, { sheet: 'table', clips: ['seats2'], x: 14, stay: true }],
+    layers: [{ sheet: who, clips: ['eat', 'eat'], x: -4 }, { sheet: who === 'coach' ? 'jarl' : 'coach', clips: ['eat', 'eat'], x: 32, face: -1, stay: true }, { sheet: 'table', clips: ['seats2'], x: 14, stay: true }],
   }), // prettier-ignore
 ];
 
@@ -120,16 +120,16 @@ const jarl = (t: Tuning): MoveCard[] => [
 ];
 
 const spider = (t: Tuning): MoveCard[] => [
-  card('Kickstart', '{special}', 'Off a motorbike, over his head, and through everyone.', 'Full Special', { layers: [{ sheet: 'bike', clips: ['loop'], x: -178, vx: 3.2, from: 0 }, { sheet: 'spidersign', clips: ['sign'], x: -18 }, { sheet: 'fireball', clips: ['loop', 'loop'], x: -18, y: -132, vx: 7, from: 90 }], pan: [[0, 0], [58, 10], [68, 76], [100, 80], [116, 0], [400, 0]] }),
+  card('Kickstart', '{special}', 'Off a motorbike, over his head, and through everyone.', 'Full Special', { layers: [{ sheet: 'bike', clips: ['loop'], x: -178, vx: 3.2, stay: true }, { sheet: 'spidersign', clips: ['sign'], x: -18 }, { sheet: 'fireball', clips: ['loop', 'loop'], x: -18, y: -132, vx: 7, from: 90 }], pan: [[0, 0], [58, 10], [68, 76], [100, 80], [116, 0], [400, 0]] }),
   card('Flick Jump', '{jump}, then {jump} again', 'Flicks up a ball and stamps on it to go higher.', FREE, air('spider', 'free', 20)),
   card('Wall Kick', '{jump} next to a wall', 'Kicks off walls and brick walls, up to three times.', FREE, air('spider', 'wallkick', 22)),
   card('Volley Combo', '{smash} {smash} {smash}', 'A sliding tackle, a flick up, and a volley that sends them flying.', FREE, act('spider', ['jab1', 'jab2', 'jab3'])),
   card('Heel Drop', '{smash} in the air', 'His heel comes down on whoever is below.', FREE, air('spider', 'jabair', 14)),
   card('Toe Poke', '{down} + {smash}', 'A quick one around the ankles.', FREE, act('spider', ['crouch', 'crouchhit', 'rise'])),
-  card('His Ball', '{shoot}', 'He has one ball, and it hits two enemies and curls back to him.', FREE, act('spider', ['shoot', 'shoot'], flying('ball', 4.4))),
-  card('Keep It Up', '{shoot} as it comes back', 'Strike it again in time, up to three times, and each one hits harder.', FREE, act('spider', ['shoot', 'shoot', 'shoot'], [...flying('ball', 4.4), { sheet: 'burst', clips: ['pop'], x: 14, y: -4, from: 30 }])),
+  card('His Ball', '{shoot}', 'He has one ball, and it hits two enemies and curls back to him.', FREE, act('spider', ['shoot', 'idle'], [strike(5, 90)])),
+  card('Keep It Up', '{shoot} as it comes back', 'Strike it again in time, up to three times, and each one hits harder.', FREE, act('spider', ['shoot', 'idle', 'shoot', 'idle'], [strike(4, 60), { sheet: 'burst', clips: ['pop'], x: 14, y: -4, from: 110 }, strike(110, 90)])),
   card('High Cross', '{shoot} + {up}', 'The same ball for whatever is above you.', FREE, act('spider', ['shootup', 'shootup'])),
-  card('Daisy Cutter', '{down} + {shoot}', 'Skims the ground, under the perfume.', FREE, act('spider', ['crouchshoot', 'crouchshoot'], flying('ball', 4.4, -13))),
+  card('Daisy Cutter', '{down} + {shoot}', 'Skims the ground, under the perfume.', FREE, act('spider', ['crouchshoot', 'crouched'], [strike(5, 90, -5)])),
   card('Spider Run', '{support}', 'A red convertible crosses the street, and friends in the way get a ride.', `${t.gas.supportCost} gas`, { layers: [{ sheet: 'spider', clips: ['support', 'sit', 'sit'], x: -10, y: -4 }, { sheet: 'car', clips: ['loop'], x: 0, from: 26, stay: true }] }),
   card('Chai Thermos', 'By itself', 'Now and then he throws warm chai to whoever looks tired.', FREE, act('spider', ['idle'], [{ sheet: 'items', clips: ['food4'], x: 38, stay: true, from: 14 }])),
   ...shared(t, 'spider', card('Keepy Uppies', '{emote}', 'Foot, knee, head, foot, and then he fixes his cuffs.', FREE, act('spider', ['emote']))),
@@ -159,14 +159,10 @@ const coach = (t: Tuning): MoveCard[] => [
       { sheet: 'coachsign', clips: ['sign'] },
     ],
   }),
-  card(
-    'Card Flight',
-    '{jump}, then hold {jump}',
-    'Stands on a disc of cards and steers in every direction for two and a half seconds.',
-    FREE,
-    { layers: [{ sheet: 'coach', clips: ['fly', 'fly', 'fly', 'fly', 'fly', 'fly'], y: -20 }] },
-  ),
-  card('Card Rain', '{shoot} while flying', 'Throws cards down at an angle, and it keeps him up as well.', FREE, { layers: [{ sheet: 'coach', clips: ['flyshoot', 'flyshoot', 'flyshoot'], y: -24 }, ...flying('card', 3.4, -40)] }), // prettier-ignore
+  card('Card Flight', '{jump}, then {jump} again', 'Floats on a disc of cards by himself, and two quick taps of {down} dive.', FREE, {
+    layers: [{ sheet: 'coach', clips: ['fly', 'fly', 'fly', 'fly', 'fly', 'fly'], y: -20 }],
+  }),
+  card('Card Rain', '{shoot} while flying', 'Throws cards down at an angle.', FREE, { layers: [{ sheet: 'coach', clips: ['flyshoot', 'flyshoot', 'flyshoot'], y: -24 }, ...flying('card', 3.4, -40)] }), // prettier-ignore
   card(
     'Card Throw',
     '{shoot}',

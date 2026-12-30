@@ -15,7 +15,7 @@ import { isFull } from './special';
 import { stepRide } from './spider';
 import { stepSupport, trySupport } from './supports';
 import { stepHeat } from './ball';
-import { stepFly } from './flight';
+import { stepFly, tapDown } from './flight';
 import { stepReload } from './shotgun';
 import { stepGod } from './thunder';
 import { ACT, FREE, HERO, ZONE, type Hero } from './state';
@@ -30,7 +30,7 @@ export function newHero(kind: number, tune: Tuning): Hero {
     combo: 0, comboT: 0, shootT: 0, charge: 0, beat: 0, ride: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255,
     airUsed: 0, airT: 255, airMove: 0, dashX: 0, dashY: 0, grabT: 0, ledgeY: 0, turnT: 255, stopT: 255, passiveT: 0, shieldT: 0,
     revive: 0, homeX: 0, homeY: 0, hitBy: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
-    ammo: kind === HERO.jarl ? tune.bricks.shells : kind === HERO.spider ? 1 : 0, reloadT: 0, heat: 0, fly: 0, fuel: steps(tune.fly.lastMs), godT: 0,
+    ammo: kind === HERO.jarl ? tune.bricks.shells : kind === HERO.spider ? 1 : 0, reloadT: 0, heat: 0, fly: 0, fuel: steps(tune.fly.lastMs), tapT: 0, godT: 0,
   }; // prettier-ignore
 }
 
@@ -53,6 +53,7 @@ export function stepHero(w: World, i: number, bits: number): void {
   // Special waits longer: it works as soon as he is back on his feet. Pressed too early it is forgotten
   h.specialBuf = pressed & BTN.special && isFull(h) ? buffer * 3 : busy ? h.specialBuf : less(h.specialBuf);
   h.hurtT = less(h.hurtT);
+  if (h.kind === HERO.coach) tapDown(h, pressed);
   if (frozen) {
     h.freeze--;
     return;

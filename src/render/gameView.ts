@@ -143,6 +143,7 @@ export class GameView {
     this.camera.follow(w, width, this.raise);
     this.effects.share = this.quality === 0 ? 0.5 : 1;
     this.effects.people = w.run.people || 1;
+    this.effects.hot = w.heroes.map((h) => h.chili > 0);
     this.effects.step();
     this.thunder.step();
     this.screenShow.step();
