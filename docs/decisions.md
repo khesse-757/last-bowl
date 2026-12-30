@@ -263,3 +263,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: the art build stops when a drawing touches the edge of its canvas or ends in a bare straight line. Tiles, light and
   swing arcs are on a short list of exceptions in `tools/sprites/edges.py`.
 - 2026-12-30, Part C: the commit hook runs types and tests at the same time. The same checks, less waiting.
+- 2026-12-30, Part C: scenes are joined by a passage of 2.2 seconds. The old picture slides off, the next slides in, a piece of town lies between,
+  and the crew runs in front of both. The world waits meanwhile, so robots, replays and tests do not know about it. The curtain is only for menus.
+- 2026-12-30, Part C: the Stink is one drawing with the bowl in its belly. `src/sim/scenes/chase.ts` says where it is in every scene.

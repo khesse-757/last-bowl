@@ -13,14 +13,14 @@ export function sharedTable(w: World, z: Zone, put: Put, clip: ClipOf): void {
   put('shared', frameAt(clip('shared', gone ? 'bare' : 'full'), w.run.tick), z.x, z.y);
 }
 
-/** Up it goes, in front of a very big green face, and there it tips over. */
+/** Up it goes, in front of a very big green face, and in it goes. */
 export function bowlLeaves(w: World, put: Put, clip: ClipOf): void {
   const { part, partT } = w.run;
-  if (part !== 1 || partT < LIFTS || partT > WRONG.gone + 40) return;
+  if (part !== 1 || partT < LIFTS || partT > WRONG.gone + 14) return;
   const u = Math.min(1, (partT - LIFTS) / 30);
   const ease = u * u * (3 - 2 * u);
   const x = BOWL_UP.from + (BOWL_UP.x - BOWL_UP.from) * ease;
-  const y = FLOOR - 6 + (BOWL_UP.y + 24 - FLOOR + 6) * ease - Math.max(0, partT - WRONG.gone - 14) * 6;
+  const y = FLOOR - 6 + (BOWL_UP.y + 24 - FLOOR + 6) * ease;
   put('bigbowl', frameAt(clip('bigbowl', 'full'), w.run.tick), x + (partT > WRONG.gone ? (partT % 4 < 2 ? 2 : -2) : 0), y, {
     rim: 0xb7e04a,
   });

@@ -56,6 +56,12 @@ export class Session {
     return this.seats.filter((i) => !this.bots.has(i));
   }
 
+  /** On the way to the next scene the world waits. The new song starts halfway, on its own beat. True when they are there. */
+  walk(): boolean {
+    if (this.view.halfway) this.music.play(this.synth, this.world.room.scene ?? 0);
+    return this.view.walk();
+  }
+
   /** `people` holds the buttons of the seats without a robot, in order. */
   step(people: readonly number[]): void {
     const w = this.world;

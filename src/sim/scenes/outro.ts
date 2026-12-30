@@ -8,7 +8,7 @@ import { say } from './kit';
 import { DECK } from './truck';
 
 /** The end of a scene, in steps: a beat of quiet, a pose, one line between friends, somebody farts, and out through the door. */
-export const OUTRO = { pose: 26, line: 54, fart: 146, leave: 176, most: 330 } as const;
+export const OUTRO = { pose: 26, line: 54, fart: 146, leave: 176, run: 46, most: 330 } as const;
 /** The first line of these is said after scene 1, the next one after scene 2, and so on. */
 const FRIENDS = 36;
 
@@ -29,7 +29,7 @@ export function doorOf(w: World): Door | null {
   return null;
 }
 
-/** He went through it. */
+/** He is at the way out, and waits there for the others. */
 export function isOut(w: World, h: Hero): boolean {
   const d = doorOf(w);
   return w.run.phase === PHASE.done && w.run.t > OUTRO.leave && !!d && Math.abs(h.x - d.x) < 12 && h.y > d.y - 30;
@@ -39,7 +39,8 @@ export function isOut(w: World, h: Hero): boolean {
 export function outroOver(w: World): boolean {
   if (w.run.t > OUTRO.most) return true;
   const d = doorOf(w);
-  return w.run.t > OUTRO.leave + (d ? 4 : 50) && (!d || w.heroes.every((h) => !h.on || isOut(w, h)));
+  // nobody has to reach it: they are on their way, and the picture goes with them
+  return w.run.t > OUTRO.leave + (d ? OUTRO.run : 50) || (!!d && w.run.t > OUTRO.leave + 4 && w.heroes.every((h) => !h.on || isOut(w, h)));
 }
 
 /** While a scene ends, everybody walks by himself. */

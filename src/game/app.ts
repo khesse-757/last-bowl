@@ -20,7 +20,7 @@ import { startScreen } from '../ui/start';
 import { firstChoices, seated, type Choices } from '../ui/choices';
 import { showcaseScreen } from '../ui/showcase';
 import { crowdSeats, fillCrowd, keepCrowd } from './crowd';
-import { loadSettings, loadWaves, saveSettings, saveWave, type Settings } from './settings';
+import { knowsWay, learnWay, loadSettings, loadWaves, saveSettings, saveWave, type Settings } from './settings';
 import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
@@ -244,15 +244,29 @@ export class App {
     this.moving = true;
     const at = FIRST_SCENE + scene - 1;
     const room = ROOMS[at];
+    this.view.leave(s.world);
     await this.view.enter(room?.place ?? 'street', room?.scene).finally(() => (this.moving = false));
     if (this.session !== s) return;
     this.hud.clear();
     if (scene === STORM || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
     enterRoom(s.world, at);
-    s.opened();
     this.hurry = false;
     this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
+    this.view.travel(s.world);
     this.show(null);
+  }
+
+  /** Between two scenes. Whoever has seen this way before may press something and be there. */
+  private walk(s: Session, people: readonly number[]): void {
+    const now = people.reduce((all, bits) => all | bits, 0) & (BTN.jump | BTN.smash | BTN.shoot);
+    const scene = s.world.room.scene ?? 0;
+    const skips = !!(now & ~this.was) && knowsWay(scene);
+    this.was = now;
+    if (!s.walk() && !skips) return;
+    this.view.arrive();
+    learnWay(scene);
+    this.hud.walked = true;
+    s.opened();
   }
 
   /** `next` is the scene that comes after it. A Sock Storm has the same screen, and the story goes on where it was. */
@@ -463,6 +477,7 @@ export class App {
       return;
     }
     if (this.screen) return;
+    if (this.view.travels) return this.walk(this.session, people);
     this.session.step(people);
     if (this.link.has('crowd')) keepCrowd(this.session.world);
     const { world } = this.session;
@@ -473,8 +488,7 @@ export class App {
       const now = people.reduce((all, bits) => all | bits, 0) & (BTN.jump | BTN.smash | BTN.shoot);
       if (world.run.t > OUTRO.fart && now & ~this.was) this.hurry = true;
       this.was = now;
-      if (outroOver(world) || this.hurry) this.hud.wipe.shut();
-      return this.hud.wipe.closed ? this.sceneDone() : undefined;
+      return outroOver(world) || this.hurry ? this.sceneDone() : undefined;
     }
     if (world.run.phase === PHASE.over && world.run.t === 50) return this.gameOver();
     // every new wave and every ending starts a fresh count

@@ -17,10 +17,12 @@ import { melted } from './blocks/setsLate';
 import { danger } from './blocks/setsRoad';
 import { GasView } from './gasView';
 import { Thunder } from './thunder';
+import { Passage } from './passage';
 import { Pipeline } from './pipeline';
 import { AutoQuality } from './quality';
 import { ScreenShow } from './screenShow';
 import { Sheet, Stage } from './sheet';
+import { bowlLight } from './villain';
 import { fitView, WORLD, type View } from './view';
 
 export class NoWebGL2 extends Error {}
@@ -46,6 +48,7 @@ export class GameView {
   fixedQuality: number | null = null;
   private readonly fog = new FogHoles(FOG_SPAN, WORLD.height);
   private readonly pipeline: Pipeline;
+  private readonly passage: Passage;
   private readonly stage = new Stage();
   private readonly gas = new GasView();
   private bits: Texture[] = [];
@@ -62,6 +65,7 @@ export class GameView {
   private constructor(private readonly renderer: WebGLRenderer) {
     this.canvas = renderer.canvas as HTMLCanvasElement;
     this.pipeline = new Pipeline(renderer, this.fog);
+    this.passage = new Passage(this.pipeline.old, this.pipeline.now);
   }
 
   static async create(): Promise<GameView> {
@@ -75,6 +79,35 @@ export class GameView {
     view.effects = new Effects(view.sheets);
     view.cast = new Cast(view.sheets);
     return view;
+  }
+
+  /** One last look at a place without anybody in it. */
+  leave(w: World): void {
+    this.passage.leave(w, this.camera.x, this.camera.lift);
+    this.cast.empty = true;
+    this.effects.clear();
+    this.draw(w);
+    this.pipeline.keep();
+    this.cast.empty = false;
+  }
+  /** On to the next one, which is already standing there. */
+  travel(w: World): void {
+    this.passage.begin(w, Math.round(this.camera.x), Math.round(this.camera.lift));
+  }
+  get travels(): boolean {
+    return this.passage.on;
+  }
+  get halfway(): boolean {
+    return this.passage.half;
+  }
+  /** Straight there. */
+  arrive(): void {
+    this.passage.stop();
+  }
+  /** One step of the way. True when everybody is there. */
+  walk(): boolean {
+    this.time += 1 / 60;
+    return this.passage.step();
   }
 
   async enter(room: Room['name'] | 'plain', far = 0): Promise<void> {
@@ -173,11 +206,15 @@ export class GameView {
       props(this.under, w);
       gadgets(this.under, w);
     }
+    const travels = this.passage.on;
+    this.cast.empty ||= travels;
     this.stage.begin();
     this.cast.width = this.view.width;
     this.cast.draw(this.stage, w, x, lift);
     this.effects.draw(this.stage, x, lift);
     this.stage.end();
+    if (travels) this.cast.empty = false;
+    if (travels) this.passage.draw(w, this.sheets, this.cast.nameOf, this.view.width, lift);
     this.over.begin(x, lift);
     this.dim(w);
     this.thunder.draw(this.over, w);
@@ -185,8 +222,11 @@ export class GameView {
     melted(this.over, w);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
+    // when the crew travels, dinner has already left
+    const dinner = this.cast.empty || travels ? null : bowlLight(w, x, lift, this.view.width);
+    if (dinner) lights.unshift(dinner);
     const shake = [Math.round(this.camera.shakeX), Math.round(this.camera.shakeY)] as const;
-    this.pipeline.render({
+    const frame = {
       camera: x,
       lift,
       time: this.time,
@@ -196,6 +236,7 @@ export class GameView {
       lights,
       shake,
       show: this.screenShow.pick(w, x, lift, this.cast.reduceFlash),
-    });
+    };
+    this.pipeline.render(frame, travels ? this.passage.view : undefined);
   }
 }

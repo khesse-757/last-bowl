@@ -34,6 +34,8 @@ export class Hud {
   private readonly bowls: BowlShow;
   private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false, scale: 2 };
   readonly wipe = new Wipe();
+  /** The crew came here on foot, so there is no curtain to open. */
+  walked = false;
   readonly big = new BigShow();
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
@@ -102,7 +104,8 @@ export class Hud {
         return this.say('CLEARED!', 'It gets worse from here', 2.4, '#8affb0');
       case 'scene':
         this.banner.t = 0;
-        this.wipe.begin();
+        if (!this.view.travels && !this.walked) this.wipe.begin();
+        this.walked = false;
         return this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.9, '#ffd34d', true, 4);
       case 'line':
         // in a Sock Storm the counter does the talking
@@ -138,9 +141,11 @@ export class Hud {
       if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
-    this.world(w);
-    this.boss(w);
-    this.warnings(w);
+    if (!this.view.travels) {
+      this.world(w);
+      this.boss(w);
+      this.warnings(w);
+    }
     const mid = this.canvas.width / 2;
     if (!w.room.practice) {
       const right = this.canvas.width - this.inset.right - this.corner;

@@ -1,0 +1,100 @@
+import { FLOOR } from '../rooms';
+import { FOE, MODE } from '../state';
+import type { World } from '../world';
+import { EXIT, LAST, WRONG } from './booth';
+import { ROOF, ROOF_AT } from './escapeMap';
+import { lead } from './kit';
+import { DECK } from './truck';
+
+/** Where the Stink is and what it is doing. `held` is only the bowl, shining inside something bigger that somebody else draws. */
+export interface Sighting {
+  x: number;
+  y: number;
+  look: 'fly' | 'hurt' | 'tired' | 'held';
+  face: number;
+}
+
+const see = (look: Sighting['look'], x: number, y: number, face = 1): Sighting => ({ look, x, y, face });
+/** Slow at first, then gone. */
+const rush = (from: number, to: number, t: number, long: number): number => from + (to - from) * Math.min(1, t / long) ** 2;
+const bob = (w: World, high = 5): number => Math.sin(w.run.tick * 0.09) * high;
+
+function booth(w: World): Sighting | null {
+  const { part, partT } = w.run;
+  // it is behind the green wall that came through the roof, and there it is when the wall goes back up
+  if (part === 1 && partT > WRONG.gone + 2)
+    return see('fly', rush(320, EXIT, partT - WRONG.gone - 50, 90), 118 + bob(w) + Math.max(0, partT - WRONG.gone - 50) * 0.6);
+  // dinner glows in the dark of the kitchen door while the crew has other things to do
+  if (part === 2 || (part === 3 && partT < LAST.go)) return see('held', EXIT, FLOOR - 42 + bob(w, 3));
+  return null;
+}
+
+/** One rush through the kitchen at the start, one through the last door, and it waits behind the machine in between. */
+function kitchen(w: World): Sighting | null {
+  const { part, t, partT, c } = w.run;
+  if (part === 0 && t < 110) return see('fly', rush(210, 900, t - 26, 80), 128 + bob(w));
+  if (part === 1 && partT < 90) return see('fly', rush(lead(w) + 130, lead(w) + 900, partT - 14, 70), 120 + bob(w));
+  if (part === 2) return see('held', w.room.width - 40, FLOOR - 42 + bob(w, 3) - (c === 2 ? partT % 3 : 0));
+  return null;
+}
+
+/** It carries the bowl on its forehead, so it shines out of the soup all the way up. On the roof it sweeps past and away. */
+export const FOREHEAD = -44;
+export const faceAt = (w: World): { x: number; y: number } => {
+  const near = Math.min(...w.heroes.filter((h) => h.on).map((h) => w.run.a - h.y));
+  return { x: 245 + Math.sin(w.run.tick * 0.013) * 130, y: w.run.a + (w.run.part < 3 ? 32 - Math.max(0, 60 - near * 0.4) : 66) };
+};
+const SWEEP = 110;
+function escape(w: World): Sighting | null {
+  const { part, partT, c } = w.run;
+  if (part < 3) {
+    const f = faceAt(w);
+    return see('held', f.x, f.y + FOREHEAD);
+  }
+  const from = ROOF_AT.x - 60;
+  if (!c || partT < SWEEP) return see('fly', rush(from, 900, partT - 8, SWEEP), ROOF - 40 - partT * 0.7);
+  return null;
+}
+
+/** Ahead of the crew, over the roofs, and never out of the picture for long. Noise hurts. */
+const RINGS = 70;
+function rooftops(w: World): Sighting | null {
+  const { part, partT } = w.run;
+  const hit = w.foes.find((f) => f.kind === FOE.lever && f.mode === MODE.dying && f.t < RINGS);
+  const x = Math.min(1620, lead(w) + 170 + Math.sin(w.run.tick * 0.011) * 60);
+  // the last door is open: down it goes, onto whatever drives by
+  if (part === 2) return see('hurt', 1650, 70 + Math.min(300, partT ** 2 * 0.05));
+  return see(
+    hit ? 'hurt' : 'fly',
+    x + (hit ? Math.sin(w.run.tick * 0.9) * 3 : 0),
+    74 + bob(w, 8),
+    Math.sign(Math.cos(w.run.tick * 0.011)) || 1,
+  );
+}
+
+/** What the villain does right now. Null for the short moments nobody could see it anyway. */
+export function theStink(w: World): Sighting | null {
+  switch (w.room.scene) {
+    case 1:
+      return booth(w);
+    case 2:
+      return kitchen(w);
+    case 3:
+      return escape(w);
+    case 4:
+      return rooftops(w);
+    case 5:
+      return see('fly', DECK.cab + 34, DECK.y - 22 + bob(w, 1.5));
+    case 6:
+      return see(w.run.d ? 'hurt' : 'fly', 1210 + bob(w, 20), 40 + bob(w), -1);
+    case 7:
+      // far too tired to hide. It limps past while everybody sits
+      return see('tired', 800 - w.run.t * 0.3, 128, -1);
+    case 8: {
+      const f = w.foes.find((o) => (o.kind === FOE.cheese || o.kind === FOE.halfCheese) && o.mode !== MODE.dying);
+      return f ? see('held', f.x, f.y - 18, f.face) : null;
+    }
+    default:
+      return null;
+  }
+}

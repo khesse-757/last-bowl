@@ -2,11 +2,13 @@ import { ARM, armUp, LUNGE, WRECKED } from '../sim/scenes/escape';
 import { BOARD, HOLDS } from '../sim/scenes/escapeParts';
 import { LOOKS, ROOF, ROOF_AT } from '../sim/scenes/escapeMap';
 import { RATTLE } from '../sim/scenes/doors';
+import { faceAt } from '../sim/scenes/chase';
 import { FOE, ZONE, type Zone } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
 import { frameAt } from './clips';
 import { board } from './furniture';
+import { villain } from './villain';
 
 /** Behind everybody: windows, things that swing, ledges that are about to go, crates in the way. */
 export function climbSet(w: World, put: Put, clip: ClipOf): void {
@@ -106,13 +108,8 @@ export function climbFront(w: World, put: Put, clip: ClipOf, left: number, width
   // the closer it is, the wider awake
   const near = Math.min(...w.heroes.filter((h) => h.on).map((h) => a - h.y));
   if (w.run.part < 3 || w.run.c < 2)
-    put(
-      'stinkface',
-      frameAt(clip('stinkface', near < 80 || reach ? 'roar' : 'calm'), t),
-      245 + Math.sin(t * 0.013) * 130,
-      a + (w.run.part < 3 ? 32 - Math.max(0, 60 - near * 0.4) : 66),
-      {},
-    );
+    put('stinkface', frameAt(clip('stinkface', near < 80 || reach ? 'roar' : 'calm'), t), faceAt(w).x, faceAt(w).y);
+  if (w.run.part < 3) villain(w, put, clip);
   for (let x = Math.floor(left / 32) * 32; x < left + width + 32; x += 32) {
     put('goo', frameAt(clip('goo', 'edge'), t), x, a + 6);
     for (let y = a + 24; y < bottom + 32; y += 32)

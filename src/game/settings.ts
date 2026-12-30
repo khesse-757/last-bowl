@@ -32,6 +32,8 @@ interface Save {
   waves?: Partial<Waves>;
   /** The gas boost has been introduced. */
   knowsBoost?: boolean;
+  /** One bit for every scene somebody has walked to. */
+  ways?: number;
 }
 
 /** Private windows and full disks can refuse storage, so every touch of it is guarded. */
@@ -51,6 +53,10 @@ function store(change: Save): void {
     // playing on without a save is fine
   }
 }
+
+/** The first time, the way to a scene is part of the story. After that a press skips it. */
+export const knowsWay = (scene: number): boolean => !!((loadSave().ways ?? 0) & (1 << scene));
+export const learnWay = (scene: number): void => (knowsWay(scene) ? undefined : store({ ways: (loadSave().ways ?? 0) | (1 << scene) }));
 
 export function loadSettings(): Settings {
   const out = { ...DEFAULTS };

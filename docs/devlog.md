@@ -411,3 +411,12 @@ dash ran out through the floor of its canvas.
 "Break the floor" worked and nobody could tell. The boards vanished and the floor behind them was still there, because it was still
 there: you flew up through it and stood on nothing. Now it is a hole. The floor in the sim has two new ends, so you fall through the
 middle, hang on the splinters and climb out. The moon falls in, the railing is gone, and three fish cakes float where you should go.
+
+## Two villains is one too many
+
+The owner could not follow the story: a green thing chased us up a house, and then we fought a cheese. So the Stink got a body, and the
+bowl glows in its belly in every scene. The first film strip showed two of them at once: one flying ahead of the crew between the scenes,
+and one already waiting in the next. Now a single curve starts where it was seen last and ends where it will be seen next.
+
+There is no curtain between scenes any more. The last picture is kept, the next one is set up beside it, and the crew runs along in front
+of both.

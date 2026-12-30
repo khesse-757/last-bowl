@@ -26,11 +26,6 @@ export const truck: Paint = (to, w, t) => {
   to.block(cab, y - 22 + jolt, end - cab, 62, 0x2c62e0, 0x5d93ff);
   to.box(cab + 34, y - 14, 28, 22, 0x8fd8ff);
   if (w.crew > 2) to.block(TRAPDOOR - 15, y - (seen(w, TRAPDOOR) ? 8 : 2), 30, 4, PAINT.wood, PAINT.woodTop);
-  // dinner is at the wheel, until the bridge
-  const flat = w.run.t > BRIDGE + 40;
-  to.box(cab + 38, y - (flat ? 3 : 12), 20, flat ? 10 : 18, 0xd98a2f);
-  to.box(cab + 44, y - (flat ? 1 : 8), 3, 3, PAINT.ink);
-  to.box(cab + 52, y - (flat ? 1 : 8), 3, 3, PAINT.ink);
   // it stopped, so the door to the cab opens
   if (w.run.t > BRIDGE + 200 || w.run.phase === PHASE.done) exit(to, cab - 26, y);
   for (const z of w.zones) {

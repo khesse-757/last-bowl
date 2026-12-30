@@ -2,9 +2,9 @@ import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { mustdo } from './mustdo';
 import { sharedTable, trail } from './storyBits';
-import { isOut } from '../sim/scenes/outro';
 import { LAST_BOWL } from '../sim/scenes/booth';
 import { washerSigns } from './washRoom';
+import { villain } from './villain';
 import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
@@ -51,6 +51,8 @@ const SHOTS = ['', 'card', 'ball'] as const;
 /** Draws everyone from the sim's state alone. Back to front: scenery props, foes, heroes, shots. */
 export class Cast {
   reduceFlash = false;
+  /** While the crew travels it is drawn somewhere else. */
+  empty = false;
   /** How much of the world is on screen. */
   width = 480;
 
@@ -67,6 +69,8 @@ export class Cast {
     if (w.room.scene === 1) boothSet(w, put, clip);
     if (w.room.scene === 2) kitchenSet(w, put, clip);
     if (w.room.scene === 3) climbSet(w, put, clip);
+    // on the climb it is in front, inside the big face
+    if (!this.empty && (w.room.scene !== 3 || w.run.part > 2)) villain(w, put, clip);
     boards(w, put, clip);
     trail(w, put, clip);
     mustdo(w, put, clip);
@@ -90,10 +94,9 @@ export class Cast {
     behindSigns(w, put, clip);
     for (const f of w.foes) if (f.kind < FOE.lever) this.foe(f, w, put, clip);
     for (const { h, back, friend } of lineUp(w)) {
-      const own = HERO_SHEETS[h.kind] ?? 'jarl';
-      const name = h.act === ACT.signature ? `${own}sign` : big(h) ? 'jarlgod' : own;
+      const name = this.nameOf(h);
       const sheet = this.sheets[name];
-      if (!h.on || !sheet || isOut(w, h)) continue;
+      if (!h.on || !sheet || this.empty) continue;
       const over = w.run.phase === PHASE.over;
       const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;
@@ -142,6 +145,12 @@ export class Cast {
       put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y, { alpha: shotAlpha(w, s.owner) });
     }
   }
+
+  /** The sheet he is on right now. */
+  readonly nameOf = (h: Hero): string => {
+    const own = HERO_SHEETS[h.kind] ?? 'jarl';
+    return h.act === ACT.signature ? `${own}sign` : big(h) ? 'jarlgod' : own;
+  };
 
   private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {
     if (z.kind === ZONE.quake) {
