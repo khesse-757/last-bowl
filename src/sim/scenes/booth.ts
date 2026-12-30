@@ -9,10 +9,15 @@ import { arc, fighters, finish, lead, next, say, cakes, thing, zone, type Scene 
 
 export const POT = 372;
 export const EXIT = 812;
+/** Owner of the table with the one bowl on it. */
+export const LAST_BOWL = 9;
 /** Steps: a smell, a look around, a verdict, and the lamps go. */
 export const BEATS = { smell: 70, look: 130, not: 215, out: 300 } as const;
 /** And then it really goes wrong: dark, the wall comes down, windows, a face, dinner leaves, the table goes over. */
-export const WRONG = { wall: 36, burst: 78, face: 96, gone: 160, flip: 176, fight: 200 } as const;
+export const WRONG = { wall: 36, burst: 78, face: 96, gone: 160, cook: 206, flip: 336, fight: 356 } as const;
+const TABLE_AT = 250;
+/** Where the Stink holds the last bowl when it tips over. */
+export const BOWL_UP = { x: 300, y: 112, from: TABLE_AT } as const;
 /** The end of it: the light goes, everybody looks at everybody. */
 export const LAST = { suck: 20, look: 84, go: 130 } as const;
 
@@ -41,7 +46,7 @@ export const booth: Scene = {
     cakes(w, arc(666, 120, 5, 16, 14));
     if (part) return flip(w);
     const n = Math.max(2, w.crew);
-    zone(w, ZONE.table, 250, 234, 0, 0, { hp: n, life: 60000 });
+    zone(w, ZONE.table, 250, 234, 0, 0, { hp: n, life: 60000, owner: LAST_BOWL });
     let seat = 0;
     for (const h of w.heroes)
       if (h.on)
@@ -83,26 +88,38 @@ function dinner(w: World): void {
   if (t === BEATS.not) say(w, 2, 250, 150);
   // everybody looks at everybody
   if (t > BEATS.look && t < BEATS.not) w.heroes.forEach((h, i) => (h.face = Math.floor((t + i * 9) / 18) % 2 ? 1 : -1));
-  // any button skips the talking
-  if (t < BEATS.out && !(t > 25 && w.heroes.some((h) => h.on && h.held & (BTN.smash | BTN.jump | BTN.shoot | BTN.support)))) return;
+  if (t > 25 && skips(w)) return toFight(w);
+  if (t < BEATS.out) return;
   next(w, 1);
   w.emit('flicker', 250, 100);
+}
+
+const skips = (w: World): boolean => w.heroes.some((h) => h.on && h.held & (BTN.smash | BTN.jump | BTN.shoot | BTN.support));
+/** Any button skips the talking, all of it. */
+export function toFight(w: World): void {
+  w.foes = w.foes.filter((f) => f.kind !== FOE.topping);
+  if (!w.zones.some((z) => z.kind === ZONE.wall)) flip(w);
+  next(w, 2);
+  // whoever loses does not have to sit through dinner again
+  w.run.mark = 2;
 }
 
 /** Nobody can hurt or be hurt in here. It is quick, and they are up on their feet before the first sock. */
 function wrong(w: World): void {
   const t = w.run.partT;
+  if (skips(w) && t > 12) return toFight(w);
   if (t === WRONG.wall) w.emit('rumble', 430, 60);
   if (t === WRONG.burst) for (const d of BOOTH_DOORS) if (d.look !== 'front') w.emit('glass', d.x, d.y - 20);
   if (t === WRONG.face) w.emit('roar', 430, 90);
-  // out of the pot, up, and gone with the wind
+  if (t === WRONG.cook) say(w, 35, TABLE_AT, 150);
+  // out of the bowl, up, and gone with the wind
   if (t >= WRONG.gone && t < WRONG.gone + 18 && (t - WRONG.gone) % 6 === 0) {
     const n = (t - WRONG.gone) / 6;
-    Object.assign(thing(w, FOE.topping, POT + n * 8, 190, 9999, n), { vx: 1.6, vy: -4.2, grounded: 0 });
-    w.emit('scream', POT, 170, -1, n);
+    Object.assign(thing(w, FOE.topping, BOWL_UP.x + n * 8, BOWL_UP.y, 9999, n), { vx: 1.6, vy: -2.6, grounded: 0 });
+    w.emit('scream', BOWL_UP.x, BOWL_UP.y, -1, n);
   }
   if (t === WRONG.flip) flip(w);
-  if (t >= WRONG.fight) next(w, 2);
+  if (t >= WRONG.fight) toFight(w);
 }
 
 /** The table goes over and is a wall now. Theirs breaks on it, yours flies over. */

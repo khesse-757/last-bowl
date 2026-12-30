@@ -6,6 +6,7 @@ import { FOE, MODE, ZONE, type Foe } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
 import { frameAt } from './clips';
+import { bowlLeaves, theCook } from './storyBits';
 import { shelves } from './washRoom';
 
 /** Shut, rattling, or open for a moment. */
@@ -36,6 +37,7 @@ export function boothSet(w: World, put: Put, clip: ClipOf): void {
   for (const [x, face] of [[146, 1], [414, -1]] as const) put('bench', 0, x, FLOOR, { face }); // prettier-ignore
   const pot = part > 1 || (part === 1 && partT > WRONG.gone) ? 'empty' : part === 1 || partT > 250 ? 'rattle' : 'calm';
   put('stove', frameAt(clip('stove', pot), w.run.tick), POT, FLOOR);
+  theCook(w, put, clip);
 }
 
 export function kitchenSet(w: World, put: Put, clip: ClipOf): void {
@@ -117,6 +119,7 @@ export function boothStink(w: World, put: Put, clip: ClipOf, left: number, width
         Math.min(96, 20 + (partT - WRONG.face + 6) * 7),
       );
   }
+  bowlLeaves(w, put, clip);
   if (part === 3 && partT > LAST.suck && partT < LAST.go) {
     // everything green in the room goes through one door
     for (let i = 0; i < 12; i++) {

@@ -77,8 +77,8 @@ export class GameView {
     return view;
   }
 
-  async enter(room: Room['name'] | 'plain'): Promise<void> {
-    const next = await Backdrop.load(room);
+  async enter(room: Room['name'] | 'plain', far = 0): Promise<void> {
+    const next = await Backdrop.load(room, far);
     const { scene, normals, gas } = this.pipeline;
     scene.removeChildren();
     this.backdrop = next;
@@ -166,7 +166,7 @@ export class GameView {
     const low = this.quality === 0;
     this.fog.clear.set(w.fog.clear);
     // a truck stands still and the world runs past it
-    this.backdrop.scroll(x + (w.room.scene === 5 ? Math.round(w.run.d) : 0), lift);
+    this.backdrop.scroll(x + (w.room.scene === 5 ? Math.round(w.run.d) : 0), lift, x);
     this.under.begin(x, lift);
     if (w.room.scene) {
       SETS[w.room.scene]?.(this.under, w, w.run.tick);

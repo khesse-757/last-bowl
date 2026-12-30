@@ -35,6 +35,7 @@ export const LINES: readonly string[] = [
   'Your Special is ready. Finish it.',
   '',
   'No topping? Really?',
+  "If it goes cold, it's gone for good.",
 ];
 
 /** What a thing is for, the first time somebody touches it. */

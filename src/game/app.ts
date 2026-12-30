@@ -25,6 +25,9 @@ import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
 import { PARTNER_KEYS, trainingRow } from '../ui/training';
+import { storyScreen } from '../ui/story';
+import { storyCue } from '../audio/stings';
+import { toFight } from '../sim/scenes/booth';
 import { stinkScreen } from '../ui/stink';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
@@ -59,6 +62,8 @@ export class App {
   /** While the game over screen is up: how to go on, how long it has been there, and what was held. */
   private again: (() => void) | null = null;
   private waited = 0;
+  /** What a press on a gamepad does while a picture is up. */
+  private confirm: (() => void) | null = null;
   private training: ReturnType<typeof trainingRow> | null = null;
   /** True while the next scene loads. */
   private moving = false;
@@ -126,12 +131,12 @@ export class App {
 
   private show(screen: HTMLElement | null): void {
     this.screen?.remove();
-    if (!screen) this.again = null;
+    if (!screen) this.again = this.confirm = null;
     this.screen = screen;
     if (screen) this.root.append(screen);
     const playing = !!this.session && !screen;
     // out of bowls, Jump and Smash still work
-    this.controls.enable(playing || !!this.again);
+    this.controls.enable(playing || !!this.again || !!this.confirm);
     this.controls.touch.root.classList.toggle('on', !!this.session && canTouch());
     this.pauseButton.hidden = !playing;
     this.training?.root.remove();
@@ -180,6 +185,24 @@ export class App {
     this.choices.room = FIRST_SCENE + n - 1;
     await this.play();
     this.choices.room = 2;
+    if (n === 1 && this.session) this.showStory(this.session);
+  }
+
+  /** Two drawn pictures, then dinner. One tap goes straight to the fight. */
+  private showStory(s: Session): void {
+    const story = storyScreen(
+      (shot, beat) => storyCue(this.synth, shot, beat),
+      (skipped) => {
+        if (this.session !== s) return;
+        this.confirm = null;
+        if (skipped) toFight(s.world);
+        this.show(null);
+        s.opened();
+      },
+    );
+    this.show(story.root);
+    this.waited = 0;
+    this.confirm = story.skip;
   }
 
   /** The scene is over: how was it, then on to the next one with the same crew. */
@@ -196,7 +219,7 @@ export class App {
       this.moving = true;
       this.hud.clear();
       const room = ROOMS[FIRST_SCENE + scene];
-      await this.view.enter(room?.place ?? 'street').finally(() => (this.moving = false));
+      await this.view.enter(room?.place ?? 'street', room?.scene).finally(() => (this.moving = false));
       if (this.session !== s) return;
       enterRoom(s.world, FIRST_SCENE + scene);
       s.opened();
@@ -273,7 +296,7 @@ export class App {
   private async play(crowd = false): Promise<void> {
     if (crowd) crowdSeats(this.choices);
     const { room, seats } = this.choices;
-    await this.view.enter(ROOMS[room]?.place ?? ROOMS[room]?.name ?? 'street');
+    await this.view.enter(ROOMS[room]?.place ?? ROOMS[room]?.name ?? 'street', ROOMS[room]?.scene);
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
     this.session = new Session(seed, room, seated(seats), this.tune, this.view, this.hud, this.synth, this.settings.spice);
@@ -356,6 +379,12 @@ export class App {
       // a fresh press of Jump or Smash is as good as the button
       const now = people.reduce((all, bits) => all | bits, 0) & (BTN.jump | BTN.smash);
       if (++this.waited > 40 && now & ~this.was) this.again();
+      this.was = now;
+      return;
+    }
+    if (this.confirm && this.screen) {
+      const now = people.reduce((all, bits) => all | bits, 0);
+      if (++this.waited > 20 && now & ~this.was) this.confirm();
       this.was = now;
       return;
     }

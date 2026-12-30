@@ -2,6 +2,7 @@
 import math
 
 from px import Px
+from things import bare
 
 DARK = "1a1026"
 WOOD = ["5a3018", "9a5a2c", "d0904a", "f4c47a"]
@@ -98,6 +99,9 @@ def stove(shake=0, lid=0):
     rect(p, x - 28, y - 20, x + 28, y, ["2c2438", "4a4060", "6d6088"])
     for k in (-18, -6, 6, 18):
         p.ellipse(x + k, y - 12, 2.6, 2.6, ["c9283f", "ff8a8a"], edge=DARK)
+    if lid == 9:
+        p.ellipse(x, y - 22, 3, 2.2, ["a82a2a", "ff7a2f"])
+        p.dots([(x - 1, y - 23), (x, y - 23)], "ffe27a")
     if lid < 9:
         for k in (-10, 0, 10):
             p.poly([(x + k - 4, y - 20), (x + k + 4, y - 20), (x + k, y - 26)], ["2c62e0", "8fd8ff"])
@@ -110,6 +114,67 @@ def stove(shake=0, lid=0):
         p.ellipse(x + s, y - 48 - lid, 3, 2.4, GOLD[:3], edge=DARK)
     else:
         p.ellipse(x, y - 42, 17, 4, ["5f3a14", "b8701c"], edge=DARK)
+    return p.finish(DARK)
+
+
+def ember(level, t):
+    """What is left of a fire that was a hundred years old. `level` 1 is nearly out, 8 is still warm."""
+    p = Px(32, 28)
+    k = level / 8
+    x, y = 16, 22
+    for dx in (-6, 0, 6):
+        p.ellipse(x + dx, y - 1, 4.6, 3, ["1a1026", "3a2438", "5a3a48"])
+    hot = ["5a1f2a", "a82a2a", "e5384f", "ff7a2f", "ffb52c", "ffe27a", "fff3b8"]
+    p.ellipse(x, y - 4, 3.4 + 3 * k, 2.6 + 2 * k, [hot[min(5, 1 + round(k * 4))]])
+    p.ellipse(x, y - 4, 1.8 + 2.2 * k, 1.4 + 1.4 * k, [hot[min(6, 2 + round(k * 4) - (t and level < 4))]])
+    tall = 14 * k * (1 if t else 0.8)
+    if level > 2:
+        p.poly([(x - 4 * k - 1, y - 5), (x - 2 * k, y - 5 - tall * 0.6), (x + (t * 2 - 1), y - 6 - tall), (x + 2.4 * k, y - 5 - tall * 0.5), (x + 4 * k + 1, y - 5)], ["ff7a2f"])
+        p.poly([(x - 2 * k - 0.5, y - 5), (x, y - 5 - tall * 0.55), (x + 2 * k + 0.5, y - 5)], ["ffe27a"])
+    return p.finish(DARK)
+
+
+def noodles(k):
+    """Dinner was in a hurry. A long wet strand on the floor, nothing you could pick up."""
+    p = Px(96, 16)
+    for i, (x0, n) in enumerate(((6, 26), (30, 18 + k * 3))):
+        pts = [(x0 + j * 2.8, 11 - i * 3 + math.sin(j * 0.55 + i * 2 + k * 1.7) * 2) for j in range(n)]
+        p.dots([(x + d, y + 1) for x, y in pts for d in (0, 1, 2)], "4a2a3a")
+        p.dots([(x + d, y) for x, y in pts for d in (0, 1, 2)], ("b98a5a", "d9a868")[i])
+    return bare(p)
+
+
+def cook(stand, t):
+    """She has a lid on her head now, and a ladle, and an opinion."""
+    p = Px(72, 72)
+    x, y = 34, 64
+    if stand:
+        p.poly([(x - 11, y), (x - 9, y - 22), (x + 9, y - 22), (x + 11, y)], ["24505e", "2f6a7a", "4a94a0"], round_x=0.8, edge=DARK)
+        p.poly([(x - 7, y), (x - 6, y - 17), (x + 6, y - 17), (x + 7, y)], ["d8bca8", "fff0d8"], edge="24505e")
+    h = y - (31 if stand else 9) + t % 2
+    if not stand:
+        p.poly([(x - 10, y), (x - 9, h + 7), (x + 9, h + 7), (x + 10, y)], ["24505e", "2f6a7a", "4a94a0"], round_x=0.8, edge=DARK)
+    p.ellipse(x - 1, h - 1, 10.5, 10, ["8a84a4", "b8b2cc"], edge=DARK)
+    p.ellipse(x + 1, h + 1, 8.6, 8.4, ["e0a07a", "ffcfa4"], edge="a8684a")
+    if stand:
+        p.poly([(x - 10, h - 2), (x - 7, h - 9), (x, h - 11), (x + 8, h - 8), (x + 10, h - 2), (x + 5, h - 5), (x - 5, h - 5)], ["8f1c34", "c9283f", "ff5f6b"], (-0.3, -0.5, 0.8), edge=DARK)
+        p.ellipse(x - 1, h - 13, 4.6, 3.8, ["8a84a4", "b8b2cc"], edge=DARK)
+    else:
+        p.ellipse(x, h - 7, 13, 4.6, ["66708c", "a9b4d0", "eef3ff"], edge=DARK)
+        p.ellipse(x, h - 12, 3, 2.4, ["a8641a", "ffe27a"], edge=DARK)
+    wide = 0 if stand else 1
+    for s in (-2, 5):
+        p.dots([(x + s, h), (x + s, h + 1), (x + s + 1, h), (x + s + 1, h + 1)][: 4 if wide else 2], "3a1c2a")
+    p.dots([(x - 4, h + 4), (x - 5, h + 4), (x + 8, h + 4), (x + 9, h + 4)], "ff9a86")
+    if stand or t % 2 == 0:
+        p.dots([(x + k, h + 5) for k in (1, 2, 3)], "8a3a3a")
+    else:
+        p.dots([(x + k, h + 5 + q) for k in (1, 2, 3) for q in (0, 1)], "5a1230")
+    up = (h - 12 if not stand else y - 12) - (t % 2) * 2
+    p.limb((x + 9, y - (18 if stand else 2)), (x + 16, up + 10), 2.4, 2, ["2f6a7a", "4a94a0"], edge=DARK)
+    p.limb((x + 17, up + 12), (x + 18, up - 6), 1, 1, ["b98a5a", "e0b884"], edge=DARK)
+    p.ellipse(x + 18, up - 8, 4.6, 3.4, ["66708c", "a9b4d0", "eef3ff"], edge=DARK)
+    p.ellipse(x + 17, up + 9, 2.4, 2.4, ["ffcfa4"], edge="a8684a")
     return p.finish(DARK)
 
 
@@ -177,6 +242,9 @@ SHEETS = {
     "topping": ({f"run{k}": [(topping(k, t), 1) for t in range(2)] for k in range(3)}, (24, 40)),
     "flipped": ({f"worn{k}": [(flipped(k), 1)] for k in range(4)}, (32, 48)),
     "stove": ({"calm": [(stove(), 1)], "rattle": [(stove(-2, 2), 1), (stove(2, 4), 1)], "empty": [(stove(0, 9), 1)]}, (40, 64)),
+    "ember": ({f"at{n}": [(ember(n, t), 3) for t in range(2)] for n in range(1, 9)}, (16, 24)),
+    "noodles": ({"loop": [(noodles(k), 1) for k in range(3)]}, (48, 12)),
+    "cook": ({"stand": [(cook(True, t), 5) for t in range(2)], "hide": [(cook(False, t), 2) for t in range(2)]}, (34, 64)),
     "bench": ({"loop": [(bench(), 1)]}, (28, 64)),
     "way": ({"loop": [(way(0), 5), (way(1), 5)], "dark": [(way(2), 1)]}, (44, 128)),
     "awning": ({"idle": [(awning(0), 1)], "press": [(awning(1), 2), (awning(2), 1)]}, (44, 16)),

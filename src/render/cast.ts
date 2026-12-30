@@ -1,6 +1,8 @@
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { mustdo } from './mustdo';
+import { sharedTable, trail } from './storyBits';
+import { LAST_BOWL } from '../sim/scenes/booth';
 import { washerSigns } from './washRoom';
 import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
@@ -65,6 +67,7 @@ export class Cast {
     if (w.room.scene === 2) kitchenSet(w, put, clip);
     if (w.room.scene === 3) climbSet(w, put, clip);
     boards(w, put, clip);
+    trail(w, put, clip);
     mustdo(w, put, clip);
     gear(w, put, clip);
     if (w.room.scene === 1) boothStink(w, put, clip, camera, this.width);
@@ -118,7 +121,8 @@ export class Cast {
       powers(h, time, h.y - back, put, clip, sheet.info.hands?.[heroFrame(w, h, sheet.info)]);
     }
     for (const z of w.zones) {
-      if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
+      if (z.kind === ZONE.table && z.owner === LAST_BOWL) sharedTable(w, z, put, clip);
+      else if (z.kind === ZONE.table) put('table', frameAt(clip('table', `seats${z.hp}`), z.t), z.x, z.y);
       else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     }
     inFrontSigns(w, put, clip);

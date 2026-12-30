@@ -866,5 +866,39 @@
     "footX": 41,
     "footY": 85,
     "clips": { "off": { "frames": [0], "holds": [1] }, "on": { "frames": [1, 2], "holds": [3, 3] } }
+  },
+  "shared": {
+    "w": 158,
+    "h": 33,
+    "cols": 2,
+    "footX": 79,
+    "footY": 31,
+    "clips": { "full": { "frames": [0, 0, 0, 0], "holds": [2, 2, 2, 2] }, "bare": { "frames": [1], "holds": [1] } }
+  },
+  "ember": {
+    "w": 24,
+    "h": 23,
+    "cols": 8,
+    "footX": 12,
+    "footY": 22,
+    "clips": {
+      "at1": { "frames": [0, 1], "holds": [3, 3] },
+      "at2": { "frames": [2, 3], "holds": [3, 3] },
+      "at3": { "frames": [4, 5], "holds": [3, 3] },
+      "at4": { "frames": [6, 7], "holds": [3, 3] },
+      "at5": { "frames": [8, 9], "holds": [3, 3] },
+      "at6": { "frames": [10, 11], "holds": [3, 3] },
+      "at7": { "frames": [12, 13], "holds": [3, 3] },
+      "at8": { "frames": [14, 15], "holds": [3, 3] }
+    }
+  },
+  "noodles": { "w": 90, "h": 9, "cols": 3, "footX": 42, "footY": 6, "clips": { "loop": { "frames": [0, 1, 2], "holds": [1, 1, 1] } } },
+  "cook": {
+    "w": 38,
+    "h": 51,
+    "cols": 4,
+    "footX": 14,
+    "footY": 49,
+    "clips": { "stand": { "frames": [0, 1], "holds": [5, 5] }, "hide": { "frames": [2, 3], "holds": [2, 2] } }
   }
 }

@@ -85,9 +85,12 @@ export class Backdrop {
   readonly front = new Container();
   private readonly sliding: { sprite: TilingSprite; speed: number }[] = [];
 
+  private readonly distantThings: { sprite: Sprite; x: number; speed: number }[] = [];
+
   private constructor(private readonly place: Place) {}
 
-  static async load(name: Room['name'] | 'plain'): Promise<Backdrop> {
+  /** `scene` adds what is far away: the sign of the shop behind the crew, and where the Stink lives in front of it. */
+  static async load(name: Room['name'] | 'plain', scene = 0): Promise<Backdrop> {
     const place = PLACES[name] ?? (PLACES.street as Place);
     const b = new Backdrop(place);
     const add = async (to: Container, { art, speed, tint }: Layer, y = 0, rows = 1) => {
@@ -102,8 +105,27 @@ export class Backdrop {
     // twice, because short screens raise the lane higher than one strip is deep
     if (place.ground) jobs.push(add(b.back, { art: place.ground, speed: 1 }, place.groundY, 2));
     if (place.front) jobs.push(add(b.front, place.front));
-    for (const show of await Promise.all(jobs)) show();
+    const far =
+      scene > 3
+        ? await Promise.all([
+            b.distant(`far-sign${scene - 4}`, 214 - scene * 6, 140, 0.05),
+            b.distant('far-fort', 296 + scene * 8, 168, 0.13),
+          ])
+        : [];
+    const shows = await Promise.all(jobs);
+    // behind the town, in front of the hills
+    shows.forEach((show, i) => {
+      show();
+      if (i === 1) for (const s of far) b.back.addChild(s);
+    });
     return b;
+  }
+
+  private async distant(art: string, x: number, foot: number, speed: number): Promise<Sprite> {
+    const s = new Sprite(await loadNearest(file(art)));
+    s.y = foot - s.height;
+    this.distantThings.push({ sprite: s, x, speed });
+    return s;
   }
 
   get leaves(): number {
@@ -111,7 +133,8 @@ export class Backdrop {
   }
 
   /** `lift` raises the lane on phones, to make room for thumbs. The front layer stays at the edge of the screen. */
-  scroll(camera: number, lift: number): void {
+  scroll(camera: number, lift: number, eye = camera): void {
+    for (const { sprite, x, speed } of this.distantThings) sprite.x = Math.round(x - eye * speed);
     for (const { sprite, speed } of this.sliding) sprite.tilePosition.x = -Math.round(camera * speed);
     this.back.y = -lift;
   }

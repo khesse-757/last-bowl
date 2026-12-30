@@ -1,3 +1,4 @@
+import { sitting } from '../sim/scenes/stoop';
 import { stuckIn } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
 import { cracks } from '../sim/scenes/halves';
@@ -74,7 +75,7 @@ function block(w: World): Job | null {
 }
 
 function stoop(w: World): Job {
-  const sat = w.heroes.filter((h) => h.on && (h.act === ACT.emote || h.act === ACT.feast)).length;
+  const sat = w.heroes.filter((h) => h.on && (h.act === ACT.emote || h.act === ACT.feast || sitting(h))).length;
   return { text: 'SIT DOWN TOGETHER', done: sat, all: w.crew };
 }
 

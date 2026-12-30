@@ -346,3 +346,17 @@ it. Shots from far away do six percent while the door is shut. A pot knocked int
 
 The test found a real bug nobody had seen. A shelf that is gone still held whoever stood on its exact middle, because "no width"
 plus five pixels of kindness is ten pixels of floor. The crumbling ledges of the fire escape had the same ghost in them.
+
+## Why it is called The Last Bowl
+
+Two drawn pictures now come before the first fight: one warm window on a cold street with a pot that has simmered for a hundred years,
+and the cook who scrapes the bottom, smiles and says "Last bowl." Four pairs of chopsticks come in from four corners, one after the
+other, each in its hero's sleeve. That picture explains the crew better than any text did.
+
+From the sniff on, everything happens in the shop. The Stink lifts the bowl off the table and tips it over in front of its own face. The
+cook comes up from under the table with a pot lid on her head. One tap or key at any point goes straight to the fight, and nobody has
+to sit through dinner twice after losing.
+
+Small things that came with it: an ember under the lives that gets dimmer after every scene, a trail of noodles, the shop's sign
+shrinking behind the crew, and a star shaped fort with a lighthouse across the water. The first noodles looked like wrapped candy, so
+everybody would have tried to pick them up. Now they are a wet strand on the floor.

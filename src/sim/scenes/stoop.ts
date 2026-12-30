@@ -8,7 +8,7 @@ export const STEPS = 490;
 /** The bowls hang here for a long time. Nobody is in a hurry. */
 const PATIENT = 60 * 600;
 
-const sitting = (h: Hero): boolean => h.crouch > 0 && Math.abs(h.x - STEPS) < 70;
+export const sitting = (h: Hero): boolean => h.crouch > 0 && Math.abs(h.x - STEPS) < 70;
 
 /** Everybody breathe. A cart, a topping, a step to sit on, and one thing to say. */
 export const stoop: Scene = {

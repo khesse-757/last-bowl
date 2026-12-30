@@ -1,0 +1,117 @@
+import { loadNearest } from '../render/sheet';
+import { el } from './dom';
+import { drawText, textWidth } from './text';
+
+const files = import.meta.glob<string>('../assets/scene/story-*.png', { eager: true, query: '?url', import: 'default' });
+const [W, H] = [640, 270];
+
+interface Shot {
+  art: string;
+  /** Steps it stays. */
+  last: number;
+  /** Which of its drawings, by how long it has been there. */
+  frame: (t: number) => number;
+  /** One short line, and when it comes. */
+  words?: string;
+  at?: number;
+}
+/** Two pictures of quiet before it goes wrong. The rest of the story happens in the shop itself. */
+export const SHOTS: readonly Shot[] = [
+  { art: 'street', last: 190, frame: (t) => Math.floor(t / 14) % 4, words: 'One pot. A hundred years.', at: 40 },
+  { art: 'pot', last: 170, frame: (t) => Math.floor(t / 7) % 4, words: 'It has never gone cold.', at: 34 },
+  { art: 'last', last: 100, frame: (t) => Math.floor(t / 13) % 2 },
+  { art: 'last', last: 130, frame: (t) => 2 + (Math.floor(t / 20) % 2), words: '"Last bowl."', at: 14 },
+  { art: 'table', last: 190, frame: (t) => Math.max(0, Math.min(4, Math.floor((t - 20) / 24))), words: 'The last bowl is always shared.', at: 126 },
+]; // prettier-ignore
+export const STORY_STEPS = SHOTS.reduce((n, s) => n + s.last, 0);
+const FADE = 14;
+
+/** Which picture is up after so many steps, and for how long it has been. */
+export function shotAt(t: number): { n: number; t: number } | null {
+  let left = t;
+  for (let n = 0; n < SHOTS.length; n++) {
+    const { last } = SHOTS[n]!;
+    if (left < last) return { n, t: left };
+    left -= last;
+  }
+  return null;
+}
+
+/** The opening. `cue` makes the sounds: the number of the picture and what happens in it. One tap or key ends all of it. */
+export function storyScreen(
+  cue: (shot: number, beat: number) => void,
+  done: (skipped: boolean) => void,
+): { root: HTMLElement; skip: () => void } {
+  const canvas = el('canvas', 'story-pic');
+  Object.assign(canvas, { width: W, height: H });
+  const root = el('section', 'screen story', '', canvas, el('span', 'story-skip', 'Tap to skip'));
+  const g = canvas.getContext('2d') as CanvasRenderingContext2D;
+  const art = new Map<string, CanvasImageSource>();
+  let over = false;
+  const end = (skipped: boolean) => {
+    if (over) return;
+    over = true;
+    removeEventListener('keydown', key);
+    done(skipped);
+  };
+  const skip = () => end(true);
+  const key = (e: KeyboardEvent) => !e.repeat && skip();
+  void Promise.all(
+    [...new Set(SHOTS.map((s) => s.art))].map(async (name) => {
+      const t = await loadNearest(files[`../assets/scene/story-${name}.png`] as string);
+      art.set(name, t.source.resource as CanvasImageSource);
+    }),
+  ).then(() => {
+    root.addEventListener('pointerdown', skip);
+    addEventListener('keydown', key);
+    let start = 0;
+    let was = -1;
+    const tick = (now: number) => {
+      if (over) return;
+      start ||= now;
+      const t = Math.floor((now - start) / (1000 / 60));
+      const at = shotAt(t);
+      if (!at) return end(false);
+      const shot = SHOTS[at.n]!;
+      const frame = shot.frame(at.t);
+      const beat = at.n * 100 + (shot.art === 'table' || shot.art === 'last' ? frame : 0);
+      if (beat !== was) cue(at.n, frame);
+      was = beat;
+      draw(g, art.get(shot.art), shot, frame, at.t);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, skip);
+  return { root, skip };
+}
+
+function draw(g: CanvasRenderingContext2D, image: CanvasImageSource | undefined, shot: Shot, frame: number, t: number): void {
+  if (!image) return;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(image, 0, frame * H, W, H, 0, 0, W, H);
+  if (shot.art === 'street') {
+    drawText(g, 'Dandelion', 292, 86, '#ffe9a0', 1);
+    snow(g, t);
+  }
+  if (shot.words && t >= (shot.at ?? 0)) {
+    const wide = textWidth(shot.words, 2);
+    g.fillStyle = 'rgba(18, 10, 32, 0.82)';
+    g.fillRect(W / 2 - wide / 2 - 12, 228, wide + 24, 27);
+    drawText(g, shot.words, W / 2, 233, '#fff6d8', 2, 'center');
+  }
+  // the same picture twice in a row does not blink
+  const dark = Math.max(shot.art === 'last' ? 0 : 1 - t / FADE, 0);
+  if (dark) {
+    g.fillStyle = `rgba(7, 6, 13, ${Math.ceil(dark * 5) / 5})`;
+    g.fillRect(0, 0, W, H);
+  }
+}
+
+function snow(g: CanvasRenderingContext2D, t: number): void {
+  g.fillStyle = '#ffffff';
+  for (let i = 0; i < 90; i++) {
+    const size = i % 5 === 0 ? 2 : 1;
+    const x = (i * 97 + Math.sin(t * 0.02 + i) * 12 + t * 0.12 * size + W) % W;
+    g.fillRect(Math.round(x), Math.round((i * 53 + t * (0.35 + size * 0.2)) % H), size, size);
+  }
+}

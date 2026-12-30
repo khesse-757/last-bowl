@@ -147,6 +147,36 @@ def table(seats, t):
     return p.finish(DARK)
 
 
+def shared(t, there=True):
+    """One bowl in the middle of the table, and a pair of chopsticks for everybody. Or the ring it left."""
+    p = Px(176, 72)
+    cx, gy = 88, 64
+    half = 75
+    p.poly([(cx - half, gy - 11), (cx + half, gy - 11), (cx + half + 3, gy - 6), (cx - half - 3, gy - 6)], ["7c4a22", "a86d36", "c98a4c"], (0, -0.6, 0.8), edge=DARK)
+    p.poly([(cx - half - 3, gy - 6), (cx + half + 3, gy - 6), (cx + half + 3, gy - 3), (cx - half - 3, gy - 3)], ["4a2814"])
+    for s in (-1, 1):
+        x = cx + s * (half - 4)
+        p.poly([(x - 3, gy - 3), (x + 3, gy - 3), (x + 3, gy + 1), (x - 3, gy + 1)], ["4a2814"])
+    for i in range(4):
+        x = cx + (i - 1.5) * 40
+        for d in (0, 3):
+            p.limb((x - 8, gy - 9 + d / 2), (x + 8, gy - 10 + d / 2), 0.8, 0.8, [("ffd34d", "ff7a86", "c9a0ff", "9af0b8")[i]])
+    if not there:
+        p.dots([(cx + k, gy - 8) for k in range(-9, 10, 2)], "f7eedd")
+        return p.finish(DARK)
+    p.poly([(cx - 17, gy - 24), (cx + 17, gy - 24), (cx + 13, gy - 13), (cx + 7, gy - 8), (cx - 7, gy - 8), (cx - 13, gy - 13)], ["8f1c34", "c9283f", "ff5f6b"], (-0.3, -0.4, 0.9), edge=DARK)
+    p.dots([(cx + d, gy - 17) for d in range(-10, 11, 4)], "ffe27a")
+    p.ellipse(cx, gy - 24, 17, 4.4, ["f7eedd"], edge=DARK)
+    p.ellipse(cx, gy - 24, 14.5, 3.2, ["d98a2f", "ffb84a"])
+    p.ellipse(cx - 7, gy - 26, 5, 3, ["ffffff"], edge="a8641a")
+    p.ellipse(cx - 7, gy - 26, 2.4, 1.6, ["ff9a2c"])
+    for k in range(3):
+        p.poly([(cx + 1 + k * 4, gy - 30), (cx + 4 + k * 4, gy - 30), (cx + 5 + k * 4, gy - 24), (cx + 2 + k * 4, gy - 24)], ["ffdca0"], edge="a8541c")
+    for n in (-6, 2, 9):
+        p.dots([(cx + n + round(math.sin((k + t + n) * 1.1) * 1.6), gy - 34 - k * 3 - t % 3) for k in range(6)], "f7eedd")
+    return p.finish(DARK)
+
+
 SEAT = 36  # the same as seatWidth in the tuning file
 TABLE = {f"seats{n}": [(table(n, t), 2) for t in range(5)] for n in (2, 3, 4)}
-SHEETS = {"scent": (SCENT, (32, 84)), "camp": (CAMP, (88, 80)), "wall": (WALL, (24, 44)), "ring": (RING, (88, 16)), "table": (TABLE, (88, 40))}
+SHEETS = {"scent": (SCENT, (32, 84)), "camp": (CAMP, (88, 80)), "wall": (WALL, (24, 44)), "ring": (RING, (88, 16)), "table": (TABLE, (88, 40)), "shared": ({"full": [(shared(t), 2) for t in range(4)], "bare": [(shared(0, False), 1)]}, (88, 64))}

@@ -1043,3 +1043,26 @@ button .early {
 .tiny .answers .move canvas {
   width: 208px;
 }
+
+/* ---- the opening story */
+.story {
+  padding: 0;
+  background: #07060d;
+  overflow: hidden;
+  cursor: pointer;
+}
+.story-pic {
+  top: 50%;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 640 / 270;
+  transform: translate(-50%, -50%);
+}
+.story-skip {
+  position: absolute;
+  top: max(12px, var(--in-top));
+  right: max(16px, var(--in-right));
+  font-size: 16px;
+  opacity: 0.8;
+  text-shadow: 0 2px 0 var(--ink);
+}
