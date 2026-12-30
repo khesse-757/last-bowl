@@ -75,7 +75,7 @@ export const foeTuning = () => ({
   can: { health: 9, warnMs: 620, run: 178, damage: 30, blast: 70, reach: 44, fuseMs: 1700, weight: 0.55 },
   flies: { health: 24, warnMs: 500, speed: 62, dart: 200, dartMs: 480, damage: 9, restMs: 1100, openMs: 1500, weight: 0.8 },
   /** What comes back, and what goes off. */
-  missiles: { damage: 30, speed: 420, push: 230, lift: 190, stunMs: 800, blastDamage: 46, bombReach: 52 },
+  missiles: { damage: 30, speed: 420, push: 230, lift: 190, stunMs: 800, blastDamage: 46, bagReach: 52 },
   washer: { health: 620, warnMs: 700, restMs: 900, damage: 25, swallow: 42, foam: 14, chokeAt: 4, openMs: 4200, weight: 9 },
   crop: { health: 560, warnMs: 800, restMs: 700, damage: 25, dive: 38, speed: 150, openMs: 3400, weight: 9 },
 });

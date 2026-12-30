@@ -46,7 +46,7 @@ def washers(t):
     return p.finish(DARK)
 
 
-def wreck(t):
+def wreck(t, smoke=True):
     p = Px(128, 96)
     x, y = 64, 88
     rust = ["6a2a14", "b8501c", "f08a30", "ffc870"]
@@ -57,7 +57,7 @@ def wreck(t):
     p.dots([(x - 26 + i, y - 22 + i) for i in range(9)] + [(x - 18 - i, y - 21 + i) for i in range(7)], DARK)
     p.limb((x - 38, y - 38), (x + 16, y - 45), 1.8, 1.8, TIN[1:], edge=DARK)
     p.limb((x - 4, y - 32), (x - 8, y - 42), 2.4, 2, TIN[:3], edge=DARK)
-    for k in range(4):
+    for k in range(4 if smoke else 0):
         q = (k * 9 + t * 5) % 32
         p.ellipse(x + 2 + k * 5 + math.sin(t + k) * 2, y - 36 - q, 6 - q * 0.1, 5 - q * 0.1, ["3a3048", "66708c"])
     # he is fine
@@ -71,5 +71,5 @@ def wreck(t):
 SHEETS = {
     "sign": ({"loop": [(sign(t), 9) for t in range(2)]}, (48, 88)),
     "washers": ({"loop": [(washers(t), 6) for t in range(2)]}, (64, 92)),
-    "wreck": ({"loop": [(wreck(t), 3) for t in range(4)]}, (64, 88)),
+    "wreck": ({"loop": [(wreck(t), 3) for t in range(4)], "clear": [(wreck(t, False), 5) for t in range(2)]}, (64, 88)),
 }

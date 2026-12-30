@@ -6,7 +6,7 @@ import { pps, steps } from '../tuning';
 import type { World } from '../world';
 import { go, rest, warned, warnIf, type Brain } from './kit';
 
-/** Little Duster: hovers off to one side, tilts, and crosses over your head with a line of pine fresheners. */
+/** Little Duster: hovers off to one side, tilts, and crosses over your head with a line of old sneakers. */
 export const duster: Brain = (w, f, hero, _slot, pace) => {
   const t = w.tune.duster;
   const level = Math.max((w.room.top ?? 0) + 40, hero.y - t.high);
@@ -23,8 +23,8 @@ export const duster: Brain = (w, f, hero, _slot, pace) => {
     f.vy = Math.sin(f.t * 0.12) * 0.25;
     const every = steps(t.dropMs);
     if (f.t % every === 4 && f.t < every * t.drops) {
-      launch(w, { kind: MISSILE.pine, from: f.id, x: f.x, y: f.y, vx: f.vx * 0.25, vy: 0.6 });
-      w.emit('pinedrop', f.x, f.y);
+      launch(w, { kind: MISSILE.sneaker, from: f.id, x: f.x, y: f.y, vx: f.vx * 0.25, vy: 0.6 });
+      w.emit('letgo', f.x, f.y);
     }
     if (f.t > every * (t.drops + 1)) rest(w, f, t.restMs);
     return;

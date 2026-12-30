@@ -1,15 +1,15 @@
-"""Little Duster: a crop duster the size of a cat. Somebody hung pine fresheners from it, and it thinks that helps."""
+"""Little Duster: a crop duster the size of a cat. It collects old sneakers, and it does not keep them."""
 from px import Px
 
-W, H, FX, FY = 80, 60, 40, 46
+W, H, FX, FY = 80, 62, 40, 46
 RED = ["8f1c34", "c9283f", "ff5f6b", "ffb0a8"]
 CREAM = ["c9ad84", "f0dfbd", "fff7e2"]
 GLASS = ["2c62a0", "66b8f0", "d6f4ff"]
-PINE = ["1c5a34", "2f9a4a", "7be06a"]
+SHOE = ["a8502c", "f08a30", "ffc870"]
 EDGE, DARK = "4a1020", "1a1026"
 
 
-def copter(spin=0, tilt=0, mood="mad", trees=2, dy=0):
+def copter(spin=0, tilt=0, mood="mad", shoes=2, dy=0):
     """`tilt` drops the nose, in pixels at the front."""
     p = Px(W, H)
     x, y = FX, FY + dy - 11
@@ -36,9 +36,11 @@ def copter(spin=0, tilt=0, mood="mad", trees=2, dy=0):
     for s in (-6, 6):
         p.limb((x + s, y + 7 + t * 0.2), (x + s + 1, y + 11 + t * 0.4), 1, 0.8, ["66708c", "a9b4d0"])
     p.limb((x - 11, y + 11), (x + 12, y + 11 + t * 0.6), 1.1, 1.1, ["66708c", "a9b4d0", "eef3ff"], edge=DARK)
-    for i in range(trees):
-        tx, ty = x - 6 + i * 9, y + 12
-        p.poly([(tx, ty), (tx + 3, ty + 4), (tx + 1.6, ty + 4), (tx + 4, ty + 8), (tx - 4, ty + 8), (tx - 1.6, ty + 4), (tx - 3, ty + 4)], PINE, edge="0c2c18")
+    for i in range(shoes):
+        tx, ty = x - 7 + i * 11, y + 12
+        p.dots([(tx, ty), (tx, ty + 1), (tx + 1, ty + 2)], "fff7e2")
+        p.poly([(tx - 3, ty + 2), (tx + 1, ty + 2), (tx + 2, ty + 5), (tx + 6, ty + 6), (tx + 6, ty + 8), (tx - 3, ty + 8)], SHOE, edge="4a1c0c")
+        p.dots([(tx - 3 + k, ty + 9) for k in range(10)], "fff7e2")
     # mast and blades
     p.limb((x, y - 9), (x, y - 14), 1.6, 1.3, ["3b4260", "a9b4d0"], edge=DARK)
     wide = (24, 15, 6, 15)[spin % 4]
@@ -51,7 +53,7 @@ def copter(spin=0, tilt=0, mood="mad", trees=2, dy=0):
 CLIPS = {
     "idle": [(copter(i, 1, dy=(0, 0, 1, 1)[i]), 1) for i in range(4)],
     "warn": [(copter(i, -7 if i % 2 else -5), 1) for i in range(4)],
-    "act": [(copter(i, 7, trees=1), 1) for i in range(4)],
+    "act": [(copter(i, 7, shoes=1), 1) for i in range(4)],
     "hurt": [(copter(1, -9, "x", 1), 1), (copter(2, 8, "x", 0), 1), (copter(3, -4, "x", 0), 1)],
 }
 FOOT = (FX, FY)

@@ -1,4 +1,4 @@
-import { ARM, armUp, LUNGE } from '../sim/scenes/escape';
+import { ARM, armUp, LUNGE, WRECKED } from '../sim/scenes/escape';
 import { BOARD, HOLDS } from '../sim/scenes/escapeParts';
 import { LOOKS, ROOF, ROOF_AT } from '../sim/scenes/escapeMap';
 import { RATTLE } from '../sim/scenes/doors';
@@ -17,14 +17,23 @@ export function climbSet(w: World, put: Put, clip: ClipOf): void {
     else if (z.kind === ZONE.spring && z.owner === 1) board(put, clip, 'line', z.x - z.w / 2, z.y, z.w);
   }
   for (const f of w.foes) {
-    if (f.kind !== FOE.crate || (f.hp <= 0 && f.t % 4 < 2)) continue;
+    if (f.kind !== FOE.crate || f.tag >= 10 || (f.hp <= 0 && f.t % 4 < 2)) continue;
     const worn = 1 - f.hp / f.max;
-    const gold = f.tag < 10 || f.tag > 100;
+    const gold = f.tag < 10;
     const name = worn > 0.6 ? 'crack2' : worn > 0.25 ? 'crack1' : gold ? 'gold' : 'whole';
     const glint = gold ? (t % 40 < 20 ? 0xffe27a : 0xfff8c8) : (t + f.id * 30) % 130 < 14 ? 0xfff3b8 : undefined;
     put('crate', clip('crate', name).frames[0] ?? 0, f.x, f.y, { flash: f.flash > 0, rim: glint });
   }
-  if (w.run.part === 3 && w.run.c === 2) put('wreck', frameAt(clip('wreck', 'loop'), t), ROOF_AT.x + ROOF_AT.w - 16, ROOF + 2);
+  if (w.run.part === 3 && w.run.c === 2) wayOut(w, put, clip);
+}
+
+/** The smoke clears, a sign flickers on, and the pilot waves. That is the way out. */
+function wayOut(w: World, put: Put, clip: ClipOf): void {
+  const t = w.run.partT - WRECKED;
+  const x = ROOF_AT.x + ROOF_AT.w;
+  const lit = t > 60 || (t > 30 && t % 9 < 4);
+  put('neon', frameAt(clip('neon', lit ? 'on' : 'off'), w.run.tick), x - 96, ROOF + 2);
+  put('wreck', frameAt(clip('wreck', t > 50 ? 'clear' : 'loop'), w.run.tick), x - 16, ROOF + 2);
 }
 
 function window(z: Zone, t: number, put: Put, clip: ClipOf): void {

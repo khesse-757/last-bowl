@@ -1,5 +1,5 @@
 import { FLOOR } from '../../sim/rooms';
-import { FOE, ZONE, type Zone } from '../../sim/state';
+import { ZONE, type Zone } from '../../sim/state';
 import type { World } from '../../sim/world';
 import type { Flat } from './flat';
 import { PAINT } from './props';
@@ -82,17 +82,6 @@ export const block: Paint = (to, w) => {
     }
   }
 };
-
-/** A small green arrow at the edge of the screen for every vent that is out of sight. */
-export function pointers(to: Flat, w: World, left: number, width: number): void {
-  for (const f of w.foes) {
-    if (f.kind !== FOE.vent || f.hp <= 0 || (f.x > left + 12 && f.x < left + width - 12)) continue;
-    const side = f.x < left ? 1 : -1;
-    const x = side > 0 ? left + 8 : left + width - 8;
-    const pulse = Math.floor(w.run.tick / 14) % 2;
-    for (let i = 0; i < 8; i++) to.box(x + side * (i + pulse) - 1, f.y - 24 - i, 2, i * 2 + 1, i < 7 ? PAINT.green : PAINT.ink);
-  }
-}
 
 /** What is about to hit the crew blinks at the edge it comes from, a second early. */
 export function danger(to: Flat, w: World, left: number, width: number): void {

@@ -14,7 +14,7 @@ import { Flat } from './blocks/flat';
 import { gadgets, props } from './blocks/props';
 import { SETS } from './blocks/sets';
 import { melted } from './blocks/setsLate';
-import { danger, pointers } from './blocks/setsRoad';
+import { danger } from './blocks/setsRoad';
 import { GasView } from './gasView';
 import { Thunder } from './thunder';
 import { Pipeline } from './pipeline';
@@ -183,7 +183,6 @@ export class GameView {
     this.thunder.draw(this.over, w);
     danger(this.over, w, x, this.view.width);
     melted(this.over, w);
-    pointers(this.over, w, x, this.view.width);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     const shake = [Math.round(this.camera.shakeX), Math.round(this.camera.shakeY)] as const;

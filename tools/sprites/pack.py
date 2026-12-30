@@ -124,7 +124,7 @@ def one(name, module, clips="CLIPS"):
 
 
 HEROES = {n: (hero, (n,)) for n in ("jarl", "jarlgod", "coach", "spider", "ink")} | {f"{n}sign": (sign, (n,)) for n in ("jarl", "spider", "ink", "coach")}
-THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "living", "signs", "bowlart", "impact", "thrown", "furniture", "doors", "stinky", "gear", "climb")} | {
+THINGS = {m: (sheets, (m,)) for m in ("things", "props", "powers", "car", "living", "signs", "bowlart", "impact", "thrown", "furniture", "doors", "stinky", "gear", "climb", "mustdo")} | {
     **{n: (one, (n, n)) for n in ("bug", "raccoon", "rat", "duster", "can", "flies", "washer", "crop")},
     "foam": (sheets, ("washer",)),
     "dummy": (one, ("dummy", "dummy")), "sock": (one, ("sock", "sock")), "cologne": (one, ("cologne", "cologne")),
@@ -152,7 +152,9 @@ def main():
     for folder, book in made.items():
         file = folder / "book.json"
         old = json.loads(file.read_text()) if only and file.exists() else {}
-        file.write_text(json.dumps({**old, **book}, separators=(",", ":")) + "\n")
+        # a drawing that was thrown away leaves the book too
+        kept = {k: v for k, v in old.items() if (folder / f"{k}.png").exists()}
+        file.write_text(json.dumps({**kept, **book}, separators=(",", ":")) + "\n")
 
 
 if __name__ == "__main__":

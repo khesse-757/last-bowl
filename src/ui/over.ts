@@ -12,7 +12,7 @@ const ENDS: Readonly<Record<number, readonly [string, string]>> = {
   [FOE.halfCheese]: ['Half a cheese', 'Not even a whole one.'],
   [FOE.raccoon]: ['A Compost Raccoon', 'He has your wallet too.'],
   [FOE.rat]: ['A Lid Rat', 'Put a lid on it, he said.'],
-  [FOE.duster]: ['A Little Duster', 'Now with fresh pine scent.'],
+  [FOE.duster]: ['A Little Duster', 'It was aiming for your nose.'],
   [FOE.can]: ['A Bean Can', 'You panicked. It was a bean.'],
   [FOE.flies]: ['Fruit flies', 'They think you are ripe.'],
   [FOE.washer]: ['The Dishwasher', 'Rinse. Repeat. Mostly repeat.'],
@@ -23,10 +23,10 @@ const ENDS: Readonly<Record<number, readonly [string, string]>> = {
   [CAUSE.foam]: ['Hot foam', 'Squeaky clean, and also down.'],
   [CAUSE.cloud]: ['Cologne, in the air', 'Eau de Defeat.'],
   [CAUSE.blast]: ['A bean explosion', 'Good for your heart, they said.'],
-  [CAUSE.pine]: ['A pine freshener', 'New car smell. Old car luck.'],
+  [CAUSE.sneaker]: ['An old sneaker', 'One careful owner. No socks.'],
   [CAUSE.egg]: ['A rotten egg', 'Best before last spring.'],
   [CAUSE.pellet]: ['A Stink Bug', 'He practiced all week.'],
-  [CAUSE.bomb]: ['A pine bomb', 'Mountain breeze, direct hit.'],
+  [CAUSE.bag]: ['A bag of garbage', 'It was garbage day.'],
   [CAUSE.shutter]: ['A window', 'Somebody is trying to sleep.'],
 };
 

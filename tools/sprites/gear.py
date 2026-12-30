@@ -51,21 +51,6 @@ def flyingpot(t):
     return quarter(p.finish(DARK), t, 32, 32)
 
 
-def lever(t):
-    p = Px(48, 48)
-    x, y = 24, 40
-    rect(p, x - 11, y - 7, x + 11, y, TIN[:3])
-    p.dots([(x - 9 + k * 4, y - 3) for k in range(5)], "ffd34d")
-    r = 9 + t % 2
-    p.ellipse(x, y - 13, r, r * 0.92, RED + ["ffd0d0"], edge="ffd34d" if t % 2 else DARK)
-    p.poly([(x - 1, y - 18), (x + 1, y - 18), (x + 1, y - 13), (x + 4, y - 13), (x, y - 8), (x - 4, y - 13), (x - 1, y - 13)], ["fff7e2"], (0, 0, 1))
-    if t % 2:
-        for a in range(8):
-            q = a / 8 * math.tau
-            p.limb((x + math.cos(q) * 14, y - 13 + math.sin(q) * 13), (x + math.cos(q) * 18, y - 13 + math.sin(q) * 17), 0.8, 0.6, ["ffd34d"])
-    return p.finish(DARK)
-
-
 def topping(kind, t):
     p = Px(48, 48)
     x, y = 24, 40
@@ -139,17 +124,6 @@ def bench(flip=False):
     return p.finish(DARK)
 
 
-def gate(top):
-    """A rolling shutter with the word NO written on it in the only language everybody speaks: stripes."""
-    p = Px(32, 48)
-    a, b = 8, 24
-    rect(p, a, 8, b, 40, TIN[:3], light=(-0.3, 0, 0.9))
-    for k in range(4):
-        p.poly([(a, 14 + k * 8), (b, 8 + k * 8), (b, 12 + k * 8), (a, 18 + k * 8)], ["ffd34d"], (0, 0, 1))
-    out = p.finish(DARK)
-    return tuple(i[8:40].copy() for i in out)
-
-
 def way(t):
     """The way out: a door that glows, and a sign nobody can miss."""
     p = Px(88, 136)
@@ -200,12 +174,10 @@ SHEETS = {
     "lantern": ({"on": [(lantern(t), 8) for t in range(4)], "off": [(lantern(1, True), 1)]}, (24, 88)),
     "pot": ({"hang": [(pot(), 1)]}, (32, 112)),
     "potfly": ({"spin": [(flyingpot(t), 1) for t in range(4)]}, (32, 40)),
-    "lever": ({"loop": [(lever(0), 4), (lever(1), 4)]}, (24, 40)),
     "topping": ({f"run{k}": [(topping(k, t), 1) for t in range(2)] for k in range(3)}, (24, 40)),
     "flipped": ({f"worn{k}": [(flipped(k), 1)] for k in range(4)}, (32, 48)),
     "stove": ({"calm": [(stove(), 1)], "rattle": [(stove(-2, 2), 1), (stove(2, 4), 1)], "empty": [(stove(0, 9), 1)]}, (40, 64)),
     "bench": ({"loop": [(bench(), 1)]}, (28, 64)),
-    "gate": ({"loop": [(gate(0), 1)]}, (16, 32)),
     "way": ({"loop": [(way(0), 5), (way(1), 5)], "dark": [(way(2), 1)]}, (44, 128)),
     "awning": ({"idle": [(awning(0), 1)], "press": [(awning(1), 2), (awning(2), 1)]}, (44, 16)),
     "aircon": ({"loop": [(aircon(t), 1) for t in range(3)]}, (32, 14)),

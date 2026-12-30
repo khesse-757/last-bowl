@@ -54,7 +54,6 @@ const TOPPINGS = 3;
 export function gear(w: World, put: Put, clip: ClipOf): void {
   const t = w.run.tick;
   for (const z of w.zones) {
-    if (z.kind === ZONE.solid && z.owner === 1) for (let y = 0; y < z.h; y += 30) put('gate', 0, z.x, z.y - y);
     if (z.kind === ZONE.wall && z.owner === COVER)
       put('flipped', clip('flipped', `worn${Math.min(3, Math.floor((1 - z.hp / 120) * 4))}`).frames[0] ?? 0, z.x, z.y);
     if (z.kind === ZONE.spring && z.owner === 0)
@@ -67,7 +66,7 @@ export function gear(w: World, put: Put, clip: ClipOf): void {
       put('aircon', frameAt(clip('aircon', 'loop'), t), z.x, z.y);
     }
   }
-  for (const f of w.foes) if (f.kind >= FOE.lever) thing(w, f, put, clip, t);
+  for (const f of w.foes) if (f.kind > FOE.lever) thing(w, f, put, clip, t);
 }
 
 const pressed = (w: World, x: number, y: number): boolean => w.heroes.some((h) => h.on && h.vy < -6 && Math.abs(h.x - x) < 40 && y - h.y < 60 && y > h.y); // prettier-ignore
@@ -78,8 +77,7 @@ function thing(w: World, f: Foe, put: Put, clip: ClipOf, t: number): void {
   // something worth hitting glints now and then
   const glint = (t + f.id * 40) % 150;
   const shine = glint < 14 ? 0xfff3b8 : undefined;
-  if (f.kind === FOE.lever) put('lever', frameAt(clip('lever', 'loop'), t), f.x, f.y, { flash });
-  else if (f.kind === FOE.pot) {
+  if (f.kind === FOE.pot) {
     if (f.rest) put('potfly', frameAt(clip('potfly', 'spin'), f.rest), f.x, f.y);
     else put('pot', 0, f.x, f.y, { flash, rim: shine });
   } else if (f.kind === FOE.lantern) {

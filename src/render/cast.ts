@@ -1,5 +1,6 @@
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
+import { mustdo } from './mustdo';
 import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
@@ -63,6 +64,7 @@ export class Cast {
     if (w.room.scene === 2) kitchenSet(w, put, clip);
     if (w.room.scene === 3) climbSet(w, put, clip);
     boards(w, put, clip);
+    mustdo(w, put, clip);
     gear(w, put, clip);
     if (w.room.scene === 1) boothStink(w, put, clip, camera, this.width);
     for (const z of w.zones) if (!FRONT.includes(z.kind)) this.zone(z, w, put, clip);

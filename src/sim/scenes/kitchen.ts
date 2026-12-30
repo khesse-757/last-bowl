@@ -1,7 +1,7 @@
 import { launch } from '../missiles';
 import { hitFoe } from '../combat';
 import { FLOOR } from '../rooms';
-import { FOE, MISSILE, MODE, ZONE, type Foe } from '../state';
+import { FOE, GATE, MISSILE, MODE, ZONE, type Foe } from '../state';
 import { spawnFoe } from '../enemies';
 import type { World } from '../world';
 import { ambush, type Exit, type Party } from './doors';
@@ -25,7 +25,8 @@ import {
   type Scene,
 } from './kit';
 
-const GATES = [725, 1140] as const;
+/** A stack of crates, then a shutter with a red button painted on it. */
+export const GATES = [725, 1140] as const;
 /** Behind the last door: a room with one machine in it. */
 export const ARENA = { from: 1190, to: 1690, washer: 1590 } as const;
 const HOOK = 188;
@@ -37,7 +38,7 @@ export const KITCHEN_DOORS: readonly Exit[] = [
   { look: 'bin', x: 650, y: FLOOR, vx: -1.8, vy: -5, up: 24 },
   { look: 'freezer', x: 778, y: FLOOR, vx: 1.6, vy: -1.5 },
   { look: 'hatch', x: 930, y: FLOOR, vx: -1.4, vy: -3.4, up: 22 },
-  { look: 'shelf', x: 1090, y: 128, vx: -2, vy: -1.6, up: 8 },
+  { look: 'shelf', x: 1110, y: 128, vx: -2, vy: -1.6, up: 8 },
   { look: 'vent', x: 860, y: 70, vx: -0.8, vy: 0.5, up: -14 },
 ];
 const { sock, raccoon, rat, can, flies, cologne } = FOE;
@@ -61,7 +62,8 @@ const HELP = [sock, raccoon, sock, can] as const;
 
 const gate = (w: World, n: number) => zone(w, ZONE.solid, GATES[n]!, FLOOR, 14, 170, { owner: 1 });
 const open = (w: World) => {
-  for (const z of zonesOf(w, ZONE.solid, 1)) w.emit('gate', z.x, FLOOR - 40);
+  for (const z of zonesOf(w, ZONE.solid, 1))
+    w.emit('gate', z.x, FLOOR - 40, -1, z.x === GATES[0] ? GATE.boxes : z.x === GATES[1] ? GATE.slats : GATE.puff);
   w.zones = w.zones.filter((z) => z.kind !== ZONE.solid || z.owner !== 1);
 };
 
@@ -119,10 +121,11 @@ function enter(w: World, part: number): void {
   checkpoint(w, part);
 }
 
+/** With more hands there are two buttons, far apart. */
+export const buttonsOf = (w: World): readonly { x: number; y: number }[] => (w.crew > 2 ? [LEVER, { x: 770, y: 160 }] : [LEVER]);
+
 function buttons(w: World): void {
-  thing(w, FOE.lever, LEVER.x, LEVER.y, 1, 1);
-  // with more hands there are two buttons, far apart
-  if (w.crew > 2) thing(w, FOE.lever, 770, 160, 1, 2);
+  buttonsOf(w).forEach((b, n) => thing(w, FOE.lever, b.x, b.y, 1, n + 1));
 }
 
 /** The hatch shakes red before the first plate and stands open until the second is out. */

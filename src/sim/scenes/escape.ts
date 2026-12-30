@@ -11,6 +11,8 @@ const START = 150;
 const BURP = 130;
 export const ARM = 104;
 /** The arm: a quiet time, a warning where it will come up, and the reach. */
+/** `partT` when the helicopter is scrap. A second later the way over it is open. */
+export const WRECKED = 100;
 export const LUNGE = { rest: 400, warn: 48, up: 44 } as const;
 /** How far apart two people at one screen can climb. */
 export const SHARED = 176;
@@ -149,15 +151,27 @@ function roof(w: World): void {
     return;
   }
   if (run.c === 1 && !it) {
-    Object.assign(run, { c: 2, partT: 100 });
+    Object.assign(run, { c: 2, partT: WRECKED });
     w.missiles = [];
   }
   // over the wreck and onto the next roof
-  if (run.c === 2 && run.partT > 160 && up(w).some((h) => h.x > ROOF_AT.x + ROOF_AT.w - 60)) finish(w);
+  if (run.c === 2) wave(w);
+  if (run.c === 2 && run.partT > WRECKED + 60 && up(w).some((h) => h.x > ROOF_AT.x + ROOF_AT.w - 60)) finish(w);
 }
 
+/** Robots who are already there wave everybody else over. */
+function wave(w: World): void {
+  if (!person(w)) return;
+  w.heroes.forEach((h, i) => {
+    if (!h.on || !isRobot(w, i) || h.act !== ACT.free || !h.grounded || Math.abs(h.x - WAIT) > 40 || w.run.partT < WRECKED + 60) return;
+    Object.assign(h, { act: ACT.emote, t: 0, combo: 0, shootT: 0, vx: 0, face: -1 });
+  });
+}
+const person = (w: World): boolean => up(w).some((h) => !isRobot(w, w.heroes.indexOf(h)));
+const WAIT = ROOF_AT.x + ROOF_AT.w - 100;
+
 function onTheRoof(w: World, i: number): Goal | null {
-  if (w.run.c === 2) return { x: ROOF_AT.x + ROOF_AT.w - 30, y: ROOF, hurry: true };
+  if (w.run.c === 2) return { x: isRobot(w, i) && person(w) ? WAIT + (i - 2) * 16 : ROOF_AT.x + ROOF_AT.w - 30, y: ROOF, hurry: true };
   const h = w.heroes[i] as Hero;
   // away from the edge first
   return h.x < 90 || h.x > 400 ? { x: 245, y: ROOF, hurry: true } : null;

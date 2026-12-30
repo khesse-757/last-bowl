@@ -324,3 +324,13 @@ clangs an arrow points over his head. The flies became flies: wings, red eyes an
 cough and drop.
 
 The Back Room is a tap now, not a doorbell: a picked enemy keeps coming until you switch him off.
+
+## Break me, press me
+
+The owner could not tell which things in a scene mattered. Three rules came out of it. Everything you must break is old boards with
+light behind them and nails popping out. Everything you must press is chunky, gold rimmed and moving. Every wall that opens is a
+real thing with a picture of what opens it painted on: a bell on the shutter the bell opens, a red button on the one the button
+opens, two feet on the one that wants two people.
+
+One line at the top says the job and counts it: RING THE BELLS 1/3. A fat arrow at the edge points at the next one. The Little Duster drops old sneakers now,
+and the big one drops garbage. The trees were a joke that needed explaining.

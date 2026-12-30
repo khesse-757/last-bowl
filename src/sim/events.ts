@@ -98,7 +98,7 @@ export type EventType =
   | 'lidclang'
   | 'lidsplit'
   | 'shove'
-  | 'pinedrop'
+  | 'letgo'
   | 'foam'
   | 'doorsnap'
   | 'gulp'

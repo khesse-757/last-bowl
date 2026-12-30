@@ -17,7 +17,7 @@ const HIGH = 122;
 const LOCK = 24;
 
 /**
- * The Crop Duster: a line of bombs, a dive, and a rotor in your face.
+ * The Crop Duster: a line of garbage bags, a dive, and a rotor in your face.
  * The dive always leaves its engine open. `cling` is the hero hanging from the skids.
  */
 export const crop: Brain = (w, f, hero, _slot, pace) => {
@@ -72,8 +72,8 @@ function strafe(w: World, f: Foe, level: number): void {
   // three or four people on one roof can look after more than one line of them
   const many = w.crew > 2;
   if (f.t % (many ? 14 : 21) === 5) {
-    launch(w, { kind: MISSILE.bomb, from: f.id, x: f.x, y: f.y + 4, vx: f.vx * 0.2, vy: 0.8 });
-    w.emit('pinedrop', f.x, f.y);
+    launch(w, { kind: MISSILE.bag, from: f.id, x: f.x, y: f.y + 4, vx: f.vx * 0.2, vy: 0.8 });
+    w.emit('letgo', f.x, f.y);
   }
   if (many && f.t === 40 && w.foes.filter((o) => o.kind === FOE.duster).length < w.crew - 2) {
     const o = spawnFoe(w, FOE.duster, f.x, f.y - 20);
@@ -115,8 +115,8 @@ function blow(w: World, f: Foe, hero: Hero, floor: number): void {
   });
   if (f.t % 46 === 20) {
     for (const s of w.crew > 2 ? [1, -1] : [1])
-      launch(w, { kind: MISSILE.bomb, from: f.id, x: f.x + f.face * s * 30, y: f.y - 18, vx: f.face * s * 2.1, vy: -2.6 });
-    w.emit('pinedrop', f.x, f.y);
+      launch(w, { kind: MISSILE.bag, from: f.id, x: f.x + f.face * s * 30, y: f.y - 18, vx: f.face * s * 2.1, vy: -2.6 });
+    w.emit('letgo', f.x, f.y);
   }
   if (f.t > 150) done(f, steps(w.tune.crop.restMs));
 }
@@ -161,7 +161,7 @@ function skids(w: World, f: Foe): boolean {
   return true;
 }
 
-/** Hard from the outside. Its own bombs, a hit from above and an open engine are the way in. */
+/** Hard from the outside. Its own garbage, a hit from above and an open engine are the way in. */
 export const cropSoak = (f: Foe, hit: Hit): number =>
   hit.from === 'back' ? 2.2 : f.mode === MODE.dazed || hit.above || hit.from === 'sky' || hit.from === 'blast' ? 1 : 0.35;
 
@@ -172,7 +172,7 @@ export function cropFalls(w: World, f: Foe): boolean {
   f.x = Math.max(40, Math.min(w.room.width - 40, f.x + Math.cos(f.t * 0.16) * 3.2));
   f.y = f.t < 50 ? f.y - 0.5 : Math.min(floor - 4, f.y + (f.t - 50) * 0.09);
   if (f.t % 7 === 0) f.face *= -1;
-  if (f.t % 11 === 0) w.emit('splat', f.x - 20 + ((f.t * 7) % 40), f.y - 18, -1, MISSILE.pine);
+  if (f.t % 11 === 0) w.emit('splat', f.x - 20 + ((f.t * 7) % 40), f.y - 18, -1, MISSILE.sneaker);
   if (f.t < 50 || f.y < floor - 5) return true;
   w.foes = w.foes.filter((o) => o !== f);
   blast(w, f.x, f.y - 20, 90, 0, -1, CAUSE.blast);

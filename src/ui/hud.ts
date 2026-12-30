@@ -9,6 +9,7 @@ import { waveOf } from '../sim/waves';
 import { BowlShow, LIVES_WIDE } from './bowls';
 import { FOE_NAMES } from './foes';
 import { Dice } from './dice';
+import { JobLine } from './jobLine';
 import { COLORS, Painter } from './painter';
 import { cardAt, playerCard } from './playerCard';
 import { heroMarks } from './heroMarks';
@@ -26,6 +27,7 @@ export class Hud {
   private readonly paint: Painter;
   private readonly dice = new Dice();
   private readonly words = new Words();
+  private readonly job = new JobLine();
   private readonly teacher: Teacher;
   private readonly bowls: BowlShow;
   private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false };
@@ -66,6 +68,7 @@ export class Hud {
   clear(): void {
     this.dice.clear();
     this.words.clear();
+    this.job.clear();
     this.teacher.clear();
     this.bowls.clear();
     this.banner.t = 0;
@@ -106,8 +109,9 @@ export class Hud {
     }
   }
 
-  step(): void {
+  step(w: World): void {
     this.bowls.step();
+    this.job.step(w);
     this.words.step();
     this.dice.step();
     this.teacher.step();
@@ -135,6 +139,17 @@ export class Hud {
       // a full crew's cards need the whole first row
       const row = this.inset.top + (w.crew > 2 && cards + LIVES_WIDE > right ? 34 : 0);
       this.bowls.draw(w, right, row, mid);
+      // between the cards and the bowl if it fits there, or under them
+      const free = [cards, right - LIVES_WIDE] as const;
+      const fits = free[1] - free[0] > 170;
+      this.job.draw(
+        g,
+        w,
+        fits ? (free[0] + free[1]) / 2 : mid,
+        this.inset.top + (fits ? 8 : 38),
+        this.view.camera.x,
+        this.view.camera.lift,
+      );
       if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 62, '#fff6d8', 1, 'right');
     }
     if (w.run.phase !== PHASE.over && this.banner.t > 0 && !this.bowls.busy) {

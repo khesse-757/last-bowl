@@ -6,7 +6,6 @@ from raccoon import egg
 from things import bare
 
 DARK = "1a1026"
-PINE = ["1c5a34", "2f9a4a", "7be06a", "c8ffb0"]
 
 
 def spin(draw, t, size=32):
@@ -41,27 +40,55 @@ def plate(t):
     return p.finish("8f1c34")
 
 
-def pine(t):
-    p = Px(32, 32)
-    lean = (-2, 0, 2, 0)[t]
-    p.limb((16 - lean, 4), (16, 8), 0.6, 0.6, ["d8cdec"])
-    p.poly([(16, 7), (21 + lean * 0.5, 13), (18, 13), (23 + lean, 19), (19, 19), (24 + lean, 25), (8 + lean, 25), (13, 19), (9 + lean, 19), (14, 13), (11 + lean * 0.5, 13)], PINE, round_x=0.8, edge="0c2c18")
-    p.poly([(14 + lean, 25), (18 + lean, 25), (18 + lean, 28), (14 + lean, 28)], ["6a3a1c", "a8642c"])
-    return p.finish(DARK)
+def sneaker(p):
+    """High top, left foot, many years. You can see the smell."""
+    p.poly([(7, 6), (15, 6), (17, 14), (26, 17), (27, 22), (7, 22)], ["a8502c", "f08a30", "ffc870"], (-0.2, -0.4, 0.85), edge="4a1c0c")
+    p.poly([(6, 22), (28, 22), (27, 26), (7, 26)], ["c9ad84", "fff7e2"], edge="4a1c0c")
+    p.ellipse(11, 14, 3, 3, ["fff7e2"], edge="a8502c")
+    p.poly([(21, 17), (27, 18), (27, 22), (20, 22)], ["c9ad84", "fff7e2", "ffffff"])
+    for k in range(3):
+        p.limb((14 + k * 2, 10 + k * 3), (18 + k * 2, 9 + k * 3), 0.7, 0.7, ["ffffff"])
+    # laces, and nobody ever tied them
+    p.limb((16, 9), (21, 5), 0.7, 0.7, ["ffffff"])
+    p.limb((21, 5), (25, 7), 0.7, 0.6, ["ffffff"])
 
 
-def bomb(t):
-    """The same tree, for professionals."""
-    p = Px(32, 32)
-    p.ellipse(16, 18, 9, 9, PINE[:3], edge="0c2c18")
-    p.poly([(13, 7), (19, 7), (20, 11), (12, 11)], ["6a3a1c", "a8642c"], edge="3a1c0c")
-    for s in (-3, 4):
-        p.dots([(16 + s, 17), (16 + s, 18), (17 + s, 17)], "fff8c8")
-    p.dots([(13 + i, 22 - (i in (0, 6))) for i in range(7)], "fff8c8")
+def shoe(t):
+    """Turns as it falls. The smell always goes up."""
+    import numpy as np
+
+    turned = spin(sneaker, t)
+    out = [np.zeros((44, 40) + i.shape[2:], i.dtype) for i in turned]
+    for o, i in zip(out, turned):
+        o[11:43, 4:36] = i
+    for k, x in enumerate((12, 20, 28)):
+        for j in range(10):
+            px_, py_ = round(x + math.sin(j * 0.8 + t * 1.6 + k) * 2), 12 - j
+            if out[0][py_, px_, 3] == 0:
+                out[0][py_, px_] = (0xB7, 0xE0, 0x4A, 255)
+                out[1][py_, px_] = (128, 128, 255, 255)[: out[1].shape[2]]
+    return tuple(out)
+
+
+BAG = ["241a3c", "3f3360", "6a5a90", "a89ad0"]
+
+
+def bag(t):
+    """Garbage day. Bulging, tied in a hurry, and something in there moved."""
+    p = Px(40, 44)
+    x, y = 20, 28
+    fat = (0, 1)[t % 2]
+    p.ellipse(x, y, 12 + fat, 11 - fat * 0.5, BAG, edge="120a20")
+    p.ellipse(x - 7, y + 5, 6 + fat, 5, BAG, edge="120a20")
+    p.ellipse(x + 8, y + 4, 5, 6 + fat, BAG)
+    p.poly([(x - 3, y - 10), (x - 7, y - 18), (x, y - 14), (x + 6, y - 18), (x + 3, y - 10)], BAG[1:], edge="120a20")
+    p.limb((x - 4, y - 10), (x + 4, y - 10), 1.4, 1.4, ["ffd34d"], edge="120a20")
+    p.limb((x + 4, y - 2), (x + 9, y - 6), 1, 1, ["fff7e2"])
+    p.dots([(x + 9, y - 8), (x + 11, y - 6), (x + 3, y - 1), (x + 4, y)], "fff7e2")
+    p.dots([(x - 6, y - 5), (x - 7, y - 4), (x - 7, y - 3)], "ffffff")
     if t % 2:
-        p.dots([(16, 3), (17, 4), (15, 4), (16, 5), (18, 2), (14, 2)], "ffd34d")
-    else:
-        p.dots([(16, 4), (16, 5), (17, 5)], "ff5a2a")
+        for k in (-9, 0, 9):
+            p.dots([(x + k, 4), (x + k + 1, 3), (x + k, 2), (x + k - 1, 5)], "b7e04a")
     return p.finish("ff3b4e" if t % 2 else DARK)
 
 
@@ -147,10 +174,11 @@ def bin_(pop=0):
 
 
 SHEETS = {
+    "dropped": ({"sneaker": [(shoe(t), 2) for t in range(4)], "bag": [(bag(t), 2) for t in range(2)]}, (20, 27)),
     "missiles": ({"pellet": [(pellet(t), 1) for t in range(2)], "egg": [(spin(lambda p: egg(p, 16, 16), t), 1) for t in range(4)], "bottle": [(spin(bottle, t), 1) for t in range(4)],
-                  "plate": [(plate(t), 1) for t in range(4)], "pine": [(pine(t), 1) for t in range(4)], "bomb": [(bomb(t), 1) for t in range(2)], "lidhalf": [(spin(lambda p: halves(0), t) , 1) for t in range(4)]}, (16, 16)),
+                  "plate": [(plate(t), 1) for t in range(4)], "lidhalf": [(spin(lambda p: halves(0), t) , 1) for t in range(4)]}, (16, 16)),
     "splat": ({"egg": [(splat(k, ["8fa032", "f0d24a", "fff0a0"]), 1) for k in range(4)], "glass": [(splat(k, ["7a2ab0", "d08aff", "ffffff"]), 1) for k in range(4)],
-               "china": [(splat(k, ["9fb0cc", "ffffff"]), 1) for k in range(4)], "pine": [(splat(k, PINE[:3]), 1) for k in range(4)]}, (24, 26)),
+               "china": [(splat(k, ["9fb0cc", "ffffff"]), 1) for k in range(4)], "shoe": [(splat(k, ["f08a30", "fff7e2", "b7e04a"]), 1) for k in range(4)], "trash": [(splat(k, ["3f3360", "a89ad0", "b7e04a"]), 1) for k in range(4)]}, (24, 26)),
     "aim": ({"dash": [(aim(0), 1), (aim(1), 1)]}, (8, 8)),
     "boom": ({"bang": [(boom(k), 1) for k in range(5)]}, (76, 76)),
     "crate": ({"whole": [(crate(), 1)], "crack1": [(crate(1), 1)], "crack2": [(crate(2), 1)], "gold": [(crate(0, True), 1)]}, (24, 42)),

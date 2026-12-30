@@ -1,6 +1,6 @@
 import { FLOOR } from '../sim/rooms';
 import { Rng } from '../sim/rng';
-import { FOE, FREE, type SimEvent } from '../sim/state';
+import { FOE, FREE, GATE, type SimEvent } from '../sim/state';
 import { frameAt, frameOver } from './clips';
 import type { Easel, Sheet } from './sheet';
 
@@ -20,7 +20,7 @@ interface Bit {
 }
 
 /** What each missile leaves behind, by kind. */
-const SPLATS = ['pine', 'egg', 'glass', 'china', 'pine', 'pine'] as const;
+const SPLATS = ['shoe', 'egg', 'glass', 'china', 'shoe', 'trash'] as const;
 
 /** Sparks, dust and stars. Looks only: started by sim events, never read by the sim. */
 export class Effects {
@@ -121,8 +121,19 @@ export class Effects {
       case 'clang':
         return this.add('burst', 'pop', x, y);
       case 'gate':
-        this.add('burst', 'poof', x, y);
-        return this.dust(x, y + 36, 6, 2);
+        this.dust(x, y + 36, 6, 2);
+        // crates fall over, a shutter runs up into the ceiling, anything else is gone in a puff
+        if (n === GATE.boxes)
+          for (let i = 0; i < 5; i++)
+            this.add('boxes', `box${i % 3}`, x, y + 40 - i * 33, {
+              vx: (i % 2 ? 1 : -1) * (1 + i * 0.5),
+              vy: -2 - i * 0.4,
+              pull: 0.3,
+              life: 46,
+            });
+        else if (n === GATE.slats) for (let i = 0; i < 5; i++) this.add('slats', 'mid', x, y + 6 - i * 33, { vy: -6.5, life: 34 });
+        else this.add('burst', 'poof', x, y);
+        return;
       case 'cake':
         return this.add('fx', 'spark', x, y - 5);
       case 'splash':
@@ -179,7 +190,7 @@ export class Effects {
         this.dust(x, y, 6 + n * 2, 1.4 + n * 0.5);
         return this.add('burst', 'bang', x, y - 6);
       case 'splat':
-        return this.add('splat', SPLATS[n] ?? 'pine', x, y + 4, { life: 18 });
+        return this.add('splat', SPLATS[n] ?? 'shoe', x, y + 4, { life: 18 });
       case 'kaboom':
         this.add('boom', 'bang', x, y, { life: 24 });
         this.dust(x, y + 8, 10, 2.2);

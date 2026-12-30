@@ -1,5 +1,5 @@
 import { FLOOR } from '../rooms';
-import { FOE, PICKUP, ZONE, type Foe, type Hero } from '../state';
+import { FOE, GATE, PICKUP, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import {
   arc,
@@ -34,9 +34,12 @@ export const LAST = [{ x: 1240, y: FLOOR - 10 }, { x: 1455, y: HIGH - 30 }] as c
 /** How long a plate stays down after somebody steps off. Alone that is just enough. */
 const PATIENCE = 260;
 
+/** Each bell rolls up the shutter with the same bell on it. */
+export const BELLS = [{ x: 600, y: HIGH, opens: 11 }, { x: 860, y: FLOOR - 10, opens: 12 }, { x: 1150, y: HIGH, opens: 13 }] as const; // prettier-ignore
+
 const shut = (w: World, x: number, y: number, h: number, owner: number) => zone(w, ZONE.solid, x, y, 14, h, { owner });
 function open(w: World, owner: number): void {
-  for (const z of zonesOf(w, ZONE.solid, owner)) w.emit('gate', z.x, z.y - 40);
+  for (const z of zonesOf(w, ZONE.solid, owner)) w.emit('gate', z.x, z.y - 40, -1, GATE.slats);
   w.zones = w.zones.filter((z) => z.kind !== ZONE.solid || z.owner !== owner);
 }
 
@@ -48,9 +51,7 @@ export const rooftops: Scene = {
     shut(w, 910, HIGH, 96, 12);
     shut(w, 1130, FLOOR, 126, 13);
     shut(w, 1560, FLOOR, 230, 14);
-    thing(w, FOE.lever, 600, HIGH, 1, 11);
-    thing(w, FOE.lever, 860, FLOOR - 10, 1, 12);
-    thing(w, FOE.lever, 1150, HIGH, 1, 13);
+    for (const b of BELLS) thing(w, FOE.lever, b.x, b.y, 1, b.opens);
     for (let n = 0; n < 5; n++) bird(w, 300 + n * 240, n);
     cakes(w, [
       ...arc(255, 116, 4, 14, 8),
@@ -117,7 +118,7 @@ function plates(w: World): void {
   if ((run.c && !on[0] && run.c % 30 === 0) || (run.d && !on[1] && run.d % 30 === 0)) w.emit('beep', 1360, 100, -1, 0);
   if (!run.c || !run.d) return;
   next(w, 1);
-  w.emit('gate', 1560, 160);
+  w.emit('gate', 1560, 200);
 }
 
 /** The big door rolls up while somebody holds a plate, both of them with friends, and every chimney empties itself. */

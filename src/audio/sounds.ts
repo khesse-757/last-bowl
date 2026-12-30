@@ -195,7 +195,7 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   lob: (s) => s.tone({ wave: 'sine', from: 320, to: 900, seconds: 0.22, gain: 0.14 }),
   splat: (s, e) => {
     if (e.n === MISSILE.bottle || e.n === MISSILE.plate) return s.hiss({ from: 7000, to: 2600, seconds: 0.16, gain: 0.34 });
-    if (e.n === MISSILE.pellet || e.n === MISSILE.pine) return s.tone({ from: 420, to: 160, seconds: 0.05, gain: 0.1 });
+    if (e.n === MISSILE.pellet || e.n === MISSILE.sneaker) return s.tone({ from: 420, to: 160, seconds: 0.05, gain: 0.1 });
     s.hiss({ from: 900, to: 200, seconds: 0.14, gain: 0.3, type: 'lowpass' });
     s.tone({ wave: 'sine', from: 260, to: 90, seconds: 0.12, gain: 0.2 });
   },
@@ -275,7 +275,7 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     s.tone({ wave: 'sawtooth', from: 90, to: 330, seconds: 0.28, gain: 0.32 });
     s.hiss({ from: 400, to: 2200, seconds: 0.3, gain: 0.26 });
   },
-  pinedrop: (s) => s.tone({ wave: 'sine', from: 1300, to: 700, seconds: 0.09, gain: 0.1 }),
+  letgo: (s) => s.tone({ wave: 'sine', from: 1300, to: 700, seconds: 0.09, gain: 0.1 }),
   stomp: (s) => s.tone({ wave: 'square', from: 200, to: 620, seconds: 0.1, gain: 0.18 }),
   // it whistles higher and higher, like a kettle that has made up its mind
   hiss: (s) => {

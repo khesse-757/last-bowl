@@ -22,8 +22,8 @@ export const MISSILES: readonly Rule[] = [
   { gravity: 0.16, size: 6, cause: CAUSE.egg, back: true, ring: true },
   { gravity: 0.17, size: 6, cause: CAUSE.cloud, back: true, ring: true },
   { gravity: 0, size: 8, cause: CAUSE.plate, back: true, ring: false },
-  { gravity: 0.11, size: 6, cause: CAUSE.pine, back: false, ring: true },
-  { gravity: 0.12, size: 9, cause: CAUSE.bomb, back: true, ring: true },
+  { gravity: 0.11, size: 6, cause: CAUSE.sneaker, back: false, ring: true },
+  { gravity: 0.12, size: 9, cause: CAUSE.bag, back: true, ring: true },
 ];
 
 const damageOf = (w: World, kind: number): number =>
@@ -86,7 +86,7 @@ function hitsHero(w: World, m: Missile, rule: Rule): boolean {
     const { half } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
     if (Math.abs(h.x - m.x) > half + rule.size - 2 || m.y - rule.size > h.y || m.y + rule.size < h.y - heroHigh(w, h) + 2) continue;
     // a bottle and a bomb do their own hurting when they go off
-    if (m.kind !== MISSILE.bottle && m.kind !== MISSILE.bomb) hurtHero(w, i, damageOf(w, m.kind), Math.sign(m.vx) || 1, false, rule.cause);
+    if (m.kind !== MISSILE.bottle && m.kind !== MISSILE.bag) hurtHero(w, i, damageOf(w, m.kind), Math.sign(m.vx) || 1, false, rule.cause);
     burst(w, m);
     return true;
   }
@@ -109,7 +109,7 @@ function hitsFoe(w: World, m: Missile, rule: Rule): boolean {
 /** It breaks, wherever it is. */
 function burst(w: World, m: Missile): void {
   w.emit('splat', m.x, m.y, m.back - 1, m.kind);
-  if (m.back && m.kind !== MISSILE.bomb) return;
+  if (m.back && m.kind !== MISSILE.bag) return;
   if (m.kind === MISSILE.bottle)
     w.zones.push({
       id: w.id(),
@@ -123,7 +123,7 @@ function burst(w: World, m: Missile): void {
       life: steps(w.tune.cologne.puddleMs),
       hp: 1,
     });
-  if (m.kind === MISSILE.bomb) blast(w, m.x, m.y, w.tune.missiles.bombReach, damageOf(w, m.kind), m.back - 1, CAUSE.bomb);
+  if (m.kind === MISSILE.bag) blast(w, m.x, m.y, w.tune.missiles.bagReach, damageOf(w, m.kind), m.back - 1, CAUSE.bag);
 }
 
 /** A swing sends whatever is in front of him back at whoever threw it. Returns true if it did. */

@@ -351,18 +351,16 @@
   },
   "missiles": {
     "w": 24,
-    "h": 26,
+    "h": 22,
     "cols": 8,
     "footX": 12,
-    "footY": 13,
+    "footY": 11,
     "clips": {
       "pellet": { "frames": [0, 0], "holds": [1, 1] },
       "egg": { "frames": [1, 2, 3, 4], "holds": [1, 1, 1, 1] },
       "bottle": { "frames": [5, 6, 7, 8], "holds": [1, 1, 1, 1] },
       "plate": { "frames": [9, 10, 9, 11], "holds": [1, 1, 1, 1] },
-      "pine": { "frames": [12, 13, 14, 13], "holds": [1, 1, 1, 1] },
-      "bomb": { "frames": [15, 16], "holds": [1, 1] },
-      "lidhalf": { "frames": [17, 17, 17, 17], "holds": [1, 1, 1, 1] }
+      "lidhalf": { "frames": [12, 12, 12, 12], "holds": [1, 1, 1, 1] }
     }
   },
   "splat": {
@@ -375,7 +373,8 @@
       "egg": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] },
       "glass": { "frames": [4, 5, 6, 7], "holds": [1, 1, 1, 1] },
       "china": { "frames": [8, 9, 10, 11], "holds": [1, 1, 1, 1] },
-      "pine": { "frames": [12, 13, 14, 15], "holds": [1, 1, 1, 1] }
+      "shoe": { "frames": [12, 13, 14, 15], "holds": [1, 1, 1, 1] },
+      "trash": { "frames": [16, 17, 18, 19], "holds": [1, 1, 1, 1] }
     }
   },
   "aim": { "w": 8, "h": 2, "cols": 2, "footX": 4, "footY": 1, "clips": { "dash": { "frames": [0, 1], "holds": [1, 1] } } },
@@ -464,7 +463,7 @@
   },
   "duster": {
     "w": 53,
-    "h": 44,
+    "h": 46,
     "cols": 8,
     "footX": 27,
     "footY": 33,
@@ -670,7 +669,6 @@
     "footY": 24,
     "clips": { "spin": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } }
   },
-  "lever": { "w": 38, "h": 36, "cols": 2, "footX": 19, "footY": 31, "clips": { "loop": { "frames": [0, 1], "holds": [4, 4] } } },
   "topping": {
     "w": 30,
     "h": 22,
@@ -709,7 +707,6 @@
     }
   },
   "bench": { "w": 34, "h": 48, "cols": 1, "footX": 17, "footY": 47, "clips": { "loop": { "frames": [0], "holds": [1] } } },
-  "gate": { "w": 18, "h": 32, "cols": 1, "footX": 9, "footY": 32, "clips": { "loop": { "frames": [0], "holds": [1] } } },
   "way": {
     "w": 52,
     "h": 102,
@@ -742,10 +739,10 @@
   "wreck": {
     "w": 96,
     "h": 70,
-    "cols": 4,
+    "cols": 6,
     "footX": 41,
     "footY": 67,
-    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [3, 3, 3, 3] } }
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [3, 3, 3, 3] }, "clear": { "frames": [4, 5], "holds": [5, 5] } }
   },
   "hugebowl": {
     "w": 132,
@@ -763,5 +760,99 @@
     "footY": 23,
     "clips": { "hop": { "frames": [0, 1, 2, 3, 4, 2, 5, 0], "holds": [5, 3, 4, 6, 6, 4, 3, 5] } }
   },
-  "over": { "w": 57, "h": 28, "cols": 4, "footX": 29, "footY": 29, "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } } }
+  "over": { "w": 57, "h": 28, "cols": 4, "footX": 29, "footY": 29, "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] } } },
+  "dropped": {
+    "w": 29,
+    "h": 37,
+    "cols": 6,
+    "footX": 15,
+    "footY": 24,
+    "clips": { "sneaker": { "frames": [0, 1, 2, 3], "holds": [2, 2, 2, 2] }, "bag": { "frames": [4, 5], "holds": [2, 2] } }
+  },
+  "redbutton": {
+    "w": 48,
+    "h": 39,
+    "cols": 4,
+    "footX": 24,
+    "footY": 38,
+    "clips": { "loop": { "frames": [0, 1, 2, 1], "holds": [2, 2, 2, 2] }, "done": { "frames": [3], "holds": [1] } }
+  },
+  "bell": {
+    "w": 37,
+    "h": 49,
+    "cols": 4,
+    "footX": 18,
+    "footY": 48,
+    "clips": { "loop": { "frames": [0, 1, 2, 1], "holds": [2, 2, 2, 2] }, "done": { "frames": [3], "holds": [1] } }
+  },
+  "planks": {
+    "w": 54,
+    "h": 39,
+    "cols": 8,
+    "footX": 27,
+    "footY": 34,
+    "clips": {
+      "worn0": { "frames": [0, 1], "holds": [6, 5] },
+      "worn1": { "frames": [2, 3], "holds": [6, 5] },
+      "worn2": { "frames": [4, 5], "holds": [6, 5] },
+      "gold0": { "frames": [6, 7], "holds": [6, 5] },
+      "gold1": { "frames": [8, 9], "holds": [6, 5] },
+      "gold2": { "frames": [10, 11], "holds": [6, 5] }
+    }
+  },
+  "machine": {
+    "w": 50,
+    "h": 51,
+    "cols": 8,
+    "footX": 25,
+    "footY": 50,
+    "clips": {
+      "open0": { "frames": [0, 1], "holds": [5, 5] },
+      "open1": { "frames": [2, 3], "holds": [5, 5] },
+      "open2": { "frames": [4, 5], "holds": [5, 5] },
+      "legs0": { "frames": [6, 7], "holds": [1, 1] },
+      "legs1": { "frames": [8, 9], "holds": [1, 1] },
+      "legs2": { "frames": [10, 11], "holds": [1, 1] },
+      "shut": { "frames": [12], "holds": [1] }
+    }
+  },
+  "slats": {
+    "w": 31,
+    "h": 34,
+    "cols": 5,
+    "footX": 15,
+    "footY": 34,
+    "clips": {
+      "mid": { "frames": [0], "holds": [1] },
+      "foot": { "frames": [1], "holds": [1] },
+      "bell": { "frames": [2], "holds": [1] },
+      "button": { "frames": [3], "holds": [1] },
+      "feet": { "frames": [4], "holds": [1] }
+    }
+  },
+  "boxes": {
+    "w": 38,
+    "h": 35,
+    "cols": 3,
+    "footX": 19,
+    "footY": 34,
+    "clips": { "box0": { "frames": [0], "holds": [1] }, "box1": { "frames": [1], "holds": [1] }, "box2": { "frames": [2], "holds": [1] } }
+  },
+  "colddoor": { "w": 36, "h": 176, "cols": 1, "footX": 18, "footY": 175, "clips": { "loop": { "frames": [0], "holds": [1] } } },
+  "goarrow": {
+    "w": 28,
+    "h": 30,
+    "cols": 3,
+    "footX": 14,
+    "footY": 31,
+    "clips": { "up": { "frames": [0, 1, 2, 1], "holds": [2, 2, 2, 2] } }
+  },
+  "neon": {
+    "w": 82,
+    "h": 88,
+    "cols": 3,
+    "footX": 41,
+    "footY": 85,
+    "clips": { "off": { "frames": [0], "holds": [1] }, "on": { "frames": [1, 2], "holds": [3, 3] } }
+  }
 }

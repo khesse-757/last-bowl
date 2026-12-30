@@ -40,12 +40,14 @@ export const FOE = {
   lantern: 21,
 } as const;
 /** What hurt somebody last: a foe's kind, or one of these. */
-export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, pine: 59, egg: 60, pellet: 61, bomb: 62 } as const; // prettier-ignore
+export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, sneaker: 59, egg: 60, pellet: 61, bag: 62 } as const; // prettier-ignore
 /** How hot the player ordered it. */
 export const SPICE = { mild: 0, spicy: 1, fire: 2 } as const;
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;
 /** What foes throw. The rules for each are in `missiles.ts`. */
-export const MISSILE = { pellet: 0, egg: 1, bottle: 2, plate: 3, pine: 4, bomb: 5 } as const;
+/** What an opening wall is made of. */
+export const GATE = { puff: 0, boxes: 1, slats: 2 } as const;
+export const MISSILE = { pellet: 0, egg: 1, bottle: 2, plate: 3, sneaker: 4, bag: 5 } as const;
 export const SHOT = { brick: 0, card: 1, ball: 2, blast: 3 } as const;
 /** The free air moves, by number. */
 export const FREE = { vault: 0, wallKick: 1, flick: 2, dash: 3, fly: 4 } as const;
