@@ -16,12 +16,13 @@
       "gold20": { "frames": [22], "holds": [1] },
       "warn": { "frames": [23, 24], "holds": [1, 1] },
       "ball": { "frames": [25, 26, 27, 28], "holds": [2, 2, 2, 2] },
-      "mark": { "frames": [29, 30], "holds": [3, 3] },
-      "note": { "frames": [31], "holds": [1] },
-      "brick0": { "frames": [32], "holds": [1] },
-      "brick1": { "frames": [33], "holds": [1] },
-      "brick2": { "frames": [34], "holds": [1] },
-      "brick3": { "frames": [35], "holds": [1] }
+      "petal": { "frames": [29, 30, 31, 32], "holds": [1, 1, 1, 1] },
+      "mark": { "frames": [33, 34], "holds": [3, 3] },
+      "note": { "frames": [35], "holds": [1] },
+      "brick0": { "frames": [36], "holds": [1] },
+      "brick1": { "frames": [37], "holds": [1] },
+      "brick2": { "frames": [38], "holds": [1] },
+      "brick3": { "frames": [39], "holds": [1] }
     }
   },
   "burst": {
@@ -124,6 +125,57 @@
     "footX": 61,
     "footY": 41,
     "clips": { "loop": { "frames": [0, 1, 2, 3, 4, 5, 0, 6, 2, 7, 4, 8], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } }
+  },
+  "crane": {
+    "w": 47,
+    "h": 43,
+    "cols": 7,
+    "footX": 23,
+    "footY": 25,
+    "clips": {
+      "open": { "frames": [0, 1, 2], "holds": [2, 2, 2] },
+      "loop": { "frames": [3, 4, 5, 4], "holds": [2, 2, 2, 2] },
+      "strike": { "frames": [6], "holds": [1] }
+    }
+  },
+  "tiger": {
+    "w": 67,
+    "h": 37,
+    "cols": 8,
+    "footX": 30,
+    "footY": 37,
+    "clips": {
+      "open": { "frames": [0, 1, 2], "holds": [2, 2, 2] },
+      "loop": { "frames": [3, 4, 5, 6], "holds": [1, 1, 1, 1] },
+      "strike": { "frames": [7, 8], "holds": [1, 2] }
+    }
+  },
+  "petals": {
+    "w": 98,
+    "h": 40,
+    "cols": 8,
+    "footX": 49,
+    "footY": 42,
+    "clips": {
+      "open": { "frames": [0, 1, 2], "holds": [1, 1, 1] },
+      "loop": { "frames": [0, 1, 2, 3, 4, 5, 6, 7], "holds": [1, 1, 1, 1, 1, 1, 1, 1] },
+      "strike": { "frames": [0, 1, 2, 3, 4, 5, 6, 7], "holds": [1, 1, 1, 1, 1, 1, 1, 1] }
+    }
+  },
+  "blast": {
+    "w": 60,
+    "h": 30,
+    "cols": 8,
+    "footX": 46,
+    "footY": 15,
+    "clips": {
+      "size0": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] },
+      "size1": { "frames": [4, 5, 6, 7], "holds": [1, 1, 1, 1] },
+      "size2": { "frames": [8, 9, 10, 11], "holds": [1, 1, 1, 1] },
+      "glow0": { "frames": [12, 13, 12, 14], "holds": [1, 1, 1, 1] },
+      "glow1": { "frames": [15, 16, 15, 17], "holds": [1, 1, 1, 1] },
+      "glow2": { "frames": [18, 19, 18, 20], "holds": [1, 1, 1, 1] }
+    }
   },
   "dummy": {
     "w": 44,

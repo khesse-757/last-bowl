@@ -1,10 +1,11 @@
-import { ACT, FOE, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
+import { blastSize } from '../sim/ink';
+import { ACT, FOE, FREE, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { calmAt, campAt } from '../sim/zones';
 import { frameAt, frameOver, type Clip } from './clips';
 import { campMarks, campRings, SLOW_TINT } from './marks';
-import { heroFrame } from './pose';
+import { CHARGE_SHOWS, heroFrame } from './pose';
 import type { Sheet, Stage } from './sheet';
 
 export const HERO_SHEETS = ['jarl', 'spider', 'ink', 'coach'] as const;
@@ -42,9 +43,13 @@ export class Cast {
       const sheet = this.sheets[name];
       if (!h.on || !sheet) return;
       const over = w.run.phase === PHASE.over;
-      const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !over && time % 6 < 2;
+      const blink = h.safe > 0 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;
       if (!blink || flash) put(name, heroFrame(w, h, sheet.info), h.x, h.y, { face: facing(w, h), flash });
+      if (h.charge > CHARGE_SHOWS)
+        put('blast', frameAt(clip('blast', `glow${blastSize(w, h.charge)}`), time), h.x + h.face * 21, h.y - (h.crouch ? 13 : 22), {
+          face: h.face,
+        });
       if (h.act === ACT.down) this.stars(put, clip, h.x, h.y - 48, time);
       if (h.shieldT > 0 && (h.shieldT > 60 || time % 8 < 4)) put('burst', frameAt(clip('burst', 'bubble'), time), h.x, h.y - 25);
       else if (h.eggReady)
@@ -113,6 +118,9 @@ export class Cast {
     }
   }
 }
+
+/** Safe because of a move, not because he was just hit: no blinking, or he vanishes in the middle of it. */
+const untouched = (h: Hero): boolean => h.act === ACT.ride || (h.airMove === FREE.dash && h.airT < 24);
 
 /** Guests at the camp turn toward its table. */
 function facing(w: World, h: Hero): number {

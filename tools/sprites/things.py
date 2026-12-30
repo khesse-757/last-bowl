@@ -83,6 +83,15 @@ def ball():
     return out
 
 
+def petal():
+    out = []
+    for rows in (["PP.", "pPP", ".p."], [".P.", "PPp", ".p."], [".PP", "PPp", ".p."], [".P.", "pPp", "..."]):
+        p = Px(24, 24)
+        p.stamp(11, 11, rows, {"P": "ffb3d4", "p": "ff7ab0"})
+        out.append((bare(p), 1))
+    return out
+
+
 def d20(gold):
     p = Px(24, 24)
     rim, face, lit = ("a8641a", "eda62c", "ffe27a") if gold else ("17603c", "2f9a5c", "8affb0")
@@ -293,7 +302,7 @@ def food(name):
     return [(bowl(broth, bits).finish(DARK), 1)]
 
 
-FX = {"plus": plus(), "slow": slow(), "dust": dust(), "spark": spark(), "dizzy": dizzy(), "card": card(), "d20": d20(False), "gold20": d20(True), "warn": warn(), "ball": ball(), "mark": mark(), "note": note(),
+FX = {"plus": plus(), "slow": slow(), "dust": dust(), "spark": spark(), "dizzy": dizzy(), "card": card(), "d20": d20(False), "gold20": d20(True), "warn": warn(), "ball": ball(), "petal": petal(), "mark": mark(), "note": note(),
       **{f"brick{i}": brick(i) for i in range(4)}}
 BURST = {"bang": bang(), "poof": poof(), "pop": pop(), "bubble": bubble()}
 ITEMS = {**{f"topping{i}": topping(n) for i, n in enumerate(("chili", "egg", "garlic"))}, **{f"food{i}": food(n) for i, n in enumerate(("broth", "katsu", "egg", "chili"))}, "food4": chai()}

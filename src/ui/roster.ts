@@ -1,7 +1,7 @@
 import type { Tuning } from '../sim/tuning';
 import { HERO } from '../sim/state';
 import type { Scene } from './scenes';
-import { act, air, beside, flying } from './scenes';
+import { act, air, beside, blasting, flying } from './scenes';
 
 export interface MoveCard {
   name: string;
@@ -107,6 +107,20 @@ const spider = (t: Tuning): MoveCard[] => [
   ...shared(t, 'spider', card('Keepy Uppies', '{emote}', 'Foot, knee, head, foot, and then he fixes his cuffs.', FREE, act('spider', ['emote']))),
 ]; // prettier-ignore
 
+const ink = (t: Tuning): MoveCard[] => [
+  card('Petal Dash', '{jump}, then {jump} again', 'Hold a direction to dash that way, or none to go straight up.', FREE, act('ink', ['jump', 'dash', 'dash', 'dashrise', 'dashrise', 'jump', 'land'])),
+  card('Violet Blast', '{shoot}', 'A quick tap throws a small one.', FREE, act('ink', ['shoot', 'shoot'], [blasting(0, 4), blasting(0, 34)])),
+  card('Full Charge', 'Hold {shoot}, let go', 'Wait for the glow, and it goes right through a crowd.', FREE, act('ink', ['hold', 'hold', 'shoot'], [{ sheet: 'blast', clips: ['glow0', 'glow1', 'glow2', 'glow2'], x: 21, y: -22 }, blasting(2, 82)])),
+  card('Dance Combo', '{smash} {smash} {smash}', 'Keep the rhythm and the kicks never stop, and each one hits harder.', FREE, act('ink', ['jab1', 'jab2', 'jab3', 'jab1', 'jab2', 'jab3'])),
+  card('Falling Spin', '{smash} in the air', 'Spins right through whoever is close.', FREE, air('ink', 'jabair', 14)),
+  card('Leg Sweep', '{down} + {smash}', 'One hand down, one leg all the way round.', FREE, act('ink', ['crouch', 'crouchhit', 'rise'])),
+  card('Sky Blast', '{shoot} + {up}', 'The same light, thrown at the sky.', FREE, act('ink', ['shootup', 'shootup'])),
+  card('Ground Blast', '{down} + {shoot}', 'Goes low, under the perfume.', FREE, act('ink', ['crouchshoot', 'crouchshoot'], [blasting(0, 4, -12), blasting(0, 34, -12)])),
+  card('Living Ink', '{support}', 'A crane, a tiger and a storm of petals fight beside him.', `${t.gas.supportCost} gas`, act('ink', ['support', 'idle', 'idle', 'idle'], [{ sheet: 'tiger', clips: ['loop'], x: 46, from: 22, stay: true }, { sheet: 'crane', clips: ['loop'], x: -26, y: -52, from: 22, stay: true }])),
+  card('Rush', 'By itself', 'He runs faster while a friend is down.', FREE, act('ink', ['run', 'run', 'run'])),
+  ...shared(t, 'ink', card('Two Step', '{emote}', 'He hears music, and now you do too.', FREE, act('ink', ['emote']))),
+]; // prettier-ignore
+
 const coach = (t: Tuning): MoveCard[] => [
   card('Step Card', '{jump}, then {jump} again', 'Puts a glowing card in the air to stand on, and friends can use it too.', FREE, { layers: [{ sheet: 'step', clips: ['open', 'loop', 'loop'], x: 0, y: -22, from: 18 }, { sheet: 'coach', clips: ['jump', 'free', 'idle', 'idle'], y: -22 }] }), // prettier-ignore
   card('Card Throw', '{shoot}', 'Fast cards that find their target from afar.', FREE, act('coach', ['shoot', 'shoot'], flying('card', 5))),
@@ -140,8 +154,6 @@ const coach = (t: Tuning): MoveCard[] => [
 export const PAGES: readonly Page[] = [
   { kind: HERO.jarl, name: 'JARL', title: 'The Wall', line: 'Mighty, loud and unstoppable. Get close and swing.', roles: [5, 1, 2, 5], moves: jarl },
   { kind: HERO.spider, name: 'SPIDER', title: 'The Striker', line: 'Curling shots, slide tackles and a very good shirt.', roles: [3, 3, 5, 2], moves: spider },
-  { kind: HERO.ink, name: 'INK', title: 'The Adventurer', line: 'Charged blasts, dance kicks and tattoos that fight back.', roles: [4, 4, 3, 3], moves: () => [] },
+  { kind: HERO.ink, name: 'INK', title: 'The Adventurer', line: 'Charged blasts, dance kicks and tattoos that fight back.', roles: [4, 4, 3, 3], moves: ink },
   { kind: HERO.coach, name: 'COACH', title: 'The Tactician', line: 'Calm, exact and never out of cards. Keep your distance.', roles: [1, 5, 4, 2], moves: coach },
 ]; // prettier-ignore
-
-export const isReady = (p: Page): boolean => p.kind !== HERO.ink;

@@ -72,6 +72,7 @@ export class Effects {
           return this.chips('dizzy', x, y + 12, 3, 1.6);
         }
         if (n === FREE.wallKick) return this.dust(x - dir * 12, y - 6, 5, 1.2);
+        if (n === FREE.dash) return this.chips('petal', x, y - 20, 5, 1.5);
         if (n === FREE.card) return this.add('burst', 'pop', x, y + 4);
         return this.dust(x, y, 3, 0.7);
       case 'grab':

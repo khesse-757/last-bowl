@@ -69,6 +69,7 @@ export function playWaves(seed: number, heroes: readonly number[], tune: Tuning 
 export const CREWS: readonly { name: string; heroes: readonly number[] }[] = [
   { name: 'JARL alone', heroes: [HERO.jarl] },
   { name: 'SPIDER alone', heroes: [HERO.spider] },
+  { name: 'INK alone', heroes: [HERO.ink] },
   { name: 'COACH alone', heroes: [HERO.coach] },
   { name: 'two players', heroes: [HERO.jarl, HERO.coach] },
   { name: 'four players', heroes: [HERO.jarl, HERO.coach, HERO.jarl, HERO.coach] },

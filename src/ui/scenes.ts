@@ -31,6 +31,15 @@ export const air = (sheet: string, clip: string, hop: number, more: readonly Lay
 export const beside = (sheet: string, clips: readonly string[], x: number, from: number, stay = false): Layer[] => [
   { sheet, clips, x, from, stay },
 ];
+/** One of INK's shots: size 0 to 2. */
+export const blasting = (size: number, from: number, y = -20): Layer => ({
+  sheet: 'blast',
+  clips: Array<string>(5).fill(`size${size}`),
+  x: 34,
+  y,
+  from,
+  vx: 4.6,
+});
 export const flying = (clip: string, vx: number, y = -24): Layer[] =>
   [4, 34].map((from) => ({ sheet: 'fx', clips: [clip, clip, clip, clip], x: 24, y, from, vx, stay: true }));
 

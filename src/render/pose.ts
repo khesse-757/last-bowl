@@ -19,6 +19,9 @@ const FREE_CLIPS = ['free', 'wallkick', 'free', 'free', 'free'] as const;
 /** Pixels a hero covers per running drawing, so feet never slide. */
 const STRIDE = [9.5, 10.5, 10.5, 10.5] as const;
 
+/** A tap is not a charge yet. */
+export const CHARGE_SHOWS = 9;
+
 const COMBOS = [
   ['hammer1', 'hammer2', 'hammer3', 'hammerair', 'crouchhit'],
   ['jab1', 'jab2', 'jab3', 'jabair', 'crouchhit'],
@@ -77,10 +80,14 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   const boost = clip('boost');
   const free = freeFrame(h, info);
   if (free !== null) return free;
+  // INK with a shot in his hands
+  const charging = h.charge > CHARGE_SHOWS;
   if (!h.grounded) {
     if (h.boostT < 26 && boost) return frameOver(boost, h.boostT, 26);
     const shoot = h.shootT > 0 && clip('airshoot');
     if (shoot) return shootFrame(w, h, info, 'airshoot');
+    const held = charging && clip('airhold');
+    if (held) return frameAt(held, h.charge);
     const jump = clip('jump');
     // rising, hanging, falling: three drawings picked by speed
     if (jump) return jump.frames[h.vy < -1.4 ? 0 : h.vy < 1 ? 1 : 2] ?? 0;
@@ -101,9 +108,11 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   if (running && run) {
     const step = Math.floor((h.x * h.face) / (STRIDE[h.kind] ?? 10));
     const n = ((step % run.frames.length) + run.frames.length) % run.frames.length;
-    const gun = h.shootT > 0 ? clip('runshoot') : undefined;
+    const gun = h.shootT > 0 || charging ? clip('runshoot') : undefined;
     return (gun ?? run).frames[n] ?? 0;
   }
+  const held = charging && clip('hold');
+  if (held) return frameAt(held, h.charge);
   if (h.shootT > 0 && clip('shoot')) return shootFrame(w, h, info, 'shoot');
   const land = clip('land');
   const landing = LANDING[h.kind] ?? 9;
@@ -125,10 +134,11 @@ function freeFrame(h: Hero, info: SheetInfo): number | null {
 
 /** Crouched: laying bricks, shooting, sitting at the camp, or just breathing. */
 function lowFrame(w: World, h: Hero, info: SheetInfo): number | null {
-  const { crouch, crouched, crouchshoot, place, sit } = info.clips;
+  const { crouch, crouched, crouchshoot, crouchhold, place, sit } = info.clips;
   if (!crouched) return null;
   const laying = steps(w.tune.wall.restMs) - h.passiveT;
   const printMs = steps(w.tune.wall.printMs);
+  if (h.charge > CHARGE_SHOWS && crouchhold) return frameAt(crouchhold, h.charge);
   if (h.shootT > 0 && crouchshoot) return shootFrame(w, h, info, 'crouchshoot');
   if (place && h.passiveT > 0 && laying < printMs && h.crouch > laying) return frameOver(place, laying, printMs);
   if (h.crouch < 10 && crouch) return frameOver(crouch, h.crouch, 10);

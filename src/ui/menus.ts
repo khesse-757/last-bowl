@@ -28,7 +28,7 @@ export function roomScreen(now: Choices, go: () => void, back: () => void): HTML
   const blurb = el('p', '', BLURBS[now.room]);
   const panel = el('div', 'panel rooms', '', el('h2', '', 'Pick a hero and a room'));
   panel.append(
-    choice('Hero', [[HERO.jarl, 'JARL, up close'], [HERO.spider, 'SPIDER, on the move'], [HERO.coach, 'COACH, from afar']] as const, now.hero, (v) => (now.hero = v)), // prettier-ignore
+    choice('Hero', [[HERO.jarl, 'JARL'], [HERO.spider, 'SPIDER'], [HERO.ink, 'INK'], [HERO.coach, 'COACH']] as const, now.hero, (v) => (now.hero = v)), // prettier-ignore
     choice(
       'Room',
       ROOMS.map((r, i) => [i, r.title] as const),

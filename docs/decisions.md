@@ -109,6 +109,8 @@
 - 2026-12-29, Gate 2.5: COACH's own card does not give him his air moves back, or he could climb forever. A friend's card does.
 - 2026-12-29, Gate 2.5: SPIDER's car is drawn in code like everyone else. It is 120 pixels long, too small for Blender to help.
 - 2026-12-29, Gate 2.5: nobody drives the car. It keeps every seat free for friends.
+- 2026-12-29, Gate 2.5: INK holds Shoot to charge and lets go to fire, so he does not fire again and again like the others.
+- 2026-12-29, Gate 2.5: INK's kicks go round without end. Pressing in rhythm makes them hit up to 40 percent harder.
 - 2026-12-29, Gate 2.5: SPIDER's ball would rather fly on than back, so one kick reaches a whole row.
 
 Newest first: date, choice, reason, how to undo it.

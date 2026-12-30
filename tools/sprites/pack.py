@@ -9,12 +9,13 @@ import coach_air
 import coach_low
 import coach_moves
 import cologne
-import crew_b
-import crew_kit
+import ink_low
+import ink_moves
 import jarl_air
 import jarl_b
 import jarl_low
 import jarl_moves
+import living
 import numpy as np
 import powers
 import props
@@ -72,12 +73,9 @@ def main():
     book = {"jarl": pack(heroes, "jarl", (jarl_b.FX, jarl_b.FY), clips, {**jarl_moves.HITS, **jarl_low.HITS})}
     book["coach"] = pack(heroes, "coach", (coach_moves.FX, coach_moves.FY), {**coach_moves.clips(), **coach_low.clips(), **coach_air.clips()}, {**coach_moves.HITS, **coach_low.HITS})
     book["spider"] = pack(heroes, "spider", (rig.FX, rig.FY), {**spider_moves.clips(), **spider_low.clips()}, spider_moves.HITS)
-    for name, draw in crew_b.HEROES.items():
-        if name in ("coach", "spider"):
-            continue
-        book[name] = pack(heroes, name, (crew_kit.FX, crew_kit.FY), {"idle": [(draw(t), 3) for t in range(4)]})
+    book["ink"] = pack(heroes, "ink", (rig.FX, rig.FY), {**ink_moves.clips(), **ink_low.clips()}, ink_moves.HITS)
     write(heroes, book)
-    book = {name: pack(things_dir, name, foot, anims) for name, (anims, foot) in {**things.SHEETS, **props.SHEETS, **powers.SHEETS, **car.SHEETS}.items()}
+    book = {name: pack(things_dir, name, foot, anims) for name, (anims, foot) in {**things.SHEETS, **props.SHEETS, **powers.SHEETS, **car.SHEETS, **living.SHEETS}.items()}
     book["dummy"] = pack(things_dir, "dummy", (32, 58), DUMMY)
     book["sock"] = pack(things_dir, "sock", sock.FOOT, sock.CLIPS)
     book["cologne"] = pack(things_dir, "cologne", cologne.FOOT, cologne.CLIPS)

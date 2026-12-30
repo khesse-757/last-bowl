@@ -3,7 +3,7 @@ import heroes from '../src/assets/heroes/book.json';
 import things from '../src/assets/things/book.json';
 import { keyParts, type Guide } from '../src/input/layouts';
 import { defaultTuning } from '../src/sim/tuning';
-import { isReady, PAGES } from '../src/ui/roster';
+import { PAGES } from '../src/ui/roster';
 import { checklist, moveName } from '../src/ui/names';
 import { HERO, type SimEvent } from '../src/sim/state';
 
@@ -17,7 +17,7 @@ describe('Meet the Crew', () => {
     }); // prettier-ignore
   });
 
-  it.each(PAGES.filter(isReady).map((p) => [p.name, p] as const))('%s has a drawn, named, priced card for every move', (_, page) => {
+  it.each(PAGES.map((p) => [p.name, p] as const))('%s has a drawn, named, priced card for every move', (_, page) => {
     const cards = page.moves(defaultTuning());
     const names = cards.map((c) => c.name).join(' ');
     for (const word of ['Gas Boost', 'Ledge Grab', 'Crouch', 'Ramen', ['Brick Wall', 'Chai Thermos', 'Rush', 'Whistle'][page.kind]!])
