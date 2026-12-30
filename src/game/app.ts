@@ -4,6 +4,7 @@ import { onPads } from '../input/gamepad';
 import { canTouch, glass } from '../input/glass';
 import { keyText } from '../input/layouts';
 import { GameView } from '../render/gameView';
+import { clearOut, PARTNERS, summon } from '../sim/training';
 import { tryAgain } from '../sim/bowls';
 import { BTN } from '../sim/input';
 import { HERO, PHASE } from '../sim/state';
@@ -23,6 +24,7 @@ import { loadSave, loadSettings, saveBestWave, saveSettings, type Settings } fro
 import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
+import { trainingRow } from '../ui/training';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
@@ -54,6 +56,7 @@ export class App {
   /** While the game over screen is up: how to go on, how long it has been there, and what was held. */
   private again: (() => void) | null = null;
   private waited = 0;
+  private training: HTMLElement | null = null;
   /** True while the next scene loads. */
   private moving = false;
   private was = 0;
@@ -102,6 +105,14 @@ export class App {
       },
       left: () => this.session && !this.screen && this.togglePause(),
     });
+    addEventListener('keydown', (e) => {
+      const w = this.session?.world;
+      const n = /^Digit(\d)$/.exec(e.code)?.[1];
+      if (!this.training || !w || n === undefined || e.repeat) return;
+      const kind = PARTNERS[Number(n) - 1];
+      if (kind !== undefined) summon(w, kind);
+      else if (n === '0') clearOut(w);
+    });
     // any tap on a menu fills the screen again after another app took it away
     root.addEventListener('click', () => this.screen && fillScreen(), { capture: true });
     // size first: the controls are placed around the picture
@@ -120,6 +131,9 @@ export class App {
     this.controls.enable(playing || !!this.again);
     this.controls.touch.root.classList.toggle('on', !!this.session && canTouch());
     this.pauseButton.hidden = !playing;
+    this.training?.remove();
+    this.training = playing && this.session?.world.room.practice ? trainingRow(this.view.sheets, () => this.session?.world) : null;
+    if (this.training) this.root.append(this.training);
   }
 
   private showStart(): void {

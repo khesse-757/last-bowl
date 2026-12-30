@@ -12,7 +12,22 @@ export const foeTuning = () => ({
     clingSlow: 0.72,
     weight: 0.85,
   },
-  cologne: { health: 62, warnMs: 650, restMs: 2100, walk: 48, near: 84, sprayDamage: 13, clearance: 36, sprayMs: 2100, weight: 1.3 },
+  cologne: {
+    health: 62,
+    warnMs: 650,
+    restMs: 2100,
+    walk: 48,
+    near: 84,
+    sprayDamage: 13,
+    clearance: 36,
+    sprayMs: 2100,
+    /** The bottle: thrown from this far, in the air this long, and the puddle stays this long. */
+    throwFrom: 105,
+    throwTo: 250,
+    bottleMs: 950,
+    puddleMs: 1700,
+    weight: 1.3,
+  },
   cheese: {
     health: 1130,
     warnMs: 750,
@@ -55,10 +70,12 @@ export const foeTuning = () => ({
     weight: 1.1,
   },
   raccoon: { health: 26, warnMs: 560, run: 104, damage: 18, airMs: 900, restMs: 1300, near: 210, weight: 1 },
-  rat: { health: 32, warnMs: 480, walk: 50, shove: 215, shoveMs: 300, damage: 20, restMs: 950, turnMs: 430, weight: 1.4 },
+  rat: { health: 32, warnMs: 480, walk: 50, shove: 215, shoveMs: 300, damage: 20, restMs: 950, turnMs: 430, openMs: 800, weight: 1.4 },
   duster: { health: 15, warnMs: 560, speed: 92, high: 112, damage: 16, drops: 4, dropMs: 210, restMs: 1300, weight: 0.8 },
   can: { health: 9, warnMs: 620, run: 178, damage: 30, blast: 70, reach: 44, fuseMs: 1700, weight: 0.55 },
-  flies: { health: 24, warnMs: 500, speed: 74, damage: 9, restMs: 700, weight: 0.8 },
+  flies: { health: 24, warnMs: 500, speed: 62, dart: 200, dartMs: 480, damage: 9, restMs: 1100, weight: 0.8 },
+  /** What comes back, and what goes off. */
+  missiles: { damage: 30, speed: 420, push: 230, lift: 190, stunMs: 800, blastDamage: 46, bombReach: 52 },
   washer: { health: 620, warnMs: 700, restMs: 900, damage: 25, swallow: 42, foam: 14, chokeAt: 4, openMs: 4200, weight: 9 },
   crop: { health: 560, warnMs: 800, restMs: 700, damage: 25, dive: 38, speed: 150, openMs: 3400, weight: 9 },
 });

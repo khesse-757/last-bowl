@@ -2,10 +2,11 @@ import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
 import { bossLeft } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
-import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
+import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { BowlShow } from './bowls';
+import { FOE_NAMES } from './foes';
 import { Dice } from './dice';
 import { COLORS, Painter } from './painter';
 import { cardAt, playerCard } from './playerCard';
@@ -17,12 +18,6 @@ import { drawText } from './text';
 export const TOPPING_NAMES = ['Chili Oil', 'Soft Egg', 'Garlic'] as const;
 /** What each one does, in words big enough to read while running. */
 const TOPPING_NOTES = ['YOUR HITS BURN', 'STOPS ONE HIT', 'FARTS TWICE THE SIZE'] as const;
-
-const BOSS_NAMES: Readonly<Record<number, string>> = {
-  [FOE.halfCheese]: 'Slightly Less Old Cheese',
-  [FOE.washer]: 'The Dishwasher',
-  [FOE.crop]: 'The Crop Duster',
-};
 
 /** Meters and messages, drawn over the finished picture on the same pixel grid. */
 export class Hud {
@@ -208,6 +203,6 @@ export class Hud {
     // under the cards of a full crew, not on top of them
     const y = w.crew > 2 ? 56 : 50;
     this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
-    drawText(this.g, BOSS_NAMES[parts[0]?.kind ?? 0] ?? 'The Old Cheese', this.canvas.width / 2, y, '#fff6d8', 1, 'center');
+    drawText(this.g, FOE_NAMES[parts[0]?.kind ?? 0] ?? 'The Old Cheese', this.canvas.width / 2, y, '#fff6d8', 1, 'center');
   }
 }

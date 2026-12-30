@@ -885,3 +885,31 @@ button .early {
 .over .far {
   color: var(--gold);
 }
+.training {
+  position: absolute;
+  top: max(6px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+}
+.training button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 46px;
+  min-height: 44px;
+  padding: 0 2px;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.88;
+}
+.training canvas {
+  position: static;
+  display: block;
+  margin: 0;
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}

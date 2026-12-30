@@ -258,3 +258,10 @@ another. Now no drawing has one. Each says where the ball belongs, the game draw
 mashing every button. It is always exactly one. Without it he stands with a hand over his eyes, tapping a toe.
 
 ![Every move, and the ball in it](art/gate-2.6b/one-ball.png)
+
+**Eight kinds of trouble.** Each new enemy asks one question. The Stink Bug draws a line where he will shoot. The raccoon's egg has a ring where it lands,
+and you can hit it back at him. The Lid Rat stops everything from the front until somebody goes over, around, or through. The Little Duster dies if you land
+on it. A single shot goes straight through the flies. The Bean Can never breaks: you kick it, and it is somebody else's problem.
+All of them are in the training room, on buttons and on the keys 1 to 8.
+
+![The new enemies](art/gate-2.6b/enemies.png)

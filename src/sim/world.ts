@@ -1,4 +1,5 @@
 import { fullBowls } from './bowls';
+import { stepMissiles } from './missiles';
 import { stepDirector, startRoom } from './director';
 import { stepFeast } from './emotes';
 import { stepFoe } from './enemies';
@@ -20,6 +21,7 @@ import {
   type EventType,
   type Foe,
   type Hero,
+  type Missile,
   type Pickup,
   type Run,
   type Shot,
@@ -38,6 +40,7 @@ export class World {
   readonly fog = new FogHoles(FOG_SPAN, 270);
   readonly heroes: Hero[];
   foes: Foe[] = [];
+  missiles: Missile[] = [];
   shots: Shot[] = [];
   zones: Zone[] = [];
   pickups: Pickup[] = [];
@@ -122,6 +125,7 @@ export class World {
     stepFeast(this);
     for (const f of [...this.foes]) stepFoe(this, f);
     stepShots(this);
+    stepMissiles(this);
     stepZones(this);
     stepPickups(this);
     this.gas.step(FLOOR);

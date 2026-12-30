@@ -1,5 +1,9 @@
 import { FOE_SIZE, HERO_SIZE } from './body';
+import { kickCan } from './enemies/can';
 import { splitCheese } from './enemies/cheese';
+import { makeRoom } from './enemies/flies';
+import { spill } from './enemies/raccoon';
+import { lidStops } from './enemies/rat';
 import { addSpecial } from './special';
 import { campAt } from './zones';
 import { sceneOf } from './scenes';
@@ -14,7 +18,9 @@ export interface Hit {
   lift: number;
   stunMs: number;
   who: number;
-  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap' | 'sky';
+  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap' | 'sky' | 'back' | 'blast';
+  /** It came down on the head. */
+  above?: boolean;
   freezeMs?: number;
   shake?: number;
 }
@@ -30,12 +36,18 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   if (!alive(f)) return;
   // behind its shell a vent only makes a noise
   if (f.kind === FOE.vent && f.mode === MODE.warnSlam) return w.emit('blocked', f.x, f.y - 20);
+  if (f.kind === FOE.can) return void kickCan(w, f, hit);
+  if (f.kind === FOE.rat && lidStops(w, f, hit)) return;
+  if (f.kind === FOE.flies && makeRoom(w, f, hit)) return;
+  // under his shell a bug only hears it
+  if (f.kind === FOE.bug && f.tag > 0 && hit.from === 'shot' && !hit.above) return w.emit('lidclang', f.x, f.y - 12, hit.who, 1, -hit.dir);
   const hero = w.heroes[hit.who];
   const t = w.tune;
   let damage = hit.damage;
   if (f.mark > 0) damage *= t.whistle.times;
   if (f.mode === MODE.dazed) damage *= 1.5;
   damage *= sceneOf(w)?.soak?.(w, f, hit.from) ?? 1;
+  if (f.kind === FOE.flies && hit.from === 'gas') damage *= 3;
   if (hero && campAt(w, hero)) damage *= t.camp.harder;
   // a robot leaves the levers and the last hit on anything big to people
   if ((w.run.robots >> hit.who) & 1 && hit.who >= 0) {
@@ -106,6 +118,7 @@ function kill(w: World, f: Foe, hit: Hit): void {
   w.run.kills++;
   w.emit('kill', f.x, f.y - 12, hit.who, f.kind, hit.dir);
   w.fog.punch(f.x, f.y - 14, isBoss(f) ? 110 : 62, 0.95);
+  if (f.kind === FOE.raccoon) spill(w, f);
   const scene = sceneOf(w);
   scene?.killed?.(w, f, hit.who);
   if (f.kind === FOE.cheese && !scene) splitCheese(w, f);

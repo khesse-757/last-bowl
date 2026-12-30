@@ -33,8 +33,8 @@ export const FOE_SIZE = [
   { half: 25, high: 46 },
   { half: 16, high: 30 },
   // bug, raccoon, rat, duster, can, flies, washer, crop
-  { half: 11, high: 24 },
-  { half: 11, high: 30 },
+  { half: 11, high: 33 },
+  { half: 11, high: 32 },
   { half: 12, high: 32 },
   { half: 14, high: 20 },
   { half: 8, high: 22 },

@@ -1,6 +1,7 @@
 import { FOE_SIZE } from './body';
 import { alive, hitFoe } from './combat';
 import { BTN, dirX, dirY } from './input';
+import { batBack } from './missiles';
 import { gravityOf } from './jump';
 import { statsOf } from './stats';
 import { ACT, AIR, type Hero } from './state';
@@ -54,14 +55,14 @@ export function stepDive(w: World, i: number, m: Move): void {
   h.vx = h.face * pps(t.diveX);
   h.vy = pps(t.diveY);
   h.safe = Math.max(h.safe, 3);
-  let hit = false;
+  let hit = batBack(w, i, h, m.reach + 10, m.high, 14);
   for (const f of [...w.foes]) {
     const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
     if (f.hits & (1 << i) || !alive(f)) continue;
     if (Math.abs(f.x - h.x) > size.half + m.reach || f.y < h.y - m.high || f.y - size.high > h.y + 10) continue;
     f.hits |= 1 << i;
     hit = true;
-    hitFoe(w, f, { ...m, dir: h.face, who: i, from: 'melee' });
+    hitFoe(w, f, { ...m, dir: h.face, who: i, from: 'melee', above: true });
   }
   if (!hit) return;
   Object.assign(h, { act: ACT.free, t: 0, combo: 0, airUsed: h.airUsed & ~AIR.free, vx: h.face * 1.1, canCut: 0, safe: 16 });

@@ -1,3 +1,5 @@
+import { foeFrame } from './foeFrames';
+import { drawMissiles } from './missiles';
 import { ballOn } from './ball';
 import { blastSize } from '../sim/ink';
 import { BRIGHT } from '../sim/shots';
@@ -15,7 +17,21 @@ import { behindSigns, inFrontSigns } from './signs';
 import type { Sheet, Stage } from './sheet';
 
 export const HERO_SHEETS = ['jarl', 'spider', 'ink', 'coach'] as const;
-const FOE_SHEETS = ['dummy', 'sock', 'cologne', 'cheese', 'half'] as const;
+const FOE_SHEETS = [
+  'dummy',
+  'sock',
+  'cologne',
+  'cheese',
+  'half',
+  'bug',
+  'raccoon',
+  'rat',
+  'duster',
+  'can',
+  'flies',
+  'washer',
+  'crop',
+] as const;
 const ZONE_SHEETS = ['scent', 'camp', 'wall', 'table', 'plat', 'car', 'crane', 'tiger', 'petals'] as const;
 /** Things that go in front of everybody: a table hides knees, a car door hides more. */
 const FRONT: readonly number[] = [ZONE.table, ZONE.car, ZONE.petals];
@@ -85,6 +101,7 @@ export class Cast {
     }
     inFrontSigns(w, put, clip);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
+    drawMissiles(w, put, clip);
     for (const s of w.shots) {
       // chili on everything he throws, kicks or shoots
       if (w.heroes[s.owner]?.chili)
@@ -225,38 +242,3 @@ export type Put = (
   more?: { face?: number; flash?: boolean; tint?: number; alpha?: number; rim?: number },
 ) => void;
 export type ClipOf = (sheet: string, name: string) => Clip;
-
-function foeFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
-  const t = w.tune;
-  switch (f.kind) {
-    case FOE.dummy:
-      return f.stun > 0 ? frameOver(clip('hurt'), 30 - f.stun, 30) : frameAt(clip('idle'), w.run.tick);
-    case FOE.sock: {
-      if (f.mode === MODE.warn) return frameOver(clip('warn'), f.t, steps(t.sock.warnMs));
-      if (f.mode === MODE.cling) return frameAt(clip('cling'), f.t);
-      if (f.mode === MODE.thrown || f.mode === MODE.stunned || f.mode === MODE.dying) return frameAt(clip('hurt'), f.t);
-      if (f.mode === MODE.act) return frameAt(clip('leap'), f.t, false);
-      return f.grounded ? frameAt(clip('idle'), w.run.tick + f.id * 11) : (clip('hop').frames[f.vy < 0 ? 0 : 1] ?? 0);
-    }
-    case FOE.cologne: {
-      if (f.mode === MODE.warn) return frameOver(clip('warn'), f.t, steps(t.cologne.warnMs));
-      if (f.mode === MODE.act) return frameOver(clip('spray'), f.t, 26);
-      if (f.mode === MODE.thrown || f.mode === MODE.stunned || f.mode === MODE.dying) return frameOver(clip('hurt'), f.t, 16);
-      return Math.abs(f.vx) > 0.2 ? frameAt(clip('walk'), f.t) : frameAt(clip('idle'), w.run.tick);
-    }
-    default: {
-      const s = f.kind === FOE.cheese ? t.cheese : t.halfCheese;
-      if (f.mode === MODE.warn) return frameOver(clip('warn'), f.t, steps(s.warnMs));
-      if (f.mode === MODE.warnSlam) return frameOver(clip('crouch'), f.t, steps(s.warnMs));
-      if (f.mode === MODE.act || (f.mode === MODE.calm && f.grounded && Math.abs(f.vx) > 1.2)) {
-        const roll = clip('roll');
-        const n = Math.floor((f.x * f.face) / 9) % roll.frames.length;
-        return roll.frames[(n + roll.frames.length) % roll.frames.length] ?? 0;
-      }
-      if (f.mode === MODE.slam || f.mode === MODE.dying) return frameAt(clip('air'), f.t);
-      if (f.mode === MODE.dazed) return frameAt(clip('dazed'), f.t);
-      if (f.grounded && f.t < 10 && f.rest > 30) return clip('squash').frames[0] ?? 0;
-      return frameAt(clip('idle'), w.run.tick);
-    }
-  }
-}

@@ -17,6 +17,7 @@ export function startRoom(w: World): void {
   if (room.scene) return startScene(w);
   w.foes = [];
   w.shots = [];
+  w.missiles = [];
   w.zones = [];
   w.pickups = [];
   w.heroes.forEach((h, i) => Object.assign(h, newHero(h.on ? h.kind : -1, w.tune), { x: room.start - i * 26, y: FLOOR }));
@@ -74,6 +75,8 @@ export function stepDirector(w: World, pressed: readonly number[]): void {
 
 /** Practice rooms keep a few sparring partners around. */
 function practice(w: World): void {
+  // somebody asked for one of them by name
+  if (w.run.a) return;
   const flat = w.room.name === 'kitchen';
   const wanted = flat ? 2 : 3;
   if (w.run.t % 200 !== (flat ? 199 : 60)) return;

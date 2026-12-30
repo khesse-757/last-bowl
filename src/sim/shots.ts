@@ -3,6 +3,7 @@ import { alive, hitFoe } from './combat';
 import { dirX, dirY } from './input';
 import { blastSize, burst } from './ink';
 import { bounceFloor, bounceOff, stepBall, strike as strikeBall, TRIP, turnBack } from './ball';
+import { shotDown } from './missiles';
 import { blast } from './shotgun';
 import { HERO, SHOT, ZONE, type Foe, type Hero, type Shot } from './state';
 import { pps, steps } from './tuning';
@@ -91,10 +92,11 @@ export function stepShots(w: World): void {
     if (ball) {
       // it hits people on the way out only, and nothing but SPIDER ever makes it go away
       if (gone || (s.look === TRIP.out && blocked(w, s))) turnBack(s);
+      if (s.look === TRIP.out && shotDown(w, s.x, s.y)) turnBack(s);
       if (s.look === TRIP.out) strike(w, s);
       return true;
     }
-    if (s.t > (life[s.kind] ?? 60) || gone || blocked(w, s)) return false;
+    if (s.t > (life[s.kind] ?? 60) || gone || blocked(w, s) || shotDown(w, s.x, s.y)) return false;
     return !strike(w, s);
   });
 }

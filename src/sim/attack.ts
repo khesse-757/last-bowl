@@ -1,5 +1,6 @@
 import { FOE_SIZE, toward } from './body';
 import { alive, hitFoe } from './combat';
+import { batBack } from './missiles';
 import { duckFirst } from './crouch';
 import { walk } from './hero';
 import { BTN, dirX } from './input';
@@ -116,6 +117,7 @@ function sweep(w: World, i: number, m: Move): void {
   const below = h.combo === SWING.air ? 30 : 8;
   const big = h.godT ? w.tune.god.size : 1;
   if (h.kind === HERO.jarl && h.t === steps(m.startMs)) snapOne(w, i, h);
+  batBack(w, i, h, m.reach * big, m.high * big, below);
   for (const f of [...w.foes]) {
     if (f.hits & bit || !alive(f)) continue;
     const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];

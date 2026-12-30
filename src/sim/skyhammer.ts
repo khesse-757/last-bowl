@@ -2,6 +2,7 @@ import { FOE_SIZE } from './body';
 import { alive, hitFoe } from './combat';
 import { ACT, SWING, ZONE, type Hero, type Zone } from './state';
 import { pps, steps, type Move } from './tuning';
+import { batBack } from './missiles';
 import { crackle } from './thunder';
 import type { World } from './world';
 
@@ -35,6 +36,7 @@ export function stepSkyHammer(w: World, i: number, m: Move): void {
 /** Whoever is below him finds out first. */
 function under(w: World, i: number, h: Hero, m: Move): void {
   const big = h.godT ? w.tune.god.size : 1;
+  batBack(w, i, h, m.reach * big + 14, m.high, 20);
   for (const f of [...w.foes]) {
     const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
     if (f.hits & (1 << i) || !alive(f)) continue;

@@ -19,6 +19,9 @@ interface Bit {
   solid: boolean;
 }
 
+/** What each missile leaves behind, by kind. */
+const SPLATS = ['pine', 'egg', 'glass', 'china', 'pine', 'pine'] as const;
+
 /** Sparks, dust and stars. Looks only: started by sim events, never read by the sim. */
 export class Effects {
   private bits: Bit[] = [];
@@ -163,6 +166,20 @@ export class Effects {
       case 'slam':
         this.dust(x, y, 6 + n * 2, 1.4 + n * 0.5);
         return this.add('burst', 'bang', x, y - 6);
+      case 'splat':
+        return this.add('splat', SPLATS[n] ?? 'pine', x, y + 4, { life: 18 });
+      case 'kaboom':
+        this.add('boom', 'bang', x, y, { life: 24 });
+        this.dust(x, y + 8, 10, 2.2);
+        return this.chips('brick', x, y, 6, 3);
+      case 'lidclang':
+      case 'batback':
+        return this.add('burst', 'pop', x, y);
+      case 'lidsplit':
+        for (const s of [-1, 1]) this.add('missiles', 'lidhalf', x, y, { vx: s * 2.4, vy: -3.4, pull: 0.2, life: 44 });
+        return this.add('burst', 'bang', x, y);
+      case 'rustle':
+        return this.dust(x, y, 5, 1);
       case 'skyfall':
         return this.dust(x, y - 20, 4, 0.8);
       case 'skyhammer':

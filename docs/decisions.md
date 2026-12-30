@@ -196,3 +196,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.6 second pass: helping and riding along no longer protect you, but hits do not interrupt them either.
 - 2026-12-30, Gate 2.6 second pass: spice changes how hard and how fast they are and how much food there is. It never changes their health.
 - 2026-12-30, Gate 2.6 second pass: when SPIDER starts Kickstart while his ball is away, it is under his foot at once. Two balls would be worse than a small lie.
+- 2026-12-30, Gate 2.6 second pass: a Lid Rat whose shove hits nobody stands wide open for a moment. That is a fifth way to beat him, and it teaches the gold stars.
+- 2026-12-30, Gate 2.6 second pass: a Bean Can has no health. Any hit sends it flying with the fuse burning.
+- 2026-12-30, Gate 2.6 second pass: shots pop eggs, bottles and bombs in the air. Only swings, the dive and the Sky Hammer send them back.

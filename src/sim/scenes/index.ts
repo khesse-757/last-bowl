@@ -28,6 +28,7 @@ export function startScene(w: World, part = 0): void {
   const { room, run } = w;
   w.foes = [];
   w.shots = [];
+  w.missiles = [];
   w.zones = [];
   w.pickups = [];
   w.gas.puffs.length = 0;

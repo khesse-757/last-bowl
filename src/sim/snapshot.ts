@@ -1,5 +1,5 @@
 import type { Puff } from './gas';
-import type { Foe, Hero, Pickup, Run, Shot, Zone } from './state';
+import type { Foe, Hero, Missile, Pickup, Run, Shot, Zone } from './state';
 import type { World } from './world';
 
 type Kind = 'f32' | 'u8' | 'i8' | 'u16' | 'u32';
@@ -22,6 +22,17 @@ const FOE_SCHEMA: Schema<Foe> = {
 const SHOT_SCHEMA: Schema<Shot> = {
   id: 'u16', kind: 'u8', owner: 'u8', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', t: 'u8', roll: 'u8', look: 'u8', low: 'u8', last: 'u16', left: 'u8',
 }; // prettier-ignore
+const MISSILE_SCHEMA: Schema<Missile> = {
+  id: 'u16',
+  kind: 'u8',
+  from: 'u16',
+  x: 'f32',
+  y: 'f32',
+  vx: 'f32',
+  vy: 'f32',
+  t: 'u8',
+  back: 'u8',
+};
 const ZONE_SCHEMA: Schema<Zone> = {
   id: 'u16', kind: 'u8', owner: 'u8', x: 'f32', y: 'f32', w: 'f32', h: 'f32', t: 'u16', life: 'f32', hp: 'f32',
 }; // prettier-ignore
@@ -38,6 +49,7 @@ const RUN_SCHEMA: Schema<Run> = {
 const LISTS = [
   ['foes', FOE_SCHEMA],
   ['shots', SHOT_SCHEMA],
+  ['missiles', MISSILE_SCHEMA],
   ['zones', ZONE_SCHEMA],
   ['pickups', PICKUP_SCHEMA],
 ] as const;

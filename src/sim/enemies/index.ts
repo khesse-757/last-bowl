@@ -1,15 +1,44 @@
-import { FOE_SIZE, moveBody, toward } from '../body';
+import { blast } from '../blast';
+import { FOE_SIZE, groundBelow, moveBody, toward } from '../body';
 import { alive, FOE_KEYS, hitFoe, isBoss, spiceOf } from '../combat';
 import { sceneBrain } from '../scenes';
-import { FOE, MODE, type Foe, type Hero } from '../state';
+import { CAUSE, FOE, MODE, type Foe } from '../state';
 import { steps } from '../tuning';
 import type { World } from '../world';
 import { calmAt, hitWall, wallAhead } from '../zones';
+import { bug } from './bug';
+import { can, flyingCan } from './can';
 import { cheese } from './cheese';
 import { cologne } from './cologne';
+import { duster } from './duster';
+import { flies } from './flies';
+import type { Brain } from './kit';
+import { raccoon } from './raccoon';
+import { rat } from './rat';
 import { sock } from './sock';
 
 export const FOE_GRAVITY = 0.3;
+
+const BRAINS: Readonly<Record<number, Brain>> = {
+  [FOE.sock]: sock,
+  [FOE.cologne]: cologne,
+  [FOE.cheese]: cheese,
+  [FOE.halfCheese]: cheese,
+  [FOE.bug]: bug,
+  [FOE.raccoon]: raccoon,
+  [FOE.rat]: rat,
+  [FOE.duster]: duster,
+  [FOE.can]: can,
+  [FOE.flies]: flies,
+};
+/** These stay up by themselves until somebody hits them. */
+export const flier = (f: Foe): boolean => f.kind === FOE.duster || f.kind === FOE.flies;
+
+/** One sock is laundry. Five socks are a problem. */
+function pack(w: World, f: Foe): number {
+  const near = w.foes.filter((o) => o !== f && o.kind === FOE.sock && alive(o) && Math.abs(o.x - f.x) < 130).length;
+  return 1 + Math.min(4, near) * 0.09;
+}
 
 export function spawnFoe(w: World, kind: number, x: number, y: number): Foe {
   const hp = kind === FOE.dummy ? 60 : w.tune[FOE_KEYS[kind] ?? 'sock'].health;
@@ -44,6 +73,7 @@ export function stepFoe(w: World, f: Foe): void {
   }
   if (f.mode === MODE.thrown || f.mode === MODE.stunned) recover(f);
   else think(w, f);
+  if (f.kind === FOE.can && flyingCan(w, f)) return;
   if (f.mode !== MODE.cling) physics(w, f);
 }
 
@@ -59,12 +89,8 @@ function think(w: World, f: Foe): void {
   const { pace } = spiceOf(w);
   if (f.rest > 0 && (slow === 1 || w.run.tick % 2) && (pace >= 1 || w.run.tick % 6)) f.rest--;
   if (pace > 1 && f.rest > 0 && w.run.tick % 4 === 0) f.rest--;
-  const brain: (w: World, f: Foe, hero: Hero, slot: number, pace: number) => void = isBoss(f)
-    ? cheese
-    : f.kind === FOE.cologne
-      ? cologne
-      : sock;
-  brain(w, f, hero, slot, f.speed * slow * pace);
+  const brain = BRAINS[f.kind] ?? sock;
+  brain(w, f, hero, slot, f.speed * slow * pace * (f.kind === FOE.sock ? pack(w, f) : 1));
 }
 
 function recover(f: Foe): void {
@@ -79,6 +105,12 @@ function recover(f: Foe): void {
 
 function physics(w: World, f: Foe): void {
   const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
+  if (flier(f) && f.mode !== MODE.thrown && f.mode !== MODE.stunned) {
+    f.x = Math.max(size.half, Math.min(w.room.width - size.half, f.x + f.vx));
+    f.y += f.vy;
+    f.grounded = 0;
+    return;
+  }
   f.vy += FOE_GRAVITY;
   const speed = moveBody(w, f, size.half, false);
   if (speed > 2 && f.mode === MODE.thrown && f.bounces > 0) {
@@ -92,7 +124,7 @@ function physics(w: World, f: Foe): void {
   if (wall && f.kind === FOE.sock && Math.abs(f.vx) > 0.4) {
     hitWall(w, wall, w.tune.wall.bump);
     f.vx *= -0.5;
-  } else if (wall && f.kind === FOE.cologne) {
+  } else if (wall && f.kind !== FOE.sock) {
     f.x -= f.vx;
     f.vx = 0;
     if (f.t % 30 === 0) hitWall(w, wall, w.tune.wall.bump);
@@ -128,6 +160,14 @@ function dying(w: World, f: Foe): void {
   f.vy += FOE_GRAVITY * 0.8;
   f.x += f.vx;
   f.y += f.vy;
+  // a helicopter goes down on somebody
+  if (f.kind === FOE.duster && f.t > 4) {
+    const under = groundBelow(w, f.x, f.y - 2);
+    const met = w.foes.some((o) => o !== f && alive(o) && o.kind < FOE.lever && Math.abs(o.x - f.x) < 20 && Math.abs(o.y - f.y) < 34);
+    if (f.y < under && !met && f.t < 80) return;
+    w.foes = w.foes.filter((o) => o !== f);
+    return blast(w, f.x, Math.min(under, f.y) - 8, 44, w.tune.duster.damage * 0.6, 200, CAUSE.blast);
+  }
   if (f.t < steps(260)) return;
   w.foes = w.foes.filter((o) => o !== f);
   w.emit('poof', f.x, f.y - 10, -1, f.kind);

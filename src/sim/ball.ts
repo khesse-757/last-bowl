@@ -88,6 +88,8 @@ export function bounceOff(w: World, s: Shot, f: Foe, dir: number): void {
     who: s.owner,
     from: 'shot',
     shake: h.heat,
+    // off somebody else, or curling down over the top
+    above: s.last > 0 || s.vy > 2.2,
   });
   s.last = f.id;
   s.t = 0;

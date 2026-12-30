@@ -1,4 +1,4 @@
-import { FOE, FREE, HERO, type EventType, type SimEvent } from '../sim/state';
+import { FOE, FREE, HERO, MISSILE, type EventType, type SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
 import type { Synth } from './synth';
 
@@ -58,6 +58,17 @@ const FINISHES: readonly Cue[] = [
     chord(s, [392, 587, 784, 1175], 0.04, 0.2);
   },
 ];
+
+/** Everybody sounds different right before they do something about you. */
+const READY: Readonly<Record<number, (s: Synth) => void>> = {
+  [FOE.bug]: (s) => [0, 0.09].forEach((delay) => s.tone({ wave: 'square', from: 180, to: 150, seconds: 0.04, gain: 0.16, delay })),
+  [FOE.raccoon]: (s) =>
+    [620, 780, 700].forEach((f, i) => s.tone({ wave: 'triangle', from: f, to: f * 1.3, seconds: 0.05, gain: 0.14, delay: i * 0.06 })),
+  [FOE.rat]: (s) => s.tone({ wave: 'sine', from: 1200, to: 1190, seconds: 0.3, gain: 0.14 }),
+  [FOE.duster]: (s) =>
+    [0, 1, 2, 3, 4].forEach((i) => s.hiss({ from: 700 + i * 160, to: 300, seconds: 0.04, gain: 0.22, delay: i * 0.055 })),
+  [FOE.flies]: (s) => s.tone({ wave: 'sawtooth', from: 210, to: 420, seconds: 0.4, gain: 0.1 }),
+};
 
 /** What each event sounds like. Bigger hits are lower, longer and louder. */
 const PLAYERS: Partial<Record<EventType, Player>> = {
@@ -175,6 +186,47 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     for (let i = 0; i < 7; i++)
       s.tone({ wave: 'triangle', from: 2600 - i * 260, to: 1400 - i * 120, seconds: 0.09, gain: 0.2, delay: 0.23 + i * 0.045 });
     s.tone({ from: 290, to: 90, seconds: 0.6, gain: 0.2, delay: 0.3 });
+  },
+  windup: (s, e) => READY[e.n]?.(s),
+  pellet: (s) => s.tone({ wave: 'square', from: 1300, to: 500, seconds: 0.06, gain: 0.12 }),
+  lob: (s) => s.tone({ wave: 'sine', from: 320, to: 900, seconds: 0.22, gain: 0.14 }),
+  splat: (s, e) => {
+    if (e.n === MISSILE.bottle || e.n === MISSILE.plate) return s.hiss({ from: 7000, to: 2600, seconds: 0.16, gain: 0.34 });
+    if (e.n === MISSILE.pellet || e.n === MISSILE.pine) return s.tone({ from: 420, to: 160, seconds: 0.05, gain: 0.1 });
+    s.hiss({ from: 900, to: 200, seconds: 0.14, gain: 0.3, type: 'lowpass' });
+    s.tone({ wave: 'sine', from: 260, to: 90, seconds: 0.12, gain: 0.2 });
+  },
+  batback: (s) => {
+    s.tone({ wave: 'triangle', from: 520, to: 1500, seconds: 0.1, gain: 0.3 });
+    s.hiss({ from: 2400, to: 900, seconds: 0.07, gain: 0.3 });
+  },
+  // a lid is a very small gong
+  lidclang: (s) =>
+    [1760, 2350, 3140].forEach((f, i) => s.tone({ wave: 'sine', from: f, to: f * 0.985, seconds: 0.32 - i * 0.08, gain: 0.13 })),
+  lidsplit: (s) => {
+    s.hiss({ from: 5000, to: 700, seconds: 0.25, gain: 0.4 });
+    s.tone({ wave: 'sine', from: 1760, to: 420, seconds: 0.4, gain: 0.24 });
+  },
+  shove: (s) => s.hiss({ from: 400, to: 1300, seconds: 0.16, gain: 0.24 }),
+  pinedrop: (s) => s.tone({ wave: 'sine', from: 1300, to: 700, seconds: 0.09, gain: 0.1 }),
+  stomp: (s) => s.tone({ wave: 'square', from: 200, to: 620, seconds: 0.1, gain: 0.18 }),
+  // it whistles higher and higher, like a kettle that has made up its mind
+  hiss: (s) => {
+    s.hiss({ from: 2600, to: 7200, seconds: 0.62, gain: 0.26, type: 'highpass' });
+    s.tone({ wave: 'sine', from: 700, to: 2300, seconds: 0.62, gain: 0.12 });
+  },
+  // first the bang, then what beans do
+  kaboom: (s) => {
+    s.duck(0.25);
+    s.tone({ wave: 'sine', from: 170, to: 28, seconds: 0.5, gain: 0.9 });
+    s.hiss({ from: 2200, to: 90, seconds: 0.45, gain: 0.6, type: 'lowpass' });
+    s.tone({ wave: 'sawtooth', from: 130, to: 62, seconds: 0.5, gain: 0.2, delay: 0.3 });
+    s.tone({ wave: 'sawtooth', from: 96, to: 150, seconds: 0.16, gain: 0.16, delay: 0.84 });
+  },
+  whiff: (s) => s.hiss({ from: 1800, to: 3600, seconds: 0.08, gain: 0.12 }),
+  steal: (s) => chord(s, [1319, 988], 0.05, 0.1),
+  rustle: (s) => {
+    for (let i = 0; i < 3; i++) s.hiss({ from: 1500 + i * 500, to: 700, seconds: 0.05, gain: 0.16, delay: i * 0.07 });
   },
   fell: (s) => s.tone({ wave: 'sine', from: 900, to: 130, seconds: 0.5, gain: 0.3 }),
   checkpoint: (s) => chord(s, [523, 698, 880], 0.07, 0.14),
