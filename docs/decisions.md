@@ -98,6 +98,17 @@
   - Every scene ends on purpose. Three chapters: Dinner Time, The Getaway, The Big Cheese. Each ends with a results screen.
   - Sock Storm is a bonus round after a chapter. Late Night keeps best waves overall, for each hero alone and for crews of two, three and four.
 
+- 2026-12-30, Gate 2.6 last pass: he played Part B and approves it. Part C is `prompts/gate-2.6-part-c.md` and wins over anything older. In short:
+  - The merge comes after Part C, and only after his yes. The fire escape stays as it is on Spicy, with a gentler Mild.
+  - A full crew gets a harder game: bigger groups from more sides, bosses with an extra attack, moments that need two places at once. Never more health.
+  - COACH's jump is three presses for three jumps, and floating is a long press on any of them.
+  - There is one villain, the Stink with the face, and one prize, the last bowl. Both are on screen all the way. The Old Cheese is the Stink, poured into an old wheel of cheese.
+  - The bowl is saved at the end, with one spoon of the old broth in it. Then a tease of the four toppings and TO BE CONTINUED. Never hint at the ending in STORY.md.
+  - No cuts. A last hit, a stop, something visibly changes, the camera travels, the next thing arrives.
+  - The truck and Blue Moon are the two centerpieces.
+  - Aim Help for the whole game, on or off in Settings.
+  - Tests prove that the thing a scene is about really happens, not only that the scene can end.
+
 ## Defaults the owner can still change
 
 - Handles: JARL, SPIDER, INK, COACH

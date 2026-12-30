@@ -52,14 +52,19 @@ Three presses, three steps. Landing gives them all back.
 | JARL | Hammer Vault | He strikes down and the shock throws him up. It hurts whatever is below |
 | SPIDER | Wall Kick, Flick Jump | Next to any wall he kicks off it, up to three times. In open air he jumps off his own ball, once |
 | INK | Petal Dash | A straight dash in one of eight directions, with a trail of petals. Nothing touches him during it |
-| COACH | Card Flight | His cards make a disc under his feet and he stays up by himself for 2.5 seconds, both hands free |
+| COACH | Double jump and Card Flight | A second jump. Hold Jump on any jump and the cards slide in under him: he floats for 2.5 seconds, both hands free |
 
 - **Steering the dash:** jump or the up key starts it. Left, right or down held at that moment steer it. With nothing held it goes
   straight up. Holding up as well as pressing jump gives the two upper diagonals. On a stick, up only steers and Jump starts it.
 - Walls are the two ends of a room and JARL's brick wall.
-- **Flight:** nothing has to be held. The stick steers him in eight directions, holding Jump rises. Pressing Jump again is a gas push upward. Smash
-  or a double tap of down dives. Landing or running out ends it, and the cards flicker before they give out. Shooting from up there
+- **COACH's jumps:** three presses, three jumps. Jump, Jump again for a double jump, Jump again for the gas jump.
+- **Floating is a long press on any of them.** Still holding Jump near the top of a jump slides the cards in under him, and holding it while he falls
+  brings them at once. Then he can let go: the stick steers him in eight directions, holding Jump rises. A tap while he floats uses the next jump he has left,
+  and another long press floats again. A quick tap never floats by accident. Smash or a double tap of down dives. Landing or an empty tank ends it,
+  and the cards flicker before they give out. Only the gas jump costs gas. Shooting from up there
   rains cards down at an angle.
+- **Aim Help, for everybody:** shots bend toward the nearest target in a wide cone ahead, up or down, and a small mark shows which one. JARL's bricks and
+  INK's blasts lean on it most. It is on from the start and can be switched off in Settings.
 - **The dive punch:** Smash in the air crosses the screen diagonally, hits hard and bounces him back up with some flight returned. Jump pulls him out of it.
 - A press just above the ground is still a jump, never a wasted free move or a wasted boost.
 

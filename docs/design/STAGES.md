@@ -8,8 +8,11 @@ and a sound. Every boss has a job for all four players and still works solo. Che
 
 ## 0. The opening: Last Call (all four)
 
-About six minutes that tell the opening of the story by playing it. Built rough first in Gate 2.6. The scenes that were fun get real art
-in Gate 2.7, the rest are changed or thrown away.
+Twelve to sixteen minutes that tell the opening of the story by playing it. **One villain, the Stink with the face, and one prize, the last bowl, both on screen all
+the way.** STORY.md says where they are in every scene.
+
+**Scenes and phases connect, never cut.** The last hit lands, everything stops for a moment, something visibly changes, the camera travels, the next thing
+arrives. Four to six seconds, a tap skips it after the first time, and the music changes on the beat. No enemy, floor or backdrop just appears or vanishes.
 
 **Three chapters:** Dinner Time (1 to 3), The Getaway (4 to 7), The Big Cheese (8). A chapter ends with a results screen: the crew poses, the
 numbers roll up for each hero, and everybody gets one silly award that is never an insult. From there: Next, Play again, or **Sock Storm**.
@@ -25,11 +28,13 @@ and the next scene opens with its name in big letters.
 | 1 | The booth | Dinner goes very wrong | A smell. They check. It is not them. The Stink bursts in with a face, the toppings are swept away, JARL flips the table, and 40 seconds of real fighting follow. Then the crew runs straight into the kitchen |
 | 2 | The kitchen | Catch dinner in the kitchen | Enemies from the vent, the freezer, the hatch and the sink. Plates can be hit back. Ends with the Dishwasher |
 | 3 | The fire escape | Climb or stink | Two minutes of climbing in three moods: a sprint, long leaps, a blocked landing. The Stink costs a bowl on touch. Ends with the Crop Duster |
-| 4 | The rooftops | Two roads, one door | High road and low road, and each opens the way for the other. Pigeons |
-| 5 | The noodle truck | Fight on a moving truck | Signs at head height, sock gangs on scooters, and a motorbike for SPIDER |
-| 6 | The block | Hunt the three vents | Three floors, inside and out. Three vents in any order, each guarded differently |
-| 7 | The stoop | Everybody breathe | No enemies. A food cart, a place to sit, one line between friends |
-| 8 | The Old Cheese | Three fights, one cheese | Downhill, half and half, fondue |
+| 4 | The rooftops | Ring the four dinner bells | Four huge golden bells on a high road and a low road, counted on screen. When all four ring, a billboard falls and becomes the bridge. Then Big Coo |
+| 5 | The noodle truck | Fight on a moving convoy | Two and a half minutes on a truck, a flatbed and a bus, through the night city, a tunnel and over a bridge. JUMP and DUCK. Ends with the Road Hog |
+| 6 | The machines | Break the three machines | The Pump, the Lung and the Runner, each guarded its own way. The smoke thins as they die. Then the Champ |
+| 7 | The stoop | Everybody breathe | No enemies. A food cart, a place to sit, the ember, one line that says why it matters |
+| 8 | The Big Cheese | One creature, five shapes | It becomes, it splits, it melts, it is over, Blue Moon |
+
+After any chapter, **Clear the Air:** forty five seconds without attacks, only farts. Crates to pop, tanks of fresh air to burst, boost to boost for a bigger chain, and a medal.
 
 **The Dishwasher** has eaten too much. It fires plates high and low and sprays a floor of hot foam. Plates or a pot in its mouth make it choke. Then it
 hangs open, panting, and can be finished. Shots from afar only tickle it while the door is shut. Nobody is safe in one place for more than three seconds:
@@ -42,16 +47,37 @@ hangs open, panting, and can be finished. Shots from afar only tickle it while t
 **The Crop Duster** is a rusty helicopter flown by a very proud raccoon. It strafes, drops bulging garbage bags that burst, and blows people toward the edge. Its engine
 opens after every dive. Hit bags back, slam it from above, or hang from its skids. It crashes, the smoke clears, a neon arrow lights up, and the wreck is the way out.
 
-**The Old Cheese** laughs, sulks and shows off. No waves of helpers.
+**Big Coo** is a pigeon the size of a car, furious about the noise. She sweeps the roof, drops what pigeons drop, and pecks where you stood. A bell rung in her ear
+makes her dizzy.
 
-1. **Downhill.** He rolls down a steep street, bounces off the bottom and comes back up. Jump him, ride a trash can lid, or knock him
-   into the wall to crack him.
-2. **Half and half.** One half takes the rooftops, the other the street. Each protects the other until both are hurt within a few
-   seconds. Alone, they take turns.
-3. **Fondue.** The floor becomes hot cheese that rises and falls. He reaches out with long strings, and a cut string snaps back into
-   his face. It ends with a signature or a link, in slow motion.
+**The truck** is a character: a glowing noodle sign, steam, swinging lanterns, bouncing springs. The Stink drives, the bowl slides around on the dashboard. Boarders always get
+aboard: from a catapult car, up the sides, off bridges. At least nine in ten land where somebody has to deal with them. The trucks pull close and drift apart, and the one you stand
+on breaks, burns or turns off, so you have to go. Everything on the road is announced 1.5 seconds ahead with a big JUMP or DUCK arrow at the height it will come, plus a horn.
+Obstacles weigh a ton and flatten enemies too. **The Road Hog** is a boar on a chopper who rams, jousts with a plunger and throws what he runs over.
 
-Losing goes back to the start of the phase, fast, with a joke.
+**The machines** pump out the Stink's smoke. **The Pump** sits behind Lid Rats and a Stink Bug nest. **The Lung** breathes in and out, and its breath throws Bean Cans at you.
+**The Runner** flees through the floors and drops Fruit Fly Clouds behind it. As each one dies the smoke thins, the street behind it lights up and the others get angrier.
+
+**The Champ** is a wrestler the size of a garage who has never once showered after a match. Proud, funny, very good at his job. Shots slide off the sweat. Smashes, grabs,
+tackles and dives fill a stagger bar, and when he staggers everybody piles on. He charges, claps a shockwave, leaps off the ropes and tries to hug you. At half health he tears
+down the ropes and gets faster. Then he turns around, winks and lifts one leg: one second to get out of the way of a wall of gas, or fart back so the clouds meet and he flies over
+his own ropes. He ends as a friend, takes a shower at last, and comes back in the finale.
+
+**The Big Cheese** is the Stink, one creature in five shapes. The bowl glows in its belly the whole time.
+
+1. **It becomes.** The Stink pours into the old wheel. Eyes open, teeth push through. A fight on flat ground between two walls, quick and tricky. Red when it is dangerous,
+   gold and panting when it is open.
+2. **It splits.** It hits the wall, a crack runs through its grin, it looks down, and two halves blame each other. Short turns when you are alone.
+3. **It melts.** Both halves chase the crew and crash into the giant street pot. Silence. One bubble. The ground gets warm, and the fondue rises.
+4. **It is over.** The pot sinks. Quiet. Somebody cheers. A gold glow shows in the pot, one of the crew reaches for the bowl, and everything on the street starts to float. The moon goes out.
+5. **Blue Moon.** A giant, moldy, floating moon of cheese over the old street. It owns the sky and throws wheels, and a rung bell shakes it lower. It comes down like a wrecking ball
+   while friends arrive one by one: the cook on the noodle truck, the Champ, the Wet Dog. Then it breathes in, the street floats up in pieces, and the crew climbs them with the
+   Stink rising below. At the top is its rind, cracked and glowing, and one last fart, all four together. Alone, faint versions of the crew stand beside you.
+
+Losing goes back to the start of the phase, fast, with a joke. Three minutes of clever play, never a long health bar.
+
+**A full crew gets a harder game.** With three or four players: bigger groups from more sides at once, bosses with an extra attack, and moments that need two places at the
+same time. Never more health.
 
 ## The regular Stinkers
 
@@ -67,8 +93,8 @@ Every one asks one question. Alone each is simple. Two together make you think.
 | Little Duster | Are you looking up? | A tiny helicopter that drops old sneakers in a line and tilts to strafe | Shoot it, jump on it, crash it into others |
 | Bean Can | Will you panic? | Hisses, sprints and explodes. Hurts everybody | Knock it back at them |
 | Fruit Fly Cloud | Which attack do you use? | Big flies with a banana peel. They split around single shots, which shows a MISS, and close in | Gas makes them cough and drop. Any swing works |
-| Wet Dog | | Later: shakes and soaks the lane. Crouch beside him and he joins you | |
-| Porta Potty | | Later: a turret. The door opens before it fires | |
+| Wet Dog | Will you be kind? | Shakes and soaks the lane | Crouch beside him and he joins you |
+| Porta Potty | When do you hit it? | A turret. The door opens, then it fires. Shut, everything bounces off | Hit it while the door is open |
 
 Last Call adds rooftop pigeons, and socks on scooters.
 
@@ -149,7 +175,6 @@ No health bar. It ends with The Big One. Then the soccer bag. See STORY.md.
 
 Spare boss ideas if the owner wants a swap:
 
-- **INK, Road Hog:** a boar who leads a biker gang. A motorcycle duel along the boardwalk, jousting with tiki torches.
 - **INK, The Bouncer:** a gorilla in far too much cologne. Win the crowd with dance combos until the club lets you in.
 - **JARL, The Frost Jarl:** a rival chieftain who has not bathed since 1066. Belly bump sumo on a rocking longship.
 - **JARL, One Piece Short:** a toy castle that rebuilds itself around you, missing one brick. Find it, finish it, win.

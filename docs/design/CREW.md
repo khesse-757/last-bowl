@@ -83,7 +83,7 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Close:** a quick gadget jab that stuns but barely hurts
 - **Support, Cozy Camp:** lantern, blanket, low table. Enemies slow down inside, friends heal. A ring on the ground shows
   how far it reaches, plus signs show healing, and blue arrows show who is slowed.
-- **Air, Card Flight:** cards make a disc under his feet and he stays up by himself, calm, trailing small green puffs. Both hands are free. Smash or a double tap of down is a diagonal dive punch that bounces him back up
+- **Air, Card Flight:** a normal double jump, and a long press on any jump slides the cards in under him. He stays up by himself, calm, trailing small green puffs. Both hands are free. Smash or a double tap of down is a diagonal dive punch that bounces him back up
 - **Signature, Silent But Deadly:** a seal of cards, one tap, silence, then green and gold light
 - **Moves like:** a man with a plan. Short neat steps, stops on the spot, turns without fuss.
 - **Passive:** the whistle marks one target and everyone hits it harder

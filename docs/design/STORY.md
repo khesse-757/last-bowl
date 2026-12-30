@@ -30,6 +30,29 @@ The first two pictures are drawn on their own. From the sniff on, it happens in 
 
 > FIGHT STINK WITH STINK.
 
+## One villain, one prize
+
+The Stink with the face is the only villain, and the last bowl is the only prize. **Both are on screen all the way**, so nobody ever has to ask what
+this is about. The bowl always glows warm gold.
+
+| Scene | What we see of the Stink and the bowl |
+| --- | --- |
+| Booth and kitchen | It takes the bowl and drags it out through the kitchen |
+| Fire escape | It climbs after us with the bowl shining inside it. On the roof it sweeps past us and away |
+| Rooftops | It is ahead of us. The dinner bells hurt its ears, so it drops onto the noodle truck |
+| Truck | It drives. The bowl slides around on the dashboard. We almost have it when the bridge comes |
+| Machines | It hides behind three machines that pump out its smoke, and behind the Champ |
+| Stoop | A quiet minute. The ember is almost out. One of us says why it matters |
+| The Big Cheese | Small, tired and cornered in the old street, it finds an old wheel of cheese behind a shop and pours itself in |
+
+So the Old Cheese **is** the Stink, with its eyes, its teeth and its voice, and the bowl glowing in its belly.
+
+**The end of this chapter:** the bowl falls into eight hands. One spoon of hundred year old broth is left in it. The cook pours it back into the pot.
+The ember catches, the window glows, the pot is warm again. Four friends share one bowl. Then the tease: the broth, the katsu, the egg and the
+chili paste are still out there, and a light turns in the lighthouse of the old fort. **TO BE CONTINUED.**
+
+The ending further down belongs to a later gate. Nothing in the game may hint at it before then.
+
 ## Small beats on the way
 
 - A trail of noodles on the ground, to follow.

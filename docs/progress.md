@@ -1,7 +1,7 @@
 # Progress
 
-**Now:** Gate 2.6, last pass, Part B is built on `gate-2.6/journey`, PR 5, and waits for the owner to play it. The brief is
-`prompts/gate-2.6-finish.md`. Part B makes the game clear. Part C is the rest of the stage and the big ending, and waits for his notes.
+**Now:** Gate 2.6, last pass, Part C on `gate-2.6/journey`, PR 5. Part B is approved. The brief is `prompts/gate-2.6-part-c.md`. The merge comes after
+Part C and after the owner's yes.
 
 ## Roadmap
 
