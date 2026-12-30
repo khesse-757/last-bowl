@@ -1,4 +1,5 @@
-import { FOE } from '../state';
+import { flier } from '../enemies';
+import type { Foe } from '../state';
 import type { World } from '../world';
 import { limitOf, fighters, spawnIn } from './kit';
 
@@ -14,40 +15,62 @@ export interface Exit {
 }
 /** Who comes, and out of which door of the scene. */
 export type Guest = readonly [kind: number, door: number];
+/** Two to four of them who arrive together, each from a place of his own. */
+export type Party = readonly Guest[];
 
-/** Steps between the rattle and the visitor. Long enough to look up. */
+/** Steps between the rattle and the visitors. Long enough to look up. */
 export const RATTLE = 34;
+/** With this many left standing the next party does not wait any longer. */
+const LONELY = 1;
 
 /**
- * Lets a list of them in, one after the other, each out of a door that rattles first.
- * `run.a` is how many are in, `run.b` counts down to the next. True when all of them came and none is left.
+ * Lets the parties in, one after the other. All doors of a party rattle at once, and everybody comes out at once.
+ * `run.a` is how many parties are in, `run.b` counts down to the next. True when all of them came and none is left.
  */
-export function ambush(w: World, guests: readonly Guest[], doors: readonly Exit[], every: number): boolean {
+export function ambush(w: World, parties: readonly Party[], doors: readonly Exit[], every: number): boolean {
   const { run } = w;
-  // more hands, more to do: every second one comes twice for each two friends
-  const list = crowded(w, guests);
-  const [kind, n] = list[run.a] ?? [];
-  if (kind === undefined || n === undefined) return !fighters(w).length;
-  const d = doors[n] as Exit;
+  const party = partyOf(w, parties, doors);
+  const here = fighters(w).length;
+  if (!party) return !here;
   if (run.b <= 0) run.b = run.a ? Math.max(RATTLE, every) : RATTLE;
-  if (run.b === RATTLE) w.emit('rustle', d.x, d.y - (d.up ?? 10), -1, n);
-  if (run.b > 1) {
-    run.b--;
-    return false;
+  if (run.b > RATTLE && here <= LONELY) run.b = RATTLE;
+  if (run.b === RATTLE) {
+    // nobody knocks before there is room for all of them
+    if (here && here + party.length > limitOf(w)) return false;
+    for (const [, n] of party) w.emit('rustle', doors[n]!.x, doors[n]!.y - (doors[n]!.up ?? 10), -1, n);
   }
-  if (fighters(w).length >= limitOf(w)) return false;
-  const flies = kind === FOE.duster || kind === FOE.flies;
-  spawnIn(w, kind, d.x, d.y - (d.up ?? 10), d.vx, flies ? 0.5 : d.vy);
+  if (run.b-- > 1) return false;
+  party.forEach(([kind, n], i) => {
+    const d = doors[n] as Exit;
+    const flies = flier({ kind } as Foe);
+    // two through one door do not land on each other
+    const late = party.slice(0, i).filter(([, o]) => o === n).length;
+    spawnIn(w, kind, d.x, d.y - (d.up ?? 10), d.vx * (1 + late * 0.7), flies ? 0.5 : d.vy - late * 0.8);
+  });
   run.a++;
-  run.b = 0;
   return false;
 }
 
-export const crowded = (w: World, guests: readonly Guest[]): Guest[] =>
-  guests.flatMap((g, i) => (w.crew > 1 && i % (w.crew > 2 ? 2 : 3) === 1 ? [g, g] : [g]));
+/** The next party. More friends, more visitors: one more for two or three people, two more for four. */
+export function partyOf(w: World, parties: readonly Party[], doors: readonly Exit[]): Guest[] | undefined {
+  const party = parties[w.run.a];
+  if (!party) return undefined;
+  const all = [...party];
+  const more = [0, 0, 1, 1, 2][w.crew] ?? 0;
+  for (let k = 0; k < more; k++) {
+    const [kind, door] = party[k % party.length] as Guest;
+    const used = all.map(([, n]) => n);
+    // a door nobody uses yet, close to the ones that are open anyway
+    const near = Math.abs;
+    const spots = [...new Set(parties.flat().map(([, n]) => n))].filter((n) => !used.includes(n));
+    const free = spots.sort((a, b) => near(doors[a]!.x - doors[door]!.x) - near(doors[b]!.x - doors[door]!.x))[0];
+    all.push([kind, free ?? door]);
+  }
+  return all;
+}
 
-/** Which door rattles right now, or -1. */
-export function rattling(w: World, guests: readonly Guest[]): number {
-  const { a, b } = w.run;
-  return b > 0 && b <= RATTLE ? (crowded(w, guests)[a]?.[1] ?? -1) : -1;
+/** Which doors rattle right now. */
+export function rattling(w: World, parties: readonly Party[], doors: readonly Exit[]): number[] {
+  const { b } = w.run;
+  return b > 0 && b < RATTLE ? (partyOf(w, parties, doors) ?? []).map(([, n]) => n) : [];
 }

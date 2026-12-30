@@ -10,17 +10,22 @@ interface Pop {
   roll: number;
 }
 
+/** High enough for its rays, its name and the bars at the top. */
+export const GOLD_TOP = 104;
+
 const life = (p: Pop): number => (p.roll === 20 ? 84 : 34);
 
 /** COACH's rolls, floating up from whoever got hit. A natural 20 takes its time. */
 export class Dice {
-  private pops: Pop[] = [];
+  pops: Pop[] = [];
 
   clear(): void {
     this.pops = [];
   }
 
   add(e: SimEvent): void {
+    // one at a time, or it is not special
+    if (e.n === 20 && this.pops.some((p) => p.roll === 20)) return;
     // nothing covers a natural 20
     if (e.n !== 20 && this.pops.some((p) => p.roll === 20 && Math.abs(p.x - e.x) < 70)) return;
     // one die per spot, so a fast hand of cards stays readable
@@ -40,7 +45,7 @@ export class Dice {
       const scale = gold ? 2 : 1;
       const edge = gold ? textWidth('NATURAL 20!', 2) / 2 + 6 : 0;
       const x = Math.max(edge, Math.min(g.canvas.width - edge, p.x - cx));
-      const y = Math.max(gold ? 86 : 20, p.y - cy - Math.min(1, p.t / 8) * (gold ? 22 : 12));
+      const y = Math.max(gold ? GOLD_TOP : 20, p.y - cy - Math.min(1, p.t / 8) * (gold ? 22 : 12));
       const { w, h, footX, footY, clips } = sheet.info;
       if (gold) {
         // rays turn behind the die in four steps

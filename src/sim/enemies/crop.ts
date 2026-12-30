@@ -3,6 +3,7 @@ import { blast } from '../blast';
 import { hitFoe, hurtHero, type Hit } from '../combat';
 import { reachOf } from '../ledge';
 import { launch } from '../missiles';
+import { spawnFoe } from './index';
 import { ACT, CAUSE, FOE, MISSILE, MODE, type Foe, type Hero } from '../state';
 import { pps, steps } from '../tuning';
 import type { World } from '../world';
@@ -68,9 +69,16 @@ function done(f: Foe, rest: number): void {
 
 function strafe(w: World, f: Foe, level: number): void {
   f.vy = toward(f.vy, (level - f.y) / 20, 0.1);
-  if (f.t % 21 === 5) {
+  // three or four people on one roof can look after more than one line of them
+  const many = w.crew > 2;
+  if (f.t % (many ? 14 : 21) === 5) {
     launch(w, { kind: MISSILE.bomb, from: f.id, x: f.x, y: f.y + 4, vx: f.vx * 0.2, vy: 0.8 });
     w.emit('pinedrop', f.x, f.y);
+  }
+  if (many && f.t === 40 && w.foes.filter((o) => o.kind === FOE.duster).length < w.crew - 2) {
+    const o = spawnFoe(w, FOE.duster, f.x, f.y - 20);
+    Object.assign(o, { vy: -1, grounded: 0, face: -f.face });
+    w.emit('door', o.x, o.y, -1, o.kind, o.face);
   }
   const edge = f.face > 0 ? f.x > w.room.width - 50 : f.x < 50;
   if (f.t > 112 || edge) done(f, steps(w.tune.crop.restMs));
@@ -106,7 +114,8 @@ function blow(w: World, f: Foe, hero: Hero, floor: number): void {
       hurtHero(w, i, w.tune.crop.damage, Math.sign(h.x - f.x) || 1, false, f.kind);
   });
   if (f.t % 46 === 20) {
-    launch(w, { kind: MISSILE.bomb, from: f.id, x: f.x + f.face * 30, y: f.y - 18, vx: f.face * 2.1, vy: -2.6 });
+    for (const s of w.crew > 2 ? [1, -1] : [1])
+      launch(w, { kind: MISSILE.bomb, from: f.id, x: f.x + f.face * s * 30, y: f.y - 18, vx: f.face * s * 2.1, vy: -2.6 });
     w.emit('pinedrop', f.x, f.y);
   }
   if (f.t > 150) done(f, steps(w.tune.crop.restMs));

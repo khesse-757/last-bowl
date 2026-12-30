@@ -4,7 +4,7 @@ import { toward } from '../body';
 import { FLOOR } from '../rooms';
 import { ACT, FOE, HERO, ZONE, type Foe } from '../state';
 import type { World } from '../world';
-import { ambush, type Exit, type Guest } from './doors';
+import { ambush, type Exit, type Party } from './doors';
 import { arc, fighters, finish, lead, next, say, swirls, thing, zone, type Scene } from './kit';
 
 export const POT = 372;
@@ -23,10 +23,14 @@ export const BOOTH_DOORS: readonly Exit[] = [
   { look: 'hole', x: 470, y: 62, vx: -0.6, vy: 0.4, up: -8 },
 ];
 const { sock, cologne, duster } = FOE;
-/** About forty seconds of it, in three gulps: laundry, a visitor, and something with a rotor. */
-export const BOOTH_GUESTS: readonly Guest[] = [
-  [sock, 1], [sock, 2], [sock, 1], [sock, 2], [cologne, 0], [sock, 2], [sock, 1],
-  [duster, 3], [sock, 3], [sock, 1], [cologne, 0], [sock, 2], [duster, 3], [sock, 3], [sock, 1], [sock, 2],
+/** About forty seconds of it: laundry from both sides, a visitor, and something with a rotor. */
+export const BOOTH_GUESTS: readonly Party[] = [
+  [[sock, 1], [sock, 2]],
+  [[sock, 1], [sock, 2], [cologne, 0]],
+  [[sock, 2], [sock, 3]],
+  [[duster, 3], [sock, 1], [sock, 2]],
+  [[cologne, 0], [sock, 3], [sock, 2]],
+  [[duster, 3], [sock, 1], [sock, 2], [sock, 0]],
 ]; // prettier-ignore
 
 /** Dinner goes very wrong. */
@@ -48,7 +52,7 @@ export const booth: Scene = {
     if (run.part === 0) return dinner(w);
     if (run.part === 1) return wrong(w);
     if (run.part === 2) {
-      if (ambush(w, BOOTH_GUESTS, BOOTH_DOORS, 78)) {
+      if (ambush(w, BOOTH_GUESTS, BOOTH_DOORS, 300)) {
         next(w, 3);
         w.missiles = [];
       }

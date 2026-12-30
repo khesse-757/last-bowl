@@ -4,7 +4,7 @@ import { FLOOR } from '../rooms';
 import { FOE, MISSILE, MODE, ZONE, type Foe } from '../state';
 import { spawnFoe } from '../enemies';
 import type { World } from '../world';
-import { ambush, type Exit, type Guest } from './doors';
+import { ambush, type Exit, type Party } from './doors';
 import {
   checkpoint,
   arc,
@@ -42,9 +42,20 @@ export const KITCHEN_DOORS: readonly Exit[] = [
 ];
 const { sock, raccoon, rat, can, flies, cologne } = FOE;
 /** The prep line: from above, out of the sink, and somebody lives in the bin. */
-export const PREP: readonly Guest[] = [[sock, 0], [sock, 0], [raccoon, 2], [sock, 1], [flies, 1], [sock, 0], [sock, 2], [raccoon, 2], [flies, 1], [sock, 0]]; // prettier-ignore
+export const PREP: readonly Party[] = [
+  [[sock, 0], [sock, 1]],
+  [[raccoon, 2], [sock, 0]],
+  [[flies, 1], [sock, 0], [sock, 2]],
+  [[raccoon, 2], [sock, 1]],
+  [[flies, 1], [sock, 0], [raccoon, 2]],
+]; // prettier-ignore
 /** The hot side: cans off the shelf, a pot lid with a rat behind it, and the freezer at your back. */
-export const HOT: readonly Guest[] = [[can, 5], [rat, 4], [cologne, 3], [can, 5], [rat, 3], [can, 5], [can, 5], [rat, 4], [cologne, 3], [can, 5]]; // prettier-ignore
+export const HOT: readonly Party[] = [
+  [[can, 5], [rat, 4]],
+  [[cologne, 3], [can, 5]],
+  [[rat, 3], [can, 5], [sock, 6]],
+  [[can, 5], [cologne, 3], [rat, 4]],
+]; // prettier-ignore
 /** What the machine calls for when it is losing. */
 const HELP = [sock, raccoon, sock, can] as const;
 
@@ -69,14 +80,14 @@ export const kitchen: Scene = {
     const { run } = w;
     if (run.part === 0) {
       if (lead(w) < 210 && !run.a) return;
-      if (!ambush(w, PREP, KITCHEN_DOORS, 74)) return;
+      if (!ambush(w, PREP, KITCHEN_DOORS, 330)) return;
       enter(w, 1);
       buttons(w);
       gate(w, 1);
     } else if (run.part === 1) {
       if (lead(w) < 770 && !run.a) return;
       plates(w);
-      if (!ambush(w, HOT, KITCHEN_DOORS, 80) || things(w, FOE.lever).length) return;
+      if (!ambush(w, HOT, KITCHEN_DOORS, 360) || things(w, FOE.lever).length) return;
       enter(w, 2);
       say(w, 4, 1300, 120);
     } else fightWasher(w);
@@ -95,7 +106,7 @@ export const kitchen: Scene = {
     if (part === 1) {
       const l = things(w, FOE.lever);
       const mine = l[i % Math.max(1, l.length)];
-      if (mine && a > 2 && fighters(w).length < 3) return { x: mine.x - 14, y: mine.y, hit: true };
+      if (mine && a > 0 && fighters(w).length < 3) return { x: mine.x - 14, y: mine.y, hit: true };
       return fighters(w).length ? null : { x: 900, y: FLOOR };
     }
     return c === 1 ? null : { x: c ? ARENA.to - 60 : ARENA.from + 140, y: FLOOR, hurry: true };
@@ -125,7 +136,7 @@ function plates(w: World): void {
   const { run } = w;
   const [x, y] = [930, FLOOR];
   const aim = up(w).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
-  if (!aim || run.a < 2 || Math.abs(aim.x - x) < 60) return;
+  if (!aim || run.a < 1 || Math.abs(aim.x - x) < 60) return;
   const beat = run.partT % 260;
   // only a hatch that shook may throw: nobody walks into a plate that was never announced
   if (beat === 200) run.d = 1;

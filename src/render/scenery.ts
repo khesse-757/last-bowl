@@ -1,6 +1,6 @@
 import { FLOOR } from '../sim/rooms';
 import { BOOTH_DOORS, BOOTH_GUESTS, COVER, EXIT, LAST, POT, WRONG } from '../sim/scenes/booth';
-import { rattling, type Exit, type Guest } from '../sim/scenes/doors';
+import { rattling, type Exit, type Party } from '../sim/scenes/doors';
 import { hatchOf, HOT, KITCHEN_DOORS, PREP } from '../sim/scenes/kitchen';
 import { FOE, MODE, ZONE, type Foe } from '../sim/state';
 import type { World } from '../sim/world';
@@ -16,19 +16,19 @@ export function drawDoor(w: World, put: Put, clip: ClipOf, d: Exit, rattles: boo
   put(sheet, frameAt(clip(sheet, sheet === 'bin' ? name : `${d.look}-${name}`), w.run.tick), d.x, d.y);
 }
 
-const all = (w: World, put: Put, clip: ClipOf, doors: readonly Exit[], guests: readonly Guest[] | null) => {
-  const now = guests ? rattling(w, guests) : -1;
-  doors.forEach((d, i) => drawDoor(w, put, clip, d, i === now));
+const all = (w: World, put: Put, clip: ClipOf, doors: readonly Exit[], guests: readonly Party[] | null) => {
+  const now = guests ? rattling(w, guests, doors) : [];
+  doors.forEach((d, i) => drawDoor(w, put, clip, d, now.includes(i)));
 };
 
 /** The shop: benches, the pot, four lanterns, and windows that do not survive the first minute. */
 export function boothSet(w: World, put: Put, clip: ClipOf): void {
   const { part, partT } = w.run;
   const wrecked = part > 1 || (part === 1 && partT >= WRONG.burst);
-  const now = part === 2 ? rattling(w, BOOTH_GUESTS) : -1;
+  const now = part === 2 ? rattling(w, BOOTH_GUESTS, BOOTH_DOORS) : [];
   BOOTH_DOORS.forEach((d, i) => {
     const rest = d.look === 'window' && wrecked ? 'broken' : d.look === 'hole' && !wrecked ? 'whole' : 'shut';
-    drawDoor(w, put, clip, d, i === now, rest);
+    drawDoor(w, put, clip, d, now.includes(i), rest);
   });
   const sucked = part === 3 && partT > LAST.suck;
   put('way', frameAt(clip('way', part === 3 && sucked ? 'loop' : 'dark'), w.run.tick), EXIT, FLOOR);

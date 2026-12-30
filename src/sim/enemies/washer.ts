@@ -56,7 +56,9 @@ function plates(w: World, f: Foe): void {
   const n = Math.floor(f.t / EVERY);
   if (f.t % EVERY === 12 && n < PLATES) {
     const y = f.y - SLOTS[plateHigh(n, f) ? 0 : 1];
-    launch(w, { kind: MISSILE.plate, from: f.id, x: f.x + f.face * 34, y, vx: f.face * 3.1, vy: 0 });
+    // with three or four around it, it serves both sides
+    for (const s of w.crew > 2 ? [1, -1] : [1])
+      launch(w, { kind: MISSILE.plate, from: f.id, x: f.x + f.face * s * 34, y, vx: f.face * s * 3.1, vy: 0 });
     w.emit('plate', f.x + f.face * 34, y, -1, 0, f.face);
   }
   if (f.t > EVERY * PLATES + 20) done(f, steps(w.tune.washer.restMs));
