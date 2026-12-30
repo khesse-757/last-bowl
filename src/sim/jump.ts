@@ -1,8 +1,7 @@
 import { freeMove } from './air';
-import { groundBelow } from './body';
+import { floorAt, groundBelow } from './body';
 import { hitFoe } from './combat';
 import { BTN, dirX } from './input';
-import { FLOOR } from './rooms';
 import { statsOf } from './stats';
 import { AIR, MODE, type Hero } from './state';
 import { pps, steps, type HeroStats } from './tuning';
@@ -19,7 +18,7 @@ export function tryJump(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
   if (!h.jumpBuf) return false;
   const s = statsOf(w.tune, h.kind);
-  if (h.grounded && bits & BTN.down && h.y < FLOOR - 1) {
+  if (h.grounded && bits & BTN.down && h.y < floorAt(w, h.x) - 1) {
     h.drop = 10;
     h.grabT = 40;
     h.jumpBuf = h.grounded = h.ledge = h.crouch = 0;

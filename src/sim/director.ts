@@ -5,6 +5,7 @@ import { BTN } from './input';
 import { offerToppings } from './pickups';
 import { FLOOR } from './rooms';
 import { helped } from './special';
+import { startScene, stepScene } from './scenes';
 import { statsOf } from './stats';
 import { ACT, FOE, PHASE, PICKUP, TOPPING, type Hero } from './state';
 import { steps } from './tuning';
@@ -15,6 +16,7 @@ const sectionStart = (wave: number): number => wave - [0, 1, 0, 1, 0][(wave - 1)
 
 export function startRoom(w: World): void {
   const { room, run } = w;
+  if (room.scene) return startScene(w);
   w.foes = [];
   w.shots = [];
   w.zones = [];
@@ -57,6 +59,7 @@ export function middle(w: World): number {
 /** `pressed` holds only the buttons that went down on this step, so a held button never skips a screen. */
 export function stepDirector(w: World, pressed: readonly number[]): void {
   const { run } = w;
+  if (w.room.scene) return stepScene(w);
   run.t++;
   stepDown(w);
   if (run.phase === PHASE.practice) practice(w);
@@ -154,7 +157,7 @@ function stepDown(w: World): void {
   restartSection(w);
 }
 
-function standUp(w: World, i: number, how: 'revived' | 'getup'): void {
+export function standUp(w: World, i: number, how: 'revived' | 'getup'): void {
   const h = w.heroes[i];
   if (!h) return;
   Object.assign(h, { act: ACT.getUp, t: 0, revive: 0, safe: 110, hp: statsOf(w.tune, h.kind).health * w.tune.down.healthBack });

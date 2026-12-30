@@ -1,0 +1,63 @@
+import type { Synth } from './synth';
+
+interface Song {
+  /** Beats a minute, how loud, and which steps of a sixteen step bar the drums hit. */
+  bpm: number;
+  gain: number;
+  kick: string;
+  snare: string;
+  hat: string;
+  /** Half steps above the root, one digit per step, a dot for a rest. */
+  bass: string;
+  lead: string;
+  root: number;
+}
+
+/** One little loop per scene, all of it made here. Rough, but it has a beat. */
+const SONGS: readonly (Song | undefined)[] = [
+  undefined,
+  { bpm: 96, gain: 0.5, kick: 'x.......x.......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: '0...0...5...7...', lead: '....7...a...7...', root: 98 },
+  { bpm: 138, gain: 0.8, kick: 'x...x...x...x...', snare: '....x.......x..x', hat: 'x.xxx.xxx.xxx.xx', bass: '0.0.3.0.5.5.3.7.', lead: '7..5..3..5..0...', root: 110 },
+  { bpm: 150, gain: 0.85, kick: 'x..x..x.x..x..x.', snare: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx', bass: '0.0.0.0.1.1.1.1.', lead: '0..1..5..6..5..1', root: 98 },
+  { bpm: 126, gain: 0.75, kick: 'x.....x.x.......', snare: '....x.......x...', hat: '..x...x...x...x.', bass: '0..0..7..5..3...', lead: '7...a..c....a.7.', root: 110 },
+  { bpm: 168, gain: 1, kick: 'x...x...x...x...', snare: '..x...x...x...xx', hat: 'xxxxxxxxxxxxxxxx', bass: '0.00a.003.337.75', lead: 'c..a..7..a..c..c', root: 82 },
+  { bpm: 112, gain: 0.75, kick: 'x..x....x..x....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx', bass: '0.....3.5.....a.', lead: '....3..5....7...', root: 87 },
+  { bpm: 66, gain: 0.32, kick: '................', snare: '................', hat: '................', bass: '0...............', lead: '....7.......c...', root: 131 },
+  { bpm: 144, gain: 1, kick: 'x..xx...x..xx...', snare: '....x.......x.x.', hat: 'x.x.x.x.x.x.x.x.', bass: '0.0.6.5.0.0.8.6.', lead: 'c.....b.a.....8.', root: 73 },
+]; // prettier-ignore
+
+const digit = (c: string | undefined): number => (!c || c === '.' ? -1 : parseInt(c, 16));
+
+/** Keeps a moment of music ready ahead of the clock. Called once a frame while a scene plays. */
+export class Music {
+  private at = 0;
+  private step = 0;
+  private now = 0;
+
+  play(s: Synth, scene: number): void {
+    const song = SONGS[scene];
+    const time = s.time;
+    if (!song || time === null) return;
+    if (scene !== this.now || this.at < time - 0.3) Object.assign(this, { now: scene, at: time + 0.05, step: 0 });
+    const beat = 60 / song.bpm / 4;
+    while (this.at < time + 0.12) {
+      this.note(s, song, this.step % 16, Math.floor(this.step / 16), this.at - time);
+      this.at += beat;
+      this.step++;
+    }
+  }
+
+  private note(s: Synth, m: Song, i: number, bar: number, delay: number): void {
+    const loud = m.gain * 0.5;
+    if (m.kick[i] === 'x') s.tone({ wave: 'sine', from: 130, to: 42, seconds: 0.12, gain: 0.5 * loud, delay });
+    if (m.snare[i] === 'x') s.hiss({ from: 2100, to: 900, seconds: 0.09, gain: 0.22 * loud, delay });
+    if (m.hat[i] === 'x') s.hiss({ from: 7600, seconds: 0.025, gain: 0.07 * loud, delay });
+    // every fourth bar steps up, so it does not go in circles
+    const lift = bar % 4 === 3 ? 5 : 0;
+    const bass = digit(m.bass[i]);
+    const note = (n: number) => m.root * 2 ** ((n + lift) / 12);
+    if (bass >= 0) s.tone({ wave: 'triangle', from: note(bass), seconds: 0.16, gain: 0.4 * loud, delay });
+    const lead = bar % 2 ? digit(m.lead[i]) : -1;
+    if (lead >= 0) s.tone({ from: note(lead) * 4, seconds: m.bpm < 80 ? 0.9 : 0.11, gain: 0.05 * loud + (m.bpm < 80 ? 0.05 : 0), delay });
+  }
+}

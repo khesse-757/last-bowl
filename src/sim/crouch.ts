@@ -1,6 +1,5 @@
-import { toward } from './body';
+import { floorAt, toward } from './body';
 import { BTN, dirX } from './input';
-import { FLOOR } from './rooms';
 import type { Hero } from './state';
 import { steps } from './tuning';
 import type { World } from './world';
@@ -23,7 +22,7 @@ export function stepCrouch(w: World, i: number, bits: number): boolean {
   if (dir) h.face = dir;
   h.aimX = dir;
   h.aimY = 0;
-  if (h.y < FLOOR - 1 && h.crouch >= steps(t.dropMs)) {
+  if (h.y < floorAt(w, h.x) - 1 && h.crouch >= steps(t.dropMs)) {
     h.drop = 10;
     h.grabT = 40;
     h.crouch = h.grounded = h.ledge = 0;

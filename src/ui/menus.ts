@@ -9,8 +9,16 @@ import { button, choice, el } from './dom';
 import { seatRow, seatsReady } from './seats';
 import type { Choices } from './choices';
 
-export function titleScreen(play: () => void, crew: () => void, settings: () => void, best: number): HTMLElement {
-  const row = el('div', 'row', '', button('Play', play, 'main'), button('Meet the Crew', crew), button('Settings', settings));
+export interface TitleWays {
+  play: () => void;
+  night: () => void;
+  crew: () => void;
+  settings: () => void;
+}
+export function titleScreen({ play, night, crew, settings }: TitleWays, best: number): HTMLElement {
+  const late = button('Late Night', night);
+  late.append(el('small', 'early', 'early'));
+  const row = el('div', 'row', '', button('Play', play, 'main'), late, button('Meet the Crew', crew), button('Settings', settings));
   if (best) row.append(el('span', '', `Best wave ${best}`));
   return el('section', 'screen title', '', logo(), row);
 }
@@ -21,8 +29,14 @@ const BLURBS = [
   'Waves that get worse, then the Old Cheese.',
 ] as const;
 
-export function roomScreen(now: Choices, sheets: Readonly<Record<string, Sheet>>, go: () => void, back: () => void): HTMLElement {
-  const blurb = el('p', '', BLURBS[now.room]);
+export function roomScreen(
+  now: Choices,
+  sheets: Readonly<Record<string, Sheet>>,
+  go: () => void,
+  back: () => void,
+  rooms = true,
+): HTMLElement {
+  const blurb = el('p', '', rooms ? BLURBS[now.room] : 'Last Call: eight small scenes and one large cheese.');
   const seats = seatRow(now.seats, sheets, () => readPads().length);
   const quiet = onPads(() => seats.refresh());
   const start = () => {
@@ -45,7 +59,7 @@ export function roomScreen(now: Choices, sheets: Readonly<Record<string, Sheet>>
     seats.root,
     choice(
       'Room',
-      ROOMS.map((r, i) => [i, r.title] as const),
+      ROOMS.filter((r) => !r.scene).map((r, i) => [i, r.title] as const),
       now.room,
       (v) => {
         now.room = v;
@@ -54,6 +68,7 @@ export function roomScreen(now: Choices, sheets: Readonly<Record<string, Sheet>>
     ),
     blurb,
   );
+  if (!rooms) panel.children[2]?.remove();
   return el('section', 'screen shade', '', panel);
 }
 

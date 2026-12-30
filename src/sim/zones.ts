@@ -1,6 +1,7 @@
 import { HERO_SIZE, heroHigh } from './body';
 import { hurtHero } from './combat';
 import { stepLiving } from './ink';
+import { stepProp } from './props';
 import { addSpecial } from './special';
 import { stepCar } from './spider';
 import { statsOf } from './stats';
@@ -15,7 +16,8 @@ export function stepZones(w: World): void {
     if (z.kind === ZONE.scent) scent(w, z);
     else if (z.kind === ZONE.camp) camp(w, z);
     else if (z.kind === ZONE.car) stepCar(w, z);
-    else if (z.kind >= ZONE.crane) stepLiving(w, z);
+    else if (z.kind >= ZONE.spring) stepProp(w, z);
+    else if (z.kind >= ZONE.crane && z.kind <= ZONE.petals) stepLiving(w, z);
   }
   w.zones = w.zones.filter((z) => {
     if (z.kind === ZONE.wall && (z.hp <= 0 || z.t >= z.life)) {

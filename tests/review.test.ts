@@ -71,7 +71,7 @@ describe('Spider Run', () => {
     expect(rode).toBe(true);
   });
 
-  it('drives on the street, and a camp stands on it, when called from the air or from a Step Card', () => {
+  it('drives on the street, and a camp stands on it, when called from the air or from something that floats', () => {
     for (const [kind, zone] of [
       [HERO.spider, ZONE.car],
       [HERO.coach, ZONE.camp],
@@ -79,7 +79,7 @@ describe('Spider Run', () => {
       // prettier-ignore
       const w = quiet([kind]);
       Object.assign(w.heroes[0]!, { y: 120, vy: 0, grounded: 0, gas: 100 });
-      w.zones.push({ id: w.id(), kind: ZONE.step, owner: 0, x: w.heroes[0]!.x, y: 150, w: 40, h: 6, t: 9, life: 200, hp: 1 });
+      w.zones.push({ id: w.id(), kind: ZONE.plat, owner: 0, x: w.heroes[0]!.x, y: 150, w: 40, h: 6, t: 9, life: 200, hp: 1 });
       go(w, 1, BTN.support);
       for (let i = 0; i < 40 && !w.zones.some((z) => z.kind === zone); i++) go(w, 1);
       expect(w.zones.find((z) => z.kind === zone)?.y).toBe(FLOOR);

@@ -1,5 +1,6 @@
 import { FOE_SIZE, moveBody, toward } from '../body';
 import { alive, FOE_KEYS, hitFoe, isBoss } from '../combat';
+import { sceneBrain } from '../scenes';
 import { FOE, MODE, type Foe, type Hero } from '../state';
 import { steps } from '../tuning';
 import type { World } from '../world';
@@ -14,7 +15,7 @@ export function spawnFoe(w: World, kind: number, x: number, y: number): Foe {
   const hp = kind === FOE.dummy ? 60 : w.tune[FOE_KEYS[kind] ?? 'sock'].health;
   const f: Foe = {
     id: w.id(), kind, mode: MODE.calm, t: 0, x, y, vx: 0, vy: 0, face: -1, grounded: 1, hp, max: hp, freeze: 0, flash: 0, stun: 0,
-    hits: 0, signs: 0, burn: 0, burnBy: 0, mark: 0, cling: 0, gasT: 0, rest: w.rng.int(20, 60), speed: 1, bounces: 0,
+    hits: 0, signs: 0, burn: 0, burnBy: 0, mark: 0, cling: 0, gasT: 0, rest: w.rng.int(20, 60), speed: 1, bounces: 0, tag: 0,
   }; // prettier-ignore
   w.foes.push(f);
   return f;
@@ -31,6 +32,11 @@ export function stepFoe(w: World, f: Foe): void {
   if (f.mode === MODE.dying) return dying(w, f);
   burn(w, f);
   if (!alive(f)) return;
+  if (w.room.scene && sceneBrain(w, f)) {
+    if (f.kind === FOE.topping) physics(w, f);
+    return;
+  }
+  if (f.kind >= FOE.lever) return;
   if (f.kind === FOE.dummy) {
     if (f.stun > 0) f.stun--;
     else f.hp = Math.min(f.max, f.hp + 0.5);
@@ -91,7 +97,18 @@ function physics(w: World, f: Foe): void {
   }
   // nobody stands inside anybody
   for (const o of w.foes) {
-    if (o === f || o.kind === FOE.dummy || !f.grounded || !o.grounded || isBoss(o) || isBoss(f) || !alive(o)) continue;
+    if (
+      o === f ||
+      o.kind === FOE.dummy ||
+      o.kind >= FOE.lever ||
+      f.kind >= FOE.lever ||
+      !f.grounded ||
+      !o.grounded ||
+      isBoss(o) ||
+      isBoss(f) ||
+      !alive(o)
+    )
+      continue;
     const dx = f.x - o.x;
     if (Math.abs(dx) < size.half + 7 && Math.abs(f.y - o.y) < 12) f.x += (Math.sign(dx) || (f.id > o.id ? 1 : -1)) * 0.3;
   }

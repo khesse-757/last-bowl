@@ -10,6 +10,8 @@ import { Cast } from './cast';
 import { Drift } from './drift';
 import { Effects } from './effects';
 import { Flat } from './blocks/flat';
+import { gadgets, props } from './blocks/props';
+import { rising, SETS } from './blocks/sets';
 import { GasView } from './gasView';
 import { Thunder } from './thunder';
 import { Pipeline } from './pipeline';
@@ -50,6 +52,8 @@ export class GameView {
   private readonly thunder = new Thunder();
   /** Flat shapes in front of everybody. */
   private readonly over = new Flat();
+  /** Flat shapes behind them: the sets and the furniture of a scene. */
+  private readonly under = new Flat();
   private time = 0;
 
   private constructor(private readonly renderer: WebGLRenderer) {
@@ -70,13 +74,13 @@ export class GameView {
     return view;
   }
 
-  async enter(room: Room['name']): Promise<void> {
+  async enter(room: Room['name'] | 'plain'): Promise<void> {
     const next = await Backdrop.load(room);
     const { scene, normals, gas } = this.pipeline;
     scene.removeChildren();
     this.backdrop = next;
     this.drift = new Drift(this.bits, new Rng(31), next.leaves);
-    scene.addChild(next.back, this.stage.color, this.over.view, this.drift.view, next.front);
+    scene.addChild(next.back, this.under.view, this.stage.color, this.over.view, this.drift.view, next.front);
     normals.addChild(this.stage.normal);
     gas.addChild(this.gas.view);
     this.effects.clear();
@@ -135,13 +139,21 @@ export class GameView {
     const lift = Math.round(this.camera.lift);
     const low = this.quality === 0;
     this.fog.clear.set(w.fog.clear);
-    this.backdrop.scroll(x, lift);
+    // a truck stands still and the world runs past it
+    this.backdrop.scroll(x + (w.room.scene === 5 ? Math.round(w.run.d) : 0), lift);
+    this.under.begin(x, lift);
+    if (w.room.scene) {
+      SETS[w.room.scene]?.(this.under, w, w.run.tick);
+      props(this.under, w);
+      gadgets(this.under, w);
+    }
     this.stage.begin();
     this.cast.draw(this.stage, w, x, lift);
     this.effects.draw(this.stage, x, lift);
     this.stage.end();
     this.over.begin(x, lift);
     this.thunder.draw(this.over, w);
+    if (w.room.scene === 3) rising(this.over, w);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     const shake = [Math.round(this.camera.shakeX), Math.round(this.camera.shakeY)] as const;

@@ -12,7 +12,7 @@ export class Camera {
 
   snap(w: World, width: number, lift: number): void {
     this.x = this.limit(middle(w) - width / 2, w, width);
-    this.lift = lift;
+    this.lift = this.height(w, lift);
     this.ahead = this.shakeX = this.shakeY = 0;
   }
 
@@ -23,7 +23,17 @@ export class Camera {
     // a pair that stands far apart gets less room at the edges
     const edge = Math.min(width * 0.32, (width - (right - left)) / 2);
     if (mine.length) x = Math.max(right - width + edge, Math.min(left - edge, x));
+    // a tower narrower than the screen stands in the middle of it
+    if (w.room.width < width) return (w.room.width - width) / 2;
     return Math.max(0, Math.min(w.room.width - width, x));
+  }
+
+  /** In a tower the picture climbs along, with more room above than below. */
+  private height(w: World, raise: number): number {
+    if (!w.room.top) return raise;
+    const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y);
+    const mid = mine.reduce((a, b) => a + b, 0) / Math.max(1, mine.length);
+    return Math.max(w.room.top, Math.min(raise, mid - 165 + raise * 0.4));
   }
 
   /** `raise` is how far the lane sits above the bottom edge, to leave room for thumbs. */
@@ -36,7 +46,7 @@ export class Camera {
     // up on the platforms the picture comes back down, so nobody at this screen loses his head
     const top = Math.min(FLOOR, ...w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y));
     const goalY = Math.max(0, Math.min(raise, raise - (FLOOR - 70 - top)));
-    this.lift += (goalY - this.lift) * 0.08;
+    this.lift += ((w.room.top ? this.height(w, raise) : goalY) - this.lift) * 0.08;
     this.shakeX = Math.abs(this.shakeX) < 0.5 ? 0 : -this.shakeX * 0.74;
     this.shakeY = Math.abs(this.shakeY) < 0.5 ? 0 : -this.shakeY * 0.74;
   }

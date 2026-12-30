@@ -14,17 +14,44 @@ export const ACT = {
   ride: 10,
 } as const;
 export const SWING = { air: 4, low: 5 } as const;
-export const FOE = { dummy: 0, sock: 1, cologne: 2, cheese: 3, halfCheese: 4 } as const;
+export const FOE = {
+  dummy: 0,
+  sock: 1,
+  cologne: 2,
+  cheese: 3,
+  halfCheese: 4,
+  lever: 5,
+  vent: 6,
+  pot: 7,
+  topping: 8,
+  pigeon: 9,
+  scooter: 10,
+  string: 11,
+} as const;
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;
 export const SHOT = { brick: 0, card: 1, ball: 2, blast: 3 } as const;
 /** The free air moves, by number. */
 export const FREE = { vault: 0, wallKick: 1, flick: 2, dash: 3, fly: 4 } as const;
 /** What is spent until the next landing. Wall kicks count up in steps of `kick`. */
 export const AIR = { free: 1, boost: 2, kick: 4 } as const;
-export const ZONE = { scent: 0, camp: 1, wall: 2, table: 3, step: 4, car: 5, crane: 6, tiger: 7, petals: 8 } as const;
-export const PICKUP = { food: 0, topping: 1 } as const;
+export const ZONE = {
+  scent: 0,
+  camp: 1,
+  wall: 2,
+  table: 3,
+  plat: 4,
+  car: 5,
+  crane: 6,
+  tiger: 7,
+  petals: 8,
+  solid: 9,
+  spring: 10,
+  fan: 11,
+  hazard: 12,
+} as const;
+export const PICKUP = { food: 0, topping: 1, swirl: 2 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;
-export const PHASE = { practice: 0, ready: 1, fight: 2, pick: 3, over: 4 } as const;
+export const PHASE = { practice: 0, ready: 1, fight: 2, pick: 3, over: 4, done: 5 } as const;
 
 export interface Hero {
   on: number;
@@ -143,6 +170,8 @@ export interface Foe {
   rest: number;
   speed: number;
   bounces: number;
+  /** Which one of its kind it is, for the scene that made it. */
+  tag: number;
 }
 
 export interface Shot {
@@ -212,6 +241,20 @@ export interface Run {
   people: number;
   linkT: number;
   bigT: number;
+  /** Seats played by a robot while people are around, one bit each. They help and never hog. */
+  robots: number;
+  /** Last Call: ramen bowls the crew shares as lives, and swirls on the way to the next one. */
+  bowls: number;
+  swirls: number;
+  /** Which things somebody has touched for the first time, one bit each. */
+  firsts: number;
+  /** Where a scene is: its part, the steps since that part began, and four numbers that mean what the scene says. */
+  part: number;
+  partT: number;
+  a: number;
+  b: number;
+  c: number;
+  d: number;
 }
 
 export type { EventType, SimEvent } from './events';

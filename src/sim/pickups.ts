@@ -1,4 +1,5 @@
 import { HERO_SIZE, groundBelow } from './body';
+import { addSwirls } from './bowls';
 import { helped } from './special';
 import { statsOf } from './stats';
 import { ACT, HERO, PICKUP, TOPPING, type Pickup } from './state';
@@ -26,9 +27,18 @@ export function stepPickups(w: World): void {
       if (!h.on || h.act === ACT.down) return false;
       const { half, high } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
       if (Math.abs(h.x - p.x) > half + 11 || p.y < h.y - high - 8 || p.y - 14 > h.y) return false;
+      if (p.kind === PICKUP.swirl) return take(w, i, p);
       return p.kind === PICKUP.food ? eat(w, i, p) : top(w, i, p);
     });
   });
+}
+
+/** Swirls are for people. A robot leaves them hanging. */
+function take(w: World, i: number, p: Pickup): boolean {
+  if ((w.run.robots >> i) & 1) return false;
+  w.emit('swirl', p.x, p.y, i);
+  addSwirls(w, i, 1);
+  return true;
 }
 
 function eat(w: World, i: number, p: Pickup): boolean {
@@ -37,7 +47,10 @@ function eat(w: World, i: number, p: Pickup): boolean {
   const twice = FAVORITE[h.kind] === p.sub ? 2 : 1;
   if (p.sub === CHAI) w.heroes.forEach((o, n) => o.on && o.kind === HERO.spider && helped(w, n, i, 'chai'));
   const heals = p.sub === CHAI ? w.tune.chai.heals : w.tune.waves.foodHeals * twice;
-  h.hp = Math.min(statsOf(w.tune, h.kind).health, h.hp + heals);
+  const full = statsOf(w.tune, h.kind).health;
+  // food for somebody who is full is worth something too
+  if (w.room.scene && h.hp >= full - 1) addSwirls(w, i, w.tune.bowls.foodSwirls);
+  h.hp = Math.min(full, h.hp + heals);
   h.gas = Math.min(100, h.gas + 12);
   w.emit('food', p.x, p.y - 10, i, twice);
   return true;

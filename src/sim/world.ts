@@ -61,6 +61,16 @@ export class World {
       people: 0,
       linkT: 0,
       bigT: 0,
+      robots: 0,
+      bowls: tune.bowls.start,
+      swirls: 0,
+      firsts: 0,
+      part: 0,
+      partT: 0,
+      a: 0,
+      b: 0,
+      c: 0,
+      d: 0,
     };
     startRoom(this);
   }

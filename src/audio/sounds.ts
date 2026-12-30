@@ -153,6 +153,39 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   },
   bright: (s) => chord(s, [1047, 1568], 0.03, 0.12),
   heal: (s) => chord(s, [523, 659, 880], 0.05, 0.1),
+  smell: (s) => s.fart(HERO.jarl, 1.6, 0.7),
+  door: (s, e) => {
+    s.tone({ wave: 'triangle', from: 190, to: 90, seconds: 0.09, gain: 0.35 });
+    if (e.n) s.hiss({ from: 900, to: 400, seconds: 0.08, gain: 0.2 });
+  },
+  gate: (s) => {
+    s.hiss({ from: 300, to: 1500, seconds: 0.3, gain: 0.3 });
+    chord(s, [392, 523, 659], 0.06, 0.14);
+  },
+  spring: (s) => s.tone({ wave: 'sine', from: 180, to: 720, seconds: 0.22, gain: 0.35 }),
+  swirl: (s) => s.tone({ from: 1320, to: 1760, seconds: 0.07, gain: 0.09 }),
+  bowl: (s, e) => chord(s, e.n > 0 ? [523, 659, 784, 1047] : [330, 262], 0.08, 0.14),
+  plate: (s) => s.hiss({ from: 2600, to: 3400, seconds: 0.1, gain: 0.14, q: 4 }),
+  crash: (s) => {
+    for (let i = 0; i < 4; i++) s.tone({ from: 2400 - i * 330, to: 1500, seconds: 0.05, gain: 0.09, delay: i * 0.022 });
+    s.hiss({ from: 5200, seconds: 0.1, gain: 0.25 });
+  },
+  clang: (s) => {
+    for (const f of [410, 632, 977]) s.tone({ wave: 'triangle', from: f, seconds: 0.32, gain: 0.2 });
+  },
+  splash: (s) => {
+    s.hiss({ from: 700, to: 150, seconds: 0.4, gain: 0.5, type: 'lowpass' });
+    s.fart(HERO.coach, 1.3, 0.4);
+  },
+  beep: (s, e) => s.tone({ from: 700 + e.n * 200, seconds: 0.1, gain: 0.16 }),
+  crack: (s) => {
+    s.hiss({ from: 2600, to: 300, seconds: 0.16, gain: 0.5 });
+    s.tone({ wave: 'sine', from: 160, to: 40, seconds: 0.3, gain: 0.6 });
+  },
+  snapback: (s) => s.tone({ wave: 'sine', from: 900, to: 120, seconds: 0.18, gain: 0.4 }),
+  scene: (s) => chord(s, [262, 392], 0.1, 0.12),
+  sceneend: (s) => chord(s, [392, 494, 587, 784], 0.09, 0.14),
+  first: (s) => chord(s, [880, 1175], 0.05, 0.08),
   bounce: (s, e) => s.tone({ wave: 'triangle', from: 300 + (3 - e.n) * 70, to: 150, seconds: 0.07, gain: 0.3 }),
   car: (s) => {
     s.tone({ wave: 'sine', from: 1900, to: 2500, seconds: 0.2, gain: 0.1 });

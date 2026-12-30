@@ -1,5 +1,6 @@
 import { playEvents } from '../audio/sounds';
 import type { Synth } from '../audio/synth';
+import { Music } from '../audio/music';
 import { Bot } from '../bot/bot';
 import type { GameView } from '../render/gameView';
 import type { Inputs } from '../sim/input';
@@ -19,6 +20,7 @@ export class Session {
   readonly world: World;
   private readonly bots = new Map<number, Bot>();
   private readonly seats: readonly number[];
+  private readonly music = new Music();
 
   constructor(
     seed: number,
@@ -34,6 +36,7 @@ export class Session {
     // two or more people at this screen have to stay on it together
     const people = seats.heroes.reduce((n, kind, i) => (kind >= 0 && !seats.robots.includes(i) ? n | (1 << i) : n), 0);
     this.world.run.people = people > 1 ? people : 0;
+    this.world.run.robots = seats.robots.reduce((n, i) => n | (1 << i), 0);
     for (const seat of seats.robots) this.bots.set(seat, new Bot(seat, seed + seat));
   }
 
@@ -55,14 +58,25 @@ export class Session {
       this.hud.on(e, w);
     }
     playEvents(this.synth, w);
+    if (w.room.scene) this.music.play(this.synth, w.room.scene);
     this.buzz();
     this.view.step(w);
     this.hud.step();
   }
 
+  /** The first words of a scene, which it said before anybody was listening. */
+  opened(): void {
+    for (const e of this.world.events) this.hud.on(e, this.world);
+  }
+
   draw(): void {
     this.view.draw(this.world);
     this.hud.draw(this.world);
+  }
+
+  /** Who plays, for the rating card: J, S, I or C, and a small r for a robot. */
+  get crew(): string {
+    return this.seats.map((i) => 'JSIC'[this.world.heroes[i]?.kind ?? 0] + (this.bots.has(i) ? 'r' : '')).join(' ');
   }
 
   /** Android phones can buzz. iPhones ignore this. */

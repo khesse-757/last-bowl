@@ -1,7 +1,9 @@
 import { BTN } from '../sim/input';
 import { Rng } from '../sim/rng';
 import { ACT, FOE, HERO, MODE, PHASE, PICKUP, ZONE, type Hero } from '../sim/state';
+import { goalFor } from '../sim/scenes';
 import type { World } from '../sim/world';
+import { Pilot } from './pilot';
 
 /** What a player sees, a quarter of a second late. */
 interface Glimpse {
@@ -27,10 +29,12 @@ export class Bot {
   private presses = 0;
   private holdFor = 0;
   private pause = 0;
+  private long = false;
   private tapped = false;
   private sloppy = 0;
   private lazy = 0;
   private wish: number;
+  private readonly pilot = new Pilot();
 
   constructor(
     readonly seat: number,
@@ -44,7 +48,7 @@ export class Bot {
     const me = w.heroes[this.seat];
     this.memory.push({
       foes: w.foes
-        .filter((f) => f.kind !== FOE.dummy && f.mode !== MODE.dying)
+        .filter((f) => f.kind !== FOE.dummy && f.mode !== MODE.dying && (f.kind < FOE.lever || f.kind === FOE.scooter))
         .map((f) => ({ kind: f.kind, mode: f.mode, x: f.x, y: f.y, vx: f.vx, vy: f.vy, riding: f.cling === this.seat + 1 })),
       scents: w.zones.filter((z) => z.kind === ZONE.scent).map((z) => z.x),
     });
@@ -69,14 +73,15 @@ export class Bot {
     if (this.pause > 0) this.pause--;
     else if (this.presses > 0) {
       this.presses--;
-      this.holdFor = 7;
+      this.holdFor = this.long ? 40 : 7;
     }
     return 0;
   }
 
   /** One press jumps, two add the free move, three add the gas boost. */
-  private jump(presses: 1 | 2 | 3): void {
+  private jump(presses: 1 | 2 | 3, long = false): void {
     if (this.holdFor || this.pause || this.presses) return;
+    this.long = long;
     this.holdFor = 12;
     this.presses = presses - 1;
   }
@@ -90,6 +95,8 @@ export class Bot {
     );
     if (me.special >= 100 && this.showtime(w, me, seen)) return BTN.special;
     this.dodge(me, seen);
+    const plan = w.room.scene ? this.follow(w, me, foe, seen) : null;
+    if (plan !== null) return plan;
     // never leave a friend emoting alone
     const party = w.heroes.find((h) => h !== me && h.on && h.act === ACT.emote);
     if (party && !foe) return go(party.x, 40) || (w.run.tick % 20 === 0 ? BTN.emote : 0);
@@ -114,6 +121,22 @@ export class Bot {
     if (food && (!foe || me.hp < 70) && Math.abs(food.x - me.x) < 200) return go(food.x, 5) | (foe ? this.punch(me, foe) : 0);
     if (!foe) return go(w.room.width / 2 + this.sloppy * 3, 60);
     return this.fight(w, me, seen, foe, go);
+  }
+
+  /** In a scene there is somewhere to be. Fights what is in the way, then goes on. Null means fight as usual. */
+  private follow(w: World, me: Hero, foe: Glimpse['foes'][number] | undefined, seen: Glimpse): number | null {
+    const goal = goalFor(w, this.seat);
+    const friend = w.heroes.find((h) => h !== me && h.on && h.act === ACT.down);
+    if (friend && Math.abs(friend.y - me.y) < 30 && Math.abs(friend.x - me.x) < 260) return null;
+    if (!goal) return foe ? null : 0;
+    const close = foe && Math.abs(foe.x - me.x) < (goal.hurry ? 46 : 170) && Math.abs(foe.y - me.y) < 40;
+    const danger = close && !goal.duck;
+    if (danger && !goal.hurry) return null;
+    const { bits, presses, hold } = this.pilot.steer(me, goal, w.run.tick);
+    if (presses) this.jump(presses, hold);
+    if (me.fly && this.holdFor && me.y > goal.y - 6) this.holdFor = Math.max(this.holdFor, 6);
+    // on the run he still swings at whatever stands in front of him
+    return bits | (danger && foe && seen.foes.length ? this.punch(me, foe) : 0);
   }
 
   /** Joins a friend's signature at once. Starts one for a boss or a crowd, and waits a little for a friend who is nearly there. */

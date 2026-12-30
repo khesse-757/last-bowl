@@ -1,7 +1,6 @@
-import { FOE_SIZE } from './body';
+import { FOE_SIZE, floorAt } from './body';
 import { alive, hitFoe } from './combat';
 import { dirX, dirY } from './input';
-import { FLOOR } from './rooms';
 import { blastSize, burst } from './ink';
 import { bounceFloor, bounceOff, stepBall, strike as strikeBall, TRIP, turnBack } from './ball';
 import { blast } from './shotgun';
@@ -83,9 +82,10 @@ export function stepShots(w: World): void {
     else if (ball && stepBall(w, s)) return false;
     s.x += s.vx;
     s.y += s.vy;
-    if (s.y > FLOOR) {
+    const floor = floorAt(w, s.x);
+    if (s.y > floor) {
       if (!ball) return false;
-      bounceFloor(s);
+      bounceFloor(s, floor);
     }
     const gone = s.x < -20 || s.x > w.room.width + 20;
     if (ball) {

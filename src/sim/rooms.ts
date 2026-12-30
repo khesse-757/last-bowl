@@ -1,3 +1,4 @@
+import { SCENE_ROOMS } from './scenes/rooms';
 import rooftop from './rooftop.json';
 
 export const FLOOR = 234;
@@ -9,7 +10,11 @@ export interface Platform {
 }
 
 export interface Room {
-  name: 'kitchen' | 'rooftop' | 'street';
+  name: 'kitchen' | 'rooftop' | 'street' | 'scene';
+  /** A scene of Last Call, 1 to 8, its five words, and whose scenery it borrows until it has its own. */
+  scene?: number;
+  words?: string;
+  place?: 'kitchen' | 'rooftop' | 'street' | 'plain';
   title: string;
   width: number;
   /** How thick the stink is, 0 to 1. */
@@ -34,4 +39,5 @@ export const ROOMS: readonly Room[] = [
     practice: true,
   },
   { name: 'street', title: 'The Street', width: 960, fog: 0.72, platforms: [], start: 480, practice: false },
+  ...SCENE_ROOMS,
 ];

@@ -836,3 +836,32 @@ kbd {
   margin: 0;
   font-size: 13.5px;
 }
+
+/* ---- last call */
+.scene-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.scene-list button {
+  margin: 2px;
+  padding: 6px 4px;
+  font-size: 14px;
+  line-height: 16px;
+}
+.scene-list small {
+  display: block;
+  font-size: 11px;
+  line-height: 12px;
+  color: #c9b8e8;
+}
+.rate h2,
+.rate h3 {
+  margin: 0 0 6px;
+}
+button .early {
+  display: block;
+  font-size: 11px;
+  line-height: 10px;
+  color: var(--gold);
+}

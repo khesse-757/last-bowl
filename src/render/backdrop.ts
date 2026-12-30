@@ -19,7 +19,8 @@ interface Layer {
 }
 interface Place {
   layers: readonly Layer[];
-  ground: string;
+  /** Nothing, where a scene paints its own. */
+  ground?: string;
   groundY: number;
   front?: Layer;
   lights: readonly (Omit<Light, 'color'> & { speed: number; color: readonly [number, number, number]; flicker?: boolean })[];
@@ -32,6 +33,7 @@ const WINDOW = [1, 0.56, 0.2] as const;
 const COTTAGES = 0.72;
 
 const PLACES: Record<string, Place> = {
+  plain: { layers: [{ art: 'fall-sky', speed: 0.04 }], groundY: 0, lights: [], leaves: 0 },
   street: {
     layers: [
       { art: 'fall-sky', speed: 0.04 },
@@ -85,7 +87,7 @@ export class Backdrop {
 
   private constructor(private readonly place: Place) {}
 
-  static async load(name: Room['name']): Promise<Backdrop> {
+  static async load(name: Room['name'] | 'plain'): Promise<Backdrop> {
     const place = PLACES[name] ?? (PLACES.street as Place);
     const b = new Backdrop(place);
     const add = async (to: Container, { art, speed, tint }: Layer, y = 0, rows = 1) => {
@@ -98,7 +100,7 @@ export class Backdrop {
     };
     const jobs = place.layers.map((l) => add(b.back, l));
     // twice, because short screens raise the lane higher than one strip is deep
-    jobs.push(add(b.back, { art: place.ground, speed: 1 }, place.groundY, 2));
+    if (place.ground) jobs.push(add(b.back, { art: place.ground, speed: 1 }, place.groundY, 2));
     if (place.front) jobs.push(add(b.front, place.front));
     for (const show of await Promise.all(jobs)) show();
     return b;

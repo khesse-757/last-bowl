@@ -63,7 +63,10 @@ export function wallSide(w: World, h: Hero): number {
   if (h.x < 24 + near) return -1;
   if (h.x > w.room.width - 24 - near) return 1;
   const { half } = HERO_SIZE[h.kind] ?? HERO_SIZE[3];
-  const bricks = w.zones.find((z) => z.kind === ZONE.wall && h.y > z.y - z.h && Math.abs(z.x - h.x) < z.w / 2 + half + near);
+  const bricks = w.zones.find(
+    (z) =>
+      (z.kind === ZONE.wall || z.kind === ZONE.solid) && h.y > z.y - z.h && h.y - 40 < z.y && Math.abs(z.x - h.x) < z.w / 2 + half + near,
+  );
   return bricks ? Math.sign(bricks.x - h.x) || h.face : 0;
 }
 

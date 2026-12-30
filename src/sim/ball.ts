@@ -1,6 +1,5 @@
 import { toward } from './body';
 import { alive, hitFoe } from './combat';
-import { FLOOR } from './rooms';
 import { aimAt } from './shots';
 import { ACT, SHOT, type Foe, type Hero, type Shot } from './state';
 import { pps, steps } from './tuning';
@@ -120,8 +119,8 @@ export function stepHeat(w: World, i: number, h: Hero): void {
   } else if (!mine(w, i)) h.ammo = 1;
 }
 
-export const bounceFloor = (s: Shot): void => {
-  s.y = FLOOR;
+export const bounceFloor = (s: Shot, floor: number): void => {
+  s.y = floor;
   s.vy *= -0.6;
   s.vx *= 0.96;
 };

@@ -101,6 +101,20 @@ export class Effects {
         }
         return;
       }
+      case 'crash':
+        return this.chips('card', x, y, 5, 2.4);
+      case 'clang':
+        return this.add('burst', 'pop', x, y);
+      case 'gate':
+        this.add('burst', 'poof', x, y);
+        return this.dust(x, y + 36, 6, 2);
+      case 'swirl':
+        return this.add('fx', 'spark', x, y - 5);
+      case 'splash':
+        return this.chips('petal', x, y, 9, 3.4);
+      case 'crack':
+        this.add('burst', 'bang', x, y);
+        return this.dust(x, y, 8, 3);
       case 'snap':
         return this.chips('brick', x, y, 1, 0.8);
       case 'god':

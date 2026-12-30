@@ -1,0 +1,62 @@
+import type { Inputs } from '../sim/input';
+import { enterRoom } from '../sim/scenes';
+import { fighters } from '../sim/scenes/kit';
+import { FIRST_SCENE } from '../sim/scenes/rooms';
+import { PHASE } from '../sim/state';
+import { defaultTuning } from '../sim/tuning';
+import { World } from '../sim/world';
+import { Bot } from './bot';
+
+export interface SceneResult {
+  scene: number;
+  done: boolean;
+  seconds: number;
+  /** Bowls spent, times the scene started again, most enemies at once, swirls found. */
+  bowls: number;
+  restarts: number;
+  most: number;
+  part: number;
+  damage: number[];
+  healed: number;
+  /** Where everybody was at the end, for finding out why somebody is stuck. */
+  at: string;
+}
+
+const LIMIT = 60 * 240;
+
+/** Robots play one scene in a world that is already in it. They only press buttons. */
+export function playScene(w: World, bots: readonly Bot[]): SceneResult {
+  const from = w.run.tick;
+  const out: SceneResult = { scene: w.room.scene ?? 0, done: false, seconds: 0, bowls: 0, restarts: 0, most: 0, part: 0, damage: [0, 0, 0, 0], healed: 0, at: '' }; // prettier-ignore
+  while (w.run.tick - from < LIMIT && w.run.phase !== PHASE.done) {
+    const hp = w.heroes.map((h) => h.hp);
+    w.step([0, 1, 2, 3].map((i) => bots[i]?.think(w) ?? 0) as unknown as Inputs);
+    out.most = Math.max(out.most, fighters(w).length);
+    for (const e of w.events) {
+      if ((e.type === 'hit' || e.type === 'gasbite') && e.who >= 0) out.damage[e.who]! += e.n;
+      if (e.type === 'bowl' && e.n < 0) out.bowls++;
+      if (e.type === 'restart') out.restarts++;
+      if (e.type === 'heal') out.healed += e.n;
+    }
+    w.heroes.forEach((h, i) => h.hp > hp[i]! && h.hp - hp[i]! < 2 && (out.healed += h.hp - hp[i]!));
+  }
+  out.done = w.run.phase === PHASE.done;
+  out.seconds = (w.run.tick - from) / 60;
+  out.part = w.run.part;
+  out.at = w.heroes.filter((h) => h.on).map((h) => `${Math.round(h.x)},${Math.round(h.y)}`).join(' '); // prettier-ignore
+  return out;
+}
+
+/** The whole of Last Call, or some of it, with a robot in every seat. */
+export function playJourney(seed: number, heroes: readonly number[], scenes: readonly number[]): SceneResult[] {
+  const w = new World(seed, FIRST_SCENE + scenes[0]! - 1, heroes, defaultTuning());
+  const bots = heroes.map((_, i) => new Bot(i, seed + i * 101));
+  const out: SceneResult[] = [];
+  for (const s of scenes) {
+    if (out.length) enterRoom(w, FIRST_SCENE + s - 1);
+    const r = playScene(w, bots);
+    out.push(r);
+    if (!r.done) break;
+  }
+  return out;
+}

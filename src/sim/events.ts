@@ -76,7 +76,24 @@ export type EventType =
   | 'trap'
   | 'strike'
   | 'bright'
-  | 'heal';
+  | 'heal'
+  | 'scene'
+  | 'sceneend'
+  | 'line'
+  | 'first'
+  | 'smell'
+  | 'door'
+  | 'gate'
+  | 'spring'
+  | 'swirl'
+  | 'bowl'
+  | 'plate'
+  | 'crash'
+  | 'clang'
+  | 'splash'
+  | 'beep'
+  | 'crack'
+  | 'snapback';
 
 export interface SimEvent {
   type: EventType;

@@ -2,6 +2,7 @@ import { FOE_SIZE, HERO_SIZE } from './body';
 import { splitCheese } from './enemies/cheese';
 import { addSpecial } from './special';
 import { campAt } from './zones';
+import { sceneOf } from './scenes';
 import { ACT, FOE, HERO, MODE, PICKUP, type Foe, type Hero } from './state';
 import { pps, steps, type Tuning } from './tuning';
 import type { World } from './world';
@@ -32,6 +33,12 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   if (f.mark > 0) damage *= t.whistle.times;
   if (f.mode === MODE.dazed) damage *= 1.5;
   if (hero && campAt(w, hero)) damage *= t.camp.harder;
+  // a robot leaves the levers and the last hit on anything big to people
+  if ((w.run.robots >> hit.who) & 1 && hit.who >= 0) {
+    damage *= t.scenes.robot;
+    if (f.kind === FOE.lever) return;
+    if (f.kind > FOE.sock) damage = Math.min(damage, Math.max(0, f.hp - 1));
+  }
   if (hit.from !== 'burn' && hit.from !== 'signature') addSpecial(w, hit.who, Math.min(damage, Math.max(0, f.hp)) * t.special.perDamage);
   f.hp -= damage;
   f.flash = hit.from === 'gas' || hit.from === 'burn' ? 1 : 3;
@@ -62,6 +69,11 @@ function throwFoe(t: Tuning, f: Foe, hit: Hit): void {
     f.face = hit.dir;
     return;
   }
+  // a lever stays where it is
+  if (f.kind >= FOE.lever && f.kind !== FOE.pigeon) {
+    f.face = hit.dir || f.face;
+    return;
+  }
   // bosses do not flinch, but they do rock a little when nothing else is going on
   if (isBoss(f)) {
     if (f.mode === MODE.calm || f.mode === MODE.dazed) f.vx += (hit.dir * pps(hit.push)) / weight;
@@ -87,8 +99,10 @@ function kill(w: World, f: Foe, hit: Hit): void {
   w.run.kills++;
   w.emit('kill', f.x, f.y - 12, hit.who, f.kind, hit.dir);
   w.fog.punch(f.x, f.y - 14, isBoss(f) ? 110 : 62, 0.95);
-  if (f.kind === FOE.cheese) splitCheese(w, f);
-  else if (!w.room.practice && w.rng.next() < w.tune.waves.foodChance) dropFood(w, f.x, f.y - 20);
+  const scene = sceneOf(w);
+  scene?.killed?.(w, f, hit.who);
+  if (f.kind === FOE.cheese && !scene) splitCheese(w, f);
+  else if (!w.room.practice && f.kind < FOE.lever && w.rng.next() < w.tune.waves.foodChance) dropFood(w, f.x, f.y - 20);
   f.mode = MODE.dying;
   f.t = 0;
   f.cling = 0;

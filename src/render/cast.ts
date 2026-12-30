@@ -12,7 +12,7 @@ import type { Sheet, Stage } from './sheet';
 
 export const HERO_SHEETS = ['jarl', 'spider', 'ink', 'coach'] as const;
 const FOE_SHEETS = ['dummy', 'sock', 'cologne', 'cheese', 'half'] as const;
-const ZONE_SHEETS = ['scent', 'camp', 'wall', 'table', 'step', 'car', 'crane', 'tiger', 'petals'] as const;
+const ZONE_SHEETS = ['scent', 'camp', 'wall', 'table', 'plat', 'car', 'crane', 'tiger', 'petals'] as const;
 /** Things that go in front of everybody: a table hides knees, a car door hides more. */
 const FRONT: readonly number[] = [ZONE.table, ZONE.car, ZONE.petals];
 const SHOTS = ['', 'card', 'ball'] as const;
@@ -33,14 +33,14 @@ export class Cast {
     for (const z of w.zones) if (!FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     campRings(w, put);
     for (const p of w.pickups) {
-      if (p.t < 0) continue;
+      if (p.t < 0 || p.kind === PICKUP.swirl) continue;
       const fading = p.life - p.t < 120 && p.t % 8 < 4;
       if (fading) continue;
       const bob = p.kind === PICKUP.topping ? Math.sin(p.t * 0.07 + p.sub) * 3 : 0;
       put('items', frameAt(clip('items', `${p.kind === PICKUP.topping ? 'topping' : 'food'}${p.sub}`), p.t), p.x, p.y + bob);
     }
     behindSigns(w, put, clip);
-    for (const f of w.foes) this.foe(f, w, put, clip);
+    for (const f of w.foes) if (f.kind < FOE.lever) this.foe(f, w, put, clip);
     for (const { h, back, friend } of lineUp(w)) {
       const own = HERO_SHEETS[h.kind] ?? 'jarl';
       const name = h.act === ACT.signature ? `${own}sign` : big(h) ? 'jarlgod' : own;
@@ -80,11 +80,13 @@ export class Cast {
   }
 
   private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {
+    // flat shapes, see blocks/
+    if (z.kind === ZONE.plat || z.kind >= ZONE.solid) return;
     const name = ZONE_SHEETS[z.kind] ?? 'wall';
     if (z.kind === ZONE.wall) return put(name, this.wall(z, w, clip), z.x, z.y);
     if (z.kind === ZONE.car) return put(name, frameAt(clip(name, 'loop'), z.t), z.x, z.y, { face: z.hp });
     if (z.kind >= ZONE.crane) return this.living(name, z, put, clip);
-    if (z.life - z.t < (z.kind === ZONE.step ? 30 : 50) && z.t % 6 < 3) return;
+    if (z.life - z.t < 50 && z.t % 6 < 3) return;
     put(name, z.t < 20 && z.kind === ZONE.scent ? frameOver(clip(name, 'open'), z.t, 20) : frameAt(clip(name, 'loop'), z.t), z.x, z.y);
   }
 

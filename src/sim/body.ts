@@ -1,4 +1,5 @@
 import { FLOOR } from './rooms';
+import { sceneOf } from './scenes';
 import { HERO, ZONE, type Hero } from './state';
 import type { World } from './world';
 
@@ -31,21 +32,32 @@ export const FOE_SIZE = [
   { half: 11, high: 46 },
   { half: 25, high: 46 },
   { half: 16, high: 30 },
+  // lever, vent, pot, topping, pigeon, scooter, string
+  { half: 9, high: 26 },
+  { half: 20, high: 38 },
+  { half: 13, high: 22 },
+  { half: 8, high: 18 },
+  { half: 11, high: 14 },
+  { half: 24, high: 34 },
+  { half: 8, high: 70 },
 ] as const;
+
+/** The ground at this spot. Flat, unless the scene has other ideas. */
+export const floorAt = (w: World, x: number): number => sceneOf(w)?.floor?.(w, x) ?? FLOOR;
 
 /** What the room itself puts under you: the lane or a platform. Things that stay, like a camp, belong here. */
 export function roomBelow(w: World, x: number, y: number): number {
-  let best: number = FLOOR;
+  let best = floorAt(w, x);
   for (const p of w.room.platforms) if (x > p.x - 5 && x < p.x + p.w + 5 && p.y >= y - 0.01 && p.y < best) best = p.y;
   return best;
 }
 
-/** Everything flat you can stand on from above: the room, JARL's walls and COACH's cards. */
+/** Everything flat you can stand on from above: the room, JARL's walls and whatever floats. */
 export function groundBelow(w: World, x: number, y: number): number {
   let best = roomBelow(w, x, y);
   for (const z of w.zones) {
-    if (z.kind !== ZONE.step && (z.kind !== ZONE.wall || z.t < 6)) continue;
-    const top = z.kind === ZONE.step ? z.y : z.y - z.h;
+    if (z.kind !== ZONE.plat && z.kind !== ZONE.solid && (z.kind !== ZONE.wall || z.t < 6)) continue;
+    const top = z.kind === ZONE.plat ? z.y : z.y - z.h;
     if (Math.abs(x - z.x) < z.w / 2 + 5 && top >= y - 0.01 && top < best) best = top;
   }
   return best;
@@ -53,9 +65,14 @@ export function groundBelow(w: World, x: number, y: number): number {
 
 /** Moves a body one step and lands it. Returns the falling speed at the moment it touched down, or 0. */
 export function moveBody(w: World, b: Body, half: number, dropping: boolean): number {
-  const ground = dropping ? FLOOR : groundBelow(w, b.x, b.y);
+  const was = b.x;
   b.x = Math.max(half, Math.min(w.room.width - half, b.x + b.vx));
+  if (w.room.scene) solids(w, b, half, was);
+  const at = w.room.scene ? b.x : was;
+  const ground = dropping ? floorAt(w, at) : groundBelow(w, at, b.y);
   b.y += b.vy;
+  // downhill he keeps his feet on the street
+  if (sceneOf(w)?.floor && b.grounded && b.vy >= 0 && b.vy < 1.5 && ground - b.y < 7) b.y = Math.max(b.y, ground);
   if (b.vy >= 0 && b.y >= ground) {
     const speed = b.grounded ? 0 : Math.max(b.vy, 0.01);
     b.y = ground;
@@ -65,6 +82,18 @@ export function moveBody(w: World, b: Body, half: number, dropping: boolean): nu
   }
   b.grounded = 0;
   return 0;
+}
+
+/** Doors and fridges stop anybody who walks into their side. */
+function solids(w: World, b: Body, half: number, was: number): void {
+  for (const z of w.zones) {
+    if (z.kind !== ZONE.solid || b.y <= z.y - z.h + 8 || b.y - 30 >= z.y) continue;
+    const reach = z.w / 2 + half - 3;
+    if (Math.abs(b.x - z.x) >= reach) continue;
+    const side = Math.sign(was - z.x) || -1;
+    b.x = z.x + side * reach;
+    if (b.vx * side < 0) b.vx = 0;
+  }
 }
 
 export const toward = (v: number, goal: number, by: number): number => (v < goal ? Math.min(goal, v + by) : Math.max(goal, v - by));

@@ -9,6 +9,7 @@ import { COLORS, Painter } from './painter';
 import { cardAt, playerCard } from './playerCard';
 import { heroMarks } from './heroMarks';
 import { Teacher } from './teacher';
+import { FIRSTS, LINES } from './lines';
 import { drawText } from './text';
 
 export const TOPPING_NAMES = ['Chili Oil', 'Soft Egg', 'Garlic'] as const;
@@ -79,6 +80,16 @@ export class Hud {
         return this.say('JUMP INTO A BOWL', '', 2.4);
       case 'cleared':
         return this.say('CLEARED!', 'It gets worse from here', 2.4, '#8affb0');
+      case 'scene':
+        this.banner.t = 0;
+        return this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.7);
+      case 'line':
+        return this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
+      case 'first':
+        return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
+      case 'bowl':
+        if (e.n > 0) return this.say('A NEW BOWL!', '', 1.6, '#ff8fb8');
+        return e.n ? undefined : this.say('NOT AGAIN', 'Three fresh bowls. Try that once more.', 2.2, '#ff7a2f', true);
       case 'topping':
         return this.say(TOPPING_NAMES[e.n]?.toUpperCase() ?? '', TOPPING_NOTES[e.n], 1.6);
     }
@@ -106,7 +117,8 @@ export class Hud {
     this.boss(w);
     this.warnings(w);
     const mid = this.canvas.width / 2;
-    if (!w.room.practice && w.run.wave)
+    if (w.room.scene) this.bowls(w);
+    else if (!w.room.practice && w.run.wave)
       drawText(g, `Wave ${w.run.wave}`, this.canvas.width - this.inset.right - this.corner, 8, '#fff6d8', 1, 'right');
     if (w.run.phase === PHASE.over) {
       g.fillStyle = 'rgba(12,6,24,0.6)';
@@ -149,6 +161,23 @@ export class Hud {
     });
     this.teacher.draw(g, w, cx, cy, this.canvas.width - this.inset.right - 6);
     this.dice.draw(g, this.paint, this.view.sheets.fx, cx, cy);
+  }
+
+  /** The bowls the crew shares, and the swirls on the way to the next one. */
+  private bowls(w: World): void {
+    const right = this.canvas.width - this.inset.right - this.corner;
+    const { g } = this;
+    for (let i = 0; i < w.run.bowls; i++) {
+      const x = right - 11 - i * 14;
+      g.fillStyle = '#120a20';
+      g.fillRect(x - 1, 7, 13, 8);
+      g.fillStyle = '#e5384f';
+      g.fillRect(x, 9, 11, 3);
+      g.fillRect(x + 2, 12, 7, 2);
+      g.fillStyle = '#ffe08a';
+      g.fillRect(x, 8, 11, 1);
+    }
+    drawText(g, `${w.run.swirls} of ${w.tune.bowls.swirls}`, right, 20, '#ff8fb8', 1, 'right');
   }
 
   /** Whoever is about to do something nasty off screen gets a sign at the edge. */
