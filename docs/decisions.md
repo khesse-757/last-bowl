@@ -161,3 +161,13 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-29: "goes through two enemies" means a shot hurts two and stops. True for INK's full charge and COACH's cards.
 - 2026-12-29: friends' hits are a small spark, and their shots, clouds and signs are faint. You always see yourself.
 - 2026-12-29: `tools/shares.mjs` measures damage shares, with the fights spread over several processes. Same seeds, same numbers.
+- 2026-12-29, Gate 2.6: the screen shows your own hero first. Friends further away leave their number at the edge, as in the old street.
+- 2026-12-29, Gate 2.6: on the fire escape a fallen friend costs a bowl after three seconds, not ten. Nobody can climb back down into the Stink.
+- 2026-12-29, Gate 2.6: the Old Cheese has his own armor. Hits on the hill count less until he cracks on the wall, and in the pot the strings
+  do the work. Only a Special or a link finishes him, and one that misses fills up again.
+- 2026-12-29, Gate 2.6: the half and half fight needs two cracks alone, three as a pair and four with more. Alone the first half stays
+  hurt for 12 seconds, with friends for 5 and a half.
+- 2026-12-29, Gate 2.6: more friends mean more socks in total and tougher vents, but never more than eight enemies at once.
+- 2026-12-29, Gate 2.6: with three or four players a trapdoor opens at the far end of the truck, so the crew has two places to be.
+- 2026-12-29, Gate 2.6: the truck, the block, the stoop and the cheese all stand in front of the old street picture. The brief wants no new
+  backgrounds yet. Gate 2.7 has to give each its own.

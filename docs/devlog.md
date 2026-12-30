@@ -197,3 +197,30 @@ now, and each page picks the largest pictures that still fit.
 ![Shotgun](art/gate-2.6/shotgun.png)
 ![Thunder god](art/gate-2.6/thunder-god.png)
 ![Card flight](art/gate-2.6/card-flight.png)
+
+### Eight scenes, and what I changed after playing them
+
+Robots prove a scene can be finished. They say nothing about fun, so every idea below changed after somebody pressed real keys.
+
+- **The kitchen was over in 23 seconds.** You could hop over the fridge and never touch a pot. Now the pots hang where you swing, the door
+  is too tall to hop, and socks pour out of the dish washer behind you while you push.
+- **The fire escape was 12 seconds of holding up.** Twice as many floors, a stretch with nothing but laundry lines to bounce on, and a
+  Stink that follows whoever is last. It takes its time when it is close and hurries when it is far, so it is nearly always in the picture.
+- **The rooftops ended the moment you found the door.** Now the door rolls up only while somebody stands on the plates.
+- **The Old Cheese could be beaten by standing next to him.** Four robots cleared the hill in six seconds and the fondue in six. Now he laughs about
+  hits at the top of the hill, only strings really hurt him in the pot, and only a Special ends it.
+- **The halves were a chore alone.** Three trips up and down were one too many. Alone it takes two, a pair three, a full crew four.
+- **Everybody on one spot.** Four robots liked the same place and turned into one blob of beard and glasses. Whoever sits further down
+  the row now steps aside, and no robot jumps off the truck after a scooter.
+
+A trap worth remembering: a robot held Special down from a moment when it could not fire, so the press never counted, and JARL stood in front
+of a beaten cheese until the clock ran out. Robots now tap, like people.
+
+| Eight runs each            | JARL | SPIDER | INK | COACH | All four |
+| -------------------------- | ---- | ------ | --- | ----- | -------- |
+| Minutes, all eight scenes  | 5.2  | 5.1    | 5.0 | 5.3   | 5.1      |
+| Share of the crew's damage | 28%  | 21%    | 20% | 31%   |          |
+
+![The fire escape](art/gate-2.6/scene-3-one.png)
+![The rooftops with four](art/gate-2.6/scene-4-four.png)
+![Fondue with four](art/gate-2.6/scene-82-four.png)
