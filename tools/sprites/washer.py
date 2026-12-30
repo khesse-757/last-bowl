@@ -1,7 +1,9 @@
 """The Dishwasher: stainless steel, ate too much, sorry about nothing."""
+import math
+
 from px import Px
 
-W, H, FX, FY = 128, 116, 58, 104
+W, H, FX, FY = 136, 128, 62, 116
 TIN = ["3b4260", "66708c", "a9b4d0", "eef3ff"]
 HOT = ["8f1c1c", "e5283c", "ff8a6a", "ffd0b8"]
 MOUTH = ["1a0c1c", "3a1230", "6a1c44"]
@@ -14,7 +16,7 @@ def plate(p, x, y, w=7):
     p.dots([(x + i, y) for i in range(-2, 3)], "5d93ff")
 
 
-def box(dy=0, lean=0, feet=(0, 0), door=0.0, eyes="mean", hot=False, stuck=0, slot=None, steam=0, fat=0, foam=0):
+def box(dy=0, lean=0, feet=(0, 0), door=0.0, eyes="mean", hot=False, stuck=0, slot=None, steam=0, fat=0, foam=0, forks=0):
     """`door` opens the mouth, 0 to 1. `slot` lights the top or the bottom plate slot."""
     p = Px(W, H)
     x, y = FX, FY + dy
@@ -30,6 +32,14 @@ def box(dy=0, lean=0, feet=(0, 0), door=0.0, eyes="mean", hot=False, stuck=0, sl
     p.poly([(b - 17, top - 7), (b - 8, top - 7), (b - 8, top - 15), (b - 17, top - 15)], TIN[:3], round_x=0.9, edge=EDGE)
     for i in range(steam):
         p.ellipse(b - 13 + (i % 2) * 5 - i * 2, top - 19 - i * 5, 5 - i * 0.6, 4 - i * 0.5, ["d8cdec", "ffffff"])
+    # a fan of cutlery out of the hood, and every bit of it points at you
+    for i in range(forks):
+        a = -1.35 + i * 0.27
+        fx, fy = b + 2, top - 2
+        ux, uy = math.cos(a), math.sin(a)
+        p.limb((fx + ux * 6, fy + uy * 6), (fx + ux * 20, fy + uy * 20), 1.1, 1.1, TIN[1:], edge=EDGE)
+        for q in (-2.4, 0, 2.4):
+            p.limb((fx + ux * 20 - uy * q, fy + uy * 20 + ux * q), (fx + ux * 26 - uy * q, fy + uy * 26 + ux * q), 0.8, 0.6, TIN[2:])
     # eyes: two dials that know what they want
     ey = top + 13
     for s in (-11, 13):
@@ -80,6 +90,10 @@ CLIPS = {
     "warn0": [(box(lean=-2, door=0.2, steam=2), 1), (box(lean=2, door=0.3, slot="high", steam=3), 1), (box(lean=-2, door=0.2, slot="low", steam=2), 1), (box(lean=2, door=0.3, slot="high", steam=3), 1)],
     "warn1": [(box(fat=2, foam=2, steam=3, lean=-1), 1), (box(dy=1, fat=4, foam=4, steam=3, lean=1), 1), (box(fat=5, foam=6, steam=3, hot=True, lean=-1), 1), (box(dy=1, fat=6, foam=7, steam=3, lean=1), 1)],
     "warn2": [(box(lean=-3, door=0.5), 1), (box(lean=-5, door=0.85), 1), (box(lean=-6, door=1), 1), (box(lean=-5, door=0.95), 1)],
+    "warn3": [(box(forks=2, lean=1), 1), (box(forks=4, lean=-1, dy=1), 1), (box(forks=5, lean=2), 1), (box(forks=5, lean=-1, dy=1), 1)],
+    "warn4": [(box(hot=True, lean=-4, steam=3, eyes="wide", fat=2), 1), (box(lean=4, steam=3, eyes="wide", dy=1, fat=4), 1), (box(hot=True, lean=-6, steam=3, eyes="wide", fat=2), 1), (box(lean=6, steam=3, eyes="wide", dy=1, fat=4), 1)],
+    "forks": [(box(forks=5, lean=5, eyes="wide"), 1), (box(forks=3, lean=-2), 1)],
+    "spin": [(box(hot=True, lean=-12, steam=2, eyes="wide", feet=(8, 0), door=0.4), 1), (box(lean=0, steam=3, eyes="wide", feet=(4, 4), fat=5), 1), (box(hot=True, lean=12, steam=2, eyes="wide", feet=(0, 8), door=0.4), 1), (box(lean=0, steam=3, eyes="wide", feet=(4, 4), fat=-6), 1)],
     "high": [(box(slot="high", door=0.3, lean=-2), 1), (box(slot="high", door=0.3, lean=2), 1)],
     "low": [(box(slot="low", door=0.3, dy=1, lean=-1), 1), (box(slot="low", door=0.3, dy=2, lean=2), 1)],
     "slam": [(box(foam=8, steam=3, eyes="wide", dy=1), 1), (box(foam=9, steam=3, eyes="wide", dy=2, lean=2), 1)],

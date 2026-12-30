@@ -220,6 +220,10 @@ export class Effects {
       case 'lidsplit':
         for (const s of [-1, 1]) this.add('missiles', 'lidhalf', x, y, { vx: s * 2.4, vy: -3.4, pull: 0.2, life: 44 });
         return this.add('burst', 'bang', x, y);
+      case 'forks':
+        return this.add('burst', 'pop', x, y);
+      case 'shelf':
+        return n ? this.dust(x, y + 8, 8, 1.6) : undefined;
       case 'rustle':
         return this.dust(x, y, 5, 1);
       case 'skyfall':

@@ -1,4 +1,5 @@
-import { ARENA, buttonsOf, GATES } from '../sim/scenes/kitchen';
+import { ARENA } from '../sim/scenes/rooms';
+import { buttonsOf, GATES } from '../sim/scenes/kitchen';
 import { VENT } from '../sim/scenes/block';
 import { BELLS } from '../sim/scenes/rooftops';
 import { FOE, MODE, ZONE, type Foe, type Zone } from '../sim/state';

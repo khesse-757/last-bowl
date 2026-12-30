@@ -334,3 +334,15 @@ opens, two feet on the one that wants two people.
 
 One line at the top says the job and counts it: RING THE BELLS 1/3. A fat arrow at the edge points at the next one. The Little Duster drops old sneakers now,
 and the big one drops garbage. The trees were a joke that needed explaining.
+
+## The Dishwasher fights back
+
+The owner beat it from a shelf, from far away, without moving. So the test came first: put a hero on every spot of the room, floor
+and shelves, let him do nothing for thirty seconds, and measure the longest quiet spell. The rule is three seconds.
+
+The new moves are a deep breath that drags the whole room, forks that go wherever somebody is camping, shelves that glow and drop in
+turns, and at half health it breaks free and bounces wall to wall. Every one of them has a lazy answer: duck, move, jump, run under
+it. Shots from far away do six percent while the door is shut. A pot knocked into the open mouth chokes it at once.
+
+The test found a real bug nobody had seen. A shelf that is gone still held whoever stood on its exact middle, because "no width"
+plus five pixels of kindness is ten pixels of floor. The crumbling ledges of the fire escape had the same ghost in them.

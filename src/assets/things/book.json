@@ -350,17 +350,18 @@
     }
   },
   "missiles": {
-    "w": 24,
-    "h": 22,
+    "w": 32,
+    "h": 32,
     "cols": 8,
-    "footX": 12,
-    "footY": 11,
+    "footX": 16,
+    "footY": 16,
     "clips": {
       "pellet": { "frames": [0, 0], "holds": [1, 1] },
       "egg": { "frames": [1, 2, 3, 4], "holds": [1, 1, 1, 1] },
       "bottle": { "frames": [5, 6, 7, 8], "holds": [1, 1, 1, 1] },
       "plate": { "frames": [9, 10, 9, 11], "holds": [1, 1, 1, 1] },
-      "lidhalf": { "frames": [12, 12, 12, 12], "holds": [1, 1, 1, 1] }
+      "fork": { "frames": [12, 13, 14, 15, 16, 17, 18, 19], "holds": [2, 2, 2, 2, 2, 2, 2, 2] },
+      "lidhalf": { "frames": [20, 20, 20, 20], "holds": [1, 1, 1, 1] }
     }
   },
   "splat": {
@@ -377,7 +378,14 @@
       "trash": { "frames": [16, 17, 18, 19], "holds": [1, 1, 1, 1] }
     }
   },
-  "aim": { "w": 8, "h": 2, "cols": 2, "footX": 4, "footY": 1, "clips": { "dash": { "frames": [0, 1], "holds": [1, 1] } } },
+  "aim": {
+    "w": 8,
+    "h": 4,
+    "cols": 4,
+    "footX": 4,
+    "footY": 2,
+    "clips": { "dash": { "frames": [0, 1], "holds": [1, 1] }, "dot": { "frames": [2, 3], "holds": [1, 1] } }
+  },
   "boom": {
     "w": 137,
     "h": 124,
@@ -504,24 +512,28 @@
     }
   },
   "washer": {
-    "w": 100,
-    "h": 106,
+    "w": 106,
+    "h": 113,
     "cols": 8,
-    "footX": 40,
-    "footY": 104,
+    "footX": 46,
+    "footY": 111,
     "clips": {
       "idle": { "frames": [0, 1, 2, 3], "holds": [3, 3, 3, 3] },
       "walk": { "frames": [4, 0, 5, 0], "holds": [2, 1, 2, 1] },
       "warn0": { "frames": [6, 7, 8, 7], "holds": [1, 1, 1, 1] },
       "warn1": { "frames": [9, 10, 11, 12], "holds": [1, 1, 1, 1] },
       "warn2": { "frames": [13, 14, 15, 16], "holds": [1, 1, 1, 1] },
-      "high": { "frames": [17, 18], "holds": [1, 1] },
-      "low": { "frames": [19, 20], "holds": [1, 1] },
-      "slam": { "frames": [21, 22], "holds": [1, 1] },
-      "suck": { "frames": [23, 24], "holds": [1, 1] },
-      "snap": { "frames": [25], "holds": [3] },
-      "dazed": { "frames": [26, 27], "holds": [2, 2] },
-      "hurt": { "frames": [28, 29], "holds": [1, 1] }
+      "warn3": { "frames": [17, 18, 19, 20], "holds": [1, 1, 1, 1] },
+      "warn4": { "frames": [21, 22, 23, 24], "holds": [1, 1, 1, 1] },
+      "forks": { "frames": [25, 26], "holds": [1, 1] },
+      "spin": { "frames": [27, 28, 29, 30], "holds": [1, 1, 1, 1] },
+      "high": { "frames": [31, 32], "holds": [1, 1] },
+      "low": { "frames": [33, 34], "holds": [1, 1] },
+      "slam": { "frames": [35, 36], "holds": [1, 1] },
+      "suck": { "frames": [37, 38], "holds": [1, 1] },
+      "snap": { "frames": [39], "holds": [3] },
+      "dazed": { "frames": [40, 41], "holds": [2, 2] },
+      "hurt": { "frames": [42, 43], "holds": [1, 1] }
     }
   },
   "crop": {

@@ -275,6 +275,13 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     s.tone({ wave: 'sawtooth', from: 90, to: 330, seconds: 0.28, gain: 0.32 });
     s.hiss({ from: 400, to: 2200, seconds: 0.3, gain: 0.26 });
   },
+  forks: (s) => {
+    for (let n = 0; n < 4; n++)
+      s.tone({ wave: 'triangle', from: 1900 + n * 340, to: 1300 + n * 200, seconds: 0.07, gain: 0.12, delay: n * 0.03 });
+  },
+  breath: (s) => s.hiss({ from: 300, to: 1500, seconds: 0.34, gain: 0.2, q: 1.4 }),
+  shelf: (s, e) =>
+    e.n ? s.hiss({ from: 3000, to: 500, seconds: 0.3, gain: 0.16 }) : s.hiss({ from: 900, to: 2600, seconds: 0.4, gain: 0.1 }),
   letgo: (s) => s.tone({ wave: 'sine', from: 1300, to: 700, seconds: 0.09, gain: 0.1 }),
   stomp: (s) => s.tone({ wave: 'square', from: 200, to: 620, seconds: 0.1, gain: 0.18 }),
   // it whistles higher and higher, like a kettle that has made up its mind

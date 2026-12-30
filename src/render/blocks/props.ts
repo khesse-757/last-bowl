@@ -9,7 +9,8 @@ export function props(to: Flat, w: World): void {
   for (const p of w.room.platforms) if (!p.look) to.block(p.x, p.y, p.w, 7, 0x5a4378, 0xc9a0dc);
   for (const z of w.zones) {
     const x = z.x - z.w / 2;
-    if (z.kind === ZONE.plat && w.room.scene !== 3 && z.owner !== 9 && z.owner !== 8) to.block(x, z.y, z.w, 8, 0xd98a2f, 0xffe08a);
+    if (z.kind === ZONE.plat && w.room.scene !== 3 && w.room.scene !== 2 && z.owner !== 9 && z.owner !== 8)
+      to.block(x, z.y, z.w, 8, 0xd98a2f, 0xffe08a);
     if (z.kind === ZONE.solid && z.owner === 2) fridge(to, z.x, z.y, z.w, z.h);
     if (z.kind === ZONE.spring && z.owner !== 0 && w.room.scene !== 3) {
       const n = Math.max(3, Math.round(z.w / 10));

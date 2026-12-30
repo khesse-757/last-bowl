@@ -1,6 +1,7 @@
 import { FOE_KEYS } from '../sim/combat';
 import { flier } from '../sim/enemies';
-import { plateHigh, TRICK } from '../sim/enemies/washer';
+import { EVERY, plateHigh, TRICK } from '../sim/enemies/washer';
+import { BREATH } from '../sim/enemies/washerTricks';
 import { lidless } from '../sim/enemies/rat';
 import { FOE, MODE, type Foe } from '../sim/state';
 import { steps } from '../sim/tuning';
@@ -76,8 +77,10 @@ function bossFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
   if (f.mode !== MODE.act)
     return frameAt(clip(!washes ? (f.cling ? 'carry' : 'idle') : Math.abs(f.vx) > 0.2 ? 'walk' : 'idle'), w.run.tick);
   if (!washes) return frameAt(clip(`act${f.bounces}`), f.t);
-  if (f.bounces === TRICK.swallow) return frameAt(clip(f.t < 34 ? 'suck' : 'snap'), f.t);
-  return frameAt(clip(plateHigh(Math.floor((f.t + 14) / 27), f) ? 'high' : 'low'), f.t);
+  if (f.bounces === TRICK.breath) return frameAt(clip(f.t < BREATH.in ? 'suck' : 'snap'), f.t);
+  if (f.bounces === TRICK.forks) return frameAt(clip('forks'), f.t);
+  if (f.bounces === TRICK.spin) return frameAt(clip('spin'), f.t);
+  return frameAt(clip(plateHigh(Math.floor((f.t + 12) / EVERY), f) ? 'high' : 'low'), f.t);
 }
 
 function special(f: Foe): string {

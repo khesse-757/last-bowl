@@ -110,6 +110,34 @@ def aim(t):
     return bare(p)
 
 
+def fork(p):
+    """From the good drawer."""
+    p.limb((5, 27), (17, 15), 1.7, 1.4, ["3b4260", "a9b4d0", "ffffff"], edge="22263a")
+    p.ellipse(19, 13, 4, 4, ["66708c", "a9b4d0", "ffffff"], edge="22263a")
+    for k in (-1, 0, 1):
+        p.limb((20 + k * 2.4, 12 + k * 2.4), (25 + k * 2.4, 7 + k * 2.4), 0.9, 0.7, ["a9b4d0", "ffffff"])
+
+
+def fork_at(t):
+    """Eight ways round, so it can point where it flies."""
+    if t % 2 == 0:
+        return spin(fork, t // 2)
+    p = Px(32, 32)
+    p.limb((16, 29), (16, 13), 1.7, 1.4, ["3b4260", "a9b4d0", "ffffff"], edge="22263a")
+    p.ellipse(16, 11, 4, 4, ["66708c", "a9b4d0", "ffffff"], edge="22263a")
+    for k in (-1, 0, 1):
+        p.limb((16 + k * 3, 10), (16 + k * 3, 3), 0.9, 0.7, ["a9b4d0", "ffffff"])
+    import numpy as np
+
+    return tuple(np.rot90(a, -(t // 2) % 4).copy() for a in p.finish(DARK))
+
+
+def dot(t):
+    p = Px(16, 16)
+    p.ellipse(8, 8, 2.4, 2.4, ["ff3b4e" if t else "ffd0d0"])
+    return bare(p)
+
+
 def halves(t):
     """Half a lid, on its way out."""
     p = Px(32, 32)
@@ -176,10 +204,10 @@ def bin_(pop=0):
 SHEETS = {
     "dropped": ({"sneaker": [(shoe(t), 2) for t in range(4)], "bag": [(bag(t), 2) for t in range(2)]}, (20, 27)),
     "missiles": ({"pellet": [(pellet(t), 1) for t in range(2)], "egg": [(spin(lambda p: egg(p, 16, 16), t), 1) for t in range(4)], "bottle": [(spin(bottle, t), 1) for t in range(4)],
-                  "plate": [(plate(t), 1) for t in range(4)], "lidhalf": [(spin(lambda p: halves(0), t) , 1) for t in range(4)]}, (16, 16)),
+                  "plate": [(plate(t), 1) for t in range(4)], "fork": [(fork_at(t), 2) for t in range(8)], "lidhalf": [(spin(lambda p: halves(0), t) , 1) for t in range(4)]}, (16, 16)),
     "splat": ({"egg": [(splat(k, ["8fa032", "f0d24a", "fff0a0"]), 1) for k in range(4)], "glass": [(splat(k, ["7a2ab0", "d08aff", "ffffff"]), 1) for k in range(4)],
                "china": [(splat(k, ["9fb0cc", "ffffff"]), 1) for k in range(4)], "shoe": [(splat(k, ["f08a30", "fff7e2", "b7e04a"]), 1) for k in range(4)], "trash": [(splat(k, ["3f3360", "a89ad0", "b7e04a"]), 1) for k in range(4)]}, (24, 26)),
-    "aim": ({"dash": [(aim(0), 1), (aim(1), 1)]}, (8, 8)),
+    "aim": ({"dash": [(aim(0), 1), (aim(1), 1)], "dot": [(dot(0), 1), (dot(1), 1)]}, (8, 8)),
     "boom": ({"bang": [(boom(k), 1) for k in range(5)]}, (76, 76)),
     "crate": ({"whole": [(crate(), 1)], "crack1": [(crate(1), 1)], "crack2": [(crate(2), 1)], "gold": [(crate(0, True), 1)]}, (24, 42)),
     "bin": ({"shut": [(bin_(), 1)], "peek": [(bin_(1), 3), (bin_(2), 3)], "open": [(bin_(4), 1)]}, (24, 50)),

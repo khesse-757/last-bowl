@@ -7,11 +7,11 @@ import type { ClipOf, Put } from './cast';
 import { frameAt } from './clips';
 
 /** A board of any length: two ends and as many middles as fit. */
-export function board(put: Put, clip: ClipOf, look: string, x: number, y: number, w: number): void {
+export function board(put: Put, clip: ClipOf, look: string, x: number, y: number, w: number, more: Parameters<Put>[4] = {}): void {
   const [left = 0, middle = 0, right = 0] = clip('boards', look).frames;
-  for (let at = 16; at < w - 16; at += 16) put('boards', middle, x + Math.min(at, w - 32), y);
-  put('boards', left, x, y);
-  put('boards', right, x + w - 16, y);
+  for (let at = 16; at < w - 16; at += 16) put('boards', middle, x + Math.min(at, w - 32), y, more);
+  put('boards', left, x, y, more);
+  put('boards', right, x + w - 16, y, more);
 }
 
 /** Everything flat in the room, in the look it asks for. */

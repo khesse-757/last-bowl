@@ -4,6 +4,8 @@ import { FLOOR } from '../rooms';
 import { FOE, GATE, MISSILE, MODE, ZONE, type Foe } from '../state';
 import { spawnFoe } from '../enemies';
 import type { World } from '../world';
+import { hotShelves, putShelves } from './shelves';
+import { ARENA } from './rooms';
 import { ambush, type Exit, type Party } from './doors';
 import {
   checkpoint,
@@ -27,9 +29,9 @@ import {
 
 /** A stack of crates, then a shutter with a red button painted on it. */
 export const GATES = [725, 1140] as const;
-/** Behind the last door: a room with one machine in it. */
-export const ARENA = { from: 1190, to: 1690, washer: 1590 } as const;
 const HOOK = 188;
+/** Two pots in the last room. Knocked into an open mouth, they choke it. */
+const THROW = [1248, 1410] as const;
 export const LEVER = { x: 1046, y: 138 } as const;
 
 export const KITCHEN_DOORS: readonly Exit[] = [
@@ -70,10 +72,11 @@ const open = (w: World) => {
 /** Everything in this kitchen has an opinion. Prep line, hot side, and the thing that does the dishes. */
 export const kitchen: Scene = {
   start(w, part) {
+    putShelves(w);
     const at = [70, 770, 1230][part] ?? 70;
     w.heroes.forEach((h, i) => h.on && part && Object.assign(h, { x: at + i * 16, homeX: at }));
     if (part < 2) gate(w, part);
-    if (part < 2) for (const x of [820, 880, 985]) thing(w, FOE.pot, x, HOOK, 9999);
+    for (const x of part < 2 ? [820, 880, 985, ...THROW] : THROW) thing(w, FOE.pot, x, HOOK, 9999);
     if (part === 1) buttons(w);
     if (part === 0) cakes(w, [...arc(160, 166, 5), ...arc(304, 120, 6), ...arc(456, 166, 4)]);
     if (part < 2) cakes(w, [[752, 136], [772, 136], [1030, 96], [1048, 96], [1066, 96]]); // prettier-ignore
@@ -170,6 +173,7 @@ function fightWasher(w: World): void {
     return;
   }
   if (run.c === 1) {
+    hotShelves(w);
     // nobody flies out over the shutter, or gets washed out under it
     for (const h of w.heroes) if (h.on) h.x = Math.max(ARENA.from + 18, h.x);
     if (!it || it.mode === MODE.dying) {

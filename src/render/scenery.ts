@@ -6,6 +6,7 @@ import { FOE, MODE, ZONE, type Foe } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
 import { frameAt } from './clips';
+import { shelves } from './washRoom';
 
 /** Shut, rattling, or open for a moment. */
 export function drawDoor(w: World, put: Put, clip: ClipOf, d: Exit, rattles: boolean, rest: 'shut' | 'broken' | 'whole' = 'shut'): void {
@@ -39,6 +40,7 @@ export function boothSet(w: World, put: Put, clip: ClipOf): void {
 
 export function kitchenSet(w: World, put: Put, clip: ClipOf): void {
   const { part } = w.run;
+  shelves(w, put, clip);
   all(w, put, clip, KITCHEN_DOORS, part === 0 ? PREP : part === 1 ? HOT : null);
   const hatch = hatchOf(w);
   const d = KITCHEN_DOORS.find((o) => o.look === 'hatch');

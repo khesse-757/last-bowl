@@ -26,6 +26,7 @@ const ENDS: Readonly<Record<number, readonly [string, string]>> = {
   [CAUSE.sneaker]: ['An old sneaker', 'One careful owner. No socks.'],
   [CAUSE.egg]: ['A rotten egg', 'Best before last spring.'],
   [CAUSE.pellet]: ['A Stink Bug', 'He practiced all week.'],
+  [CAUSE.fork]: ['The cutlery', 'Wrong end first.'],
   [CAUSE.bag]: ['A bag of garbage', 'It was garbage day.'],
   [CAUSE.shutter]: ['A window', 'Somebody is trying to sleep.'],
 };

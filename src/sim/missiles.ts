@@ -24,12 +24,19 @@ export const MISSILES: readonly Rule[] = [
   { gravity: 0, size: 8, cause: CAUSE.plate, back: true, ring: false },
   { gravity: 0.11, size: 6, cause: CAUSE.sneaker, back: false, ring: true },
   { gravity: 0.12, size: 9, cause: CAUSE.bag, back: true, ring: true },
+  { gravity: 0.02, size: 5, cause: CAUSE.fork, back: true, ring: false },
 ];
 
 const damageOf = (w: World, kind: number): number =>
-  [w.tune.bug.damage, w.tune.raccoon.damage, w.tune.cologne.sprayDamage, w.tune.washer.damage, w.tune.duster.damage, w.tune.crop.damage][
-    kind
-  ] ?? 13;
+  [
+    w.tune.bug.damage,
+    w.tune.raccoon.damage,
+    w.tune.cologne.sprayDamage,
+    w.tune.washer.damage,
+    w.tune.duster.damage,
+    w.tune.crop.damage,
+    w.tune.washer.fork,
+  ][kind] ?? 13;
 
 type Thrown = Pick<Missile, 'kind' | 'x' | 'y' | 'vx' | 'vy' | 'from'>;
 export function launch(w: World, m: Thrown): void {

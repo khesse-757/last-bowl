@@ -49,6 +49,8 @@ function scent(w: World, z: Zone): void {
 
 /** It spreads first and burns after that. Anybody with both feet in it feels it. */
 function foam(w: World, z: Zone): void {
+  // a wave runs to the wall, a puddle stays
+  if (z.owner === 1 && z.t > 10) z.x += z.hp * 4;
   if (z.t < 14 || z.life - z.t < 16) return;
   w.heroes.forEach((h, i) => {
     if (h.on && h.act !== ACT.down && Math.abs(h.x - z.x) < z.w / 2 && h.y > z.y - 5 && h.y < z.y + 4)

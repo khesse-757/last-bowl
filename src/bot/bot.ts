@@ -272,7 +272,7 @@ export class Bot {
       if (m.y < me.y - 26) return me.grounded ? BTN.down : 0;
       this.jump(1);
     }
-    for (const z of seen.foam) if (Math.abs(z.x - me.x) < z.w / 2 + 10) this.jump(2);
+    for (const z of seen.foam) if (Math.abs(z.x - me.x) < z.w / 2 + 46) this.jump(2);
     for (const f of seen.foes) {
       const gap = Math.abs(f.x - me.x);
       if (f.kind === FOE.crop && f.mode === MODE.warnSlam && gap < 60 && this.lazy < 0.8) return away(f.x);

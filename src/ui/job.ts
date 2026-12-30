@@ -1,12 +1,13 @@
 import { stuckIn } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
 import { cracks } from '../sim/scenes/halves';
-import { ARENA, buttonsOf, HOT, PREP } from '../sim/scenes/kitchen';
+import { ARENA } from '../sim/scenes/rooms';
+import { buttonsOf, HOT, PREP } from '../sim/scenes/kitchen';
 import { BELLS, PLATES } from '../sim/scenes/rooftops';
 import { BOOTH_GUESTS, EXIT } from '../sim/scenes/booth';
 import { things, up } from '../sim/scenes/kit';
 import { FLOOR } from '../sim/rooms';
-import { ACT, FOE, PHASE } from '../sim/state';
+import { ACT, FOE, MODE, PHASE } from '../sim/state';
 import type { World } from '../sim/world';
 
 export interface Spot {
@@ -43,6 +44,7 @@ function kitchen(w: World): Job {
     return { text: 'CLEAR THE KITCHEN', done: a, all: HOT.length };
   }
   const it = w.foes.find((f) => f.kind === FOE.washer);
+  if (c === 1 && it?.mode === MODE.dazed) return { text: 'DOOR OPEN! HIT IT', goals: [at(it)] };
   if (c === 1 && it) return { text: 'SMASH ITS PLATES BACK', done: stuckIn(it), all: w.tune.washer.chokeAt };
   return c ? go('OUT THE BACK', ARENA.to - 40) : go('GO RIGHT', ARENA.from + 120);
 }

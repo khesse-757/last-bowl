@@ -1,6 +1,7 @@
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { mustdo } from './mustdo';
+import { washerSigns } from './washRoom';
 import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
@@ -81,6 +82,7 @@ export class Cast {
       const bob = p.kind === PICKUP.topping ? Math.sin(p.t * 0.07 + p.sub) * 3 : 0;
       put('items', frameAt(clip('items', `${p.kind === PICKUP.topping ? 'topping' : 'food'}${p.sub}`), p.t), p.x, p.y + bob);
     }
+    washerSigns(w, put, clip);
     behindSigns(w, put, clip);
     for (const f of w.foes) if (f.kind < FOE.lever) this.foe(f, w, put, clip);
     for (const { h, back, friend } of lineUp(w)) {

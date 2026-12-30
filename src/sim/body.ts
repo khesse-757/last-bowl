@@ -68,6 +68,8 @@ export function groundBelow(w: World, x: number, y: number): number {
   let best = roomBelow(w, x, y);
   for (const z of w.zones) {
     if (z.kind !== ZONE.plat && z.kind !== ZONE.solid && (z.kind !== ZONE.wall || z.t < 6)) continue;
+    // a shelf that fell or a ledge that crumbled holds nobody, not even in the middle
+    if (z.w <= 0) continue;
     const top = z.kind === ZONE.plat ? z.y : z.y - z.h;
     if (Math.abs(x - z.x) < z.w / 2 + 5 && top >= y - 0.01 && top < best) best = top;
   }

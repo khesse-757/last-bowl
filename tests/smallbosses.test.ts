@@ -55,9 +55,9 @@ describe('The Dishwasher', () => {
     expect(takes(w, f)).toBeGreaterThan(tough * 3);
   });
 
-  it('covers part of the floor in foam, after a warning, and never the platforms', () => {
+  it('sends a wave of foam along the floor, after a warning, and never the platforms', () => {
     const { w, h, f } = set(FOE.washer);
-    f.tag = 10;
+    f.tag = 20;
     until(w, () => f.mode === MODE.warnSlam);
     expect(until(w, () => w.zones.some((z) => z.kind === ZONE.foam))).toBeGreaterThan(40);
     const foam = w.zones.find((z) => z.kind === ZONE.foam)!;
@@ -69,10 +69,10 @@ describe('The Dishwasher', () => {
 
   it('swallows somebody who stands too close and spits him out alive', () => {
     const { w, h, f } = set(FOE.washer, -60);
-    f.tag = 30;
+    f.tag = 10;
     until(w, () => f.mode === MODE.warn);
     h.x = f.x + 50;
-    expect(until(w, () => w.events.some((e) => e.type === 'doorsnap'), 0, 120)).toBeLessThan(120);
+    expect(until(w, () => w.events.some((e) => e.type === 'doorsnap'), 0, 140)).toBeLessThan(140);
     expect(h.hp).toBeLessThan(125);
     expect(h.hp).toBeGreaterThan(0);
     expect(h.vx).toBeGreaterThan(2);

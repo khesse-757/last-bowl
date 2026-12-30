@@ -6,8 +6,9 @@ import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
 import { frameAt } from './clips';
+import { forkFrame, isFork } from './washRoom';
 
-export const MISSILE_CLIPS = ['pellet', 'egg', 'bottle', 'plate', 'sneaker', 'bag'] as const;
+export const MISSILE_CLIPS = ['pellet', 'egg', 'bottle', 'plate', 'sneaker', 'bag', 'fork'] as const;
 
 /** Everything in the air that is not ours: red while it is coming, gold once somebody sent it back. */
 export function drawMissiles(w: World, put: Put, clip: ClipOf): void {
@@ -17,6 +18,10 @@ export function drawMissiles(w: World, put: Put, clip: ClipOf): void {
     if (land) put('target', clip('target', 'close').frames[Math.min(4, Math.floor(land.left / 11))] ?? 0, land.x, land.y - 1);
     const name = MISSILE_CLIPS[m.kind] ?? 'pellet';
     const rim = m.back ? 0xffd34d : m.kind === MISSILE.pellet ? undefined : w.run.tick % 16 < 8 ? 0xff2a3c : 0xff8a6a;
+    if (isFork(m.kind)) {
+      put('missiles', clip('missiles', name).frames[forkFrame(m.vx, m.vy)] ?? 0, m.x, m.y, { rim });
+      continue;
+    }
     const sheet = m.kind >= MISSILE.sneaker ? 'dropped' : 'missiles';
     put(sheet, frameAt(clip(sheet, name), m.t * 1.5), m.x, m.y, { face: Math.sign(m.vx) || 1, rim });
   }

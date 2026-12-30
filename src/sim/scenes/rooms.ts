@@ -5,6 +5,10 @@ import painted from '../rooftop.json';
 /** The first scene's number in ROOMS. */
 export const FIRST_SCENE = 3;
 
+/** Behind the last kitchen door: a room with one machine in it, and two shelves that do not stay. */
+export const ARENA = { from: 1190, to: 1690, washer: 1590 } as const;
+export const SHELVES = [{ x: 1320, y: 182, w: 104 }, { x: 1486, y: 154, w: 104 }] as const; // prettier-ignore
+
 const step = (x: number, y: number, w: number) => ({ x, y, w });
 /** The awnings painted on the rooftop backdrop, which comes round every 960 pixels. What looks solid is solid. */
 const AWNINGS = [0, 960].flatMap((by) => painted.map((p) => ({ ...p, x: p.x + by }))).filter((p) => p.x < 1500 && p.x !== 1392);
@@ -17,7 +21,7 @@ export const SCENE_ROOMS: readonly Room[] = [
   },
   {
     name: 'scene', scene: 2, place: 'kitchen', title: 'The kitchen', words: 'Catch dinner in the kitchen', width: 1700, fog: 0, practice: false, start: 70,
-    platforms: [step(150, 188, 120), step(300, 142, 110), step(450, 188, 100), step(990, 188, 84), step(1006, 138, 74), step(740, 160, 60), step(1270, 182, 100), step(1450, 150, 90)].map((p) => ({ ...p, look: 'wood' })),
+    platforms: [step(150, 188, 120), step(300, 142, 110), step(450, 188, 100), step(990, 188, 84), step(1006, 138, 74), step(740, 160, 60)].map((p) => ({ ...p, look: 'wood' })),
   },
   {
     name: 'scene', scene: 3, place: 'plain', title: 'The fire escape', words: 'Climb or stink', width: 490, fog: 0, practice: false, start: 200, top: ROOF - 260,
