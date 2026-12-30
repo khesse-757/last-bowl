@@ -36,6 +36,22 @@ describe('the last bowl is taken from the table', () => {
   });
 });
 
+describe('the stoop says one small thing after the other', () => {
+  it('a topping, a seat, and the way on', () => {
+    const w = world(FIRST_SCENE + 6, [0], 5);
+    hold(w, 0, 40);
+    expect(jobOf(w)).toMatchObject({ text: 'PICK A TOPPING' });
+    expect(jobOf(w)!.goals).toHaveLength(3);
+    w.run.picked = 1;
+    expect(jobOf(w)).toMatchObject({ text: 'DUCK TO SIT DOWN' });
+    w.heroes[0]!.x = 490;
+    hold(w, BTN.down, 20);
+    expect(jobOf(w)).toMatchObject({ text: 'ENJOY YOUR DINNER' });
+    hold(w, BTN.down, 60);
+    expect(jobOf(w)).toMatchObject({ text: 'GO ON WHEN YOU ARE READY' });
+  });
+});
+
 describe('a full count means done', () => {
   it('the group that is still here does not count yet', () => {
     const w = dinner([0]);

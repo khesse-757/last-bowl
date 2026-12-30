@@ -1,5 +1,5 @@
 import { RING } from '../sim/scenes/champ';
-import { sitting } from '../sim/scenes/stoop';
+import { OUT, sitting, STEPS } from '../sim/scenes/stoop';
 import { stuckIn, TRICK } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
 import { STEP } from '../sim/scenes/finale';
@@ -10,7 +10,7 @@ import { BELLS, ROOFS_PART } from '../sim/scenes/rooftops';
 import { BOOTH_GUESTS, EXIT } from '../sim/scenes/booth';
 import { fighters, things, up } from '../sim/scenes/kit';
 import { FLOOR } from '../sim/rooms';
-import { ACT, FOE, MODE, PHASE } from '../sim/state';
+import { ACT, FOE, MODE, PHASE, PICKUP } from '../sim/state';
 import type { World } from '../sim/world';
 
 export interface Spot {
@@ -85,7 +85,8 @@ function rooftops(w: World): Job | null {
 }
 
 function block(w: World): Job | null {
-  const goals = left(w, FOE.vent);
+  // they are tall, and the arrow belongs over their heads
+  const goals = things(w, FOE.vent).map((f) => ({ x: f.x, y: f.y - 40 }));
   if (goals.length) return { text: 'BREAK THE MACHINES', done: 3 - goals.length, all: 3, goals };
   if (w.run.part === 1) return go('FOLLOW THE LAMPS', RING.from + 60);
   return w.run.part === 2 ? { text: 'GET CLOSE AND KNOCK HIM DIZZY' } : null;
@@ -93,8 +94,13 @@ function block(w: World): Job | null {
 
 function stoop(w: World): Job {
   const sat = w.heroes.filter((h) => h.on && (h.act === ACT.emote || h.act === ACT.feast || sitting(h))).length;
+  const bowls = w.pickups.filter((p) => p.kind === PICKUP.topping);
+  // three small things, one after the other: take one, sit, and go on when you like
+  if (!w.run.picked && bowls.length) return { text: 'PICK A TOPPING', goals: bowls.map((p) => ({ x: p.x, y: p.y - 4 })) };
+  if (w.run.b) return go('GO ON WHEN YOU ARE READY', OUT);
   // a count is for company. Alone it said 1/1 and looked finished
-  return w.crew > 1 ? { text: 'SIT DOWN TOGETHER', done: sat, all: w.crew } : { text: sat ? 'ENJOY YOUR DINNER' : 'SIT DOWN AND EAT' };
+  if (w.crew > 1) return { text: 'SIT DOWN TOGETHER', done: sat, all: w.crew, goals: sat ? [] : [{ x: STEPS, y: FLOOR - 24 }] };
+  return sat ? { text: 'ENJOY YOUR DINNER' } : { text: 'DUCK TO SIT DOWN', goals: [{ x: STEPS, y: FLOOR - 24 }] };
 }
 
 function cheese(w: World): Job | null {

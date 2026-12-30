@@ -69,7 +69,8 @@ export function machines(w: World, put: Put, clip: ClipOf): void {
   for (const f of w.foes) {
     if (f.kind !== FOE.vent || (f.mode === MODE.dying && f.t % 4 < 2)) continue;
     const worn = wornOf(f);
-    const more = { flash: f.flash > 0, face: f.tag === VENT.legs ? -f.face : 1 };
+    // gold edge: hit this. Nothing else in the scene has one
+    const more = { flash: f.flash > 0, face: f.tag === VENT.legs ? -f.face : 1, rim: t % 40 < 28 ? 0xffd34d : 0xfff6d8 };
     if (f.tag === VENT.guarded) put('pump', frameAt(clip('pump', `w${worn}`), t), f.x, f.y, more);
     else if (f.tag === VENT.legs)
       put('runner', frameAt(clip('runner', f.rest > 20 ? 'tired' : `w${worn}`), Math.abs(f.vx) > 0.4 ? t : 0), f.x, f.y, more);

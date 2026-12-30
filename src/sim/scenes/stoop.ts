@@ -5,6 +5,8 @@ import { arc, finish, lead, say, cakes, up, type Scene } from './kit';
 
 export const CART = 205;
 export const STEPS = 490;
+/** The door that is open already. */
+export const OUT = 740;
 /** The bowls hang here for a long time. Nobody is in a hurry. */
 const PATIENT = 60 * 600;
 
@@ -42,7 +44,7 @@ export const stoop: Scene = {
     // a robot stays on the step until a person gets up and goes
     const people = w.heroes.filter((o, n) => o.on && o !== h && !((w.run.robots >> n) & 1) && o.act !== ACT.down);
     const leave = (w.run.robots >> i) & 1 ? people.some((o) => o.x > 640) : w.run.b > 3 || w.run.t > 60 * 24;
-    if (leave) return { x: 740, y: FLOOR, hurry: true };
+    if (leave) return { x: OUT, y: FLOOR, hurry: true };
     return Math.abs(h.x - seat.x) < 12 ? { ...seat, duck: true } : seat;
   },
 };

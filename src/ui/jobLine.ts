@@ -51,7 +51,11 @@ export class JobLine {
     for (const s of goals) {
       const [x, foot] = [s.x - cx, s.y - cy];
       const y = Math.max(48, foot - 34);
-      if (x > 10 && x < width - 10 && foot > 10 && y < 240) point(g, x, y + (Math.floor(w.run.tick / 8) % 3) * 2, 0, 1, 6);
+      const hop = (Math.floor(w.run.tick / 8) % 3) * 2;
+      if (x < 10 || x > width - 10 || foot < 10 || y >= 240) continue;
+      // no room above it: from the side, so the arrow never sits on its face
+      if (foot - 34 < 48) point(g, x > 70 ? x - 44 + hop : x + 44 - hop, foot, x > 70 ? 1 : -1, 0, 7);
+      else point(g, x, y + hop, 0, 1, 6);
     }
     if (seen || !me || !goals.length) return;
     const goal = [...goals].sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0] as Spot;
