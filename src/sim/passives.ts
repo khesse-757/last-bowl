@@ -1,5 +1,5 @@
+import { standBelow } from './body';
 import { alive } from './combat';
-import { FLOOR } from './rooms';
 import { CHAI } from './pickups';
 import { statsOf } from './stats';
 import { ACT, HERO, PICKUP, ZONE, type Foe, type Hero } from './state';
@@ -20,7 +20,7 @@ function printWall(w: World, i: number, h: Hero): void {
   // only a crouch of its own counts: no swinging, no shooting
   if (h.act !== ACT.free || h.shootT || h.crouch < steps(t.holdMs) || h.passiveT > 0) return;
   const x = h.x + h.face * 34;
-  if (x < 20 || x > w.room.width - 20 || h.y !== FLOOR) return;
+  if (x < 20 || x > w.room.width - 20 || !h.grounded || Math.abs(standBelow(w, x, h.y) - h.y) > 1.5) return;
   h.passiveT = steps(t.restMs);
   w.zones = w.zones.filter((z) => z.kind !== ZONE.wall || z.owner !== i);
   w.zones.push({ id: w.id(), kind: ZONE.wall, owner: i, x, y: h.y, w: t.width, h: t.height, t: 0, life: steps(t.lastMs), hp: t.health });

@@ -2,6 +2,7 @@ import { alive } from '../combat';
 import { spawnFoe } from '../enemies';
 import { ACT, FOE, PHASE, PICKUP, ZONE, type EventType, type Foe, type Hero, type Zone } from '../state';
 import type { World } from '../world';
+import { carry } from '../riders';
 import { peace } from './peace';
 
 /** Where a robot should be, and whether there is something to hit. */
@@ -91,6 +92,7 @@ export function glide(w: World, z: Zone, dx: number, dy: number): void {
     b.x += dx;
     b.y += dy;
   }
+  carry(w, z, dx, dy);
   z.x += dx;
   z.y += dy;
 }

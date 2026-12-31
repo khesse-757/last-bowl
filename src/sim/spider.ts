@@ -1,4 +1,4 @@
-import { FOE_SIZE, roomBelow } from './body';
+import { FOE_SIZE, standBelow } from './body';
 import { alive, hitFoe } from './combat';
 import { BTN, dirX } from './input';
 import { gravityOf } from './jump';
@@ -17,7 +17,18 @@ export function callCar(w: World, i: number, h: Hero): void {
   if (h.t === 22) {
     const x = Math.max(-60, Math.min(w.room.width + 60, h.x - h.face * 330));
     const life = (w.room.width + 400) / pps(c.speed);
-    w.zones.push({ id: w.id(), kind: ZONE.car, owner: i, x, y: roomBelow(w, h.x, h.y), w: c.width, h: c.height, t: 0, life, hp: h.face });
+    w.zones.push({
+      id: w.id(),
+      kind: ZONE.car,
+      owner: i,
+      x,
+      y: w.room.scene ? Math.min(standBelow(w, x, h.y - 4), h.y + 60) : standBelow(w, h.x, h.y),
+      w: c.width,
+      h: c.height,
+      t: 0,
+      life,
+      hp: h.face,
+    });
     for (const f of w.foes) f.hits &= ~(16 << i);
   }
   if (h.t >= 34) h.act = ACT.free;
@@ -26,6 +37,7 @@ export function callCar(w: World, i: number, h: Hero): void {
 export function stepCar(w: World, z: Zone): void {
   const c = w.tune.car;
   z.x += z.hp * pps(c.speed);
+  if (w.room.scene) wheels(w, z);
   if (z.x < -90 || z.x > w.room.width + 90) z.life = 0;
   const bit = 16 << z.owner;
   for (const f of w.foes) {
@@ -54,6 +66,15 @@ export function stepCar(w: World, z: Zone): void {
     helped(w, z.owner, i, 'ride');
     w.emit('ride', h.x, h.y - 30, i, z.owner, z.hp);
   });
+}
+
+/** Up onto whatever comes, down from whatever ends. Over nothing at all it simply keeps going, because it is that kind of car. */
+function wheels(w: World, z: Zone): void {
+  const nose = standBelow(w, z.x + z.hp * 52, z.y - 74);
+  const under = standBelow(w, z.x, z.y - 74);
+  const ground = Math.min(nose, under);
+  if (ground < z.y) z.y = Math.max(ground, z.y - 7);
+  else if (ground - z.y < 200) z.y = Math.min(ground, z.y + 5);
 }
 
 const riders = (w: World, id: number): number => w.heroes.filter((h) => h.on && h.act === ACT.ride && h.ride === id).length;

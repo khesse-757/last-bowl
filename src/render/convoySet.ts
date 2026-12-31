@@ -1,4 +1,4 @@
-import { deckOf, givesUp, ORDER, RIDE, ROAD } from '../sim/scenes/convoy';
+import { deckOf, givesUp, ORDER, RIDE, ROAD, TIRES } from '../sim/scenes/convoy';
 import { BLOCK, comingSoon, isLow } from '../sim/scenes/roadblocks';
 import { footbridge, GATE } from '../sim/scenes/truck';
 import { FOE, ZONE } from '../sim/state';
@@ -34,7 +34,7 @@ export function convoySet(w: World, put: Put, clip: ClipOf): void {
     else if (z.owner === RIDE.catapult) {
       const threw = w.foes.some((f) => f.kind === FOE.sock && f.t < 16 && Math.abs(f.x - z.x) < 90 && !f.grounded);
       put('catapult', frameAt(clip('catapult', threw ? 'end' : 'go'), roll), z.x, z.y);
-      dust(put, clip, z.x - 40, ROAD, t);
+      dust(put, clip, z.x - 40, TIRES, t);
     } else if (z.owner === RIDE.bike) put('roadbike', frameAt(clip('roadbike', 'go'), roll), z.x, z.y);
     else {
       const name = NAMES[z.owner];
@@ -42,7 +42,7 @@ export function convoySet(w: World, put: Put, clip: ClipOf): void {
       const n = (ORDER as readonly number[]).indexOf(z.owner);
       const tired = name === 'truck' ? w.run.b < 0.4 : n >= 0 && (n < w.run.part || (n === w.run.part && givesUp(w)));
       put(name, frameAt(clip(name, tired ? 'end' : 'go'), name === 'truck' ? roll : t), z.x, z.y);
-      if (w.run.b > 1) for (const s of [-0.5, 0.1]) dust(put, clip, z.x + z.w * s, ROAD + 4, t + (s > 0 ? 9 : 0));
+      if (w.run.b > 1) for (const s of [-0.5, 0.1]) dust(put, clip, z.x + z.w * s, TIRES, t + (s > 0 ? 9 : 0));
     }
   }
 }

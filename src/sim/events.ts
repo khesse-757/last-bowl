@@ -166,7 +166,8 @@ export type EventType =
   | 'splash'
   | 'beep'
   | 'crack'
-  | 'snapback';
+  | 'snapback'
+  | 'skid';
 
 export interface SimEvent {
   type: EventType;

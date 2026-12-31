@@ -500,3 +500,14 @@ half a second there was nothing but black and the words THE BIG ONE. We had look
 cracks, it rains cheese, and four friends fall past the roof they stood on, all the way home, with the bowl coming down after them.
 
 The second best: JARL and SPIDER could miss a moon that fills the whole sky, because the thing to hit was a small spot on the right of it.
+
+# Gate 2.7
+
+## A pig, fifteen pixels too high
+
+The Road Hog looked like a sticker. He rides in front of the truck, but his tires touched the picture higher than the truck's own wheels, so the eye
+put him behind it and in the air at the same time. He is now 26 pixels lower, every tire on that road stands on a dark spot, and he leaves black
+lines when he brakes. The plunger had to be drawn higher, or it would have hit the paint.
+
+The camp had the same kind of bug. It asked the room for a floor, and the room does not know that a truck is a floor. While fixing that a test
+found a better one: on a raft in the fondue, holding down to lay a wall dropped JARL straight into the cheese.

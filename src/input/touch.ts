@@ -122,6 +122,11 @@ export class TouchControls {
     this.buttons.get(BTN.jump)?.classList.toggle('ready', gas >= boost);
   }
 
+  /** In some rooms only a few buttons do anything. The others look switched off. */
+  works(bits: number): void {
+    for (const [bit, el] of this.buttons) el.classList.toggle('off', !(bits & bit));
+  }
+
   private show(): void {
     const { stick, bits } = this.reader;
     this.base.classList.toggle('held', !!stick);

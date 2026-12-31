@@ -6,6 +6,9 @@ import { glide, zone } from './kit';
 
 /** The convoy stands still in the picture and the world runs past it. */
 export const ROAD = 236;
+/** Where tires touch: everything in the truck's lane, and whoever rides in front of it, closer to us. */
+export const TIRES = 246;
+export const NEAR = 262;
 /** Where the one the crew stands on likes to be, and the crack to jump over. */
 export const HOME = 500;
 export const CRACK = 42;
@@ -16,7 +19,7 @@ export const SHAPE: Readonly<Record<number, { w: number; y: number }>> = {
   [RIDE.bus]: { w: 360, y: 180 },
   [RIDE.flatbed]: { w: 350, y: 196 },
   [RIDE.truck]: { w: 410, y: 188 },
-  [RIDE.van]: { w: 74, y: 190 },
+  [RIDE.van]: { w: 74, y: 200 },
 };
 /** The cab at the front of the truck. It is a wall, and dinner sits in it. */
 export const CAB = 72;

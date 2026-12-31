@@ -321,3 +321,8 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: Meet the Stink still has eleven pages. The six new ones (Porta Potty, Wet Dog, Road Hog, Champ, Big Coo, Blue Moon) are for Gate 2.7, with the real Stink Report.
 - 2026-12-30, Part C: crumbs fall a little more often on whoever floats over a cheese, and socks run a little faster at far shooters. With that all four heroes lose 7 to 10 lives on average with robots, over 16 runs each.
 - 2026-12-30, Gate 2.6: approved by the owner, PR 5 merges as 0.4.0. Known and left open: SPIDER's full run took 17.5 minutes with real keys, over the 16 we wanted, and three small things from the review (Settings scrolls on phones, six enemies missing from Meet the Stink, attack buttons look active in Clear the Air).
+- 2026-12-30, Gate 2.7: everything placed or dropped rides on the floor it stands on, and falls when that floor is gone. INK's tiger stays on
+  the deck. SPIDER's car comes up onto the truck, because it is that kind of car.
+- 2026-12-30, Gate 2.7: nobody can duck through the last raft into nothing. JARL lost bowls in the fondue just by laying a wall.
+- 2026-12-30, Gate 2.7: one rule in `src/ui/clear.ts` knows what matters on the screen. During a boss the lives are one small line, and any piece
+  of the HUD with something important behind it turns into a shadow of itself. Words look for a free line.

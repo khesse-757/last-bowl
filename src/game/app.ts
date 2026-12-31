@@ -533,6 +533,7 @@ export class App {
     if (this.link.has('crowd')) keepCrowd(this.session.world);
     const { world } = this.session;
     const [me] = world.heroes;
+    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : ~0);
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     if (world.run.phase === PHASE.done) {
       // once everybody posed and said his line, anybody in a hurry may press something
