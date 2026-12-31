@@ -1,3 +1,4 @@
+import { FLOOR, MENU } from '../sim/rooms';
 import { HERO } from '../sim/state';
 import { defaultTuning } from '../sim/tuning';
 import { World } from '../sim/world';
@@ -49,6 +50,7 @@ export function fitPage(root: HTMLElement, probe: HTMLElement, mayTurn: boolean)
   Object.assign(root.style, { width: `${w}px`, height: `${h}px`, transform: turned ? `translateX(${width}px) rotate(90deg)` : '' });
   for (const [name, px] of Object.entries(e)) root.style.setProperty(`--in-${name}`, `${px}px`);
   root.style.setProperty('--w', `${w}px`);
+  root.style.setProperty('--h', `${h}px`);
   root.classList.toggle('upright', h > w);
   root.classList.toggle('low', h < 460);
   root.classList.toggle('short', h < 380);
@@ -84,10 +86,10 @@ export function safeArea(probe: HTMLElement): Edges {
   return glass.turned ? turnEdges(page) : page;
 }
 
-/** The crew standing on the fall street, behind the title. */
+/** The crew in front of the shop, behind the title. */
 export function titleWorld(): World {
-  const w = new World(3, 2, [HERO.jarl, HERO.spider, HERO.ink, HERO.coach], defaultTuning());
-  w.heroes.forEach((h, i) => Object.assign(h, { x: 370 + i * 74, safe: 0 }));
+  const w = new World(3, MENU, [HERO.jarl, HERO.spider, HERO.ink, HERO.coach], defaultTuning());
+  w.heroes.forEach((h, i) => Object.assign(h, { x: 525 + i * 50, y: FLOOR, grounded: 1, safe: 0 }));
   return w;
 }
 

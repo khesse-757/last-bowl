@@ -16,7 +16,7 @@ export interface Room {
   /** A scene of Last Call, 1 to 8, its five words, and whose scenery it borrows until it has its own. */
   scene?: number;
   words?: string;
-  place?: 'kitchen' | 'rooftop' | 'street' | 'highway' | 'oldtown' | 'finale' | 'roofs' | 'plain';
+  place?: 'menu' | 'kitchen' | 'rooftop' | 'street' | 'highway' | 'oldtown' | 'finale' | 'roofs' | 'plain';
   title: string;
   width: number;
   /** How thick the stink is, 0 to 1. */
@@ -59,4 +59,7 @@ export const ROOMS: readonly Room[] = [
   ...SCENE_ROOMS,
   STORM_ROOM,
   FRESH_ROOM,
+  // nobody plays here: the street in front of the shop, behind the menu
+  { name: 'scene', place: 'menu', title: 'Dandelion', width: 960, fog: 0, platforms: [], start: 600, practice: false },
 ];
+export const MENU = ROOMS.length - 1;

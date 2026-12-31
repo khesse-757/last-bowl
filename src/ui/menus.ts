@@ -93,7 +93,7 @@ export function roomScreen(
     seats.root,
     choice(
       'Room',
-      ROOMS.filter((r) => !r.scene).map((r, i) => [i, r.title] as const),
+      ROOMS.filter((r) => !r.scene && !r.place).map((r, i) => [i, r.title] as const),
       now.room,
       (v) => {
         now.room = v;

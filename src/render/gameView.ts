@@ -254,7 +254,7 @@ export class GameView {
     const travels = this.passage.on;
     this.cast.empty ||= travels;
     this.far.begin();
-    if (isBlue(w)) this.cast.far(this.far, w, x);
+    if (isBlue(w) || w.room.place === 'menu') this.cast.far(this.far, w, x);
     this.far.end();
     this.stage.begin();
     this.cast.width = this.view.width;

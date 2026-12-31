@@ -1,38 +1,39 @@
+import { DINNER } from '../render/menuSet';
 import { emoteSteps } from '../sim/emotes';
 import { ACT, ZONE } from '../sim/state';
-import { Rng } from '../sim/rng';
+import { FLOOR } from '../sim/rooms';
 import type { World } from '../sim/world';
 
-/** Between two of them, in steps: thirty to forty seconds. */
-const REST = [1800, 2400] as const;
-/** One in this many is dinner for everyone. */
-const FEAST = 4;
-const EATS = 60 * 9;
+/** A breath between two of them, in steps. */
+const REST = 50;
+/** What happens in front of the shop, over and over: two show off, then dinner, then the other two, then dinner. */
+export const SHOW = [0, 3, 'dinner', 1, 2, 'dinner'] as const;
 const SEAT = 38;
 
-/** The crew behind the title does not just stand there. Now and then one of them shows off, and sometimes they all eat. */
+/** The crew behind the title does not just stand there. Somebody always shows off, or they all eat. */
 export class TitleLife {
-  private readonly rng = new Rng(11);
   private wait: number;
   private turn = 0;
   private homes: number[] | null = null;
 
-  /** The first one comes sooner, so somebody who looks at the title sees that it is alive. */
-  constructor(first = 420) {
+  constructor(first = 40) {
     this.wait = first;
   }
 
   step(w: World): void {
     w.run.tick++;
+    w.gas.step(FLOOR);
     for (const h of w.heroes) if (h.act !== ACT.free) h.t++;
     for (const z of w.zones) z.t++;
-    const busy = w.heroes.some((h) => h.act !== ACT.free);
-    if (busy) return this.settle(w);
+    const table = w.zones.find((z) => z.kind === ZONE.table);
+    // one after the other, and COACH has the last word
+    if (table) w.heroes.forEach((h, i) => table.t >= DINNER.farts + i * 7 && table.t < DINNER.farts + i * 7 + 12 && table.t % 3 === 0 && w.gas.emit(h.x - h.face * 10, h.y - 14, -h.face * 0.7, -0.9, i, 0.8, i)); // prettier-ignore
+    if (w.heroes.some((h) => h.act !== ACT.free)) return this.settle(w);
     if (--this.wait > 0) return;
-    this.wait = this.rng.int(...REST);
-    this.turn++;
-    if (this.turn % FEAST === 0) this.dinner(w);
-    else Object.assign(w.heroes[this.rng.int(0, 3)] ?? {}, { act: ACT.emote, t: 0 });
+    this.wait = REST;
+    const next = SHOW[this.turn++ % SHOW.length];
+    if (typeof next === 'number') Object.assign(w.heroes[next] ?? {}, { act: ACT.emote, t: 0 });
+    else this.dinner(w);
   }
 
   private dinner(w: World): void {
@@ -45,7 +46,7 @@ export class TitleLife {
 
   private settle(w: World): void {
     w.heroes.forEach((h, i) => {
-      const last = h.act === ACT.feast ? EATS : emoteSteps(w, h);
+      const last = h.act === ACT.feast ? DINNER.ends : emoteSteps(w, h);
       if (h.act === ACT.free || h.t < last) return;
       Object.assign(h, { act: ACT.free, t: 0, face: 1, x: this.homes?.[i] ?? h.x });
     });

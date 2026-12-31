@@ -123,12 +123,22 @@ button.main {
   align-items: center;
 }
 .title {
-  justify-content: space-between;
+  /* everything to press on the left, everybody to look at on the right */
+  --side: calc(var(--w) * 0.44 - max(16px, var(--in-left)));
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(8px, calc(var(--h) * 0.045), 34px);
+}
+.title > h1,
+.title > .ways {
+  width: var(--side);
 }
 .title h1 {
-  margin: 14px 0 0;
+  margin: 0;
   font-weight: 400;
-  font-size: clamp(45px, calc(var(--w) * 0.095), 99px);
+  /* one line, however much a notch takes away from it */
+  font-size: min(calc(var(--side) * 0.17), calc(var(--h) * 0.18));
+  white-space: nowrap;
   line-height: 0.95;
   text-align: center;
   color: var(--ember);
@@ -137,6 +147,11 @@ button.main {
     0 0.12em 0 var(--ink),
     0.05em 0.12em 0 var(--ink),
     -0.05em 0.05em 0 var(--ink);
+}
+/* a tall window has room for two big lines */
+.big .title h1 {
+  font-size: min(calc(var(--w) * 0.105), calc(var(--h) * 0.2));
+  white-space: normal;
 }
 .title h1 small {
   display: block;
@@ -473,9 +488,6 @@ kbd {
 .short .screen {
   padding: max(6px, var(--in-top)) max(14px, var(--in-right)) max(6px, var(--in-bottom)) max(14px, var(--in-left));
 }
-.short .title h1 {
-  margin-top: 4px;
-}
 .short .panel {
   padding: 6px 12px;
 }
@@ -581,6 +593,14 @@ kbd {
     0 -3px 0 var(--ink);
   animation: call 1.2s steps(2, jump-none) infinite;
 }
+/* the words sit under the title, and the whole screen is the button */
+.start:not(.upright *) h1 {
+  margin-bottom: calc(var(--h) * 0.24);
+}
+.start:not(.upright *) .anywhere {
+  padding-right: 57%;
+  padding-bottom: max(12%, calc(var(--in-bottom) + 14px));
+}
 @keyframes call {
   to {
     color: var(--gold);
@@ -594,9 +614,12 @@ kbd {
   inset: 0;
   display: block;
   image-rendering: pixelated;
+  /* the shop stands at 600 of 960, and here it stands in the middle */
+  --shop: calc(var(--w) / 2 - var(--h) * 2.2222);
   background:
-    url('./assets/scene/fall-lane.png') 30% 100% / auto 100%,
-    url('./assets/scene/fall-cottages.png') 30% 100% / auto 100%,
+    url('./assets/scene/menu-lane.png') var(--shop) 100% / auto 100%,
+    url('./assets/scene/fall-cottages.png') calc(var(--w) / 2 - var(--h) * 1.85) 100% / auto 100%,
+    url('./assets/scene/fall-grove.png') 30% 100% / auto 100%,
     url('./assets/scene/fall-hills.png') 30% 100% / auto 100%,
     url('./assets/scene/fall-sky.png') 62% 100% / auto 100%;
 }
@@ -605,8 +628,14 @@ kbd {
   bottom: 14%;
   width: 100%;
 }
+.upright .start {
+  align-items: center;
+  justify-content: flex-start;
+}
 .upright .start h1 {
   position: relative;
+  width: auto;
+  white-space: normal;
   margin-top: 9%;
   font-size: clamp(54px, calc(var(--w) * 0.19), 130px);
 }
@@ -913,11 +942,6 @@ kbd {
 .short .rooms .scene-list button {
   padding: 5px 2px;
   font-size: 12px;
-}
-.short .ways .small button {
-  margin: 3px 2px;
-  padding: 9px 7px;
-  font-size: 13.5px;
 }
 .rate h2,
 .rate h3 {
@@ -1337,9 +1361,79 @@ small.best {
   display: grid;
   gap: 10px;
 }
-.ways .small button {
+.title .ways > .row {
+  flex-wrap: nowrap;
+}
+.title .ways button {
+  white-space: nowrap;
+}
+.title .ways > .small {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: min(100%, 350px);
+  justify-self: center;
+}
+.title .ways .small button {
+  margin: 0;
+  padding: 8px 4px;
   font-size: 16px;
-  padding: 8px 12px;
+}
+.title .ways .small button:first-child {
+  grid-column: 1 / -1;
+}
+/* on a large window everything to press grows with the picture */
+.big .title .ways {
+  --press: clamp(18px, calc(var(--w) * 0.0145), 32px);
+  gap: calc(var(--press) * 1.1);
+}
+.big .title .ways > .small {
+  width: min(100%, calc(var(--press) * 21));
+  gap: calc(var(--press) * 0.8);
+}
+.big .title .ways .small button,
+.big .title .ways .row:first-child button {
+  padding: calc(var(--press) * 0.6) var(--press);
+  font-size: var(--press);
+  line-height: 1.1;
+}
+.big .title .ways .row:first-child button.main {
+  padding: calc(var(--press) * 0.75) calc(var(--press) * 1.8);
+  font-size: calc(var(--press) * 1.6);
+}
+.big .title .ways small {
+  font-size: calc(var(--press) * 0.7);
+  line-height: 1;
+}
+.short .title {
+  gap: 12px;
+}
+.short .title .ways > .small {
+  gap: 9px;
+}
+.short .title .ways .small button {
+  padding: 8px 2px;
+  font-size: 13.5px;
+  line-height: 16px;
+}
+.short .title .ways .row:first-child button {
+  margin: 0 3px;
+  padding: 8px 14px;
+}
+.short .title .ways .main {
+  padding: 13px 24px;
+}
+.tiny .title .ways .small button {
+  min-height: 36px;
+  padding: 7px 0;
+  font-size: 12px;
+  line-height: 14px;
+}
+.tiny .title .ways .row:first-child button {
+  min-height: 40px;
+  padding: 5px 10px;
+  font-size: 15px;
+  line-height: 17px;
 }
 
 /* ---- how to play */
