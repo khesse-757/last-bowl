@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 2.8 is approved, version 0.6.0. Next is Gate 3, online, on `gate-3/online`.
+**Now:** Gate 2.9, the music, waits for the owner on `gate-2.9/music`. After that Gate 3, online, on `gate-3/online`.
 
 ## Roadmap
 
@@ -12,6 +12,7 @@
 | 2.6 The journey   | Refined heroes and the first stage: eight scenes from the booth to Blue Moon, and Clear the Air              | Approved |
 | 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Approved |
 | 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Approved |
+| 2.9 Music         | Six songs from the owner in the right places, sound settings, the jukebox                                    | Waits    |
 | 3 Online          | Room codes and four devices                                                                                  |          |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
@@ -43,6 +44,9 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - Tap to Start with full screen, a turned picture on upright phones, menus for short screens, and a home screen app
 - The menu: `tools/scene/menu.py` (street), `src/game/titleLife.ts` (who does what), `src/render/menuSet.ts` (the Stink behind the roof), `src/ui/start.ts` (the upright poster)
+- Music: `src/audio/score.ts` says what plays where (only this file, it reads the world), `player.ts` plays it on the audio clock, `beat.ts` is the maths, `music.ts` mixes and ducks,
+  `songs.ts` loads. `?jukebox` plays every song and layer. The songs come from the owner: `src/assets/music/` and `tools/music/beats.py`
+- The changes in the finale have a Skip button (`canSkip` in `finale.ts`). Fight buttons never skip them
 - Level Select on the title: `src/ui/sceneSelect.ts`, the eight scenes and four ways into Blue Moon. Leaving a level goes back to it. `tests/levels.test.ts`
 - Gate 2.8: approved by the owner. The recipe story, the eyes, the last stand, no cuts, the Punt, INK's Open Road (`openRoad.ts`), the shop is called Dandelion
 - Nothing cuts in Blue Moon: `blue/flights.ts` (sim), `blue/ways.ts` (picture). `node tools/seams.mjs 0123` prints how far anybody moves in one step, `tests/seams.test.ts` holds it
@@ -65,7 +69,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Not there yet
 
-- No real music, only a short loop for each scene. No code entry screen. No online play.
+- No code entry screen. No online play.
 - One touch passes for SPIDER. They wait for a later gate.
 
 ## Next actions

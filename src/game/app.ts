@@ -1,4 +1,6 @@
 import { medalOf } from '../sim/scenes/fresh';
+import { Music } from '../audio/music';
+import { comesNext, firstOf, HOME, scoreOf } from '../audio/score';
 import { Synth } from '../audio/synth';
 import { Controls } from '../input/controls';
 import { onPads } from '../input/gamepad';
@@ -37,7 +39,8 @@ import type { StinkPage } from '../ui/stinkPages';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
-import { KNOWS } from '../sim/scenes/finale';
+import { speakerButton } from '../ui/speaker';
+import { canSkip, KNOWS } from '../sim/scenes/finale';
 import { enterRoom, startScene } from '../sim/scenes';
 import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen } from '../ui/results';
@@ -57,11 +60,15 @@ const MEDAL_WORDS = ['', 'Bronze! ', 'Silver! ', 'Gold! '] as const;
 export class App {
   private readonly settings: Settings = loadSettings();
   private readonly synth = new Synth();
+  private readonly music = new Music(this.synth);
   private readonly tune: Tuning;
   private readonly hud: Hud;
   private readonly controls: Controls;
   private readonly choices: Choices = { ...firstChoices(), room: 2 };
   private readonly pauseButton = button('II', () => this.togglePause(), 'pause');
+  /** Only there while something can be skipped. Fight buttons never do it. */
+  private readonly skipButton = button('Skip', () => (this.skips = true), 'skip');
+  private skips = false;
   private readonly probe = safeAreaProbe();
   private readonly debug: ReturnType<typeof debugPanel> | null;
   private readonly link = new URLSearchParams(location.search);
@@ -86,6 +93,8 @@ export class App {
   private picked = false;
   /** The screen that is up is the pause screen. */
   private paused = false;
+  /** The results are up, and the song of the shop plays. */
+  private atHome = false;
   /** What a press on a gamepad does while a picture is up. */
   private confirm: (() => void) | null = null;
   private training: ReturnType<typeof trainingRow> | null = null;
@@ -122,7 +131,9 @@ export class App {
     this.title = titleWorld();
     this.pauseButton.setAttribute('aria-label', 'Pause');
     onSecondFinger(this.pauseButton, () => this.togglePause());
-    root.replaceChildren(view.canvas, this.hud.canvas, this.controls.touch.root, this.pauseButton, this.probe);
+    this.skipButton.hidden = true;
+    onSecondFinger(this.skipButton, () => (this.skips = true));
+    root.replaceChildren(view.canvas, this.hud.canvas, this.controls.touch.root, this.pauseButton, this.skipButton, this.probe);
     this.debug = wantsDebug ? debugPanel(this.tune, { tools: debugTools(() => this.session?.world) }) : null;
     if (this.debug) {
       root.append(this.debug.root);
@@ -135,6 +146,7 @@ export class App {
         this.synth.sleep();
         if (this.session && !this.screen) this.togglePause();
       },
+      shown: () => this.synth.wake(),
       left: () => this.session && !this.screen && this.togglePause(),
     });
     addEventListener('keydown', (e) => {
@@ -157,13 +169,14 @@ export class App {
     this.screen?.remove();
     if (!screen) this.again = this.confirm = null;
     this.screen = screen;
-    this.paused = false;
+    this.paused = this.atHome = false;
     if (screen) this.root.append(screen);
     const playing = !!this.session && !screen;
     // out of bowls, Jump and Smash still work
     this.controls.enable(playing || !!this.again || !!this.confirm);
     this.controls.touch.root.classList.toggle('on', !!this.session && canTouch());
     this.pauseButton.hidden = !playing;
+    this.skipButton.hidden = true;
     this.training?.root.remove();
     this.training = playing && this.session?.world.room.practice ? trainingRow(this.view.sheets, () => this.session?.world) : null;
     if (this.training) this.root.append(this.training.root);
@@ -187,7 +200,7 @@ export class App {
     this.hud.clear();
     await this.view.enter('menu');
     this.resize();
-    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), levels: () => void this.showScenes(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves())); // prettier-ignore
+    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), levels: () => void this.showScenes(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves(), this.speaker())); // prettier-ignore
   }
 
   private spice(): HTMLElement {
@@ -224,7 +237,10 @@ export class App {
   /** Two drawn pictures, then dinner. One tap goes straight to the fight. */
   private showStory(s: Session): void {
     const story = storyScreen(
-      (shot, beat) => storyCue(this.synth, shot, beat),
+      (shot, beat) => {
+        this.music.duck(0.6, 1.2);
+        storyCue(this.synth, shot, beat);
+      },
       (skipped) => {
         if (this.session !== s) return;
         this.confirm = null;
@@ -242,7 +258,10 @@ export class App {
   private showPayoff(s: Session, then: () => void): void {
     learnWay(ENDING);
     const story = storyScreen(
-      (shot, beat) => payoffCue(this.synth, shot, beat),
+      (shot, beat) => {
+        this.music.duck(0.6, 1.2);
+        payoffCue(this.synth, shot, beat);
+      },
       () => {
         if (this.session !== s) return;
         this.confirm = null;
@@ -269,7 +288,7 @@ export class App {
     this.show(ratingScreen(scene, s.crew, scene === SCENE_ROOMS.length, on));
   }
 
-  /** Whoever has seen the ending may tap through its changes. */
+  /** Whoever has seen the ending may skip its changes. */
   private seenIt(s: Session, scene: number): void {
     if (scene === SCENE_ROOMS.length && knowsWay(ENDING)) s.world.run.firsts |= 1 << KNOWS;
   }
@@ -344,6 +363,7 @@ export class App {
       ],
     });
     this.show(root);
+    this.atHome = true;
     this.waited = 0;
     this.confirm = press;
     this.controls.enable(true);
@@ -436,6 +456,7 @@ export class App {
       saveSettings(this.settings);
       if (key === 'farts') this.synth.fart(this.choices.seats[0]?.hero ?? 0);
       if (key === 'effects') this.synth.tone({ from: 440, seconds: 0.1 });
+      if (key === 'music') this.music.sample();
     };
     this.show(settingsScreen(this.settings, changed, back));
   }
@@ -455,6 +476,7 @@ export class App {
       this.view,
       this.hud,
       this.synth,
+      this.music,
       this.settings.spice,
       this.settings.aimHelp,
     );
@@ -483,7 +505,7 @@ export class App {
     if (this.screen && !this.paused && (run.phase === PHASE.over || (run.phase === PHASE.done && !!this.screen))) return;
     if (this.screen) return this.show(null);
     const again = () => (this.show(null), this.togglePause());
-    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showHow(again), () => this.showCrew(again), () => this.showSettings(again), () => this.leave())); // prettier-ignore
+    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showHow(again), () => this.showCrew(again), () => this.showSettings(again), () => this.leave(), this.speaker())); // prettier-ignore
     this.paused = true;
   }
 
@@ -495,13 +517,40 @@ export class App {
   }
 
   private applySettings(): void {
-    const { shake, reduceFlash, effects, farts, keys } = this.settings;
+    const { shake, reduceFlash, effects, farts, keys, music, sound } = this.settings;
     this.view.shakeScale = shake;
     this.view.cast.reduceFlash = reduceFlash;
     this.synth.volumes(effects, farts);
+    this.synth.mute(!sound);
+    this.music.loud = music;
     this.controls.layout = keys;
     this.session?.aimHelp(this.settings.aimHelp);
     this.placeTouch();
+  }
+
+  /** On the main screen and in Pause: all sound off, or back to where the sliders are. */
+  private speaker(): HTMLElement {
+    return speakerButton(
+      () => this.settings.sound,
+      () => {
+        this.settings.sound = !this.settings.sound;
+        this.applySettings();
+        saveSettings(this.settings);
+      },
+    );
+  }
+
+  /** Every step, whatever is on the screen: which song this moment wants, and which one comes after it. */
+  private listen(): void {
+    const w = this.session?.world;
+    // behind a menu that somebody opened in the middle of a game
+    this.music.low(!!w && !!this.screen && !this.again && !this.confirm);
+    if (!w) return this.music.play(HOME);
+    if (this.atHome) return this.music.play(HOME, this.after <= SCENE_ROOMS.length ? firstOf(this.after) : null);
+    // on the way to the next scene the new song starts halfway
+    if (this.view.travels && !this.view.halfway) return;
+    const cue = scoreOf(w);
+    this.music.play(cue, comesNext(w, cue.song));
   }
 
   private placeTouch(): void {
@@ -534,6 +583,7 @@ export class App {
   }
 
   private step(): void {
+    this.listen();
     const people = this.controls.read();
     if (!this.session) {
       this.life.step(this.title);
@@ -555,7 +605,9 @@ export class App {
     }
     if (this.screen) return;
     if (this.view.travels) return this.walk(this.session, people);
-    this.session.step(people);
+    this.session.step(this.skips ? people.map((bits) => bits | BTN.skip) : people);
+    this.skips = false;
+    this.skipButton.hidden = !canSkip(this.session.world);
     if (this.link.has('crowd')) keepCrowd(this.session.world);
     const { world } = this.session;
     const boss = world.run.tick % 30 ? -1 : facing(world);

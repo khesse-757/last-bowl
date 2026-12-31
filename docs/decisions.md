@@ -440,3 +440,13 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31: the menu has a street of its own (`tools/scene/menu.py`), with Dandelion on it. The porches, the van and the pole stay on the street of Late Night, where they are platforms.
 - 2026-12-31: on a sideways phone and on a computer everything to press is on the left and the crew is on the right. They are at the table about half of the time. The Stink comes up behind the roof for the smell, and four farts send it away.
 - 2026-12-31: How to Play has two rows of eight. The third row pushed Back off the top of a sideways phone.
+- 2026-12-31, Gate 2.9, owner: six finished songs and where they play. The old loops made of beeps are gone.
+- 2026-12-31, Gate 2.9, owner: mashing must not skip the moon. The changes in the finale have a Skip button now, for whoever has seen the ending. Enter and the View button of a gamepad do the same.
+- 2026-12-31, Gate 2.9: the theft is the moment the bowl is taken, not when the lights go. The warm song plays on while the wall breaks, and stops with the bowl.
+- 2026-12-31, Gate 2.9: when a boss is beaten the song of the place comes back. Coming back within a minute it goes on where it was.
+- 2026-12-31, Gate 2.9: silence while everybody thinks the Old Cheese was the end, so the first note belongs to the moon.
+- 2026-12-31, Gate 2.9: around the last bowl only layer 1 of the moon plays, until somebody breathes in. Then nothing, until everybody has landed on the street.
+- 2026-12-31, Gate 2.9: the Rooftop practice room gets stink-street, like the rooftops.
+- 2026-12-31, Gate 2.9: after game over the tape goes on where it sagged, however long somebody looked at the screen.
+- 2026-12-31, Gate 2.9: at most three songs stay unpacked in memory: this one, the last one and the next one. The moon alone is about 65 MB.
+- 2026-12-31, Gate 2.9: the loudest hits went over the top of what a speaker can do. A soft ceiling rounds them off, without any delay.

@@ -22,6 +22,7 @@ export function readPad(pad: Pick<Gamepad, 'axes' | 'buttons'>): PadState {
   if (down(3)) bits |= BTN.shoot;
   if (down(1)) bits |= BTN.support;
   if (down(5)) bits |= BTN.special;
+  if (down(8)) bits |= BTN.skip;
   return { bits, start: down(9) };
 }
 

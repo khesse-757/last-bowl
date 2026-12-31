@@ -1,9 +1,10 @@
 /**
  * One player's controls in sixteen bits. Touch, keyboard, gamepad, bots and the network all speak this.
- * `special` is reserved for the next gate and does nothing yet.
  */
 export const BTN = {
   left: 1, right: 2, up: 4, down: 8, smash: 16, jump: 32, support: 64, emote: 128, shoot: 256, special: 512,
+  /** Its own button, so nobody skips a scene by mashing. */
+  skip: 1024,
 } as const; // prettier-ignore
 
 const FEET = 1 | 2 | 4 | 8 | 32;

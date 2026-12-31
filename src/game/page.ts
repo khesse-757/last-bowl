@@ -7,7 +7,10 @@ import { el } from '../ui/dom';
 import { isFull } from './fullscreen';
 
 /** Keeps a phone from zooming, scrolling or selecting, and passes on the page events the game cares about. */
-export function guardPage(root: HTMLElement, on: { resize: () => void; tapped: () => void; hidden: () => void; left: () => void }): void {
+export function guardPage(
+  root: HTMLElement,
+  on: { resize: () => void; tapped: () => void; hidden: () => void; shown: () => void; left: () => void },
+): void {
   // toolbars slide and phones turn a moment after they say so
   const look = () => {
     on.resize();
@@ -30,6 +33,7 @@ export function guardPage(root: HTMLElement, on: { resize: () => void; tapped: (
     });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) on.hidden();
+    else on.shown();
   });
 }
 

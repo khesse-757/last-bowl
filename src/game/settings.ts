@@ -5,6 +5,9 @@ export interface Settings {
   leftHanded: boolean;
   shake: number;
   reduceFlash: boolean;
+  /** The switch above all three sliders. */
+  sound: boolean;
+  music: number;
   effects: number;
   farts: number;
   /** Which keyboard layout, see input/layouts.ts. */
@@ -20,6 +23,8 @@ export const DEFAULTS: Settings = {
   leftHanded: false,
   shake: 1,
   reduceFlash: false,
+  sound: true,
+  music: 0.6,
   effects: 0.8,
   farts: 1,
   keys: 0,
