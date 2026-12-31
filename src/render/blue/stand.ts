@@ -113,7 +113,7 @@ function cameo(w: World, kind: number, at: number, x: number, put: Put, clip: Cl
   const { hit, last } = signOf(kind);
   const t = Math.max(2, Math.min(last - 1, hit - BOYZ.hits + at));
   const slides = (1 - Math.min(1, at / 9)) ** 2 * 230;
-  const h = { ...w.heroes[0]!, kind, act: ACT.signature, t, x: x - face * slides, y: FLOOR, face, on: 1, grounded: 1 } as Hero;
+  const h = { ...w.heroes[0]!, kind, act: ACT.signature, t, x: x - face * slides, y: FLOOR, face, on: 1, grounded: 1, combo: 0 } as Hero;
   const alpha = at > 78 ? 1 - (at - 78) / 18 : 1;
   oneSign(w, h, put, clip, alpha, () => put(name, frameOver(clip(name, 'sign'), t, last), h.x, h.y, { face, alpha, rim: HUES[kind] }));
 }

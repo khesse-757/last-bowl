@@ -1,4 +1,4 @@
-import { signOf } from '../sim/signatures';
+import { clockOf } from '../sim/signatures';
 import { FLOOR } from '../sim/rooms';
 import { missing, SPOTS } from '../sim/scenes/blue/boyz';
 import { BOYZ } from '../sim/scenes/blue/plan';
@@ -69,7 +69,7 @@ export class ScreenShow {
     const own = w.heroes[0];
     const h = own && acting.includes(own) ? own : acting.sort((p, q) => p.t - q.t)[0];
     if (!h) return this.short(camera, lift, most);
-    const { hit, last } = signOf(h.kind);
+    const { hit, last } = clockOf(h);
     const since = h.t - hit;
     const waiting = h.t >= last;
     const dim = since < 0 ? Math.min(1, h.t / 14) : waiting ? 0.8 : Math.max(0, 1 - since / 26);

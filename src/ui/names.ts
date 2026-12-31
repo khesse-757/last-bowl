@@ -1,3 +1,4 @@
+import { OPEN_ROAD } from '../sim/openRoad';
 import { SWING, type SimEvent } from '../sim/state';
 
 /** What every move is called, by hero number: JARL, SPIDER, INK, COACH. */
@@ -68,7 +69,7 @@ export function moveName(e: SimEvent, kind: number, aim: 'low' | 'up' | ''): str
     case 'ink': return 'Living Ink';
     case 'charged': return 'Full Charge';
     case 'punt': return e.n ? 'Meteor Punt' : 'The Punt';
-    case 'sign': return of(kind).signature;
+    case 'sign': return e.n === OPEN_ROAD ? 'Open Road' : of(kind).signature;
     case 'link': return 'Link';
     case 'bigone': return 'The Big One';
     case 'print': return 'Brick Wall';
@@ -97,6 +98,7 @@ export function checklist(kind: number): { name: string; keys: string }[] {
     kind === 0 ? { name: 'Brick Wall', keys: 'Hold {down}' } : { name: n.shots.low, keys: '{down} + {shoot}' },
     { name: n.support, keys: '{support}' },
     { name: n.signature, keys: '{special}, when full' },
+    ...(kind === 2 ? [{ name: 'Open Road', keys: '{jump}, {special}, when full' }] : []),
     { name: n.emote, keys: '{emote}' },
   ];
 }

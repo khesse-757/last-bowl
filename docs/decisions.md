@@ -422,3 +422,5 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8: the ring of the last stand is blue until it is gold. A fresh viewer would have pressed too early.
 - 2026-12-31, Gate 2.8: whoever stands in mold on the street is told to clear it with gas.
 - 2026-12-31, Gate 2.8, owner: the Noodle Boyz polaroid belongs to the ending only, at the table and on the wall. It is not on the main menu. This replaces the line in the brief.
+- 2026-12-31, Gate 2.8, owner: INK gets a second Special. On the ground it is Full Send, in the air it is a motorbike, in honor of the real one.
+- 2026-12-31, Gate 2.8: it is called Open Road and hits as hard as Full Send. In the sim INK stays where he landed and only the drawing rides, so he can never ride into a hole or off a roof.

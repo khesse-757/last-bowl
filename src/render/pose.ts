@@ -1,4 +1,5 @@
 import { moveOf } from '../sim/attack';
+import { onRoad, ROAD } from '../sim/openRoad';
 import { signOf } from '../sim/signatures';
 import { shotEvery } from '../sim/shots';
 import { emoteSteps } from '../sim/emotes';
@@ -55,6 +56,11 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
       break;
     }
     case ACT.signature: {
+      // up in the air he waits for it, and at the end he steps off and does not look back
+      if (onRoad(h)) {
+        const c = clip(h.t < ROAD.under - 8 ? 'free' : h.t < ROAD.off ? 'bike' : 'bikewave') ?? idle;
+        return h.t < ROAD.under - 8 ? frameOver(c, h.t, ROAD.under - 8) : frameAt(c, h.t);
+      }
       const { last } = signOf(h.kind);
       const c = clip(h.t >= last ? 'wait' : 'sign');
       if (c) return h.t >= last ? frameAt(c, time) : frameOver(c, h.t, last);

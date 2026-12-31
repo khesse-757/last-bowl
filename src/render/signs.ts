@@ -1,6 +1,8 @@
 import { ablaze, LEAVES } from './ball';
 import { blazing, HUSH, SIGN, signOf } from '../sim/signatures';
 import { FLOOR } from '../sim/rooms';
+import { onRoad } from '../sim/openRoad';
+import { road } from './road';
 import { ACT, HERO, type Hero } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
@@ -29,6 +31,7 @@ export function oneSign(w: World, h: Hero, put: Put, clip: ClipOf, alpha: number
 
 function behindOne(w: World, h: Hero, put: Put, clip: ClipOf, alpha: number): void {
   const { reach } = w.tune.sign;
+  if (onRoad(h)) return road(h, put, clip, alpha);
   const { t, x, face } = h;
   const { hit } = signOf(h.kind);
   if (h.kind === HERO.coach) {
@@ -77,7 +80,7 @@ function frontOne(w: World, h: Hero, put: Put, clip: ClipOf, alpha: number): voi
       alpha,
     });
   }
-  if (h.kind === HERO.ink && t >= SIGN[2].hit) {
+  if (h.kind === HERO.ink && !onRoad(h) && t >= SIGN[2].hit) {
     const age = t - SIGN[2].hit;
     const r = 30 + age * 14;
     const frame = frameAt(clip('wave', 'loop'), t * 2);

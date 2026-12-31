@@ -699,3 +699,6 @@ glass the job, the guns and the lives were behind Support, and the top half of t
 
 The next note was shorter: the guys are floating. On a phone the picture is raised to make room for thumbs. The heroes were raised and the street was not, because the code that turns the moon over put
 the backdrop back every frame. It showed in our own touch pictures too, and nobody had looked at the feet. Now a test looks at them.
+
+Late request, and a good one: INK has a motorbike, so his Special should have one too. Special on the ground is still the wave. Special in the air is Open Road. The bike and the riding pose were
+already there from the bridge, so most of the work was timing: a beat in the air to look at it, then down.

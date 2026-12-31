@@ -72,6 +72,7 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Support, Living Ink:** the tattoos glow, lift off his arm and fight beside him: a crane, a tiger, a storm of petals
 - **Air, Petal Dash:** eight directions and a trail of petals
 - **Signature, Full Send:** a low sprint, plain arm back, tattooed arm leading, then a violet wave
+- **Air signature, Open Road:** Special in the air. His own motorbike catches him, he twists the wrist twice, and it drops like a hammer. Then it leaves through everybody, burning a violet line into the street, and comes back from the other side. He steps off and waves. The only hero with two
 - **Moves like:** a dancer. Bouncy off beat steps, lands into a groove, spins to turn.
 - **Passive:** if a friend goes down, he moves faster until they are up
 - **Emote:** a two step with a clap

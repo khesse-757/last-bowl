@@ -147,6 +147,7 @@ At 100 it glows and rings, and the Special button works. Below 100 the button do
 | JARL | Thunderclap | He calls the bolt into the axe and brings it down in one line, the way he faces. Then he is a thunder god for 6 seconds: a third taller, sparks on every hit, and nothing stops him |
 | SPIDER | Kickstart | A motorbike roars in. He launches off it into a bicycle kick and volleys a blazing ball through everyone |
 | INK | Full Send | A low sprint, plain arm back, tattooed arm leading and glowing. He plants his feet and a violet wave clears the lane |
+| INK, in the air | Open Road | His motorbike catches him, slams down, rides out through everyone and comes back from behind. As strong as Full Send |
 | COACH | Silent But Deadly | Glasses, a seal of cards, one tap on the ground, half a second of silence, then the lane lights up green and gold |
 
 They last 1.5 to 2.5 seconds and nothing can hurt the hero meanwhile. Pressed in the air, he drops to the ground first.

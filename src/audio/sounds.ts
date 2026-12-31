@@ -34,6 +34,18 @@ const SIGNS: readonly Cue[] = [
     s.tone({ wave: 'sine', from: 1760, seconds: 0.08, gain: 0.1, delay: 0.25 });
     for (let i = 0; i < 9; i++) s.hiss({ from: 2400 + i * 180, to: 1500, seconds: 0.05, gain: 0.12, q: 3, delay: 0.42 + i * 0.07 });
   },
+  // Open Road: it comes from far away, then two twists of the wrist in the air
+  (s) => {
+    s.tone({ wave: 'sawtooth', from: 48, to: 120, seconds: 0.36, gain: 0.2 });
+    for (const [delay, to] of [
+      [0.38, 210],
+      [0.56, 290],
+    ] as const) {
+      s.tone({ wave: 'sawtooth', from: 78, to, seconds: 0.17, gain: 0.22, delay });
+      s.tone({ wave: 'square', from: 117, to: to * 1.5, seconds: 0.15, gain: 0.07, delay });
+    }
+    s.tone({ wave: 'sawtooth', from: 300, to: 90, seconds: 0.25, gain: 0.16, delay: 0.76 });
+  },
 ];
 
 const boom = (s: Synth, from: number, seconds: number, gain: number) => s.tone({ wave: 'sine', from, to: 28, seconds, gain });
@@ -58,6 +70,12 @@ const FINISHES: readonly Cue[] = [
     s.fart(kind, 2.2, 1);
     boom(s, 90, 1, 0.8);
     chord(s, [392, 587, 784, 1175], 0.04, 0.2);
+  },
+  (s) => {
+    boom(s, 140, 0.8, 0.85);
+    s.hiss({ from: 3600, to: 240, seconds: 0.4, gain: 0.34 });
+    s.tone({ wave: 'sawtooth', from: 70, to: 380, seconds: 0.6, gain: 0.2, delay: 0.05 });
+    chord(s, [220, 330, 440, 660], 0.04, 0.14);
   },
 ];
 
@@ -512,13 +530,13 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   camp: (s) => chord(s, [262, 330, 392], 0.07, 0.1),
   ready: (s) => chord(s, [523, 784, 1047, 1568], 0.05, 0.16),
   link: (s, e) => chord(s, [392, 523, 659, 784, 1047].slice(0, e.n + 1), 0.05, 0.2),
-  sign: (s, _, kind) => SIGNS[kind]?.(s),
+  sign: (s, e) => SIGNS[e.n]?.(s),
   // everything stops. Then one small tap, and nothing
   hush: (s) => {
     s.duck(0.5);
     s.tone({ wave: 'sine', from: 1320, seconds: 0.05, gain: 0.1 });
   },
-  finish: (s, _, kind) => FINISHES[kind]?.(s, kind),
+  finish: (s, e, kind) => FINISHES[e.n]?.(s, kind),
   bigone: (s, _, kind) => {
     s.fart(kind, 1.9, 1);
     s.fart(0, 2.4, 0.9);

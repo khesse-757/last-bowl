@@ -139,6 +139,7 @@ const spider = (t: Tuning): MoveCard[] => [
 
 const ink = (t: Tuning): MoveCard[] => [
   card('Full Send', '{special}', 'A sprint, a breath, and a wave that clears the lane.', 'Full Special', { layers: [{ sheet: 'inksign', clips: ['sign'], x: -16 }, { sheet: 'wave', clips: ['loop', 'loop'], x: 30, y: 4, vx: 3, from: 66 }] }),
+  card('Open Road', '{special} in the air', 'His motorbike catches him, drops like a hammer, and rides through everyone.', 'Full Special', { layers: [{ sheet: 'bikeink', clips: ['up', 'up', 'down', 'go', 'go'], x: 0, hop: 34 }, { sheet: 'ink', clips: ['bike', 'bike', 'bike'], x: -4, y: -17, hop: 34 }] }),
   card('Petal Dash', '{jump}, then {jump} again', 'Hold a direction to dash that way, or none to go straight up.', FREE, act('ink', ['jump', 'dash', 'dash', 'dashrise', 'dashrise', 'jump', 'land'])),
   card('Violet Blast', '{shoot}', 'A quick tap throws a small one that barely stings.', FREE, act('ink', ['shoot', 'shoot'], [blasting(0, 4), blasting(0, 34)])),
   card('Full Charge', 'Hold {shoot}, let go', 'Wait for the glow, and it goes right through two enemies, but he turns slowly while he holds it.', FREE, act('ink', ['hold', 'hold', 'shoot'], [{ sheet: 'blast', clips: ['glow0', 'glow1', 'glow2', 'glow2'], x: 21, y: -22 }, blasting(2, 82)])),

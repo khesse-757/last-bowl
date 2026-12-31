@@ -1,3 +1,5 @@
+import { onRoad } from '../sim/openRoad';
+import { saddleOf } from './road';
 import { FRESH } from '../sim/scenes/rooms';
 import { freshSet } from './freshSet';
 import { boards, street } from './furniture';
@@ -142,8 +144,9 @@ export class Cast {
       const over = w.run.phase === PHASE.over;
       const blink = h.safe > 4 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;
+      const saddle = saddleOf(h);
       if (!blink || flash)
-        put(name, heroFrame(w, h, sheet.info), h.x, h.y - back, {
+        put(name, heroFrame(w, h, sheet.info), h.x + saddle.x, h.y - back + saddle.y, {
           face: facing(w, h),
           flash,
           tint: friend ? FRIEND_TINT : undefined,
@@ -199,7 +202,7 @@ export class Cast {
   /** The sheet he is on right now. */
   readonly nameOf = (h: Hero): string => {
     const own = HERO_SHEETS[h.kind] ?? 'jarl';
-    return h.act === ACT.signature ? `${own}sign` : big(h) ? 'jarlgod' : own;
+    return h.act === ACT.signature && !onRoad(h) ? `${own}sign` : big(h) ? 'jarlgod' : own;
   };
 
   private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {
