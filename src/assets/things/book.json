@@ -1539,20 +1539,42 @@
     }
   },
   "mooneye": {
-    "w": 117,
-    "h": 84,
-    "room": 7,
+    "w": 121,
+    "h": 88,
+    "room": 5,
     "cols": 8,
-    "footX": 58,
-    "footY": 42,
+    "footX": 60,
+    "footY": 44,
     "clips": {
       "idle": { "frames": [0, 1, 2], "holds": [15, 10, 12] },
       "open": { "frames": [3, 4, 5, 6], "holds": [1, 1, 1, 1] },
       "loop": { "frames": [6, 7, 3, 7], "holds": [22, 1, 1, 1] },
       "mad": { "frames": [8, 9], "holds": [10, 2] },
       "sad": { "frames": [10, 11], "holds": [15, 2] },
-      "hurt": { "frames": [12], "holds": [1] }
+      "hurt": { "frames": [12], "holds": [1] },
+      "shut": { "frames": [13], "holds": [1] },
+      "squint": { "frames": [14], "holds": [1] },
+      "red": { "frames": [15], "holds": [1] },
+      "gold": { "frames": [16], "holds": [1] }
     }
+  },
+  "mooniris": {
+    "w": 44,
+    "h": 44,
+    "room": 4,
+    "cols": 6,
+    "footX": 22,
+    "footY": 22,
+    "clips": { "red": { "frames": [0, 1], "holds": [1, 1] }, "gold": { "frames": [2, 3, 4, 5], "holds": [1, 1, 1, 1] } }
+  },
+  "softside": {
+    "w": 90,
+    "h": 76,
+    "room": 1,
+    "cols": 3,
+    "footX": 45,
+    "footY": 77,
+    "clips": { "loop": { "frames": [0, 1], "holds": [4, 4] }, "hurt": { "frames": [2], "holds": [1] } }
   },
   "moonpupil": {
     "w": 32,
@@ -1611,17 +1633,39 @@
     "footY": 21,
     "clips": { "spin": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] } }
   },
-  "moldfog": {
-    "w": 44,
-    "h": 35,
+  "moldmat": {
+    "w": 36,
+    "h": 31,
     "room": 3,
     "cols": 8,
-    "footX": 22,
-    "footY": 28,
+    "footX": 19,
+    "footY": 29,
     "clips": {
-      "big": { "frames": [0, 1, 2, 3, 4, 5], "holds": [2, 2, 2, 2, 2, 2] },
-      "small": { "frames": [6, 7, 8, 9, 10, 11], "holds": [2, 2, 2, 2, 2, 2] }
+      "p0": { "frames": [0, 1, 2, 3], "holds": [2, 2, 2, 2] },
+      "p1": { "frames": [4, 5, 6, 7], "holds": [2, 2, 2, 2] },
+      "p2": { "frames": [8, 9, 10, 11], "holds": [2, 2, 2, 2] },
+      "d0": { "frames": [12, 13, 14], "holds": [1, 1, 1] },
+      "d1": { "frames": [15, 16, 17], "holds": [1, 1, 1] },
+      "d2": { "frames": [18, 19, 20], "holds": [1, 1, 1] }
     }
+  },
+  "moldcreep": {
+    "w": 27,
+    "h": 59,
+    "room": 2,
+    "cols": 4,
+    "footX": 13,
+    "footY": 57,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [2, 2, 2, 2] } }
+  },
+  "moldhint": {
+    "w": 58,
+    "h": 45,
+    "room": 2,
+    "cols": 2,
+    "footX": 29,
+    "footY": 45,
+    "clips": { "loop": { "frames": [0, 1], "holds": [4, 4] } }
   },
   "slab": {
     "w": 134,

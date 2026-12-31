@@ -1,6 +1,6 @@
 import { holeOf, gunsOf } from '../../sim/scenes/blue/guns';
 import { isHot, isUp, woksOf } from '../../sim/scenes/blue/beam';
-import { BEAM, GUNS, OWN, RISES, rindAt, SLAM } from '../../sim/scenes/blue/plan';
+import { BEAM, EYE, GUNS, OWN, RISES, rindAt, SLAM } from '../../sim/scenes/blue/plan';
 import { skyOf } from '../../sim/scenes/blue/weapons';
 import { SUMMIT, STEP } from '../../sim/scenes/finale';
 import { zonesOf } from '../../sim/scenes/kit';
@@ -8,6 +8,7 @@ import { ZONE } from '../../sim/state';
 import type { World } from '../../sim/world';
 import type { ClipOf, Put } from '../cast';
 import { frameAt } from '../clips';
+import { drawEyes, drawSoft } from './eyes';
 
 export const share = (t: number, from: number, to: number): number => Math.max(0, Math.min(1, (t - from) / (to - from)));
 export const isBlue = (w: World): boolean => w.room.scene === 8 && w.run.part >= STEP.rises && w.run.part <= STEP.last;
@@ -20,8 +21,6 @@ export const behind =
 
 /** The picture of the rind starts here, in strips this wide. */
 const [LEFT, STRIP, STRIPS] = [-36, 32, 26];
-/** Its one eye, in the middle of the picture. */
-export const EYE = { x: 380, y: 50 } as const;
 
 /** How low the lip hangs: it leans over the street when it comes, and it leaves the same way. */
 export function lowOf(w: World): number {
@@ -68,7 +67,7 @@ export function moonNear(w: World, front: Put, clip: ClipOf): void {
   }
   // the crater you should be standing in: it opens long before anything falls, and closes on the way up
   if (sky) {
-    const wide = share(sky.t, 6, 70) * (1 - share(sky.t, SLAM.up, SLAM.gone - 8));
+    const wide = share(sky.t, SLAM.skip - 50, SLAM.skip + 20) * (1 - share(sky.t, SLAM.up, SLAM.gone - 8));
     const name = `c${Math.min(3, w.crew - 1)}`;
     if (wide > 0) put('cave', clip('cave', name).frames[Math.min(3, Math.floor(wide * 3.99))] ?? 0, sky.x, rindAt(sky.x, low) + 3);
   }
@@ -76,8 +75,10 @@ export function moonNear(w: World, front: Put, clip: ClipOf): void {
   if (part !== STEP.rises) for (const x of gone) put('tornrind', frameAt(clip('tornrind', 'loop'), tick + x), x, rindAt(x, low) - 16);
   if (part === STEP.rises)
     GUNS.forEach((x, n) => t > RISES.finds + n * 9 && put('moongun', frameAt(clip('moongun', 'idle0'), tick + n * 20), x, rindAt(x, low)));
-  if (part !== STEP.rises || t >= RISES.there - 58) eye(w, put, clip, low);
+  if (part === STEP.siege) drawEyes(w, put, clip);
+  else if (part !== STEP.rises || t >= RISES.there - 58) eye(w, put, clip, low);
   if (part !== STEP.siege) return;
+  drawSoft(w, put, clip);
   for (const f of guns) {
     const hot = zonesOf(w, ZONE.beam, f.tag)[0];
     const mood = f.flash > 0 ? 'hurt' : hot ? (hot.t < BEAM.fires ? 'warn' : 'fire') : 'idle';
@@ -94,14 +95,12 @@ function eye(w: World, put: Put, clip: ClipOf, low: number): void {
     const frames = clip('mooneye', 'open').frames;
     return put('mooneye', frames[t < RISES.opens ? 0 : Math.min(3, Math.floor((t - RISES.opens) / 4))] ?? 0, EYE.x, y);
   }
-  const hurt = gunsOf(w).some((f) => f.flash > 0);
-  const down = skyOf(w);
-  const mood = hurt ? 'hurt' : (down && down.t < SLAM.down) || part === STEP.climb ? 'mad' : 'loop';
+  const mood = part === STEP.climb ? 'mad' : 'loop';
   const of = clip('mooneye', mood);
   const lids = frameAt(of, tick);
   put('mooneye', lids, EYE.x, y);
   // no pupil behind closed lids
-  if (mood === 'hurt' || lids !== of.frames[0]) return;
+  if (lids !== of.frames[0]) return;
   const near = w.heroes.filter((h) => h.on).sort((a, b) => Math.abs(a.x - EYE.x) - Math.abs(b.x - EYE.x))[0];
   const looks = part === STEP.rises && t < RISES.finds;
   const x = looks ? Math.sin((t - RISES.looks) * 0.08) * 17 : Math.max(-17, Math.min(17, ((near?.x ?? EYE.x) - EYE.x) / 14));

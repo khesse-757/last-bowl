@@ -46,6 +46,11 @@ export class JobLine {
     this.arrow(g, w, job.goals ?? [], cx, cy);
   }
 
+  /** Only the arrows, while somebody else is speaking. */
+  arrows(g: CanvasRenderingContext2D, w: World, cx: number, cy: number): void {
+    if (this.job) this.arrow(g, w, this.job.goals ?? [], cx, cy);
+  }
+
   private arrow(g: CanvasRenderingContext2D, w: World, goals: readonly Spot[], cx: number, cy: number): void {
     const { width } = g.canvas;
     const seen = goals.some((s) => s.x > cx + 10 && s.x < cx + width - 10 && s.y > cy + 10 && s.y < cy + 262);

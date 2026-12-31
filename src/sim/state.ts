@@ -49,6 +49,9 @@ export const FOE = {
   gun: 28,
   clamp: 29,
   wok: 30,
+  /** Its eyes, and the soft side you see when it sits on the street. */
+  eye: 31,
+  belly: 32,
 } as const;
 /** What hurt somebody last: a foe's kind, or one of these. */
 export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, sneaker: 59, egg: 60, pellet: 61, bag: 62, fork: 63, road: 64, fondue: 65, junk: 66, roll: 67, gas: 68, wheel: 69, grater: 70, beam: 71, curd: 72, mold: 73, sky: 74 } as const; // prettier-ignore
@@ -107,6 +110,8 @@ export const ZONE = {
   sky: 20,
   pit: 21,
   guest: 22,
+  /** Two beams push against each other. */
+  clash: 23,
 } as const;
 export const PICKUP = { food: 0, topping: 1, cake: 2 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;
@@ -133,6 +138,8 @@ export interface Hero {
   jumpBuf: number;
   smashBuf: number;
   shootBuf: number;
+  /** Steps since Shoot was last pressed fresh, stops at 255. */
+  freshT: number;
   /** Steps of running one way without a break, stops at 255. JARL gets faster with it. */
   runT: number;
   supportBuf: number;

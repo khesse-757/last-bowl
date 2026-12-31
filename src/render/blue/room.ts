@@ -1,5 +1,6 @@
 import { FLOOR } from '../../sim/rooms';
-import { clampsOf, EYES, isOpen } from '../../sim/scenes/blue/inside';
+import { EYES } from '../../sim/scenes/blue/eyes';
+import { clampsOf, isOpen } from '../../sim/scenes/blue/inside';
 import { BEAM, BOWL, KIND, OWN, POOL, ROOM } from '../../sim/scenes/blue/plan';
 import { guestsOf, WHO } from '../../sim/scenes/blue/regulars';
 import { skyOf } from '../../sim/scenes/blue/weapons';
@@ -9,6 +10,7 @@ import { ZONE } from '../../sim/state';
 import type { World } from '../../sim/world';
 import type { ClipOf, Put } from '../cast';
 import { frameAt } from '../clips';
+import { drawEyes } from './eyes';
 import { behind } from './moon';
 
 const BOARDS: Readonly<Record<number, string>> = { [OWN.chin]: 'bar', [OWN.ledge]: 'ledge', [OWN.shelf]: 'tongue' };
@@ -80,15 +82,14 @@ function face(w: World, put: Put, clip: ClipOf, n: number, lean: number): void {
   const shake = hurt ? Math.sin(tick * 1.4) * 3 : 0;
   const x = BOWL.x + lean * 5 + shake;
   put('wallface', frameAt(clip('wallface', mouth), tick), x, 122 + Math.sin(tick * 0.03) * 1.5);
-  const mood = hurt ? 'hurt' : attacks ? 'mad' : upset ? 'sad' : 'loop';
+  if (part !== STEP.last) return drawEyes(w, put, clip, lean * 5 + shake);
   const near = w.heroes.filter((h) => h.on).sort((a, b) => a.x - b.x)[0];
   EYES.forEach((e) => {
-    const lids = frameAt(clip('mooneye', mood), tick);
-    put('mooneye', lids, e.x + lean * 5 + shake, e.y);
-    if (mood === 'hurt' || lids !== clip('mooneye', mood).frames[0]) return;
-    const hot = beams.some((z) => z.x === e.x);
+    const lids = frameAt(clip('mooneye', 'sad'), tick);
+    put('mooneye', lids, e.x + shake, e.y);
+    if (lids !== clip('mooneye', 'sad').frames[0]) return;
     const look = Math.max(-15, Math.min(15, ((near?.x ?? e.x) - e.x) / 14));
-    put('moonpupil', clip('moonpupil', hot ? 'small' : 'loop').frames[0] ?? 0, e.x + look + lean * 5 + shake, e.y + 7, { tint: hot && tick % 8 < 4 ? 0xffc0a0 : undefined }); // prettier-ignore
+    put('moonpupil', clip('moonpupil', 'loop').frames[0] ?? 0, e.x + look + shake, e.y + 7);
   });
 }
 

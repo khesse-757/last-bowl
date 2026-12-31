@@ -1,5 +1,5 @@
 import { lose } from '../../bowls';
-import { spiceOf } from '../../combat';
+import { hitFoe, spiceOf } from '../../combat';
 import { launch } from '../../missiles';
 import { FLOOR } from '../../rooms';
 import { ACT, CAUSE, FOE, MISSILE, MODE, ZONE, type Hero } from '../../state';
@@ -58,7 +58,11 @@ export function surface(w: World, inside: () => void): void {
   const v = speedAt(t) * spiceOf(w).climb;
   run.a += v;
   stepMold(w);
-  stepBeams(w, () => undefined);
+  // whoever turns one up here hits what fired it
+  stepBeams(w, (z, who) => {
+    const gun = things(w, FOE.gun).find((f) => f.tag === z.owner);
+    if (gun) hitFoe(w, gun, { damage: gun.hp + 1, dir: 1, push: 0, lift: 0, stunMs: 0, shake: 5, who, from: 'beam' });
+  });
   for (const z of w.zones) if (z.kind === ZONE.pit || z.kind === ZONE.mold) z.x -= v;
   for (const p of w.pickups) p.x -= v;
   for (const f of things(w, FOE.gun)) {

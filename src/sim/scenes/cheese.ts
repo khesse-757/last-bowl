@@ -8,6 +8,7 @@ import { ascent, ascentGuide, ascentStart, floats, lifted } from './ascent';
 import { flip, stepWok } from './blue/beam';
 import { blueGuide } from './blue/guide';
 import { toll } from './blue/guns';
+import { eyeSoak, stepEye } from './blue/eyes';
 import { clampSoak, inside, insideStart, stringGone } from './blue/inside';
 import { lastStart, lastStep } from './blue/last';
 import { breath, rises } from './blue/rises';
@@ -97,14 +98,15 @@ export const cheeseFight: Scene = {
             : FLOOR,
   brain(w, f) {
     if (f.kind === FOE.wok) return (stepWok(f), true);
-    if (f.kind === FOE.gun || f.kind === FOE.clamp) return true;
+    if (f.kind === FOE.eye) return (stepEye(w, f), true);
+    if (f.kind === FOE.gun || f.kind === FOE.clamp || f.kind === FOE.belly) return true;
     if (f.kind === FOE.string) return (stretch(w, f), true);
     if (f.kind === FOE.halfCheese) return (w.run.part === STEP.halves && halve(w, f), true);
     if (f.kind === FOE.cheese) return (w.run.part === STEP.wheel && wheel(w, f), true);
     return w.run.part === STEP.climb && floats(w, f);
   },
   /** Open is open. In the pot, strings are what hurts. And the moon only minds its own things. */
-  soak(w, f, from) {
+  soak(w, f, from, who) {
     if (f.kind === FOE.wok) {
       if (from !== 'gas' && from !== 'burn') flip(w, f);
       return 0;
@@ -112,6 +114,7 @@ export const cheeseFight: Scene = {
     if (CHANGES[w.run.part]) return 0;
     if (f.kind === FOE.gun) return w.run.part === STEP.surface ? 1 : toll(w, f, from);
     if (f.kind === FOE.clamp) return clampSoak(w, f, from);
+    if (f.kind === FOE.eye) return eyeSoak(w, f, from, who);
     if (f.kind !== FOE.cheese) return 1;
     if (w.run.part === STEP.pot) return from === 'snap' ? 1 : 0.22;
     return f.mode === MODE.dazed ? 1.1 : 0.35;

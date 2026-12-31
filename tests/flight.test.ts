@@ -270,6 +270,18 @@ describe('the dive', () => {
     expect(me(w)).toMatchObject({ grounded: 1, dives: 0 });
   });
 
+  it('nobody stays up by diving at the same thing again and again', () => {
+    const w = falling({ x: 500, y: FLOOR - 150, face: 1, fuel: 0, airUsed: 3 });
+    const f = Object.assign(spawnFoe(w, FOE.cologne, 540, FLOOR), { rest: 9999 });
+    let up = 0;
+    for (let n = 0; n < 300 && !me(w).grounded; n++, up++) {
+      // it hangs in the air right under him, wherever he goes, and never dies
+      Object.assign(f, { x: me(w).x + me(w).face * 14, y: FLOOR - 90, vx: 0, vy: 0, hp: f.max, stun: 0, mode: 0, freeze: 0 });
+      hold(w, n % 4 < 2 ? BTN.smash : 0, 1);
+    }
+    expect(up).toBeLessThan(200);
+  });
+
   it('off a boss he bounces away from it', () => {
     const w = falling({ x: 430, y: FLOOR - 110, face: 1 });
     Object.assign(spawnFoe(w, FOE.cheese, 540, FLOOR), { rest: 9999 });

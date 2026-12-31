@@ -5,6 +5,7 @@ import { stuckIn, TRICK } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
 import { STEP } from '../sim/scenes/finale';
 import { isHot, isUp, woksOf } from '../sim/scenes/blue/beam';
+import { eyesOf, isGold } from '../sim/scenes/blue/eyes';
 import { gunsOf } from '../sim/scenes/blue/guns';
 import { clampsOf, isOpen } from '../sim/scenes/blue/inside';
 import { BEAM, SLAM } from '../sim/scenes/blue/plan';
@@ -113,12 +114,15 @@ function stoop(w: World): Job {
 function siege(w: World): Job {
   const beam = zonesOf(w, ZONE.beam).some((z) => z.t < BEAM.fires);
   const sky = skyOf(w);
-  if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT', goals: [{ x: sky.x, y: FLOOR - 24 }] };
-  if (stuck(w)) return { text: 'IT IS STUCK! HIT THE GUNS', goals: gunsOf(w).map(at) };
+  if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT' };
+  if (stuck(w)) return { text: 'HIT ITS SOFT SIDE' };
+  if (zonesOf(w, ZONE.clash).length) return { text: 'MASH SHOOT!' };
+  if (eyesOf(w).some(isGold)) return { text: 'IT IS DIZZY! HIT THE EYE' };
   if (beam) return { text: 'SMASH WOK OR BELL: BEAM GOES BACK', goals: woksOf(w).filter((f) => !isUp(f) && !isHot(f)).map((f) => ({ x: f.x, y: f.y - 30 })) }; // prettier-ignore
   return { text: 'BREAK ITS GUNS', done: 4 - gunsOf(w).length, all: 4 };
 }
 function strings(w: World): Job {
+  if (zonesOf(w, ZONE.clash).length) return { text: 'MASH SHOOT!' };
   const open = clampsOf(w).filter((f) => isOpen(w, f));
   const mold = zonesOf(w, ZONE.mold).some((z) => z.hp === 9);
   const text =

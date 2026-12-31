@@ -2,13 +2,14 @@ import { lose } from '../../bowls';
 import { hitFoe, hurtHero, spiceOf } from '../../combat';
 import { FLOOR } from '../../rooms';
 import { ACT, CAUSE, FOE, MODE, ZONE, type Foe, type Zone } from '../../state';
+import { dizzy, eyesOf, hangEye, nerve, putEyes, wound } from './eyes';
 import type { World } from '../../world';
-import { arc, cakes, zonesOf } from '../kit';
+import { arc, cakes, fighters, thing, things, zonesOf } from '../kit';
 import { fire, putWok, stepBeams } from './beam';
 import { cheered, flying, gunsOf, holeOf, putGuns, stepSlabs, tear } from './guns';
-import { GUNS, MIDDLE, OWN, rindAt, SLAB_FALLS, TOLL, WOKS } from './plan';
+import { BACK, EYE, GUNS, MET, MIDDLE, OWN, rindAt, SLAB_FALLS, SOFT, TOLL, WOKS, WORTH } from './plan';
 import { chat, OUCH, talk, TALK, warns } from './voice';
-import { curds, lowAt, pods, puff, skyOf, slam, stepMold, stepSky } from './weapons';
+import { curds, lowAt, pods, puff, skyOf, slam, stepMold, stepSky, stuck } from './weapons';
 
 const [BEAMS, CURDS, PODS, BREATH, SLAMS] = [0, 1, 2, 3, 4];
 /** What it does with no gun broken, with one, with two and with three. Each verse adds something. */
@@ -27,6 +28,7 @@ export const broken = (w: World): number => GUNS.length - gunsOf(w).length;
 /** `a` counts the verses, `b` is how low the moon hangs, `c` is when it may talk, `d` is the pause. */
 export function siegeStart(w: World): void {
   putGuns(w);
+  putEyes(w, [EYE]);
   const lost = (w.run.firsts >> GONE) & 15;
   if (lost) {
     // these bits remember which two are gone for good, and what fell off with them
@@ -55,23 +57,33 @@ export function siege(w: World, done: () => void): void {
   const n = broken(w);
   if (n === GUNS.length) {
     run.firsts &= ~(15 << GONE);
+    w.foes = w.foes.filter((f) => f.kind !== FOE.eye && f.kind !== FOE.belly);
     return done();
   }
   stepMold(w);
-  stepBeams(w, (z, who) => sendBack(w, z, who));
+  stepBeams(w, (z, who, how) => sendBack(w, z, who, how));
   stepSlabs(w, (x, wide) => crush(w, x, wide));
-  stepSky(w, () => undefined);
+  stepSky(w, (z) => void thing(w, FOE.belly, z.x, FLOOR - SOFT.high, 1000));
+  soft(w);
   const sky = skyOf(w);
-  run.b = sky ? lowAt(sky.t) : run.b * 0.9;
+  // after every gun it leans down to see you better
+  const leans = n * EYE.leans;
+  run.b = sky ? Math.max(leans, lowAt(sky.t) + leans * (sky.t < 40 ? 1 - sky.t / 40 : 0)) : run.b + (leans - run.b) * 0.05;
   for (const f of gunsOf(w)) Object.assign(f, { y: rindAt(f.x, run.b), mode: aims(w, f) ? MODE.warn : MODE.calm, vx: 0, vy: 0 });
+  hangEye(w, run.b);
   holes(w);
   chat(w, TALK.siege);
   run.d -= spiceOf(w).pace;
   if (run.d > 0 || busy(w) >= most(w)) return;
   const verse = VERSES[n] ?? VERSES[0];
-  attack(w, verse[run.a % verse.length] ?? BEAMS!);
+  const what = verse[run.a % verse.length] ?? BEAMS!;
+  // the first patch of mold comes alone, with nothing else going on
+  const alone = what === BREATH && !((run.firsts >> MET.mold) & 1);
+  if (alone && (busy(w) || fighters(w).length > 0) && run.d > -600) return;
+  attack(w, what);
   run.a++;
-  run.d = PAUSE[n] ?? 120;
+  run.d = alone ? 330 : (PAUSE[n] ?? 120);
+  if (alone) run.firsts |= 1 << MET.mold;
 }
 
 const aims = (w: World, f: Foe): boolean => zonesOf(w, ZONE.beam, f.tag).length > 0;
@@ -93,16 +105,33 @@ function attack(w: World, what: number): void {
   else if (!warns(w)) slam(w, DEEP[(run.a + Math.floor((h?.x ?? 0) / 90)) % DEEP.length]!);
 }
 
-/** Back up where it came from. */
-function sendBack(w: World, z: Zone, who: number): void {
-  const f = gunsOf(w).find((o) => o.tag === z.owner);
+/** Back up where it came from, or into whatever is next to it. And the eye sees stars. */
+function sendBack(w: World, z: Zone, who: number, how: number): void {
+  const share = TOLL.beam * (WORTH[how] ?? 1);
+  const home = how === BACK.wild ? undefined : gunsOf(w).find((o) => o.tag === z.owner);
+  const more = how === BACK.card ? gunsOf(w).filter((f) => f !== home) : [];
+  const list = [home ?? nerve(w, z.owner), ...more].filter((f) => !!f).slice(0, how === BACK.card ? 3 : 1);
+  for (const f of list) {
+    w.emit('gunhit', f.x, f.y - 16, who, f.tag);
+    hitFoe(w, f, { damage: f.max * share, dir: 1, push: 0, lift: 0, stunMs: 0, shake: 6, who, from: 'beam' });
+  }
+  for (const eye of eyesOf(w)) dizzy(w, eye);
+  const f = list[0];
   if (!f) return;
-  w.emit('gunhit', f.x, f.y - 16, who, f.tag);
-  hitFoe(w, f, { damage: f.max * TOLL.beam, dir: 1, push: 0, lift: 0, stunMs: 0, shake: 6, who, from: 'beam' });
   // it only complains about it now and then
   if (f.hp > 0 && !warns(w) && w.run.partT > w.run.c - 500) {
     talk(w, OUCH.turned);
     w.run.c = w.run.partT + 1400;
+  }
+}
+
+/** While it sits on the street you are inside of it, and right over your heads it is as soft as any cheese. */
+function soft(w: World): void {
+  for (const f of things(w, FOE.belly)) {
+    const lost = f.max - f.hp;
+    f.hp = f.max;
+    if (lost) wound(w, (lost * SOFT.worth) / TOLL.hp, w.nearestHero(f.x, f.y));
+    if (!stuck(w)) w.foes = w.foes.filter((o) => o !== f);
   }
 }
 

@@ -1,4 +1,5 @@
 import type { EventType, SimEvent } from '../sim/state';
+import { BACK } from '../sim/scenes/blue/plan';
 import type { Synth } from './synth';
 
 type Player = (s: Synth, e: SimEvent, kind: number) => void;
@@ -50,17 +51,73 @@ export const BLUE_SOUNDS: Partial<Record<EventType, Player>> = {
   podfall: (s) => s.tone({ wave: 'sine', from: 900, to: 380, seconds: 0.5, gain: 0.12 }),
   moldpuff: (s) => s.hiss({ from: 260, to: 700, seconds: 1, gain: 0.3, type: 'lowpass' }),
   moldhiss: (s) => s.hiss({ from: 3800, to: 2600, seconds: 0.3, gain: 0.08, q: 3 }),
+  // dry crumbs, a lot of them, falling down a staircase, and then clean air
   moldclear: (s) => {
-    s.hiss({ from: 700, to: 4200, seconds: 0.35, gain: 0.2 });
-    run(s, [659, 880], 0.08, 0.14, 0.12);
+    s.tone({ wave: 'sine', from: 190, to: 60, seconds: 0.18, gain: 0.5 });
+    for (let i = 0; i < 16; i++)
+      s.hiss({
+        from: 5200 - i * 230,
+        to: 2600 - i * 120,
+        seconds: 0.035,
+        gain: 0.3 - i * 0.014,
+        q: 4,
+        delay: 0.02 + i * 0.026 + (i % 3) * 0.008,
+      });
+    s.hiss({ from: 900, to: 5600, seconds: 0.5, gain: 0.16, delay: 0.1 });
+    run(s, [659, 880, 1319], 0.07, 0.3, 0.13, 'sine');
   },
+  moldhint: (s) => run(s, [494, 392], 0.09, 0.09, 0.1),
+  // its eyes: a wet slap on a lid, a cork, a bell full of stars, and right in the pupil
+  lidhit: (s) => {
+    s.tone({ wave: 'sine', from: 240, to: 110, seconds: 0.12, gain: 0.4 });
+    s.hiss({ from: 900, to: 400, seconds: 0.07, gain: 0.25, type: 'lowpass' });
+  },
+  eyepop: (s) => {
+    s.tone({ wave: 'sine', from: 180, to: 900, seconds: 0.09, gain: 0.5 });
+    s.tone({ wave: 'sawtooth', from: 150, to: 95, seconds: 0.5, gain: 0.25, delay: 0.09 });
+    s.hiss({ from: 2600, to: 900, seconds: 0.08, gain: 0.3, delay: 0.07 });
+  },
+  dizzy: (s) => {
+    for (let i = 0; i < 10; i++)
+      s.tone({
+        wave: 'sine',
+        from: 1175 + Math.sin(i * 1.3) * 260,
+        to: 1175 - Math.sin(i * 1.3) * 200,
+        seconds: 0.13,
+        gain: 0.13,
+        delay: 0.1 + i * 0.09,
+      });
+    s.tone({ wave: 'triangle', from: 392, to: 130, seconds: 0.7, gain: 0.25 });
+  },
+  pupil: (s, e) => {
+    s.tone({ wave: 'sine', from: 320 + e.n * 4, to: 70, seconds: 0.2, gain: 0.6 });
+    s.tone({ wave: 'square', from: 1568, to: 1175, seconds: 0.08, gain: 0.12 });
+  },
+  // sent home: a bat, a push that was won, a ball, a card, or its own fault
+  turned: (s, e) => {
+    const root = [262, 262, 196, 165, 220, 294, 131][e.n] ?? 262;
+    s.tone({ wave: 'sine', from: root, to: 40, seconds: 0.5, gain: 0.9 });
+    s.hiss({ from: 900, to: 6500, seconds: 0.4, gain: 0.3 });
+    run(s, [root * 2, root * 3, root * 4, root * 6], 0.05, 0.4, 0.16);
+    if (e.n === BACK.bat) s.tone({ wave: 'square', from: 1900, to: 1500, seconds: 0.06, gain: 0.3 });
+    if (e.n === BACK.card) [0.08, 0.16, 0.24].forEach((delay) => s.hiss({ from: 7000, to: 3000, seconds: 0.08, gain: 0.25, delay }));
+  },
+  clash: (s) => {
+    s.tone({ wave: 'sawtooth', from: 98, to: 104, seconds: 2.6, gain: 0.22 });
+    s.hiss({ from: 1200, to: 2400, seconds: 2.6, gain: 0.16 });
+  },
+  push: (s, e) => s.tone({ wave: 'square', from: 220 + e.n * 7, to: 260 + e.n * 8, seconds: 0.07, gain: 0.16 }),
   // very small, and a little scared
   littleone: (s) => run(s, [330, 294, 247], 0.13, 0.16, 0.1),
   munch: (s) => [0, 0.09, 0.18].forEach((delay) => s.hiss({ from: 900, to: 300, seconds: 0.05, gain: 0.2, delay, type: 'lowpass' })),
   // the whole sky takes a breath, going down
-  slamwarn: (s) => {
-    s.tone({ wave: 'sawtooth', from: 98, to: 41, seconds: 1.8, gain: 0.22 });
-    s.tone({ wave: 'sine', from: 196, to: 65, seconds: 1.8, gain: 0.25 });
+  slamwarn: (s, e) => {
+    const seconds = e.n ? 2.6 : 3.6;
+    s.tone({ wave: 'sawtooth', from: 98, to: 41, seconds, gain: 0.22 });
+    s.tone({ wave: 'sine', from: 196, to: 65, seconds, gain: 0.25 });
+    // a clock that gets faster: this is how long you have
+    for (let i = 0, at = 0.3; at < seconds; i++, at += Math.max(0.09, 0.42 - i * 0.03))
+      s.tone({ wave: 'square', from: 880, to: 820, seconds: 0.03, gain: 0.07, delay: at });
   },
   skydown: (s) => {
     s.tone({ wave: 'sine', from: 110, to: 22, seconds: 1.3, gain: 1 });

@@ -1,21 +1,15 @@
 import { hitFoe, hurtHero, spiceOf } from '../../combat';
 import { FLOOR } from '../../rooms';
-import { ACT, CAUSE, FOE, MODE, ZONE, type Foe } from '../../state';
+import { ACT, CAUSE, FOE, MODE, ZONE, type Foe, type Zone } from '../../state';
 import type { World } from '../../world';
 import { glide, thing, things, zone, zonesOf } from '../kit';
 import { fire, putWok, stepBeams } from './beam';
 import { cheered, flying, thick } from './guns';
-import { BOWL, CLAMPS, KIND, OWN, POOL, ROOM, TOLL } from './plan';
+import { dizzy, EYES, eyesOf, FROM, nerve, putEyes } from './eyes';
+import { BOWL, CLAMPS, KIND, OWN, POOL, ROOM, TOLL, WORTH } from './plan';
 import { invite, regulars, WHO, WOK_AT } from './regulars';
 import { chat, OUCH, talk, TALK, warns } from './voice';
 import { curds, pods, puff, skyOf, slam, stepMold, stepSky } from './weapons';
-
-/** Its face on the wall, as tall as the room. Beams come out of its eyes. */
-export const EYES = [
-  { x: 306, y: 74 },
-  { x: 454, y: 74 },
-] as const;
-const FROM = 30;
 
 /** How much each clamp takes. The last one is only within reach while the Champ lifts, so it takes less. */
 const CLAMP_HP = [1, 2.6, 2.6, 1.3] as const;
@@ -35,6 +29,7 @@ export function insideStart(w: World, gone: number): void {
   CLAMPS.forEach((c, n) => {
     if (n >= gone) Object.assign(thing(w, FOE.clamp, c.x, c.y, thick(w) * CLAMP_HP[n]!, n), { grounded: 0 });
   });
+  putEyes(w, EYES);
   zone(w, ZONE.plat, CLAMPS[1].x, CLAMPS[1].y, 116, 10, { owner: OWN.ledge });
   zone(w, ZONE.plat, 130, 168, 92, 10, { owner: OWN.ledge });
   zone(w, ZONE.plat, 374, 176, 84, 10, { owner: OWN.shelf });
@@ -63,7 +58,7 @@ export function inside(w: World, done: () => void): void {
   if (n > 3) return done();
   stepMold(w);
   regulars(w);
-  stepBeams(w, (_, who) => sendBack(w, who));
+  stepBeams(w, (z, who, how) => sendBack(w, z, who, how));
   stepSky(w, () => undefined);
   ride(w);
   changes(w, n);
@@ -90,22 +85,16 @@ function attack(w: World, n: number): void {
   else curds(w, mouth, 2);
 }
 
-/** Into the string, if that is the one. Otherwise into its own eye, and that hurts too. */
-function sendBack(w: World, who: number): void {
-  const f = clampsOf(w).find((o) => isOpen(w, o) && o.tag !== KIND.mold);
-  const [eye] = EYES;
-  if (!f) return w.emit('gunhit', eye.x, eye.y, who, 0);
+/** Into the string that is open, and its own eye sees stars. */
+function sendBack(w: World, z: Zone, who: number, how: number): void {
+  const eye = eyesOf(w).find((f) => f.tag === z.owner - FROM);
+  if (eye) dizzy(w, eye);
+  const f = nerve(w);
+  if (!f) return;
   w.emit('gunhit', f.x, f.y - 12, who, f.tag);
-  hitFoe(w, f, {
-    damage: f.max * (f.tag === KIND.beam ? TOLL.beam : 0.3),
-    dir: 1,
-    push: 0,
-    lift: 0,
-    stunMs: 0,
-    shake: 6,
-    who,
-    from: 'beam',
-  });
+  // all three pieces of a card find the same string in here
+  const share = (f.tag === KIND.beam ? TOLL.beam : 0.3) * Math.max(1, WORTH[how] ?? 1);
+  hitFoe(w, f, { damage: f.max * share, dir: 1, push: 0, lift: 0, stunMs: 0, shake: 6, who, from: 'beam' });
 }
 
 /** The ways that work: a beam for the first, fists for the second and the last, and no mold around the third. */

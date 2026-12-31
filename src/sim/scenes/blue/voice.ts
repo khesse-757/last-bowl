@@ -18,7 +18,9 @@ export const OUCH = { guns: [6, 7, 8, 9], strings: [17, 22, 23, 25], turned: 26 
 
 /** True while something is on its way that a player has to read. Nobody talks over that. */
 export const warns = (w: World): boolean =>
-  zonesOf(w, ZONE.beam).some((z) => z.t < BEAM.fires) || zonesOf(w, ZONE.sky).some((z) => z.t < SLAM.down);
+  zonesOf(w, ZONE.beam).some((z) => z.t < BEAM.fires) ||
+  zonesOf(w, ZONE.sky).some((z) => z.t < SLAM.down) ||
+  zonesOf(w, ZONE.clash).length > 0;
 
 export const talk = (w: World, line: number): void => w.emit('moontalk', 0, 0, -1, line);
 

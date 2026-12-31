@@ -633,3 +633,19 @@ lands. The robot also found one nobody had complained about. SPIDER standing nos
 
 SPIDER got the Punt. Hold Shoot, knee, knee, knee, gold, and then a cannon with a tail of fire and a stadium behind it. His fight with the Champ takes 66 seconds by robot. The others take 31, 42 and 88.
 INK's full charge used to go "zap". Now it hums, clicks, booms and rolls away between the houses.
+
+### Step 2: the eyes, the beams, the slam, the mold
+
+You can punch the eye now. That sounds small. It changed the whole fight, because the biggest thing in the picture is finally the thing you hit. Shut, red, gold: lids, a wild beam that burns its own
+gun, and a dizzy spiral that takes everything you have.
+
+Every hero turns a beam his own way, in his own color. The first pictures were beautiful and you could not see the hero: the ball of light sat right on his face. Now it ends in front of his hands.
+
+The slam used to give less than two seconds and no hint. Now the world goes dark red, a column of gold falls where the hole will be, and an arrow hangs over everybody who is not in it. Then you stand in
+a small cave of cheese and look at its belly button.
+
+The mold lost its body. It is a mat of fuzz with spores. Hit it and it shows you a cloud and an arrow. Gas turns it to crumbs.
+
+Putting the lives and the job line under the street solved three complaints at once: nothing covers the eye any more.
+
+A robot without a wok used to stand under the moon and wait for one, for twelve minutes. Now it uses its hands.

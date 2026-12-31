@@ -13,7 +13,7 @@ import { waveOf } from '../sim/waves';
 import { BowlShow, LIVES_WIDE } from './bowls';
 import { FOE_NAMES } from './foes';
 import { STEP } from '../sim/scenes/finale';
-import { covers, lineAt, livesAt, VEIL, type Screen } from './clear';
+import { covers, lineAt, livesAt, moonIsHere, VEIL, type Screen } from './clear';
 import { Dice } from './dice';
 import { JobLine } from './jobLine';
 import { COLORS, Painter } from './painter';
@@ -173,21 +173,26 @@ export class Hud {
       const right = this.canvas.width - this.inset.right - this.corner;
       // a full crew's cards need the whole first row
       const row = this.inset.top + (w.crew > 2 && cards + LIVES_WIDE > right ? 34 : 0);
+      // its eye, its guns and all of its beams are up there, so in Blue Moon everything that counts sits under the street
+      const blue = moonIsHere(w);
       const lives = livesAt(w, screen, right, row);
       if (lives.small) this.small = 50;
-      this.bowls.draw(w, right, row, mid, this.small > 0, lives.alpha);
+      if (blue) this.bowls.draw(w, mid + 110, this.canvas.height - 24, mid, true, 1);
+      else this.bowls.draw(w, right, row, mid, this.small > 0, lives.alpha);
       // between the cards and the bowl if it fits there, or under them
       const free = [cards, right - LIVES_WIDE] as const;
       const fits = free[1] - free[0] > 170;
-      this.job.draw(
-        g,
-        w,
-        fits ? (free[0] + free[1]) / 2 : mid,
-        this.inset.top + (fits ? 8 : w.crew > 2 ? 50 : 38),
-        this.view.camera.x,
-        this.view.camera.lift,
-        screen,
-      );
+      if (blue && (this.moon.busy || this.banner.t > 0)) this.job.arrows(g, w, this.view.camera.x, this.view.camera.lift);
+      else
+        this.job.draw(
+          g,
+          w,
+          fits || blue ? (blue ? mid : (free[0] + free[1]) / 2) : mid,
+          blue ? this.canvas.height - 34 : this.inset.top + (fits ? 8 : w.crew > 2 ? 50 : 38),
+          this.view.camera.x,
+          this.view.camera.lift,
+          screen,
+        );
       if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 62, '#fff6d8', 1, 'right');
     }
     if (w.run.phase !== PHASE.over && this.banner.t > 0 && !this.bowls.busy && !this.big.busy) {
@@ -201,7 +206,7 @@ export class Hud {
       const long = Math.max(textWidth(text, scale), textWidth(small, 1)) + 8;
       // the lives sit one row lower with a full crew
       const first = wide && w.crew > 2 ? 108 : w.foes.some(isBoss) || w.crew > 2 || wide ? 74 : 54;
-      const { y, alpha } = lineAt(w, screen, long, 14 + scale * 8, [first, 54, 74, 108, 132, 236]);
+      const { y, alpha } = lineAt(w, screen, long, 14 + scale * 8, [first, 54, 74, 108, 132, ...(this.moon.busy ? [] : [236])]);
       g.globalAlpha = Math.min(g.globalAlpha, alpha);
       drawText(g, text, mid, y, color, scale, 'center');
       if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');

@@ -184,6 +184,15 @@ export type EventType =
   /** Blue Moon: what it says, its beam from the red line to the way back, its guns, its mold, its sky and its strings. */
   | 'moontalk'
   | 'beamwarn'
+  /** Its eyes: a lid that is hit, popping open, going dizzy, a pupil that is hit. And who turned a beam, and how. */
+  | 'lidhit'
+  | 'eyepop'
+  | 'dizzy'
+  | 'pupil'
+  | 'turned'
+  | 'clash'
+  | 'push'
+  | 'moldhint'
   | 'beamlock'
   | 'beamfire'
   | 'beamback'

@@ -4,7 +4,7 @@ import { FLOOR } from '../../rooms';
 import { ACT, CAUSE, FOE, HERO, MISSILE, PICKUP, ZONE, type Foe, type Zone } from '../../state';
 import type { World } from '../../world';
 import { spawnIn, up, zone, zonesOf } from '../kit';
-import { MIDDLE, MOLD, SLAM } from './plan';
+import { MET, MIDDLE, MOLD, SLAM } from './plan';
 
 /** Blue cheese curds, as big as heads. The first one is for you, the others are for where you are going. */
 export function curds(w: World, from: Foe | { id: number; x: number; y: number }, many: number): void {
@@ -49,32 +49,43 @@ export const puff = (w: World, x: number): Zone => {
 /** How far a laugh or a lantern reaches. One of them has to be enough: it is half a tank. */
 const FRESH = 116;
 /** Whatever a hero spends his gas on is bad for mold: a cloud, a belly laugh, a red car or a warm lantern. */
-function airs(w: World, z: Zone): { x: number; owner: number; big?: number } | undefined {
+function airs(w: World, z: Zone): { x: number; owner: number } | undefined {
   const cloud = w.gas.puffs.find(
     (p) => p.age > 3 && Math.abs(p.x - z.x) < z.w / 2 + p.radius * 0.5 && p.y + p.radius > z.y - z.h && p.y < z.y + 12,
   );
   if (cloud) return cloud;
   const near = (x: number, reach: number): boolean => Math.abs(x - z.x) < z.w / 2 + reach;
   const i = w.heroes.findIndex((h) => h.on && h.kind === HERO.jarl && h.act === ACT.support && h.t > 12 && near(h.x, FRESH)); // prettier-ignore
-  if (i >= 0) return { x: w.heroes[i]!.x, owner: i, big: 1 };
+  if (i >= 0) return { x: w.heroes[i]!.x, owner: i };
   const thing = w.zones.find((o) => (o.kind === ZONE.car && near(o.x, 30)) || (o.kind === ZONE.camp && o.t < 90 && near(o.x, FRESH)));
-  return thing && { x: thing.x, owner: Math.max(0, thing.owner), big: 1 };
+  return thing && { x: thing.x, owner: Math.max(0, thing.owner) };
+}
+
+/** `hp` of a patch that has had its gas. */
+const DUST = 8;
+export const crumbles = (z: Zone): boolean => z.hp === DUST;
+
+/** Somebody hits it, or shoots into it. */
+function pokes(w: World, z: Zone): number {
+  const near = (x: number, y: number, reach: number): boolean => Math.abs(x - z.x) < z.w / 2 + reach && y > z.y - z.h - 20 && y <= z.y + 8;
+  const i = w.heroes.findIndex((h) => h.on && h.act === ACT.melee && h.t === 5 && near(h.x + h.face * 16, h.y, 14));
+  return i >= 0 ? i : (w.shots.find((s) => s.t < 30 && near(s.x, s.y, 0) && w.run.tick % 4 === 0)?.owner ?? -1);
 }
 
 export function stepMold(w: World): void {
   for (const z of zonesOf(w, ZONE.mold)) {
     if (z.t < (z.owner ? 4 : MOLD.warn)) continue;
-    // fight stink with stink
+    if (crumbles(z)) continue;
+    // fight stink with stink: one good cloud, and all of it falls to dust
     const hit = airs(w, z);
     if (hit) {
-      z.w -= hit.big ? 8 : z.owner ? 3 : 2.4;
-      if (w.run.t % 8 === 0) w.emit('moldhiss', hit.x, z.y - 16, hit.owner);
-      if (z.w < 22) {
-        z.life = 0;
-        w.emit('moldclear', z.x, z.y - 16, hit.owner);
-        continue;
-      }
+      Object.assign(z, { hp: DUST, life: z.t + MOLD.dies });
+      w.emit('moldclear', z.x, z.y - 8, hit.owner, Math.round(z.w));
+      continue;
     }
+    // fists do nothing at all, but they show you what does
+    const who = pokes(w, z);
+    if (who >= 0) w.emit('moldhint', z.x, z.y - z.h, who);
     if (!z.owner) {
       const crew = up(w);
       const h = crew.length ? crew.reduce((a, b) => (Math.abs(a.x - z.x) < Math.abs(b.x - z.x) ? a : b)) : undefined;
@@ -96,19 +107,22 @@ export function stepMold(w: World): void {
 
 /** Down comes the sky. `x` and `w` of the zone are the bright gap. */
 export function slam(w: World, gap: number, wide: number = SLAM.gap): Zone {
-  w.emit('slamwarn', gap, 60);
-  return zone(w, ZONE.sky, gap, FLOOR, wide + (w.crew - 1) * 26, 0, { life: SLAM.gone });
+  // the first one takes its time
+  const met = (w.run.firsts >> MET.slam) & 1;
+  w.run.firsts |= 1 << MET.slam;
+  w.emit('slamwarn', gap, 60, -1, met);
+  return zone(w, ZONE.sky, gap, FLOOR, wide + (w.crew - 1) * 26, 0, { life: SLAM.gone, t: met ? SLAM.skip : 0 });
 }
 export const skyOf = (w: World): Zone | undefined => zonesOf(w, ZONE.sky)[0];
 /** Stuck: it sits on the roofs, and its guns hang within reach. */
 export const stuck = (w: World): boolean => {
   const z = skyOf(w);
-  return !!z && z.t >= SLAM.sits && z.t < SLAM.up;
+  return !!z && z.t >= SLAM.down && z.t < SLAM.up;
 };
 /** How far the moon has come down right now. */
 export function lowAt(t: number): number {
   const full = 140;
-  if (t < SLAM.warn) return -14 * Math.min(1, t / 40);
+  if (t < SLAM.warn) return -14 * Math.min(1, Math.max(0, t - SLAM.skip) / 40);
   if (t < SLAM.down) return -14 + (full + 14) * ((t - SLAM.warn) / (SLAM.down - SLAM.warn)) ** 2;
   if (t < SLAM.sits) return full;
   if (t < SLAM.up) return SLAM.low + (full - SLAM.low) * Math.max(0, 1 - (t - SLAM.sits) / 26);

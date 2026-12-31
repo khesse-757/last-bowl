@@ -387,3 +387,9 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8: right in somebody's face SPIDER's ball needs a moment longer to come back. Tapping Shoot there was worth 1.6 fair fights.
 - 2026-12-31, Gate 2.8: COACH's cards wear the Champ down more, so losing the endless dive does not make him slower than before.
 - 2026-12-31, Gate 2.8: every SPIDER and every INK gets a bike of his own.
+- 2026-12-31, Gate 2.8: in Blue Moon the lives, the job line and the moon's words all sit under the street. The sky belongs to the eye, the guns and the beams.
+- 2026-12-31, Gate 2.8: any beam that goes back makes the eye dizzy, so every way of turning one ends in the same reward.
+- 2026-12-31, Gate 2.8: a hit on the soft side goes to the gun that has the least left, not to a bar of its own.
+- 2026-12-31, Gate 2.8: a hero turns toward a beam when he turns it, and the beam ends in front of his hands. Before, the light covered him in his best moment.
+- 2026-12-31, Gate 2.8: the third dive in a row does not bounce any more, it goes through to the ground. A robot COACH stayed over a gun for twelve minutes on half bounces.
+- 2026-12-31, Gate 2.8: the test that fists alone are slow now means only hitting the guns. The eye, the soft side and a hero's own way to turn a beam are answers, too.

@@ -39,7 +39,9 @@ export const counts = (f: { kind: number }): boolean =>
     f.kind === FOE.scooter ||
     f.kind === FOE.string ||
     f.kind === FOE.gun ||
-    f.kind === FOE.clamp);
+    f.kind === FOE.clamp ||
+    f.kind === FOE.eye ||
+    f.kind === FOE.belly);
 export const alive = (f: Foe): boolean => f.mode !== MODE.dying;
 
 /** One place where foes get hurt, so every hit freezes, shakes and throws by the same rules. */

@@ -8,6 +8,10 @@ export class MoonTalk {
   private text = '';
   private t = 0;
 
+  /** While it speaks, nothing else is written there. */
+  get busy(): boolean {
+    return !!this.text;
+  }
   clear(): void {
     this.t = 0;
     this.text = '';

@@ -13,6 +13,8 @@ export const fullTank = (w: World): number => steps(w.tune.fly.lastMs);
 
 /** Steps between two taps of Down that make a dive. */
 const TAPS = 16;
+/** This many dives throw him back up. The next one ends on the ground. */
+const BOUNCES = 2;
 /** Slower than this on the way up is the top of a jump. */
 const TOP = -0.6;
 
@@ -108,6 +110,11 @@ export function stepDive(w: World, i: number, m: Move): void {
     hitFoe(w, f, { ...m, damage, dir: h.face, who: i, from: 'melee', above: true });
   }
   if (!hit) return;
+  if (h.dives >= BOUNCES) {
+    // nothing left that throws him back up, so he goes on down and has to land
+    h.dives = Math.min(9, h.dives + 1);
+    return w.emit('divehit', h.x + h.face * 14, h.y - 8, i, 0, h.face);
+  }
   Object.assign(h, {
     act: ACT.free,
     t: 0,

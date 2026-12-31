@@ -1,4 +1,5 @@
 import { FLOOR } from '../sim/rooms';
+import { BACK } from '../sim/scenes/blue/plan';
 import { Rng } from '../sim/rng';
 import { FOE, FREE, GATE, type SimEvent } from '../sim/state';
 import { frameAt, frameOver } from './clips';
@@ -236,6 +237,33 @@ export class Effects {
         this.add('boom', 'bang', x, y - 6, { life: 22 });
         this.dust(x, y, 12, 3);
         return this.chips('brick', x, y - 4, 7, 3.4);
+      case 'lidhit':
+        this.dust(x, y + 20, 5, 1.6);
+        return this.chips('petal', x, y, 3, 2);
+      case 'pupil':
+        this.add('burst', 'bang', x, y);
+        return this.chips('dizzy', x, y, Math.min(14, 4 + n / 4), 4);
+      case 'eyepop':
+        this.add('boom', 'bang', x, y, { life: 16 });
+        return this.dust(x, y + 26, 10, 3);
+      case 'dizzy':
+        this.add('boom', 'bang', x, y, { life: 18 });
+        this.add('burst', 'pop', x, y + 20);
+        return this.chips('dizzy', x, y, 14, 4.4);
+      case 'turned':
+        this.add('burst', 'bang', x, y);
+        this.add('burst', 'pop', x, y + 18);
+        return this.chips(n === BACK.card ? 'card' : n === BACK.push ? 'petal' : 'dizzy', x, y, 14, 4.6);
+      case 'push':
+        this.add('fx', 'spark', x + dir * n * 0.6, y);
+        return this.chips('petal', x + dir * n * 0.6, y, 3, 3);
+      case 'moldclear':
+        for (let i = 0; i < 5; i++) this.add('burst', 'poof', x + (i - 2) * n * 0.2, y - 6 - (i % 2) * 10, { vy: -0.5 });
+        return this.dust(x, y, 12, 2.6);
+      case 'moldhint':
+        // one at a time
+        if (this.bits.some((b) => b.sheet === 'moldhint')) return;
+        return this.add('moldhint', 'loop', x, Math.max(70, y - 26), { life: 110, loop: true });
       case 'inkhit':
         return this.chips('petal', x, y, 4, 1.8, dir);
       case 'wallhit':

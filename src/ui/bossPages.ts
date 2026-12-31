@@ -29,7 +29,7 @@ export const BOSSES: readonly StinkPage[] = [
     great: [jarl, coach],
     scene: 5,
     part: 2,
-    watching: { hero: coach, foe: FOE.hog, gap: 0, look: 40, last: 240, wide: 1.4, at: { scene: 5, part: 2, seed: 6, skip: 2130 } },
+    watching: { hero: coach, foe: FOE.hog, gap: 0, look: 40, last: 240, wide: 1.4, at: { scene: 5, part: 2, seed: 1, skip: 2390 } },
     beating: { hero: jarl, foe: FOE.hog, gap: 0, look: 40, last: 240, wide: 1.4, at: { scene: 5, part: 2, seed: 1, skip: 2010 } },
   },
   {
@@ -47,11 +47,11 @@ export const BOSSES: readonly StinkPage[] = [
     kind: FOE.moon,
     line: 'Every Wednesday it watched from the window.',
     watch: 'A thin red line. It stops, and then it burns.',
-    beat: 'Stand behind the wok and Smash it. Right back up.',
+    beat: 'Send its beam back. Dizzy eye? Everything you have.',
     great: [jarl, spider, ink, coach],
     scene: 8,
     part: STEP.siege,
-    watching: { hero: spider, foe: FOE.gun, gap: 0, look: 40, last: 240, wide: 1.8, at: { scene: 8, part: STEP.siege, seed: 1, skip: 190 } },
+    watching: { hero: spider, foe: FOE.gun, gap: 0, look: 40, last: 240, wide: 1.8, at: { scene: 8, part: STEP.siege, seed: 2, skip: 830 } },
     beating: { hero: coach, foe: FOE.gun, gap: 0, look: 40, last: 240, wide: 1.8, at: { scene: 8, part: STEP.siege, seed: 1, skip: 30 } },
   },
 ]; // prettier-ignore
