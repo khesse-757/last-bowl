@@ -4,14 +4,19 @@ import { OUT, sitting, STEPS } from '../sim/scenes/stoop';
 import { stuckIn, TRICK } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
 import { STEP } from '../sim/scenes/finale';
+import { isUp, woksOf } from '../sim/scenes/blue/beam';
+import { gunsOf } from '../sim/scenes/blue/guns';
+import { clampsOf, isOpen } from '../sim/scenes/blue/inside';
+import { BEAM, SLAM } from '../sim/scenes/blue/plan';
+import { skyOf, stuck } from '../sim/scenes/blue/weapons';
 import { cracks } from '../sim/scenes/halves';
 import { ARENA } from '../sim/scenes/rooms';
 import { buttonsOf, HOT, PREP } from '../sim/scenes/kitchen';
 import { BELLS, ROOFS_PART } from '../sim/scenes/rooftops';
 import { BOOTH_GUESTS, EXIT } from '../sim/scenes/booth';
-import { fighters, things, up } from '../sim/scenes/kit';
+import { fighters, things, up, zonesOf } from '../sim/scenes/kit';
 import { FLOOR } from '../sim/rooms';
-import { ACT, FOE, MODE, PHASE, PICKUP } from '../sim/state';
+import { ACT, FOE, MODE, PHASE, PICKUP, ZONE } from '../sim/state';
 import type { World } from '../sim/world';
 
 export interface Spot {
@@ -104,16 +109,32 @@ function stoop(w: World): Job {
   return sat ? { text: 'ENJOY YOUR DINNER' } : { text: 'DUCK TO SIT DOWN', goals: [{ x: STEPS, y: FLOOR - 24 }] };
 }
 
+/** What to do about whatever is on its way. */
+function siege(w: World): Job {
+  const beam = zonesOf(w, ZONE.beam).some((z) => z.t < BEAM.fires);
+  const sky = skyOf(w);
+  if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT', goals: [{ x: sky.x, y: FLOOR - 24 }] };
+  if (stuck(w)) return { text: 'IT IS STUCK! HIT THE GUNS', goals: gunsOf(w).map(at) };
+  if (beam) return { text: 'STAND BEHIND THE WOK. SMASH IT', goals: woksOf(w).filter((f) => !isUp(f)).map((f) => ({ x: f.x, y: f.y - 30 })) }; // prettier-ignore
+  return { text: 'BREAK ITS GUNS', done: 4 - gunsOf(w).length, all: 4 };
+}
+function strings(w: World): Job {
+  const open = clampsOf(w).filter((f) => isOpen(w, f));
+  const text =
+    ['TURN ITS BEAM WITH THE WOK', 'SMASH THE CLAMP', 'CLEAR THE MOLD WITH GAS', 'RIDE THE CHAMP TO THE TOP'][open[0]?.tag ?? 0] ?? '';
+  return { text, goals: open.map((f) => ({ x: f.x, y: f.y - 26 })) };
+}
+
 function cheese(w: World): Job | null {
   const { part, c } = w.run;
-  const bell = things(w, FOE.lever)[0];
   if (part === STEP.wheel) return { text: 'HIT IT WHILE IT IS DIZZY' };
   if (part === STEP.halves) return { text: 'CRACK BOTH HALVES', done: c, all: cracks(w) };
   if (part === STEP.pot) return { text: 'CUT THE STRINGS', goals: left(w, FOE.string) };
-  if (part === STEP.sky) return bell ? { text: 'RING THE BELL', goals: [at(bell)] } : { text: 'HIT IT WHILE IT HANGS LOW' };
-  if (part === STEP.street) return { text: 'KEEP MOVING' };
   if (part === STEP.climb) return { text: 'CLIMB!' };
-  if (part === STEP.last) return { text: 'SPECIAL! ALL OF YOU' };
+  if (part === STEP.surface) return { text: 'RUN! JUMP THE CRATERS' };
+  if (part === STEP.last) return { text: w.run.a ? '' : 'ALL TOGETHER NOW' };
+  if (part === STEP.siege) return siege(w);
+  if (part === STEP.inside || part === STEP.deeper) return strings(w);
   return null;
 }
 

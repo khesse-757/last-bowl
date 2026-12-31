@@ -1,7 +1,8 @@
 import { FOE_SIZE, groundBelow, HERO_SIZE, heroHigh } from './body';
 import { blast } from './blast';
 import { alive, hitFoe, hurtHero } from './combat';
-import { ACT, CAUSE, FOE, MISSILE, ZONE, type Hero, type Missile } from './state';
+import { ACT, CAUSE, FOE, MISSILE, ZONE, type Foe, type Hero, type Missile } from './state';
+import { sceneOf } from './scenes';
 import { steps } from './tuning';
 import type { World } from './world';
 import { hitWall, wallAhead } from './zones';
@@ -31,6 +32,8 @@ export const MISSILES: readonly Rule[] = [
   { gravity: 0, size: 7, cause: CAUSE.roll, back: true, ring: false },
   { gravity: 0.2, size: 9, cause: CAUSE.wheel, back: true, ring: false, bounce: 5 },
   { gravity: 0.07, size: 8, cause: CAUSE.grater, back: true, ring: true },
+  { gravity: 0.11, size: 10, cause: CAUSE.curd, back: true, ring: true, bounce: 4.4 },
+  { gravity: 0.08, size: 12, cause: CAUSE.crumb, back: false, ring: true },
 ];
 
 const damageOf = (w: World, kind: number): number =>
@@ -46,6 +49,8 @@ const damageOf = (w: World, kind: number): number =>
     w.tune.porta.damage,
     w.tune.moon.wheel,
     w.tune.moon.grater,
+    w.tune.moon.wheel,
+    w.tune.moon.wheel,
   ][kind] ?? 13;
 
 type Thrown = Pick<Missile, 'kind' | 'x' | 'y' | 'vx' | 'vy' | 'from'>;
@@ -118,7 +123,13 @@ function hitsHero(w: World, m: Missile, rule: Rule): boolean {
 function hitsFoe(w: World, m: Missile, rule: Rule): boolean {
   for (const f of w.foes) {
     const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
-    if (!alive(f) || f.kind >= FOE.lever || Math.abs(f.x - m.x) > size.half + rule.size + 2 || m.y < f.y - size.high - 8 || m.y > f.y + 6)
+    if (
+      !alive(f) ||
+      (f.kind >= FOE.lever && f.kind !== FOE.gun && f.kind !== FOE.clamp) ||
+      Math.abs(f.x - m.x) > size.half + rule.size + 2 ||
+      m.y < f.y - size.high - 8 ||
+      m.y > f.y + 6
+    )
       continue;
     const { damage, push, lift, stunMs } = w.tune.missiles;
     hitFoe(w, f, { damage, dir: Math.sign(m.vx) || 1, push, lift, stunMs, freezeMs: 80, shake: 2, who: m.back - 1, from: 'back' });
@@ -132,6 +143,7 @@ function hitsFoe(w: World, m: Missile, rule: Rule): boolean {
 function burst(w: World, m: Missile): void {
   w.emit('splat', m.x, m.y, m.back - 1, m.kind);
   if (m.back && m.kind !== MISSILE.bag) return;
+  if (m.kind === MISSILE.pod) return sceneOf(w)?.hatched?.(w, m.x, m.y, m.from);
   if (m.kind === MISSILE.bottle)
     w.zones.push({
       id: w.id(),
@@ -148,6 +160,13 @@ function burst(w: World, m: Missile): void {
   if (m.kind === MISSILE.bag) blast(w, m.x, m.y, w.tune.missiles.bagReach, damageOf(w, m.kind), m.back - 1, CAUSE.bag);
 }
 
+const nextTarget = (w: World, m: Missile): Foe | undefined =>
+  m.kind === MISSILE.curd
+    ? w.foes
+        .filter((f) => alive(f) && (f.kind === FOE.gun || f.kind === FOE.clamp) && f.y < m.y + 30)
+        .sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0]
+    : undefined;
+
 /** A swing sends whatever is in front of him back at whoever threw it. Returns true if it did. */
 export function batBack(w: World, i: number, h: Hero, reach: number, high: number, below = 8): boolean {
   let any = false;
@@ -155,7 +174,8 @@ export function batBack(w: World, i: number, h: Hero, reach: number, high: numbe
     if (m.back || !MISSILES[m.kind]?.back) continue;
     const ahead = (m.x - h.x) * h.face;
     if (ahead < -20 || ahead > reach + 10 || m.y < h.y - high - 12 || m.y > h.y + below) continue;
-    const to = w.foes.find((f) => f.id === m.from && alive(f));
+    // back at whoever threw it, or at the next crater if that one is gone
+    const to = w.foes.find((f) => f.id === m.from && alive(f)) ?? nextTarget(w, m);
     const v = w.tune.missiles.speed / 60;
     const a = to ? Math.atan2(to.y - (FOE_SIZE[to.kind]?.high ?? 24) / 2 - m.y, to.x - m.x) : h.face > 0 ? 0 : Math.PI;
     Object.assign(m, { back: i + 1, t: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v });

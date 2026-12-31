@@ -1,5 +1,6 @@
 import { FOE, FREE, HERO, MISSILE, type EventType, type SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
+import { BLUE_SOUNDS } from './blueSounds';
 import type { Synth } from './synth';
 
 type Player = (s: Synth, e: SimEvent, kind: number) => void;
@@ -86,6 +87,7 @@ const READY: Readonly<Record<number, (s: Synth) => void>> = {
 
 /** What each event sounds like. Bigger hits are lower, longer and louder. */
 const PLAYERS: Partial<Record<EventType, Player>> = {
+  ...BLUE_SOUNDS,
   // a thought: two soft bells. A lie: the same two, sour. The truth: three, and the last one is wide awake
   thought: (s, e) => {
     const notes =

@@ -5,7 +5,7 @@ import { EXIT, LAST, WRONG } from './booth';
 import { ROOF, ROOF_AT } from './escapeMap';
 import { lead } from './kit';
 import { BECOMES, halfAt, OLD, OVER, potUp, SPLITS } from './changes';
-import { POT, STEP } from './finale';
+import { LONG, POT, STEP } from './finale';
 import { deckOf, HOME, right } from './convoy';
 import { flaunts, whispers } from './tales';
 
@@ -107,7 +107,7 @@ function finale(w: World): Sighting | null {
     const u = Math.min(1, t / BECOMES.pour);
     return t < BECOMES.pour ? see('fly', 330 + (OLD - 330) * u, 116 - Math.sin(u * Math.PI) * 40 + 10 * u) : null;
   }
-  if (part === STEP.over) return t > OVER.glow && t < OVER.rise + 20 ? see('held', POT, FLOOR - 84 + potUp(part, t)) : null;
+  if (part === STEP.over) return t > OVER.glow && t < LONG.over ? see('held', POT, FLOOR - 84 + potUp(part, t)) : null;
   if (part > STEP.over) return null;
   const whole = part === STEP.splits && t >= SPLITS.fall ? w.foes.find((o) => o.kind === FOE.cheese) : undefined;
   if (whole) {

@@ -20,6 +20,8 @@ import { cardAt, playerCard } from './playerCard';
 import { heroMarks } from './heroMarks';
 import { Teacher } from './teacher';
 import { FIRSTS, LINES } from './lines';
+import { moonParts } from './moonParts';
+import { MoonTalk } from './moonTalk';
 import { drawText, textWidth } from './text';
 import { Words } from './words';
 import { BigShow } from './bigShow';
@@ -42,6 +44,7 @@ export class Hud {
   /** The crew came here on foot, so there is no curtain to open. */
   walked = false;
   readonly big = new BigShow();
+  private readonly moon = new MoonTalk();
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
   /** The lives stay small for a moment, so they never flicker between two sizes. */
@@ -83,6 +86,7 @@ export class Hud {
     this.teacher.clear();
     this.bowls.clear();
     this.big.clear();
+    this.moon.clear();
     this.banner.t = 0;
     this.small = 0;
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
@@ -97,6 +101,7 @@ export class Hud {
     this.bowls.on(e);
     this.words.on(e);
     this.big.on(e);
+    this.moon.on(e);
     switch (e.type) {
       case 'roll':
         return this.dice.add(e);
@@ -130,6 +135,7 @@ export class Hud {
   }
 
   step(w: World): void {
+    this.moon.step();
     if (this.small) this.small--;
     this.bowls.step();
     this.job.step(w);
@@ -254,6 +260,10 @@ export class Hud {
   }
 
   private boss(w: World): void {
+    if (w.room.scene === 8) {
+      moonParts(this.g, w, this.canvas.height - 16);
+      this.moon.draw(this.g, w, this.canvas.height - 32);
+    }
     const parts = w.foes.filter(isBoss);
     // nobody counts the hits of somebody in the shower
     if (

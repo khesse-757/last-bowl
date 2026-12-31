@@ -14,6 +14,7 @@ import { Cast } from './cast';
 import { Drift } from './drift';
 import { Effects } from './effects';
 import { Flat } from './blocks/flat';
+import { blueOver, blueUnder, isBlue } from './blocks/blue';
 import { gadgets, props } from './blocks/props';
 import { SETS } from './blocks/sets';
 import { blueAt, stoopLights } from './storyBits';
@@ -221,6 +222,7 @@ export class GameView {
       SETS[w.room.scene]?.(this.under, w, w.run.tick);
       if (w.room.scene === 8) finaleSky(w, (...b) => this.under.box(...b), x, lift, this.view.width);
       if (w.room.scene === 6) blockGloom(w, (...b) => this.under.box(...b), lift);
+      if (isBlue(w)) blueUnder(this.under, w, x, this.view.width);
       props(this.under, w);
       gadgets(this.under, w);
     }
@@ -238,6 +240,7 @@ export class GameView {
     this.thunder.draw(this.over, w);
     if (!travels) aimMarks(this.over, w);
     melted(this.over, w);
+    if (isBlue(w)) blueOver(this.over, w, x, this.view.width);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     if (w.room.scene === 8) lights.unshift(...finaleLights(w, x, lift));

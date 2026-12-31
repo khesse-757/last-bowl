@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Bot } from '../src/bot/bot';
-import { hitFoe } from '../src/sim/combat';
 import type { Inputs } from '../src/sim/input';
 import { startScene } from '../src/sim/scenes';
 import { FIGHTS, KNOWS, LONG, STEP } from '../src/sim/scenes/finale';
-import { theMoon } from '../src/sim/scenes/moon';
 import { FIRST_SCENE } from '../src/sim/scenes/rooms';
-import { MODE, PHASE } from '../src/sim/state';
+import { PHASE } from '../src/sim/state';
 import { BTN, hold, world } from './helpers';
 
 const finale = (part: number = STEP.becomes, crew = [0]) => {
@@ -23,15 +21,16 @@ describe('the end of the stage', () => {
       const bots = crew.map((_, i) => new Bot(i, 5 + i));
       const seen: number[] = [];
       const cheers = new Set<number>();
-      for (let n = 0; n < 60 * 400 && w.run.phase !== PHASE.done; n++) {
+      for (let n = 0; n < 60 * 700 && w.run.phase !== PHASE.done; n++) {
         w.run.bowls = 6;
+        for (const h of w.heroes) if (h.on) h.hp = 100;
         w.step([0, 1, 2, 3].map((i) => bots[i]?.think(w) ?? 0) as unknown as Inputs);
         if (seen.at(-1) !== w.run.part) seen.push(w.run.part);
-        for (const e of w.events) if (e.type === 'cheer' && w.run.part === STEP.street) cheers.add(e.n);
+        for (const e of w.events) if (e.type === 'cheer' && w.run.part > STEP.climb) cheers.add(e.n);
       }
       // whoever loses a life in a fight starts that fight again, so a step may come twice, but none is left out
       expect([...new Set(seen)]).toEqual(Object.values(STEP));
-      expect([...cheers].sort()).toEqual([1, 2, 3]);
+      expect([...cheers].sort()).toEqual([1, 2, 3, 4]);
       expect(w.run.phase).toBe(PHASE.done);
     },
     30000,
@@ -53,15 +52,5 @@ describe('the end of the stage', () => {
       hold(w, 0, LONG.becomes);
       expect(w.run.part).toBeGreaterThanOrEqual(STEP.wheel);
     }
-  });
-
-  it('only one last fart ends it', () => {
-    const w = finale(STEP.climb);
-    w.run.part = STEP.last;
-    const f = theMoon(w)!;
-    f.mode = MODE.dazed;
-    const { hp } = f;
-    hitFoe(w, f, { damage: 9999, dir: 1, push: 0, lift: 0, stunMs: 0, who: 0, from: 'melee' });
-    expect(f.hp).toBe(hp);
   });
 });

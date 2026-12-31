@@ -1,6 +1,7 @@
 import { playEvents } from '../audio/sounds';
 import type { Synth } from '../audio/synth';
 import { Music, songOf } from '../audio/music';
+import { blows } from '../sim/scenes/blue/blows';
 import { riding } from '../sim/scenes/bikers';
 import { NOTHING, Tally, type Line } from './tally';
 import { Bot } from '../bot/bot';
@@ -90,7 +91,7 @@ export class Session {
     }
     playEvents(this.synth, w);
     // a beat of quiet when it is over
-    if (w.room.scene && w.run.phase !== PHASE.done) this.music.play(this.synth, songOf(w.room.scene, w.run.part, riding(w)));
+    if (w.room.scene && w.run.phase !== PHASE.done) this.music.play(this.synth, songOf(w.room.scene, w.run.part, riding(w)), blows(w));
     this.buzz();
     this.view.step(w);
     this.hud.step(this.world);

@@ -45,9 +45,13 @@ export const FOE = {
   string: 25,
   crate: 26,
   lantern: 27,
+  /** Blue Moon: a crater that shoots, what holds a string, and the wok that turns a beam. */
+  gun: 28,
+  clamp: 29,
+  wok: 30,
 } as const;
 /** What hurt somebody last: a foe's kind, or one of these. */
-export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, sneaker: 59, egg: 60, pellet: 61, bag: 62, fork: 63, road: 64, fondue: 65, junk: 66, roll: 67, gas: 68, wheel: 69, grater: 70 } as const; // prettier-ignore
+export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, sneaker: 59, egg: 60, pellet: 61, bag: 62, fork: 63, road: 64, fondue: 65, junk: 66, roll: 67, gas: 68, wheel: 69, grater: 70, beam: 71, curd: 72, mold: 73, sky: 74 } as const; // prettier-ignore
 /** How hot the player ordered it. */
 export const SPICE = { mild: 0, spicy: 1, fire: 2 } as const;
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;
@@ -66,6 +70,9 @@ export const MISSILE = {
   roll: 8,
   wheel: 9,
   grater: 10,
+  /** Blue cheese, as big as a head, and a pod with somebody in it. */
+  curd: 11,
+  pod: 12,
 } as const;
 export const SHOT = { brick: 0, card: 1, ball: 2, blast: 3 } as const;
 /** The free air moves, by number. */
@@ -94,6 +101,12 @@ export const ZONE = {
   door: 15,
   grate: 16,
   bubble: 17,
+  /** Blue Moon: its beam, its mold, the shadow of the whole sky, holes in the ground, and friends who drop in. */
+  beam: 18,
+  mold: 19,
+  sky: 20,
+  pit: 21,
+  guest: 22,
 } as const;
 export const PICKUP = { food: 0, topping: 1, cake: 2 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;

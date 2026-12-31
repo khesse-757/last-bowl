@@ -2,10 +2,8 @@ import { HERO_SIZE } from '../body';
 import { FLOOR } from '../rooms';
 import { ACT, FOE, MODE, PICKUP } from '../state';
 import type { World } from '../world';
-import { TOP } from './ascent';
 import { DOWN, LONG, POT, STEP } from './finale';
-import { ROOF_Y } from './halves';
-import { streetFurniture } from './moon';
+import { ROOF_Y, streetFurniture } from './halves';
 import { say, things, up } from './kit';
 
 /** Where the old wheel has been leaning since before anybody can remember. */
@@ -14,7 +12,7 @@ export const OLD = 560;
 export const BECOMES = { pour: 70, eyes: 170, teeth: 205, belly: 240, roar: 275 } as const;
 export const SPLITS = { crash: 34, crack: 70, look: 120, fall: 160, blame: 185, pot: 200, lands: 228, off: 250 } as const;
 export const MELTS = { chase: 0, crash: 72, bubble: 150, warm: 185 } as const;
-export const OVER = { sink: 90, cheer: 130, glow: 170, walk: 200, float: 300, dark: 350, rise: 370, eyes: 440, name: 462 } as const;
+export const OVER = { sink: 90, cheer: 130, glow: 170, walk: 200, float: 300 } as const;
 
 const share = (t: number, from: number, to: number): number => Math.max(0, Math.min(1, (t - from) / (to - from)));
 const ease = (u: number): number => u * u * (3 - 2 * u);
@@ -23,7 +21,7 @@ export const potUp = (part: number, t: number): number =>
   part === STEP.splits
     ? (share(t, SPLITS.pot, SPLITS.lands) ** 2 - 1) * 320
     : part === STEP.over
-      ? share(t, OVER.float, OVER.rise + 20) ** 2 * -340
+      ? share(t, OVER.float, LONG.over + 20) ** 2 * -340
       : 0;
 /** Where each half is. First they fall apart, and then one goes along the street and the one with the bowl goes up on the roof, to where the next fight finds them. */
 export function halfAt(t: number, f: { x: number; face: number }, side: number): { x: number; y: number } {
@@ -114,13 +112,6 @@ export function over(w: World): void {
     else h.face = 1;
   }
   if (t === OVER.float) w.emit('skyhang', POT, FLOOR - 60);
-  // up they go, just a little
-  if (t > OVER.float && t < OVER.eyes)
-    for (const o of w.heroes) if (o.on) Object.assign(o, { y: Math.max(FLOOR - 26, o.y - 0.35), vy: 0, grounded: 0, act: ACT.free });
-  if (t === OVER.dark) w.emit('dark', POT, 60);
-  if (t === OVER.rise) w.emit('rumble', POT, 60);
-  if (t === OVER.eyes) w.emit('slam', POT, 60, -1, 5);
-  if (t === OVER.name) w.emit('moonrise', POT, 80);
 }
 
 /** One slow golden thing out of a clear sky, and eight hands. */
@@ -131,15 +122,21 @@ export function dinner(w: World): void {
   const { run } = w;
   const crew = w.heroes.filter((h) => h.on);
   if (run.partT === 1) w.pickups = w.pickups.filter((p) => p.kind === PICKUP.cake);
-  // the moon goes first, then the roof, and then it is a long way down for everybody, side by side
+  // light, and then the street comes up from below
   if (run.partT <= DOWN.lands) {
     const u = Math.max(0, (run.partT - DOWN.breaks) / (DOWN.lands - DOWN.breaks));
     crew.forEach((h, n) => {
       const x = POT + (n - (crew.length - 1) / 2) * 44 - (crew.length === 1 ? 14 : 0);
-      const y = TOP.y + (FLOOR - TOP.y) * u ** 1.7;
-      Object.assign(h, { x: h.x + (x - h.x) * 0.06, y, vx: 0, vy: u ? 4 : 0, grounded: u > 0 && u < 1 ? 0 : 1, fly: 0, act: ACT.free });
+      Object.assign(h, {
+        x: h.x + (x - h.x) * 0.06,
+        y: -60 + (FLOOR + 60) * u ** 1.5,
+        vx: 0,
+        vy: u ? 4 : 0,
+        grounded: u < 1 ? 0 : 1,
+        fly: 0,
+        act: ACT.free,
+      });
     });
-    if (run.partT === DOWN.breaks) w.emit('cratebreak', POT, TOP.y);
     if (run.partT === DOWN.lands) for (const h of crew) w.emit('slam', h.x, FLOOR, -1, 2);
   }
   // they look up, and get under it
@@ -156,11 +153,11 @@ export function dinner(w: World): void {
 }
 
 export const LENGTHS: Readonly<Record<number, number>> = {
-  0: LONG.becomes,
-  2: LONG.splits,
-  4: LONG.melts,
-  6: LONG.over,
-  8: LONG.falls,
-  10: LONG.breath,
-  13: LONG.dinner,
+  [STEP.becomes]: LONG.becomes,
+  [STEP.splits]: LONG.splits,
+  [STEP.melts]: LONG.melts,
+  [STEP.over]: LONG.over,
+  [STEP.rises]: LONG.rises,
+  [STEP.breath]: LONG.breath,
+  [STEP.dinner]: LONG.dinner,
 };

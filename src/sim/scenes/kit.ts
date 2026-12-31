@@ -32,6 +32,8 @@ export interface Scene {
   /** Where a floor at this height is broken through. The middle of every hole. */
   gaps?(w: World, y: number): readonly number[];
   killed?(w: World, f: Foe, who: number): void;
+  /** A pod came down here. */
+  hatched?(w: World, x: number, y: number, which: number): void;
   /** How much of a hit counts. For bosses who want to be beaten their own way. */
   soak?(w: World, f: Foe, from: string): number;
   /** True while nothing can finish him yet, because the best part is still to come. */

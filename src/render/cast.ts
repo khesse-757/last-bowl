@@ -222,7 +222,7 @@ export class Cast {
   private foe(f: Foe, w: World, put: Put, clip: ClipOf): void {
     const last = w.room.scene === 8;
     // while it splits, and once it fills the sky, it is drawn in `finaleSet.ts`
-    if (last && (w.run.part === STEP.splits || (f.kind === FOE.moon && w.run.part >= STEP.climb))) return;
+    if (last && w.run.part === STEP.splits) return;
     const name = (last && WEARS[f.kind]) || (FOE_SHEETS[f.kind] ?? 'sock');
     // a dying foe flickers out while it flies
     if (f.mode === MODE.dying && f.t > 6 && f.t % 4 < 2 && !isBoss(f)) return;

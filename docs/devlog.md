@@ -528,3 +528,14 @@ was undefined, and nothing is ever greater than undefined. Timings live in a fil
 A golden horn drops beside the cab, and whoever hits it gets two motorbikes and their own song. SPIDER and INK do not press a button to call a helper, they sit down and steer. That one change made it the best twenty seconds of the stage: jump off the truck, wheelie past the cab, kick a sock on a moped over the railing, ramp back up. INK drags a purple ribbon and has to think backwards, because what is behind him burns. If nobody plays them they come anyway, wave, and ride off.
 
 The robots found four old bugs on the way, all of them real lives that a player would have lost for nothing. SPIDER's red car drove off the end of the truck and put him on the road (8 lives a run, now 1.7). INK's Special danced off the back of the roof. A Special out of the saddle ended on the asphalt. And after the Road Hog the game took the noodle truck for the vehicle before it and drove it backwards out of the picture with everybody on board. Nobody had seen that, because the goodbye used to be shorter than the drive.
+
+### Gate 2.7, step 4: the moon is not a ball
+
+The old moon was a boss with a health bar who happened to be blue. It is gone. The new one is the upper half of the picture. It has four craters that
+shoot, and the best thing in the street is an iron wok: stand behind it, put it up, and the laser goes back where it came from.
+
+First measurement, all in plain shapes: robots that turn its weapons around win in three to five minutes. Robots that only hit and shoot never got out of
+the first part in twelve. That is the rule of the whole fight in one number.
+
+Two bugs were worth the trip. In the last room the floor tips, and it tipped everybody off the platform that the Champ was about to lift, so nobody
+could ever have reached the top string alone. And the entrance looked wrong until the moon came up behind the roofs and just did not stop.

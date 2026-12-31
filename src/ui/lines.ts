@@ -66,6 +66,10 @@ export const LINES: readonly string[] = [
   'She only wanted to sleep.',
   '"They ate the last bowl!"',
   'Hop on.',
+  'Special delivery. One wok!',
+  'Nobody parks on MY truck!',
+  'Eat something. All of you.',
+  'I have got the ceiling!',
 ];
 
 /** What a thing is for, the first time somebody touches it. */

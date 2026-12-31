@@ -26,6 +26,10 @@ export function drawMissiles(w: World, put: Put, clip: ClipOf): void {
       put('junk', frameAt(clip('junk', 'spin'), m.t), m.x, m.y, { rim });
       continue;
     }
+    if (m.kind === MISSILE.curd || m.kind === MISSILE.pod) {
+      put('cheeseball', frameAt(clip('cheeseball', 'spin'), m.t), m.x, m.y - 9, { face: Math.sign(m.vx) || 1, rim, tint: 0x8fc4ff });
+      continue;
+    }
     if (m.kind === MISSILE.wheel || m.kind === MISSILE.grater) {
       const thing = m.kind === MISSILE.wheel ? 'cheeseball' : 'grater';
       put(thing, frameAt(clip(thing, 'spin'), m.t), m.x, m.y - (m.kind === MISSILE.wheel ? 9 : 4), { face: Math.sign(m.vx) || 1, rim });

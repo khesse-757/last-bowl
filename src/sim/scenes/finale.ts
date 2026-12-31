@@ -1,5 +1,4 @@
 import { BTN } from '../input';
-import { PHASE } from '../state';
 import type { World } from '../world';
 import { peace } from './peace';
 
@@ -12,26 +11,35 @@ export const STEP = {
   melts: 4,
   pot: 5,
   over: 6,
-  sky: 7,
-  falls: 8,
-  street: 9,
-  breath: 10,
-  climb: 11,
-  last: 12,
-  dinner: 13,
+  rises: 7,
+  siege: 8,
+  breath: 9,
+  climb: 10,
+  surface: 11,
+  inside: 12,
+  deeper: 13,
+  last: 14,
+  dinner: 15,
 } as const;
 /** How long each change takes. */
-export const LONG = { becomes: 330, splits: 290, melts: 270, over: 556, falls: 110, breath: 170, dinner: 540 } as const;
+export const LONG = { becomes: 330, splits: 290, melts: 270, over: 356, rises: 640, breath: 170, dinner: 540 } as const;
 /** Whoever gets to the end of one of these starts there again after losing. */
-export const FIGHTS: readonly number[] = [STEP.wheel, STEP.halves, STEP.pot, STEP.sky, STEP.street, STEP.climb];
+export const FIGHTS: readonly number[] = [
+  STEP.wheel,
+  STEP.halves,
+  STEP.pot,
+  STEP.siege,
+  STEP.climb,
+  STEP.surface,
+  STEP.inside,
+  STEP.deeper,
+];
 /** The bit in `firsts` that says this player has seen it all before and may tap through it. */
 export const KNOWS = 30;
 
 /** The street of the finale: two walls, a pot between them, and a roof on each side of it. */
 export const WALLS = { left: 34, right: 726 } as const;
 export const POT = 380;
-/** The size of a moon. */
-export const ROUND = 62;
 
 /** Everybody stops and looks. Nobody can be hurt, and nobody stays on the ground. */
 export function watch(w: World, long: number, from = 24): boolean {
@@ -43,11 +51,8 @@ export function watch(w: World, long: number, from = 24): boolean {
 }
 
 /** The climb is a tower, the rest of the scene is a street. `top` is the highest the picture goes. */
-export const SUMMIT = -500;
-/** After the last fart: it breaks, everybody falls, everybody lands, and the picture has caught up with them. */
-export const DOWN = { breaks: 40, lands: 112, camera: 190 } as const;
-const inTower = (w: World): boolean =>
-  w.room.scene === 8 &&
-  w.run.phase !== PHASE.done &&
-  (w.run.part === STEP.climb || w.run.part === STEP.last || (w.run.part === STEP.dinner && w.run.partT < DOWN.camera));
+export const SUMMIT = -1000;
+/** After the last fart: light everywhere, and then the street, with everybody coming down on it. */
+export const DOWN = { breaks: 40, lands: 112 } as const;
+const inTower = (w: World): boolean => w.room.scene === 8 && w.run.part === STEP.climb;
 export const topOf = (w: World): number | undefined => w.room.top ?? (inTower(w) ? SUMMIT - 190 : undefined);

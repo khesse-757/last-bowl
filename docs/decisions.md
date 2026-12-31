@@ -334,3 +334,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: Nobody has to hit the horn: after six seconds a girder does it. The best toy of the stage should not be something you can miss.
 - 2026-12-30, Gate 2.7: On a bike nothing hurts you. It is a reward, not a test.
 - 2026-12-30, Gate 2.7: On the truck nobody's own Special or car carries him over the edge any more.
+- 2026-12-30, Gate 2.7: Blue Moon has no health bar. Four gun icons, then four string icons, break under the street.
+- 2026-12-30, Gate 2.7: The moon talks on the empty strip under the street, so its words never cover a health bar or a warning.
+- 2026-12-30, Gate 2.7: The Champ holds his platform level while the room tips.
+- 2026-12-30, Gate 2.7: The song of the moon starts as a heartbeat and gains a voice with each of the eight blows.

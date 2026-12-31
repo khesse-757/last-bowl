@@ -60,6 +60,10 @@ export const FOE_SIZE = [
   { half: 8, high: 70 },
   { half: 14, high: 28 },
   { half: 11, high: 26 },
+  // gun, clamp, wok
+  { half: 24, high: 36 },
+  { half: 16, high: 34 },
+  { half: 18, high: 34 },
 ] as const;
 
 /** The ground at this spot. Flat, unless the scene has other ideas. */

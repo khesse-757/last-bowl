@@ -17,9 +17,14 @@ const TURN = 230;
 const STREET = 0;
 const TOP = 1;
 
-export function halvesStart(w: World): void {
+/** The roofs and steps of the street. */
+export function streetFurniture(w: World): void {
   for (const r of ROOFS) zone(w, ZONE.plat, r.x, ROOF_Y, r.w, 8, { owner: 1 });
   for (const x of [60, 385, 710]) zone(w, ZONE.plat, x, 180, 56, 8, { owner: 1 });
+}
+
+export function halvesStart(w: World): void {
+  streetFurniture(w);
   for (const tag of [STREET, TOP])
     Object.assign(thing(w, FOE.halfCheese, tag ? 560 : 300, tag ? ROOF_Y : FLOOR, 5000, tag), {
       mode: MODE.calm,

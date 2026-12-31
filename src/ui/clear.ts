@@ -1,6 +1,7 @@
 import { FOE_SIZE } from '../sim/body';
 import { alive, isBoss } from '../sim/combat';
 import { theStink } from '../sim/scenes/chase';
+import { STEP } from '../sim/scenes/finale';
 import { taleOf } from '../sim/scenes/tales';
 import { FOE, MODE, ZONE } from '../sim/state';
 import type { World } from '../sim/world';
@@ -52,11 +53,14 @@ export const VEIL = 0.25;
 /** The big bowl with everything around it, and the small one that stays during a fight. */
 export const LIVES = { big: { w: 97, h: 66 }, small: { w: 46, h: 15 } } as const;
 
+/** Blue Moon fills the sky, so there is always something of it behind the corner. */
+const moonIsHere = (w: World): boolean => w.room.scene === 8 && w.run.part >= STEP.rises && w.run.part < STEP.dinner;
+
 /** Where the lives go. In a fight, or with anything behind them, they are one small line. With something behind that too, a shadow of it. */
 export function livesAt(w: World, s: Screen, right: number, top: number): Box & { small: boolean; alpha: number } {
   const all = important(w);
   const box = (size: { w: number; h: number }): Box => ({ x: right - size.w, y: top - 3, w: size.w, h: size.h });
-  const small = w.foes.some((f) => isBoss(f) && alive(f)) || covers(w, s, box(LIVES.big), all);
+  const small = moonIsHere(w) || w.foes.some((f) => isBoss(f) && alive(f)) || covers(w, s, box(LIVES.big), all);
   const at = box(small ? LIVES.small : LIVES.big);
   if (small) at.y += 8;
   return { ...at, small, alpha: covers(w, s, at, all) ? VEIL : 1 };
