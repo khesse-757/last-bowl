@@ -42,6 +42,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Meet the Crew: every move as a looping card. It turns pages with arrows, a swipe or the arrow keys. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - Tap to Start with full screen, a turned picture on upright phones, menus for short screens, and a home screen app
+- The menu: `tools/scene/menu.py` (street), `src/game/titleLife.ts` (who does what), `src/render/menuSet.ts` (the Stink behind the roof), `src/ui/start.ts` (the upright poster)
 - Level Select on the title: `src/ui/sceneSelect.ts`, the eight scenes and four ways into Blue Moon. Leaving a level goes back to it. `tests/levels.test.ts`
 - Gate 2.8: approved by the owner. The recipe story, the eyes, the last stand, no cuts, the Punt, INK's Open Road (`openRoad.ts`), the shop is called Dandelion
 - Nothing cuts in Blue Moon: `blue/flights.ts` (sim), `blue/ways.ts` (picture). `node tools/seams.mjs 0123` prints how far anybody moves in one step, `tests/seams.test.ts` holds it

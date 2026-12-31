@@ -436,3 +436,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8, owner: SPIDER's ball comes home faster. It follows him now instead of flying to where he was. A Punt is back in 1.2 seconds, 2.7 before, and at worst in 1.7, 4.2 before.
 - 2026-12-31, Gate 2.8: approved by the owner, PR 7 merges as 0.6.0. Big Coo for SPIDER and the long part inside the moon stay as they are for now.
 - 2026-12-31, owner: on the first screen of an upright phone all four stand side by side on the street. Two of them used to hang in front of the house, behind the others. Merged without a gate, no new version.
+- 2026-12-31, owner: the menu gets a better street. No houses on the road and no van. The crew eats and shows off much more often, on phones and computers.
+- 2026-12-31: the menu has a street of its own (`tools/scene/menu.py`), with Dandelion on it. The porches, the van and the pole stay on the street of Late Night, where they are platforms.
+- 2026-12-31: on a sideways phone and on a computer everything to press is on the left and the crew is on the right. They are at the table about half of the time. The Stink comes up behind the roof for the smell, and four farts send it away.
+- 2026-12-31: How to Play has two rows of eight. The third row pushed Back off the top of a sideways phone.

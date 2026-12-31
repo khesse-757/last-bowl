@@ -711,3 +711,10 @@ Drawing them again also showed that the art build only worked by luck: the endin
 
 The owner played again. The pot between the scenes had to go: a nice picture, and a stop in the middle of a run. SPIDER's ball felt slow, and measuring it showed why. It flew to where he had been, missed
 him, and rolled the rest. Now it comes after him. And there is a Level Select, because nobody should have to play seven scenes to look at the eighth.
+
+### A menu to look at
+
+The menu had borrowed the street people fight on, so it had porches in the road and a van in front of COACH. Now it has its own: one warm shop, everybody else behind a fence, and the crew eating
+outside. The Stink sits behind the roof and enjoys the smell until all four let one go. That is the whole game in ten seconds, without a word. The faces were already there from the first scene.
+
+A notch cut the title off: it left less room, so the two words took two lines. We had measured every phone without a notch.

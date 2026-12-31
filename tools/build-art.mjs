@@ -12,6 +12,7 @@ const python = (args) =>
 
 await Promise.all([
   python(['tools/scene/fall.py', 'src/assets/scene']),
+  python(['tools/scene/menu.py', 'src/assets/scene']),
   python(['tools/scene/rooms.py', 'src/assets/scene']),
   python(['tools/scene/convoy.py', 'src/assets/scene']),
   python(['tools/scene/block.py', 'src/assets/scene']),

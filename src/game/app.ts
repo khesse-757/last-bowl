@@ -96,7 +96,7 @@ export class App {
   static async start(root: HTMLElement): Promise<App> {
     const view = await GameView.create();
     const app = new App(root, view);
-    await app.view.enter('street');
+    await app.view.enter('menu');
     app.showStart();
     runLoop({
       step: () => app.step(),
@@ -185,7 +185,7 @@ export class App {
   private async showTitle(): Promise<void> {
     this.session = null;
     this.hud.clear();
-    await this.view.enter('street');
+    await this.view.enter('menu');
     this.resize();
     this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), levels: () => void this.showScenes(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves())); // prettier-ignore
   }
@@ -518,11 +518,7 @@ export class App {
 
   private resize(): void {
     this.view.resize(glass.width, glass.height);
-    // the title keeps its buttons under everyone's feet too
-    this.view.raise = !this.session || canTouch() ? (glass.height < 340 ? SHORT_RAISE : TOUCH_RAISE) : 0;
-    // two rows of buttons
-    if (!this.session && glass.height >= 340) this.view.raise += 16;
-    this.view.fogReach = this.session ? 1 : 0.42;
+    this.view.raise = this.session && canTouch() ? (glass.height < 340 ? SHORT_RAISE : TOUCH_RAISE) : 0;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
     const inset = safeArea(this.probe);

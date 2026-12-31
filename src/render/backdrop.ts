@@ -55,6 +55,26 @@ const PLACES: Record<string, Place> = {
     ],
     leaves: 44,
   },
+  // one shop, and everybody else behind a fence
+  menu: {
+    layers: [
+      { art: 'fall-sky', speed: 0.04 },
+      { art: 'fall-hills', speed: 0.14, tint: 0xf0e4ff },
+      { art: 'fall-grove', speed: 0.32, tint: 0xdccdf0 },
+      { art: 'fall-cottages', speed: 0.72, tint: 0xc4b8e4 },
+      { art: 'menu-lane', speed: 1 },
+    ],
+    ground: 'fall-ground',
+    groundY: fall.groundY,
+    lights: [
+      { x: 565, y: 172, radius: 96, power: 0.5, color: WINDOW, speed: 1 },
+      { x: 646, y: 184, radius: 84, power: 0.5, color: WINDOW, speed: 1 },
+      { x: 503, y: 132, radius: 60, power: 0.5, color: LANTERN, speed: 1, flicker: true },
+      { x: 697, y: 132, radius: 60, power: 0.5, color: LANTERN, speed: 1, flicker: true },
+      { x: 826, y: 112, radius: 120, power: 0.5, color: LAMP, speed: 1 },
+    ],
+    leaves: 26,
+  },
   // one long picture, because every house has something else in it
   oldtown: {
     layers: [

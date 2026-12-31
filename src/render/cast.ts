@@ -15,6 +15,7 @@ import { foeFrame } from './foeFrames';
 import { blockFront, blockSet } from './blockSet';
 import { turned } from './blue/ways';
 import { movesIn } from './blue/moves';
+import { peeks } from './menuSet';
 import { finaleFront, finaleSet } from './finaleSet';
 import { STEP } from '../sim/scenes/finale';
 import { roofFront, roofSet } from './roofSet';
@@ -87,6 +88,7 @@ export class Cast {
     };
     const clip: ClipOf = (sheet, name) => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     movesIn(w, put, clip);
+    peeks(w, put, clip);
   }
 
   draw(stage: Easel, w: World, camera: number, lift: number): void {
