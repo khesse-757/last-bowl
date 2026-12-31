@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from bow import PH, PW, WALK, home, photo, polaroid, recipe, wall
+from bow import WALK, home, photo, recipe, wall
 from fifth import bigger, fifth
 from paint import Paint
 from PIL import Image
@@ -107,10 +107,6 @@ PICTURES = {"payoff-spoon": (spoon, 7), "payoff-lights": (lights, 3), "payoff-sh
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
-    # the same picture on its own, for the main screen
-    own = Paint(PW + 18, PH + 34)
-    polaroid(own, 1, 1, 4)
-    own.save(out / "polaroid.png")
     for name, (make, count) in PICTURES.items():
         whole = np.concatenate([make(t).a[..., :3] for t in range(count)])
         Image.fromarray(whole).quantize(128, dither=Image.Dither.NONE).save(out / f"story-{name}.png", optimize=True)

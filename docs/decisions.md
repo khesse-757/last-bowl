@@ -421,3 +421,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8, owner's note: on phones the heroes floated above the street. The code that turns the world over for the moon set the raised backdrop back to zero. It is one tested function now (`src/render/spin.ts`).
 - 2026-12-31, Gate 2.8: the ring of the last stand is blue until it is gold. A fresh viewer would have pressed too early.
 - 2026-12-31, Gate 2.8: whoever stands in mold on the street is told to clear it with gas.
+- 2026-12-31, Gate 2.8, owner: the Noodle Boyz polaroid belongs to the ending only, at the table and on the wall. It is not on the main menu. This replaces the line in the brief.

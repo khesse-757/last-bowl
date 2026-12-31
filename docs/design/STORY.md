@@ -95,8 +95,7 @@ bowl. 3. Open a window."** COACH pulls up **a fifth chair**.
 
 All of the regulars squeeze in. **"Noodle Boyz for life."** The little Stink takes its first bite, is very happy, and farts. Everybody looks at COACH.
 
-Somebody takes a picture of everybody at the table, green guest included. It goes into the **empty frame** that has hung on the wall since the first scene. From then on it also hangs
-in the main screen, for whoever has finished the story.
+Somebody takes a picture of everybody at the table, green guest included. It goes into the **empty frame** that has hung on the wall since the first scene.
 
 Then the tease: the little one points its chopsticks out of the window. Across the water, in the old fort, the lighthouse turns on. Something much
 bigger smells dinner, and it has the broth, the katsu, the egg and the chili paste. **TO BE CONTINUED.**
