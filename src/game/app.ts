@@ -551,6 +551,6 @@ export class App {
     if (!saveWave(world.run.bestWave, crew) || !this.toBeat || world.run.bestWave <= this.toBeat || this.toldBest) return;
     this.toldBest = true;
     this.hud.big.record(`Wave ${world.run.wave}`);
-    storyCue(this.synth, 3, 2);
+    storyCue(this.synth, 4, 2);
   }
 }

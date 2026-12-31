@@ -7,7 +7,10 @@ import { peace } from './peace';
 import { arc, cakes, checkpoint, fighters, finish, first, FIRST, glide, lastHit, say, zone, zonesOf, type Goal, type Scene } from './kit';
 import { board, escorts, WAVES } from './boarding';
 import { add, ahead, asphalt, deckOf, drive, givesUp, HOME, left, ORDER, rails, RIDE, rideOf, right, ROAD, traffic } from './convoy';
-import { hog, hogComing, hogSoak } from './hog';
+import { hog, hogComing, hogSoak, sorryHog } from './hog';
+import { HOG_SEES, HOG_TALE } from './beats';
+import { tell } from './tales';
+import { dropped, gone, lands } from './lift';
 import { isLow, roadblocks } from './roadblocks';
 
 /** When the Road Hog catches up with the truck. */
@@ -16,7 +19,7 @@ export const HOG_AT = 700;
 export const GATE = 30;
 const GATE_AT = 60;
 /** From the last hit to the open door. */
-const STOPS = 170;
+const STOPS = HOG_SEES.done;
 /** How fast the world runs past: city, tunnel, bridge, and braking. */
 const SPEEDS = [8, 10, 11, 0] as const;
 
@@ -30,6 +33,7 @@ export const truck: Scene = {
         Object.assign(h, { x, y: z.y, homeX: x, homeY: z.y });
       }
     w.run.b = SPEEDS[part] ?? 8;
+    if (!part) dropped(w);
     if (!part) cakes(w, [...arc(HOME - 130, z.y - 34, 5), ...arc(HOME + 40, z.y - 50, 5)]);
   },
   step(w) {
@@ -57,17 +61,23 @@ export const truck: Scene = {
     rails(w);
     asphalt(w);
     // whoever falls off a truck at this speed is not coming back
-    w.foes = w.foes.filter((f) => f.kind === FOE.hog || f.y < ROAD - 6 || !f.grounded);
-    if (braking) peace(w);
+    w.foes = w.foes.filter((f) => f.kind === FOE.hog || f.kind === FOE.coo || f.y < ROAD - 6 || !f.grounded);
+    if (braking) {
+      peace(w);
+      sorryHog(w);
+    } else if (run.part === 2) {
+      tell(w, HOG_TALE);
+      if (run.partT === HOG_TALE.end + 20) say(w, 12);
+    }
+    gone(w);
     if (braking && run.partT > STOPS) finish(w);
   },
   floor: () => ROAD,
-  brain: (w, f) => f.kind === FOE.hog && (hog(w, f), true),
+  brain: (w, f) => (f.kind === FOE.hog ? (hog(w, f), true) : f.kind === FOE.coo && (lands(f), true)),
   soak: (w, f, from) => (f.kind === FOE.hog ? hogSoak(w, f, from) : 1),
   killed(w, f) {
     if (f.kind !== FOE.hog) return;
     lastHit(w, f.x, f.y - 50);
-    say(w, 13);
     Object.assign(w.run, { part: 3, partT: 0 });
     w.missiles = [];
     w.zones = w.zones.filter((z) => z.kind !== ZONE.hazard);

@@ -1089,7 +1089,8 @@
       "warn3": { "frames": [28, 29, 30, 31], "holds": [4, 4, 4, 4] },
       "act3": { "frames": [32, 33, 34, 35], "holds": [6, 6, 6, 6] },
       "dazed": { "frames": [36, 37, 38, 39], "holds": [5, 5, 5, 5] },
-      "hurt": { "frames": [40, 41, 42, 43], "holds": [4, 4, 4, 4] }
+      "salute": { "frames": [40, 41, 42, 43], "holds": [5, 5, 5, 5] },
+      "hurt": { "frames": [44, 45, 46, 47], "holds": [4, 4, 4, 4] }
     }
   },
   "junk": {
@@ -1620,6 +1621,36 @@
       "bronze": { "frames": [0, 1, 2, 3], "holds": [7, 7, 7, 7] },
       "silver": { "frames": [4, 5, 6, 7], "holds": [7, 7, 7, 7] },
       "gold": { "frames": [8, 9, 10, 11], "holds": [7, 7, 7, 7] }
+    }
+  },
+  "photos": {
+    "w": 58,
+    "h": 56,
+    "room": 4,
+    "cols": 5,
+    "footX": 29,
+    "footY": 32,
+    "clips": {
+      "p0": { "frames": [0], "holds": [1] },
+      "p1": { "frames": [1], "holds": [1] },
+      "p2": { "frames": [2], "holds": [1] },
+      "p3": { "frames": [3], "holds": [1] },
+      "p4": { "frames": [4], "holds": [1] }
+    }
+  },
+  "tales": {
+    "w": 131,
+    "h": 85,
+    "room": 4,
+    "cols": 8,
+    "footX": 30,
+    "footY": 86,
+    "clips": {
+      "lie": { "frames": [0, 1], "holds": [14, 14] },
+      "truth": { "frames": [2, 3], "holds": [14, 14] },
+      "cold": { "frames": [4, 5], "holds": [14, 14] },
+      "mine": { "frames": [6, 7], "holds": [14, 14] },
+      "hungry": { "frames": [8, 9], "holds": [14, 14] }
     }
   }
 }

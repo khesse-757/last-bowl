@@ -1,5 +1,6 @@
 import { SHOOK } from '../sim/scenes/kit';
 import { HERS } from '../sim/scenes/bigCoo';
+import { HOG_SEES } from '../sim/scenes/beats';
 import { FOE_KEYS } from '../sim/combat';
 import { flier } from '../sim/enemies';
 import { EVERY, plateHigh, TRICK } from '../sim/enemies/washer';
@@ -16,7 +17,12 @@ import { frameAt, frameOver, type Clip } from './clips';
 export function foeFrame(f: Foe, w: World, clip: (name: string) => Clip): number {
   // asleep on the bell as if it were an egg
   if (f.kind === FOE.coo && f.tag === SHOOK)
-    return frameAt(clip(f.mode === MODE.dazed ? 'dazed' : Math.abs(f.x - HERS.x) > 5 ? 'walk' : 'sleep'), w.run.tick);
+    return frameAt(
+      clip(f.mode === MODE.dazed ? 'dazed' : Math.abs(f.x - HERS.x) > 5 || w.room.scene !== 4 || f.y < 200 ? 'walk' : 'sleep'),
+      w.run.tick,
+    );
+  if (f.kind === FOE.hog && f.tag === SHOOK && f.mode === MODE.calm)
+    return frameAt(clip(w.run.partT > HOG_SEES.salute && w.run.partT < HOG_SEES.off ? 'salute' : 'idle'), w.run.tick);
   if (f.kind === FOE.coo && f.mode === MODE.calm) return frameAt(clip('idle'), w.run.tick);
   if (f.kind === FOE.moon && f.mode === MODE.calm) return frameAt(clip('idle'), w.run.tick);
   const t = w.tune;

@@ -1,8 +1,8 @@
 /** Everything anybody says in Last Call, by number. Few words, or none. */
 export const LINES: readonly string[] = [
   '',
-  'Was that you?',
-  'It was not us.',
+  '"Was that you?"',
+  '"Usually."',
   'Dinner is leaving!',
   'It has found the plates.',
   'Out of the window. Of course.',
@@ -12,8 +12,8 @@ export const LINES: readonly string[] = [
   'Two roads. Help each other.',
   'Somebody hold that plate!',
   'Dinner is driving. Hold on.',
-  'He wants his road back.',
-  'He should have used the plunger at home.',
+  'He wants his truck back.',
+  'My mistake. Keep the truck!',
   'Three machines. Any order.',
   'One down. Two to go.',
   'One left.',
@@ -42,12 +42,12 @@ export const LINES: readonly string[] = [
   'Glad you came.',
   'Best seat I ever had.',
   'Same time next week?',
-  'Everybody in? Good.',
+  'Noodle Boyz for life.',
   'We won. I am still hungry.',
   'That was a lot of laundry.',
   'Who turned the lights on over there?',
   'Undefeated. Unwashed.',
-  'Good match. I smell it now.',
+  'I smell a lie.',
   'That cheese was here before we were.',
   'It has our bowl in it.',
   'That was your side!',
@@ -64,6 +64,8 @@ export const LINES: readonly string[] = [
   'Got it. Nobody sneeze.',
   'I think we woke somebody up.',
   'She only wanted to sleep.',
+  '"They ate the last bowl!"',
+  'Hop on.',
 ];
 
 /** What a thing is for, the first time somebody touches it. */

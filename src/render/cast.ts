@@ -3,7 +3,7 @@ import { freshSet } from './freshSet';
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { mustdo } from './mustdo';
-import { sharedTable, trail } from './storyBits';
+import { photos, sharedTable, stoopEmber, tales, trail } from './storyBits';
 import { LAST_BOWL } from '../sim/scenes/booth';
 import { washerSigns } from './washRoom';
 import { villain } from './villain';
@@ -81,12 +81,14 @@ export class Cast {
     const clip = (sheet: string, name: string): Clip => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     const time = w.run.tick;
     if (w.room.name === 'street') street(w, put, clip);
+    if (w.room.scene === 1) photos(put, clip);
     if (w.room.scene === 1) boothSet(w, put, clip);
     if (w.room.scene === 2) kitchenSet(w, put, clip);
     if (w.room.scene === 3) climbSet(w, put, clip);
     if (w.room.scene === 4) roofSet(w, put, clip);
     if (w.room.scene === 5) convoySet(w, put, clip);
     if (w.room.scene === 6) blockSet(w, put, clip);
+    if (w.room.scene === 7) stoopEmber(w, put, clip);
     if (w.room.scene === 8) finaleSet(w, put, clip);
     if (w.room.scene === FRESH) freshSet(w, put, clip);
     // on the climb it is in front, inside the big face
@@ -150,6 +152,7 @@ export class Cast {
       else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     }
     inFrontSigns(w, put, clip);
+    tales(w, put, clip);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     drawMissiles(w, put, clip);
     if (w.room.scene === 3) climbFront(w, put, clip, camera, this.width, lift + 270);

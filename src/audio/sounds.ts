@@ -86,6 +86,26 @@ const READY: Readonly<Record<number, (s: Synth) => void>> = {
 
 /** What each event sounds like. Bigger hits are lower, longer and louder. */
 const PLAYERS: Partial<Record<EventType, Player>> = {
+  // a thought: two soft bells. A lie: the same two, sour. The truth: three, and the last one is wide awake
+  thought: (s, e) => {
+    const notes =
+      [
+        [523, 659],
+        [466, 440],
+        [523, 659, 1047],
+      ][e.n] ?? [];
+    notes.forEach((from, i) => s.tone({ wave: 'triangle', from, seconds: 0.3, gain: 0.16, delay: i * 0.11 }));
+    if (e.n === 1)
+      for (let i = 0; i < 7; i++) s.hiss({ from: 1800 + (i % 3) * 500, to: 1200, seconds: 0.06, gain: 0.09, q: 4, delay: 0.25 + i * 0.09 });
+  },
+  bluelight: (s) => {
+    s.tone({ wave: 'sine', from: 70, to: 46, seconds: 3, gain: 0.4 });
+    [220, 262, 311, 370].forEach((from, i) => s.tone({ wave: 'triangle', from, seconds: 2.4, gain: 0.1, delay: 0.25 + i * 0.4 }));
+  },
+  skid: (s) => {
+    s.hiss({ from: 2600, to: 1100, seconds: 0.34, gain: 0.2, q: 5 });
+    s.tone({ wave: 'sawtooth', from: 900, to: 620, seconds: 0.26, gain: 0.05 });
+  },
   jump: (s) => s.tone({ from: 220, to: 420, seconds: 0.1, gain: 0.1 }),
   land: (s, e) => s.hiss({ from: 300, to: 90, seconds: 0.09, gain: Math.min(0.4, 0.06 * e.n), type: 'lowpass' }),
   boost: (s, _, kind) => {

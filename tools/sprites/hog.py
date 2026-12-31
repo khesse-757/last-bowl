@@ -119,6 +119,7 @@ CLIPS = {
     "warn3": [(hog(t, "go", dx=-4, arm=(-10, -18 - t * 2), junk=True), 4) for t in range(4)],
     "act3": [(hog(t, "go", dx=(4, 8)[t % 2], arm=((-12, -20), (22, -18))[t % 2], junk=t % 2 == 0), 6) for t in range(4)],
     "dazed": [(hog(t, "x", dx=4, dy=3, arm=(26, -18), reach=(74, -22 - t % 2 * 2), stars=3), 5) for t in range(4)],
+    "salute": [(hog(t, arm=(24, -34 - t % 2)), 5) for t in range(4)],
     "hurt": [(hog(t, "x", lean=(10, 22, 30, 16)[t], lift=(4, 9, 7, 2)[t], dx=-6, dy=-6 - t * 2, arm=(-20, -22), stars=3), 4) for t in range(4)],
 }
 FOOT = (FX, FY)

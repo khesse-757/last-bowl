@@ -8,7 +8,7 @@ import type { Inputs } from '../src/sim/input';
 import { ROOMS } from '../src/sim/rooms';
 import { farOf } from '../src/sim/scenes';
 import { finish } from '../src/sim/scenes/kit';
-import { doorOf, outroOver } from '../src/sim/scenes/outro';
+import { doorOf, leaveAt, outroOver } from '../src/sim/scenes/outro';
 import { CHAPTERS, FIRST_SCENE, SCENE_ROOMS, STORM } from '../src/sim/scenes/rooms';
 import { STORM_TIME } from '../src/sim/scenes/storm';
 import { ACT, FOE, PHASE, ZONE } from '../src/sim/state';
@@ -37,7 +37,7 @@ describe('the end of a scene', () => {
     expect(seen.filter((e) => e === 'line')).toHaveLength(1);
     expect(seen.filter((e) => e === 'smell')).toHaveLength(1);
     expect(outroOver(w)).toBe(true);
-    expect(w.run.t).toBeLessThan(330);
+    expect(w.run.t).toBeLessThan(leaveAt(w) + 180);
   });
 
   it('game over knows how far it went, also with everybody on the ground', () => {

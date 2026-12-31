@@ -167,7 +167,11 @@ export type EventType =
   | 'beep'
   | 'crack'
   | 'snapback'
-  | 'skid';
+  | 'skid'
+  /** A picture over somebody's head: 0 what he loves, 1 a lie, 2 the truth. */
+  | 'thought'
+  /** The light in the sky goes blue. */
+  | 'bluelight';
 
 export interface SimEvent {
   type: EventType;

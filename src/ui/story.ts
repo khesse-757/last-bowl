@@ -14,16 +14,21 @@ interface Shot {
   /** One short line, and when it comes. */
   words?: string;
   at?: number;
+  /** When it goes again, if the picture has more to say. */
+  until?: number;
   /** Large, over the second half. */
   end?: string;
 }
+/** Spring, a puff, one on the sill, summer, fall, winter, eyes, and the look they give. */
+const NIGHTS = [36, 78, 114, 150, 186, 226, 272] as const;
 /** Two pictures of quiet before it goes wrong. The rest of the story happens in the shop itself. */
 export const SHOTS: readonly Shot[] = [
-  { art: 'street', last: 190, frame: (t) => Math.floor(t / 14) % 4, words: 'One pot. A hundred years.', at: 40 },
-  { art: 'pot', last: 170, frame: (t) => Math.floor(t / 7) % 4, words: 'It has never gone cold.', at: 34 },
-  { art: 'last', last: 100, frame: (t) => Math.floor(t / 13) % 2 },
-  { art: 'last', last: 130, frame: (t) => 2 + (Math.floor(t / 20) % 2), words: '"Last bowl."', at: 14 },
-  { art: 'table', last: 190, frame: (t) => Math.max(0, Math.min(4, Math.floor((t - 20) / 24))), words: 'The last bowl is always shared.', at: 126 },
+  { art: 'street', last: 165, frame: (t) => Math.floor(t / 14) % 4, words: 'One pot. A hundred years.', at: 40 },
+  { art: 'pot', last: 140, frame: (t) => Math.floor(t / 7) % 4, words: 'It has never gone cold.', at: 34 },
+  { art: 'nights', last: 340, frame: (t) => NIGHTS.filter((at) => t >= at).length, words: 'Every Wednesday.', at: 20, until: 118 },
+  { art: 'last', last: 90, frame: (t) => Math.floor(t / 13) % 2 },
+  { art: 'last', last: 115, frame: (t) => 2 + (Math.floor(t / 20) % 2), words: '"Last bowl."', at: 14 },
+  { art: 'table', last: 188, frame: (t) => Math.max(0, Math.min(4, Math.floor((t - 20) / 24))), words: 'The last bowl is always shared.', at: 126 },
 ]; // prettier-ignore
 /** After the last fight. One spoon is enough, if somebody kept the fire. */
 export const PAYOFF: readonly Shot[] = [
@@ -84,7 +89,7 @@ export function storyScreen(
       if (!at) return end(false);
       const shot = shots[at.n]!;
       const frame = shot.frame(at.t);
-      const beat = at.n * 100 + (['table', 'last', 'payoff-spoon', 'payoff-shared'].includes(shot.art) ? frame : 0);
+      const beat = at.n * 100 + (['table', 'last', 'nights', 'payoff-spoon', 'payoff-shared'].includes(shot.art) ? frame : 0);
       if (beat !== was) cue(at.n, frame);
       was = beat;
       draw(g, art.get(shot.art), shot, frame, at.t);
@@ -103,7 +108,7 @@ function draw(g: CanvasRenderingContext2D, image: CanvasImageSource | undefined,
     drawText(g, 'Dandelion', 292, 86, '#ffe9a0', 1);
     snow(g, t);
   }
-  if (shot.words && t >= (shot.at ?? 0)) {
+  if (shot.words && t >= (shot.at ?? 0) && t < (shot.until ?? 1e9)) {
     const wide = textWidth(shot.words, 2);
     g.fillStyle = 'rgba(18, 10, 32, 0.82)';
     g.fillRect(W / 2 - wide / 2 - 12, 228, wide + 24, 27);

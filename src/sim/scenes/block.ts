@@ -4,6 +4,8 @@ import { FLOOR } from '../rooms';
 import { ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import { peace } from './peace';
+import { CHAMP_SEES, CHAMP_TALE } from './beats';
+import { tell } from './tales';
 import { champ, champSoak, CHAMP, MIDDLE, RING, theChamp, WAVE } from './champ';
 import { guards, litter, lung, pump, VENT } from './guards';
 import {  arc, cakes, checkpoint, fighters, finish, first, FIRST, lastHit, might, next, say, SHOOK, spawnIn, thing, things, up, zonesOf, type Goal, type Scene } from './kit'; // prettier-ignore
@@ -11,9 +13,9 @@ import {  arc, cakes, checkpoint, fighters, finish, first, FIRST, lastHit, might
 /** Hunt, the dark walk, the match, and shaking hands. */
 export const PART = { hunt: 0, dark: 1, match: 2, friend: 3 } as const;
 /** He walks in, and everybody gets a look at him. */
-const ENTRANCE = 110;
+export const ENTRANCE = CHAMP_TALE.end + 14;
 /** After the last bell: down, up, a handshake, a shower, and off. */
-export const AFTER = { up: 50, shake: 120, shower: 190, done: 330 } as const;
+export const AFTER = { up: 50, shake: 120, shower: 260, done: 400 } as const;
 
 export const block: Scene = {
   start(w, part) {
@@ -123,8 +125,9 @@ function enter(w: World): void {
 function match(w: World): void {
   const { run } = w;
   const f = theChamp(w);
-  if (run.partT === 40) say(w, 46);
-  if (run.partT === 60) w.emit('gong', MIDDLE, 100);
+  if (run.partT === 30) say(w, 46);
+  tell(w, CHAMP_TALE);
+  if (run.partT === ENTRANCE - 8) w.emit('gong', MIDDLE, 100);
   if (f && run.partT <= ENTRANCE) f.x = Math.max(RING.to - 110, f.x - 2.2);
   ropes(w);
   if (!run.d) return;
@@ -162,8 +165,9 @@ function friend(w: World): void {
     f.vx = gap > 52 ? f.face * 2.4 : gap < 44 ? -f.face * 1.6 : 0;
     f.x = Math.max(RING.from + 40, Math.min(RING.to - 40, f.x + f.vx));
   } else f.vx = 0;
+  if (partT === CHAMP_SEES.from) w.emit('thought', f.x, f.y - 90, -1, 2);
+  if (partT === CHAMP_SEES.from + 40) say(w, 47);
   if (partT === AFTER.shake) {
-    say(w, 47);
     if (h) w.emit('friend', f.x, f.y - 60, w.heroes.indexOf(h), FOE.champ);
   }
   if (partT === AFTER.shower) w.emit('shower', f.x, 40);

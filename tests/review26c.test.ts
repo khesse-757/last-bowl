@@ -59,7 +59,7 @@ describe('what the reviewer of Part C found', () => {
       Object.assign(w.heroes[0]!, { hp: 100, safe: 10 });
       w.step([0, 0, 0, 0]);
     }
-    for (let k = 0; k < 200; k++) {
+    for (let k = 0; k < 320; k++) {
       Object.assign(w.heroes[0]!, { hp: 100, safe: 10 });
       w.step([0, 0, 0, 0]);
     }

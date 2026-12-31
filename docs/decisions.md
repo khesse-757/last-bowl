@@ -326,3 +326,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: nobody can duck through the last raft into nothing. JARL lost bowls in the fondue just by laying a wall.
 - 2026-12-30, Gate 2.7: one rule in `src/ui/clear.ts` knows what matters on the screen. During a boss the lives are one small line, and any piece
   of the HUD with something important behind it turns into a shadow of itself. Words look for a free line.
+- 2026-12-30, Gate 2.7: the opening is 17 seconds instead of 13, because of the seasons in the window. One tap still skips all of it.
+- 2026-12-30, Gate 2.7: boss stories are pictures in bubbles. All three regulars hear the same lie in the same picture.
+- 2026-12-30, Gate 2.7: a fifth photo frame on the wall of the shop is empty. Nobody ever took a picture of the Stink.
+- 2026-12-30, Gate 2.7: Big Coo flies the crew off her roof herself and drops them on the bus, so two scenes became one trip.

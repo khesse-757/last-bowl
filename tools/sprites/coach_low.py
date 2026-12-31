@@ -94,6 +94,12 @@ def emote():
     return out
 
 
+def shrug():
+    """Both hands up. What do you want him to say."""
+    seat = dict(feet=((11, 0), (-7, 0)), cards=False, tool=False)
+    return [(pose(dy=11, near=(-9, -9), far=(14, -13), nod=(0, 2), face="calm", **seat), 1), (pose(dy=9, near=(-18, -19), far=(20, -19), nod=(0, 1), face="smirk", **seat), 12)]
+
+
 def eat():
     seat = dict(feet=((11, 0), (-7, 0)), near=(-5, -9), cards=False, tool=False)
     steps = ((10, (14, -15), 0, "calm", (1, 3), 2), (10, (13, -20), 6, "calm", (1, 3), 1), (9, (11, -25), 8, "shout", (2, 4), 1), (9, (11, -26), 5, "shout", (2, 4), 1),
@@ -105,4 +111,4 @@ HITS = {"crouchhit": 1}
 
 
 def clips():
-    return {"crouch": crouch(), "crouched": hold(), "rise": rise(), "crouchhit": hit(), "crouchshoot": shoot(), "sit": sit(), "emote": emote(), "eat": eat()}
+    return {"crouch": crouch(), "crouched": hold(), "rise": rise(), "crouchhit": hit(), "crouchshoot": shoot(), "sit": sit(), "emote": emote(), "eat": eat(), "shrug": shrug()}

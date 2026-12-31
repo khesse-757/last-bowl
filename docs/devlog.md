@@ -511,3 +511,14 @@ lines when he brakes. The plunger had to be drawn higher, or it would have hit t
 
 The camp had the same kind of bug. It asked the room for a floor, and the room does not know that a truck is a floor. While fixing that a test
 found a better one: on a raft in the fondue, holding down to lay a wall dropped JARL straight into the cheese.
+
+## The same lie three times
+
+Nobody knew why a pigeon, a boar and a wrestler wanted to fight us. They are regulars now. Their photos hang in the shop, and before each fight there
+are two pictures in a bubble: what this one loves, and what the Stink tells them. It is the same picture every time: four friends with full cheeks
+around an empty bowl. The second time you see it you laugh, the third time you are angry. After the fight they see the bowl glow in its belly.
+
+The opening has one window and four seasons in it. COACH leans to one side in spring. By winter it has eyes.
+
+A bug worth remembering: the truck ride never ended, because two scene files read a number from each other while both were still loading. The number
+was undefined, and nothing is ever greater than undefined. Timings live in a file without imports now.

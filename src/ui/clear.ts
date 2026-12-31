@@ -1,6 +1,7 @@
 import { FOE_SIZE } from '../sim/body';
 import { alive, isBoss } from '../sim/combat';
 import { theStink } from '../sim/scenes/chase';
+import { taleOf } from '../sim/scenes/tales';
 import { FOE, MODE, ZONE } from '../sim/state';
 import type { World } from '../sim/world';
 
@@ -27,6 +28,8 @@ export function important(w: World): Box[] {
   }
   for (const m of w.missiles) if (m.back === 0) list.push({ x: m.x - 9, y: m.y - 9, w: 18, h: 18 });
   for (const z of w.zones) if (z.kind === ZONE.hazard) list.push({ x: z.x - z.w / 2, y: z.y - z.h, w: z.w, h: z.h });
+  const tale = taleOf(w);
+  if (tale) list.push({ x: tale.x - (tale.face > 0 ? 34 : 106), y: tale.y - 84, w: 140, h: 78 });
   const stink = theStink(w);
   if (stink) list.push({ x: stink.x - 48, y: stink.y - 42, w: 96, h: 84 });
   return list;

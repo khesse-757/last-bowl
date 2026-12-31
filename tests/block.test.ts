@@ -3,7 +3,7 @@ import { Bot } from '../src/bot/bot';
 import { hitFoe } from '../src/sim/combat';
 import { FLOOR } from '../src/sim/rooms';
 import { startScene } from '../src/sim/scenes';
-import { AFTER, PART } from '../src/sim/scenes/block';
+import { AFTER, ENTRANCE, PART } from '../src/sim/scenes/block';
 import { CHAMP, theChamp } from '../src/sim/scenes/champ';
 import { FIRST_SCENE } from '../src/sim/scenes/rooms';
 import { FOE, MODE, PHASE } from '../src/sim/state';
@@ -51,14 +51,14 @@ describe('the block', () => {
 
   it('cannot be ended by anything while the Champ has not winked', () => {
     const w = make([0], PART.match);
-    idle(w, 200);
+    idle(w, ENTRANCE + 90);
     hitFoe(w, theChamp(w)!, { damage: 99999, dir: 1, push: 0, lift: 0, stunMs: 0, freezeMs: 0, who: 0, from: 'melee' });
     expect(theChamp(w)!.hp).toBeGreaterThan(0);
   });
 
   it('lets shots slide off and a full bar knock him dizzy', () => {
     const w = make([1], PART.match);
-    idle(w, 130);
+    idle(w, ENTRANCE + 20);
     const f = theChamp(w)!;
     const before = f.hp;
     hitFoe(w, f, { damage: 10, dir: 1, push: 0, lift: 0, stunMs: 0, freezeMs: 0, who: 0, from: 'shot' });
@@ -70,7 +70,7 @@ describe('the block', () => {
 
   it('is told to duck: a hug that misses costs him', () => {
     const w = make([3], PART.match);
-    idle(w, 130);
+    idle(w, ENTRANCE + 20);
     const f = theChamp(w)!;
     const h = w.heroes[0]!;
     Object.assign(h, { x: f.x - 60, y: FLOOR, crouch: 1, hp: 100, safe: 0 });
@@ -86,7 +86,7 @@ describe('the block', () => {
 
   it('takes long enough to be a moment', () => {
     expect(AFTER.done).toBeGreaterThan(240);
-    expect(AFTER.done).toBeLessThan(400);
+    expect(AFTER.done).toBeLessThan(420);
   });
 });
 

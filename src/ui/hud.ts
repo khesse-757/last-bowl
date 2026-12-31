@@ -4,6 +4,8 @@ import type { GameView } from '../render/gameView';
 import { PART } from '../sim/scenes/block';
 import { bossLeft, showsBar } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
+import { isFriend } from '../sim/scenes/kit';
+import { taleOf } from '../sim/scenes/tales';
 import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
@@ -117,7 +119,9 @@ export class Hud {
         // in a Sock Storm the counter does the talking
         if (w.room.safe && e.n < 36) return;
         // what friends say to each other at the end is bigger than what somebody mumbles in a fight
-        return e.n >= 36 ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true) : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
+        return e.n >= 36 || e.n < 3
+          ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true)
+          : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
       case 'first':
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
       case 'checkpoint':
@@ -254,6 +258,8 @@ export class Hud {
     // nobody counts the hits of somebody in the shower
     if (
       !parts.length ||
+      parts.every(isFriend) ||
+      !!taleOf(w) ||
       (w.room.scene === 6 && w.run.part === PART.friend) ||
       (w.room.scene === 8 && !showsBar(w)) ||
       (w.room.scene === 4 && w.run.part !== ROOFS_PART.fight)
