@@ -1,21 +1,20 @@
 # Progress
 
-**Now:** Gate 2.6, last pass, Part C on `gate-2.6/journey`, PR 5. Part B is approved. The brief is `prompts/gate-2.6-part-c.md`. The merge comes after
-Part C and after the owner's yes.
+**Now:** Gate 2.6 is approved and released as 0.4.0 (PR 5). Next is Gate 2.7 on `gate-2.7/blue-moon`. It waits for the owner's brief.
 
 ## Roadmap
 
-| Gate              | What it adds                                                                                                        | Status       |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1 The look        | One street, the crew, gas and fog                                                                                   | Approved     |
-| 2 The feel        | Moving, hitting, shooting, Meet the Crew                                                                            | Approved     |
-| 2.5 The full crew | SPIDER and INK, unique movement, signature moves, links, crowds                                                     | Approved     |
-| 2.6 The journey   | Refined heroes and the first stage. Part A of the second pass is built: danger, enemies, three scenes, two bosses   | To be played |
-| 2.7 Last Call     | The scenes that were fun, with real art, music, sound and story. Also the Stink Report page and recipe card secrets |              |
-| 3 Online          | Room codes and four devices                                                                                         |              |
-| 4 Spring, then 5  | The four season stages, built with the same rough first method                                                      |              |
-| 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                        |              |
-| 6 Release         | Finale, Late Night, polish                                                                                          |              |
+| Gate              | What it adds                                                                                                        | Status   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1 The look        | One street, the crew, gas and fog                                                                                   | Approved |
+| 2 The feel        | Moving, hitting, shooting, Meet the Crew                                                                            | Approved |
+| 2.5 The full crew | SPIDER and INK, unique movement, signature moves, links, crowds                                                     | Approved |
+| 2.6 The journey   | Refined heroes and the first stage: eight scenes from the booth to Blue Moon, and Clear the Air                     | Approved |
+| 2.7 Last Call     | The scenes that were fun, with real art, music, sound and story. Also the Stink Report page and recipe card secrets |          |
+| 3 Online          | Room codes and four devices                                                                                         |          |
+| 4 Spring, then 5  | The four season stages, built with the same rough first method                                                      |          |
+| 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                        |          |
+| 6 Release         | Finale, Late Night, polish                                                                                          |          |
 
 The briefs replace anything older that disagrees. Design files are updated to match when each gate starts.
 

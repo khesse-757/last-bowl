@@ -309,3 +309,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C, after the review: only somebody who has seen the ending may skip its changes. Getting to the last scene is not enough.
 - 2026-12-30, Part C: Meet the Stink still has eleven pages. The six new ones (Porta Potty, Wet Dog, Road Hog, Champ, Big Coo, Blue Moon) are for Gate 2.7, with the real Stink Report.
 - 2026-12-30, Part C: crumbs fall a little more often on whoever floats over a cheese, and socks run a little faster at far shooters. With that all four heroes lose 7 to 10 lives on average with robots, over 16 runs each.
+- 2026-12-30, Gate 2.6: approved by the owner, PR 5 merges as 0.4.0. Known and left open: SPIDER's full run took 17.5 minutes with real keys, over the 16 we wanted, and three small things from the review (Settings scrolls on phones, six enemies missing from Meet the Stink, attack buttons look active in Clear the Air).
