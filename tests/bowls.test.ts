@@ -94,10 +94,10 @@ describe('bowls', () => {
 
   it('the last fight starts again at the part you lost in', () => {
     const w = new World(1, FIRST_SCENE + 7, [0], defaultTuning());
-    startScene(w, STEP.street);
+    startScene(w, STEP.siege);
     w.run.partT = 400;
     tryAgain(w);
-    expect(w.run.part).toBe(STEP.street);
+    expect(w.run.part).toBe(STEP.siege);
     expect(w.run.partT).toBeLessThan(5);
     expect(w.run.bowls).toBe(3);
   });

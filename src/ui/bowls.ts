@@ -2,6 +2,7 @@ import type { GameView } from '../render/gameView';
 import type { SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
 import type { Painter } from './painter';
+import { LIVES } from './clear';
 import { drawText, textWidth } from './text';
 
 interface Flying {
@@ -19,6 +20,12 @@ const WON = 124;
 const SLAMS = 44;
 /** Room the lives need at the top right. */
 export const LIVES_WIDE = 92;
+
+/** The small bowl, row by row: rim, sides, foot. */
+const BOWL = [
+  [0, 1, 15, '#120a20'], [1, 2, 13, '#fff3b8'], [0, 3, 15, '#120a20'], [1, 4, 13, '#ff6a5a'], [1, 5, 13, '#e5384f'], [2, 6, 11, '#e5384f'],
+  [3, 7, 9, '#c2283f'], [4, 8, 7, '#8f1c34'], [4, 9, 7, '#120a20'],
+] as const; // prettier-ignore
 
 /** Your lives: one big bowl and one big number, with the fish cakes on the way to the next one below. */
 export class BowlShow {
@@ -66,8 +73,38 @@ export class BowlShow {
     return { lives: bowls + waiting, cakes: Math.max(0, waiting < 0 ? w.tune.bowls.cakes : cakes - this.flying.length) };
   }
 
+  /** One small line for a fight: a bowl, the number, and nothing around it. */
+  private line(w: World, right: number, y: number): void {
+    const { g } = this.paint;
+    const { lives, cakes } = this.shown(w);
+    const x = right - LIVES.small.w;
+    const low = lives <= 1 && w.run.tick % 40 < 20;
+    for (const [dx, dy, wide, color] of BOWL) {
+      g.fillStyle = color;
+      g.fillRect(x + dx, y + dy, wide, 1);
+    }
+    drawText(g, `x${lives}`, x + 18, y, low || this.lost ? '#ff5f6b' : '#ffffff', 1);
+    const to = { x: x + 7, y: y + 4 };
+    for (const f of this.flying) {
+      const u = (f.t / FLY) ** 2;
+      this.slice(f.t * 3, f.x + (to.x - f.x) * u - 12, f.y + (to.y - f.y) * u - Math.sin(u * Math.PI) * 26 - 14);
+    }
+    if (this.bump) drawText(g, `${cakes}/${w.tune.bowls.cakes}`, right, y + 11, '#ffd34d', 1, 'right');
+  }
+
   /** `right` is the free edge of the screen, `y` the top of the row. */
-  draw(w: World, right: number, y: number, middle: number): void {
+  draw(w: World, right: number, y: number, middle: number, small = false, alpha = 1): void {
+    const { g } = this.paint;
+    g.globalAlpha = alpha;
+    if (small) this.line(w, right, y + 6);
+    else this.corner(w, right, y);
+    g.globalAlpha = 1;
+    if (this.lost) this.loss(middle, this.shown(w).lives);
+    // in a Sock Storm the counter is the loudest thing there is
+    if (this.won && !w.room.safe) this.win(middle);
+  }
+
+  private corner(w: World, right: number, y: number): void {
     const { g } = this.paint;
     const { lives, cakes } = this.shown(w);
     const time = w.run.tick;
@@ -92,9 +129,6 @@ export class BowlShow {
       const u = (f.t / FLY) ** 2;
       this.slice(f.t * 3, f.x + (at - 19 - f.x) * u - 12, f.y + (y + 44 - f.y) * u - Math.sin(u * Math.PI) * 26 - 14);
     }
-    if (this.lost) this.loss(middle, lives);
-    // in a Sock Storm the counter is the loudest thing there is
-    if (this.won && !w.room.safe) this.win(middle);
   }
 
   private loss(middle: number, lives: number): void {

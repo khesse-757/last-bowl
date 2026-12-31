@@ -3,6 +3,8 @@ import { coo, cooGuide, cooSoak, GAP, HERS, hangBell, NEST, nestStep, rungHers, 
 import { FOE, GATE, MODE, PICKUP, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import { peace } from './peace';
+import { COO_TALE, COO_SEES } from './beats';
+import { tell } from './tales';
 import {
   arc,
   checkpoint,
@@ -37,7 +39,7 @@ export const CAGE = { x: 1380, owner: 14, h: 126 } as const;
 export const ROOFS_PART = { bells: 0, falls: 1, cross: 2, comes: 3, fight: 4, sits: 5 } as const;
 const P = ROOFS_PART;
 /** How long everybody looks. */
-const LOOK = { falls: 230, comes: 210, sits: 230 } as const;
+const LOOK = { falls: 230, comes: COO_TALE.end + 10, sits: 330 } as const;
 /** The sign over the gap, in steps: it sparks, it tips, it lands. */
 export const SIGN = { spark: 40, tips: 76, lands: 120 } as const;
 /** The last two holes something climbs out of: a skylight on the low road and a chimney past the high plate. */
@@ -205,6 +207,8 @@ function after(w: World): void {
       }
     }
     if (t === 150) w.emit('bossin', NEST.mid + 150, FLOOR - 40, -1, FOE.coo);
+    tell(w, COO_TALE);
+    if (f && t === COO_TALE.end - 12) w.emit('roar', f.x, f.y - 60);
     if (t < LOOK.comes) return;
     to(w, P.fight);
     checkpoint(w, P.fight);
@@ -224,7 +228,10 @@ function after(w: World): void {
     f.y += (FLOOR - f.y) * 0.2;
     // very slowly, to the only warm thing on this roof
     if (t > 60 && Math.abs(f.x - HERS.x) > 4) Object.assign(f, { mode: MODE.calm, x: f.x + Math.sign(HERS.x - f.x) * 2.2 });
-    if (t === 170) say(w, 63);
+    // dinner flies by, and it is not in any of the boyz
+    if (t > COO_SEES.from && t < COO_SEES.to) f.face = f.x < 1780 + (640 * (t - 90)) / 150 ? 1 : -1;
+    if (t === COO_SEES.from) w.emit('thought', f.x, f.y - 80, -1, 2);
+    if (t === COO_SEES.to + 10) say(w, 65);
     if (t > LOOK.sits) finish(w);
   }
 }

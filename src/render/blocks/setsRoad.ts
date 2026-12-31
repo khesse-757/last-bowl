@@ -2,6 +2,7 @@ import { FLOOR } from '../../sim/rooms';
 import { PART } from '../../sim/scenes/block';
 import { RING } from '../../sim/scenes/champ';
 import { PHASE } from '../../sim/state';
+import { tires } from '../tires';
 import { exit, type Paint } from './setKit';
 import { deckOf, right } from '../../sim/scenes/convoy';
 
@@ -10,6 +11,7 @@ const GYM = 1492;
 
 /** The convoy itself is drawn in `convoySet.ts`. When it has stopped, the door to the cab opens. */
 export const truck: Paint = (to, w) => {
+  tires(w, (...b) => to.box(...b));
   if (w.run.phase === PHASE.done) exit(to, right(deckOf(w)) - 26, deckOf(w).y);
 };
 

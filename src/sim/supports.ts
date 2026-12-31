@@ -1,4 +1,4 @@
-import { roomBelow } from './body';
+import { standBelow } from './body';
 import { alive, hitFoe } from './combat';
 import { wakeInk } from './ink';
 import { addSpecial, helped } from './special';
@@ -77,7 +77,7 @@ function camp(w: World, i: number, h: Hero): void {
   if (h.t === 6) {
     const c = w.tune.camp;
     // called in the air, it is pitched on whatever is below him
-    const y = roomBelow(w, h.x, h.y);
+    const y = standBelow(w, h.x, h.y);
     w.zones = w.zones.filter((z) => z.kind !== ZONE.camp || z.owner !== i);
     w.zones.push({ id: w.id(), kind: ZONE.camp, owner: i, x: h.x, y, w: c.radius * 2, h: 70, t: 0, life: steps(c.lastMs), hp: 1 });
     w.fog.punch(h.x, y - 24, c.radius * 1.3, 1);

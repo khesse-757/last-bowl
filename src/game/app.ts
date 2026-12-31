@@ -8,7 +8,8 @@ import { GameView } from '../render/gameView';
 import { clearOut, PARTNERS, toggle } from '../sim/training';
 import { tryAgain } from '../sim/bowls';
 import { BTN } from '../sim/input';
-import { HERO, PHASE } from '../sim/state';
+import { HOG_AT } from '../sim/scenes/truck';
+import { FOE, HERO, PHASE } from '../sim/state';
 import { defaultTuning, type Tuning } from '../sim/tuning';
 import { ROOMS } from '../sim/rooms';
 import type { World } from '../sim/world';
@@ -31,11 +32,13 @@ import { payoffCue, storyCue } from '../audio/stings';
 import { toFight } from '../sim/scenes/booth';
 import { howToScreen } from '../ui/howTo';
 import { stinkScreen } from '../ui/stink';
+import { facing, metAs } from '../ui/bossPages';
+import type { StinkPage } from '../ui/stinkPages';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
 import { KNOWS } from '../sim/scenes/finale';
-import { enterRoom } from '../sim/scenes';
+import { enterRoom, startScene } from '../sim/scenes';
 import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen } from '../ui/results';
 import { Tally } from './tally';
@@ -163,6 +166,9 @@ export class App {
     this.training = playing && this.session?.world.room.practice ? trainingRow(this.view.sheets, () => this.session?.world) : null;
     if (this.training) this.root.append(this.training.root);
   }
+
+  /** The boss somebody came for from his page: losing starts with him again. */
+  private meet: { w: World; scene: number; go: () => void } | null = null;
 
   private showStart(): void {
     const go = () => {
@@ -341,6 +347,8 @@ export class App {
     if (!s) return;
     const again = () => {
       tryAgain(s.world);
+      // from a page about a boss it is always him
+      if (this.meet?.w === s.world && this.meet.scene === s.world.room.scene) this.meet.go();
       s.opened();
       this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
       this.toldBest = false;
@@ -387,13 +395,26 @@ export class App {
   /** Everybody who wants your dinner. Try it opens the Back Room with that one already on his way. */
   private showStink(first = 0): void {
     const back = () => void this.showTitle();
-    const tryIt = async (kind: number) => {
+    const tryIt = async ({ kind, scene, part }: StinkPage) => {
+      if (scene) {
+        await this.playScene(scene);
+        const w = this.session?.world;
+        if (!w) return;
+        const go = () => {
+          startScene(w, part);
+          // the Road Hog takes his time on the way to the truck. Not today
+          if (kind === FOE.hog) w.run.partT = HOG_AT - 90;
+        };
+        // Blue Moon keeps its own checkpoints
+        if (scene < SCENE_ROOMS.length) this.meet = { w, scene, go };
+        return go();
+      }
       this.choices.room = 0;
       await this.play();
       if (this.session) toggle(this.session.world, kind);
       this.training?.refresh();
     };
-    this.show(stinkScreen({ sheets: this.view.sheets, tryIt: (kind) => void tryIt(kind), back, first }));
+    this.show(stinkScreen({ sheets: this.view.sheets, tryIt: (page) => void tryIt(page), back, first }));
   }
 
   private showHow(back: () => void): void {
@@ -532,7 +553,10 @@ export class App {
     this.session.step(people);
     if (this.link.has('crowd')) keepCrowd(this.session.world);
     const { world } = this.session;
+    const boss = world.run.tick % 30 ? -1 : facing(world);
+    if (boss >= 0) learnWay(metAs(boss));
     const [me] = world.heroes;
+    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : ~0);
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     if (world.run.phase === PHASE.done) {
       // once everybody posed and said his line, anybody in a hurry may press something
@@ -550,6 +574,6 @@ export class App {
     if (!saveWave(world.run.bestWave, crew) || !this.toBeat || world.run.bestWave <= this.toBeat || this.toldBest) return;
     this.toldBest = true;
     this.hud.big.record(`Wave ${world.run.wave}`);
-    storyCue(this.synth, 3, 2);
+    storyCue(this.synth, 4, 2);
   }
 }

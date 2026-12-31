@@ -5,7 +5,7 @@ import { FOE_NAMES, FOE_PICTURES } from './foes';
 import { button, el } from './dom';
 
 /** The keys that switch them, in the same order. */
-export const PARTNER_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '-', '='] as const;
+export const PARTNER_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '-', '=', '[', ']'] as const;
 
 /** A row of faces in the training room. A gold one keeps coming until it is tapped again. Next to them: how many at a time, and Clear. */
 export function trainingRow(

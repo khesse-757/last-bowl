@@ -2,6 +2,7 @@ import { alive } from '../combat';
 import { spawnFoe } from '../enemies';
 import { ACT, FOE, PHASE, PICKUP, ZONE, type EventType, type Foe, type Hero, type Zone } from '../state';
 import type { World } from '../world';
+import { carry } from '../riders';
 import { peace } from './peace';
 
 /** Where a robot should be, and whether there is something to hit. */
@@ -31,6 +32,8 @@ export interface Scene {
   /** Where a floor at this height is broken through. The middle of every hole. */
   gaps?(w: World, y: number): readonly number[];
   killed?(w: World, f: Foe, who: number): void;
+  /** A pod came down here. */
+  hatched?(w: World, x: number, y: number, which: number): void;
   /** How much of a hit counts. For bosses who want to be beaten their own way. */
   soak?(w: World, f: Foe, from: string): number;
   /** True while nothing can finish him yet, because the best part is still to come. */
@@ -50,9 +53,9 @@ export const HOLE = 21;
 export const isThing = (f: Foe): boolean => f.kind >= FOE.lever;
 /** Somebody who joined the crew is nobody's enemy. */
 export const isFriend = (f: Foe): boolean =>
-  (f.kind === FOE.dog && f.tag > 0) || ((f.kind === FOE.champ || f.kind === FOE.coo) && f.tag === SHOOK);
-/** The Champ, once he has shaken hands. */
-export const SHOOK = 999;
+  (f.kind === FOE.dog && f.tag > 0) || ((f.kind === FOE.champ || f.kind === FOE.coo || f.kind === FOE.hog) && f.tag === SHOOK);
+/** Somebody who has seen who really has the bowl. It has to fit in a byte. */
+export const SHOOK = 240;
 export const fighters = (w: World): Foe[] => w.foes.filter((f) => alive(f) && !isFriend(f) && (!isThing(f) || f.kind === FOE.scooter));
 /** Never more than this many of them at once. A full crew in the journey meets bigger groups, the old street stays as it was. */
 export const limitOf = (w: World): number => (w.room.scene ? [8, 9, 12, 14] : [8, 8, 9, 10])[Math.max(0, w.crew - 1)] as number;
@@ -91,6 +94,7 @@ export function glide(w: World, z: Zone, dx: number, dy: number): void {
     b.x += dx;
     b.y += dy;
   }
+  carry(w, z, dx, dy);
   z.x += dx;
   z.y += dy;
 }

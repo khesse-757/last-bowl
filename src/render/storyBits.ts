@@ -1,8 +1,13 @@
 import { FLOOR } from '../sim/rooms';
 import { BOWL_UP, POT, WRONG } from '../sim/scenes/booth';
+import { taleOf } from '../sim/scenes/tales';
 import type { Zone } from '../sim/state';
 import type { World } from '../sim/world';
+import { PHASE } from '../sim/state';
+import { BLUE } from '../sim/scenes/outro';
+import { STEPS } from '../sim/scenes/stoop';
 import type { ClipOf, Put } from './cast';
+import type { Light } from './pipeline';
 import { frameAt } from './clips';
 
 const LIFTS = WRONG.gone - 34;
@@ -55,4 +60,35 @@ export function trail(w: World, put: Put, clip: ClipOf): void {
     });
   const way = TRAIL[scene ?? 0];
   if (way) for (let x = way[0], n = 0; x < way[1]; x += way[2] + ((n * 37) % 40), n++) lay(x, FLOOR, n);
+}
+
+/** The regulars of the Dandelion, on the wall over the stove. The last frame has nobody in it. */
+const PHOTOS = [[232, 148, 0], [278, 144, 1], [326, 149, 2], [470, 146, 3], [532, 152, 4]] as const; // prettier-ignore
+export function photos(put: Put, clip: ClipOf): void {
+  for (const [x, y, n] of PHOTOS) put('photos', clip('photos', `p${n}`).frames[0] ?? 0, x, y);
+}
+
+/** What somebody has on their mind, in a picture. */
+export function tales(w: World, put: Put, clip: ClipOf): void {
+  const t = taleOf(w);
+  if (t) put('tales', frameAt(clip('tales', t.clip), w.run.tick), t.x, t.y, { face: t.face });
+}
+
+/** 0 to 1: how blue it is over the stoop. Somebody has turned on a moon. */
+export function blueAt(w: World): number {
+  if (w.room.scene !== 7 || w.run.phase !== PHASE.done) return 0;
+  const u = Math.max(0, Math.min(1, (w.run.t - BLUE.from) / (BLUE.full - BLUE.from)));
+  // two flickers, like an old lamp, and then it stays
+  return u > 0.12 && u < 0.2 ? 0.05 : u > 0.3 && u < 0.36 ? 0.1 : u;
+}
+/** The last of the fire from the old pot, carried here in a tin. Everybody sits around it. */
+export function stoopEmber(w: World, put: Put, clip: ClipOf): void {
+  put('ember', frameAt(clip('ember', 'at1'), w.run.tick), STEPS + 40, 197);
+}
+export function stoopLights(w: World, left: number, top: number, width: number): Light[] {
+  if (w.room.scene !== 7) return [];
+  const glow = 0.3 + 0.08 * Math.sin(w.run.tick * 0.13) * Math.sin(w.run.tick * 0.031);
+  const ember: Light = { x: STEPS + 40 - left, y: 190 - top, radius: 62, power: glow, color: [1, 0.5, 0.2] };
+  const u = blueAt(w);
+  return u ? [{ x: width * 0.76, y: 58, radius: 300, power: 0.45 * u, color: [0.2, 0.45, 1] }, ember] : [ember];
 }

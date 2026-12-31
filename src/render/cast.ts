@@ -3,7 +3,7 @@ import { freshSet } from './freshSet';
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { mustdo } from './mustdo';
-import { sharedTable, trail } from './storyBits';
+import { photos, sharedTable, stoopEmber, tales, trail } from './storyBits';
 import { LAST_BOWL } from '../sim/scenes/booth';
 import { washerSigns } from './washRoom';
 import { villain } from './villain';
@@ -11,6 +11,8 @@ import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
 import { blockFront, blockSet } from './blockSet';
+import { moonFar } from './blue/moon';
+import { movesIn } from './blue/moves';
 import { finaleFront, finaleSet } from './finaleSet';
 import { STEP } from '../sim/scenes/finale';
 import { roofFront, roofSet } from './roofSet';
@@ -54,7 +56,7 @@ const FOE_SHEETS = [
   'porta',
   'dog',
   'coo',
-  'moon',
+  'mooneye',
 ] as const;
 /** The same wheel, with the Stink inside. */
 const WEARS: Readonly<Record<number, string>> = { [FOE.cheese]: 'bigcheese', [FOE.halfCheese]: 'bighalf' };
@@ -73,21 +75,34 @@ export class Cast {
 
   constructor(private readonly sheets: Record<string, Sheet>) {}
 
-  draw(stage: Easel, w: World, camera: number, lift: number): void {
-    const put = (name: string, frame: number, x: number, y: number, more: Parameters<Put>[4] = {}) => {
+  /** Behind the houses, on a stage of its own. It moves with the backdrop, so it has no lift. */
+  far(stage: Easel, w: World, camera: number): void {
+    const put: Put = (name, frame, x, y, more = {}) => {
       const sheet = this.sheets[name];
-      if (sheet) stage.draw({ sheet, frame, x: x - camera, y: y - lift, ...more });
+      if (sheet) stage.draw({ sheet, frame, x: x - camera, y, ...more });
+    };
+    const clip: ClipOf = (sheet, name) => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
+    movesIn(w, put, clip);
+    moonFar(w, put, clip);
+  }
+
+  draw(stage: Easel, w: World, camera: number, lift: number): void {
+    const put: Put = (name, frame, x, y, more = {}, back = false) => {
+      const sheet = this.sheets[name];
+      if (sheet) stage.draw({ sheet, frame, x: x - camera, y: y - lift, ...more }, !back);
     };
     const clip = (sheet: string, name: string): Clip => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     const time = w.run.tick;
     if (w.room.name === 'street') street(w, put, clip);
+    if (w.room.scene === 1) photos(put, clip);
     if (w.room.scene === 1) boothSet(w, put, clip);
     if (w.room.scene === 2) kitchenSet(w, put, clip);
     if (w.room.scene === 3) climbSet(w, put, clip);
     if (w.room.scene === 4) roofSet(w, put, clip);
     if (w.room.scene === 5) convoySet(w, put, clip);
     if (w.room.scene === 6) blockSet(w, put, clip);
-    if (w.room.scene === 8) finaleSet(w, put, clip);
+    if (w.room.scene === 7) stoopEmber(w, put, clip);
+    if (w.room.scene === 8) finaleSet(w, put, clip, camera, this.width);
     if (w.room.scene === FRESH) freshSet(w, put, clip);
     // on the climb it is in front, inside the big face
     if (!this.empty && (w.room.scene !== 3 || w.run.part > 2)) villain(w, put, clip);
@@ -150,6 +165,7 @@ export class Cast {
       else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     }
     inFrontSigns(w, put, clip);
+    tales(w, put, clip);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     drawMissiles(w, put, clip);
     if (w.room.scene === 3) climbFront(w, put, clip, camera, this.width, lift + 270);
@@ -219,7 +235,7 @@ export class Cast {
   private foe(f: Foe, w: World, put: Put, clip: ClipOf): void {
     const last = w.room.scene === 8;
     // while it splits, and once it fills the sky, it is drawn in `finaleSet.ts`
-    if (last && (w.run.part === STEP.splits || (f.kind === FOE.moon && w.run.part >= STEP.climb))) return;
+    if (last && w.run.part === STEP.splits) return;
     const name = (last && WEARS[f.kind]) || (FOE_SHEETS[f.kind] ?? 'sock');
     // a dying foe flickers out while it flies
     if (f.mode === MODE.dying && f.t > 6 && f.t % 4 < 2 && !isBoss(f)) return;
@@ -314,5 +330,7 @@ export type Put = (
   x: number,
   y: number,
   more?: { face?: number; flash?: boolean; tint?: number; alpha?: number; rim?: number },
+  /** Part of the place: gas floats in front of it. */
+  back?: boolean,
 ) => void;
 export type ClipOf = (sheet: string, name: string) => Clip;

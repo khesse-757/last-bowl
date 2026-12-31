@@ -1,4 +1,5 @@
 """The drawn pictures before dinner goes wrong: the street, the pot, the cook and the last bowl. Frames of 640 by 270, one below the other."""
+import json
 import math
 import sys
 from pathlib import Path
@@ -13,10 +14,10 @@ FLOOR = 214
 
 def glow(p, cx, cy, rx, ry, col, power=0.5, steps=5):
     """Warm light in hard steps with a dithered edge between them."""
-    yy, xx = np.mgrid[0:H, 0:W]
+    yy, xx = np.mgrid[0 : p.h, 0 : p.w]
     d = np.sqrt(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2)
     k = np.clip(1 - d, 0, 1) * steps
-    k = np.floor(k + np.tile(BAYER, (H // 4 + 1, W // 4 + 1))[:H, :W]) / steps * power
+    k = np.floor(k + np.tile(BAYER, (p.h // 4 + 1, p.w // 4 + 1))[: p.h, : p.w]) / steps * power
     base = p.a[..., :3].astype(float)
     # light multiplies what is there and adds a little of itself
     lit = base * (1 + k[..., None] * 1.3) + np.array(rgb(col)) * k[..., None] * 0.35
@@ -476,7 +477,145 @@ def far_sign(k):
     return p
 
 
-PICTURES = {"story-street": (street, 4), "story-pot": (pot, 4), "story-last": (last, 4), "story-table": (table, 5)}
+HALF_W, HALF_H = W // 2, H // 2
+HEROES = Path(__file__).resolve().parents[2] / "src/assets/heroes"
+EATERS = (("jarl", 112), ("spider", 146), ("ink", 177), ("coach", 212))
+SEASONS = (  # sky, wall, wall lines, what grows, what lies on the sill
+    ("5a7ac8", "8a5a6a", "7a4c5e", ("ff8fc0", "ffc0dc", "ff5fa0"), None),
+    ("2f8fb0", "94605a", "82504e", ("3f9a4a", "6ac05a", "2a7a4a"), None),
+    ("6a4a8a", "7a4a52", "6a3c48", ("ff7a2f", "ffc145", "c9402f"), "ff9a3c"),
+    ("1a2458", "4e4470", "423a62", ("4a4470", "5a5484", "3a3460"), "f2f7ff"),
+)
+
+
+def eater(p, name, x, y, frame):
+    """A friend at the table, cut from his own finished sheet."""
+    info = json.loads((HEROES / "book.json").read_text())[name]
+    f = info["clips"]["eat"]["frames"][frame % len(info["clips"]["eat"]["frames"])]
+    x0, y0 = f % info["cols"] * info["w"], f // info["cols"] * info["h"]
+    art = np.array(Image.open(HEROES / f"{name}.png").convert("RGBA").crop((x0, y0, x0 + info["w"], y0 + info["h"])))
+    # his hammer waits outside
+    if name == "jarl":
+        art[:, : info["footX"] - 21] = 0
+    x, y = x - info["footX"], y - info["footY"]
+    m = art[..., 3] > 0
+    p.a[y : y + info["h"], x : x + info["w"]][m] = art[m]
+
+
+def puff(p, x, y, r):
+    p.blob(x, y, r + 1, r * 0.86 + 1, "3f5218")
+    p.blob(x, y, r, r * 0.86, "8fa032")
+    p.blob(x - r * 0.2, y - r * 0.22, r * 0.66, r * 0.5, "b7c94a")
+    p.blob(x - r * 0.3, y - r * 0.36, r * 0.3, r * 0.22, "e8f27a")
+
+
+def nights(t):
+    """One window, four seasons, the same four friends. What COACH lets go of has to go somewhere, and at the end it has eyes."""
+    n = (0, 0, 0, 1, 2, 3, 3, 3)[t]
+    sky, wall, lines, crown, _ = SEASONS[n]
+    p = Paint(HALF_W, HALF_H, 7 + n)
+    p.rect(0, 0, HALF_W, HALF_H, wall)
+    for y in range(0, HALF_H, 9):
+        p.rect(0, y, HALF_W, 1, lines)
+        for x in range(-8, HALF_W, 22):
+            p.rect(x + (11 if (y // 9) % 2 else 0), y, 1, 9, lines)
+    x0, y0, x1, y1 = 80, 14, 236, 98
+    p.rect(x0 - 7, y0 - 7, x1 - x0 + 14, y1 - y0 + 12, "2a1326")
+    p.rect(x0 - 5, y0 - 5, x1 - x0 + 10, y1 - y0 + 8, "7a3e2a")
+    p.rect(x0 - 5, y0 - 5, x1 - x0 + 10, 2, "b0683c")
+    p.rect(x0, y0, x1 - x0, y1 - y0, "e8963a")
+    p.rect(x0, y0, x1 - x0, 26, "d07c34")
+    for x in range(x0, x1, 13):
+        p.rect(x, y0, 1, y1 - y0, "c8742e")
+    # inside: a shelf, photos of the regulars and one lamp
+    p.rect(x0, y0 + 12, 44, 2, "8a4a24")
+    for i in range(6):
+        p.rect(x0 + 2 + i * 7, y0 + 5, 5, 7, ("c9283f", "3f6a5a", "fff0c8")[i % 3])
+    for i, col in enumerate(("b0bede", "e0a078", "a060d0")):
+        p.rect(172 + i * 15, y0 + 6, 12, 12, "5a2c1a")
+        p.rect(173 + i * 15, y0 + 7, 10, 10, "ffe0a0")
+        p.blob(178 + i * 15, y0 + 13, 3, 4, col)
+    p.line(148, y0, 148, y0 + 8, "2a1326")
+    p.poly([(138, y0 + 15), (143, y0 + 8), (154, y0 + 8), (159, y0 + 15)], "8f1c34")
+    p.rect(141, y0 + 15, 15, 2, "fff6d0")
+    base = 91
+    for i, (name, x) in enumerate(EATERS):
+        lean = name == "coach" and t == 1
+        eater(p, name, x + (-5 if lean else 0), base + (2 if lean else 0), 0 if lean else (t * 2 + i * 3) % 6)
+    # the table, and one bowl in the middle of it
+    p.rect(x0, base - 6, x1 - x0, 3, "f4c47a")
+    p.rect(x0, base - 3, x1 - x0, y1 - base + 3, "8a4a24")
+    bx = 161
+    p.poly([(bx - 13, base - 15), (bx + 13, base - 15), (bx + 8, base - 5), (bx - 8, base - 5)], "1a1026")
+    p.poly([(bx - 12, base - 15), (bx + 12, base - 15), (bx + 7, base - 6), (bx - 7, base - 6)], "e5384f")
+    p.blob(bx, base - 15, 12, 3, "ffd36e")
+    for i in range(3):
+        p.blob(bx - 6 + i * 6 + (t % 2), base - 21 - i % 2 * 3, 2, 2, "fff0c2")
+    # frames of the glass. The one on the right stands open
+    for x in (x0 + 78,):
+        p.rect(x, y0, 3, 18, "7a3e2a")
+    p.poly([(x1, y0), (x1 + 17, y0 - 5), (x1 + 17, y1 + 5), (x1, y1)], "2a1326")
+    p.poly([(x1 + 2, y0 + 3), (x1 + 15, y0 - 1), (x1 + 15, y1 + 1), (x1 + 2, y1 - 3)], "8fc8e8" if n < 3 else "8aa0e0")
+    p.poly([(x1 + 4, y0 + 30), (x1 + 13, y0 + 12), (x1 + 13, y0 + 22), (x1 + 4, y0 + 42)], "dff4ff")
+    # the sill, wide enough for a cold evening
+    p.rect(x0 - 14, y1 + 4, x1 - x0 + 84, 8, "2a1326")
+    p.rect(x0 - 13, y1 + 5, x1 - x0 + 82, 6, "a8643c")
+    p.rect(x0 - 13, y1 + 5, x1 - x0 + 82, 2, "f2f7ff" if n == 3 else "e09a5c")
+    # what the year does to a tree
+    p.line(0, 58, 46, 26, "3a2030", 5)
+    p.line(30, 38, 62, 10, "3a2030", 3)
+    p.line(20, 46, 34, 14, "3a2030", 3)
+    if n < 3:
+        for i in range(26):
+            p.blob(p.r.randrange(0, 60), p.r.randrange(0, 44), 8, 7, crown[(i % 3 + 2) % 3 if i < 9 else i % 2])
+    else:
+        for u in range(0, 46, 3):
+            p.blob(u, 57 - u * 0.68, 3, 2, "f2f7ff")
+        for x in range(-6, HALF_W + 8, 9):
+            p.blob(x, HALF_H, 8, 6 + (x % 3), "f2f7ff")
+    fall = ("ffc0dc", "ffe27a", "ffc145", "ffffff")[n]
+    for i in range(16 if n != 1 else 5):
+        x, y = p.r.randrange(HALF_W), p.r.randrange(HALF_H)
+        if not (x0 < x < x1 and y0 < y < y1):
+            p.rect(x, y, 2, 2 if n == 2 else 1, fall)
+    glow(p, 158, 70, 150, 90, "ffb04a", 0.3)
+    # and what COACH does to all of them
+    sx, sy = 262, y1 + 4
+    if t == 1:
+        for x, y, r in ((206, 84, 3), (222, 74, 4), (240, 58, 6)):
+            puff(p, x, y, r)
+    heap = {2: ((sx, 9),), 3: ((sx + 10, 9), (sx - 6, 9)), 4: ((sx + 18, 9), (sx - 10, 9), (sx + 4, 12)), 5: (), 6: (), 7: ()}.get(t, ())
+    for x, r in heap:
+        puff(p, x, sy - r * 0.8, r)
+    if t in (3, 4):
+        puff(p, 238, 50 + t * 3, 5)
+    if t > 4:
+        dy = (0, 0, 2)[t - 5]
+        for x, y, r in ((sx + 22, 11, 11), (sx - 14, 11, 11), (sx + 12, 22, 13), (sx - 6, 24, 13), (sx + 3, 14, 17)):
+            puff(p, x - (2 if t == 7 else 0), sy - y + dy, r)
+        for x, r in ((sx - 10, 5), (sx + 8, 6)):
+            p.blob(x, sy - 38 + dy, r + 3, 3, "f2f7ff")  # snow on its head
+        ex, ey = sx - 6 - (2 if t == 7 else 0), sy - 23 + dy
+        for d in (-9, 9):
+            if t == 5:  # not yet
+                p.rect(ex + d - 5, ey, 10, 2, "1a1026")
+                continue
+            p.blob(ex + d, ey, 8, 8, "1a1026")
+            p.blob(ex + d, ey, 7, 7, "fff8c8")
+            p.blob(ex + d - 3, ey + 1, 3, 4, "1a1026")
+            p.rect(ex + d - 5, ey - 1, 2, 2, "ffffff")
+            if t == 7:  # a little sad
+                s = 1 if d > 0 else -1
+                p.poly([(ex + d - 8, ey - 9), (ex + d + 8, ey - 9), (ex + d + (8 if s > 0 else -8), ey - 2), (ex + d - s * 8, ey - 7)], "8fa032")
+        if t == 7:
+            p.blob(ex, ey + 13, 3, 2, "1a1026")
+        # its breath on the cold air
+    out = Paint(W, H)
+    out.a = np.repeat(np.repeat(p.a, 2, 0), 2, 1)[:H]
+    return out
+
+
+PICTURES = {"story-nights": (nights, 8), "story-street": (street, 4), "story-pot": (pot, 4), "story-last": (last, 4), "story-table": (table, 5)}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])

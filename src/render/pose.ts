@@ -2,8 +2,9 @@ import { moveOf } from '../sim/attack';
 import { signOf } from '../sim/signatures';
 import { shotEvery } from '../sim/shots';
 import { emoteSteps } from '../sim/emotes';
-import { ACT, FREE, HERO, type Hero } from '../sim/state';
+import { ACT, FREE, HERO, ZONE, type Hero } from '../sim/state';
 import { isSky, skyPart } from '../sim/skyhammer';
+import { BEATS } from '../sim/scenes/booth';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { campAt } from '../sim/zones';
@@ -38,6 +39,8 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   switch (h.act) {
     case ACT.emote:
     case ACT.feast: {
+      const asked = w.room.scene === 1 && w.run.part === 0 && w.run.partT > BEATS.not - 6;
+      if (asked && h.kind === HERO.coach) return clip('shrug')?.frames[w.run.partT > BEATS.not ? 1 : 0] ?? 0;
       const c = clip(h.act === ACT.feast ? 'eat' : 'emote');
       if (c) return h.act === ACT.feast ? frameAt(c, h.t) : frameOver(c, h.t, emoteSteps(w, h));
       break;
@@ -77,7 +80,8 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
       break;
     }
     case ACT.ride: {
-      const c = clip('sit');
+      const saddle = w.room.scene === 5 && w.zones.some((z) => z.id === h.ride && z.kind === ZONE.plat);
+      const c = clip(saddle ? (h.combo > 4 ? 'bikekick' : 'bike') : 'sit');
       if (c) return frameAt(c, h.t);
       break;
     }

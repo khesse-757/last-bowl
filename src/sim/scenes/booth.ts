@@ -92,7 +92,10 @@ function dinner(w: World): void {
   if (t === BEATS.look) say(w, 1, 250, 150);
   if (t === BEATS.not) say(w, 2, 250, 150);
   // everybody looks at everybody
+  const coach = w.heroes.find((h) => h.on && h.kind === HERO.coach);
   if (t > BEATS.look && t < BEATS.not) w.heroes.forEach((h, i) => (h.face = Math.floor((t + i * 9) / 18) % 2 ? 1 : -1));
+  // and then at COACH, who does not even look up
+  if (t >= BEATS.not - 20 && coach) for (const h of w.heroes) if (h !== coach) h.face = Math.sign(coach.x - h.x) || 1;
   if (t > 25 && skips(w)) return toFight(w);
   if (t < BEATS.out) return;
   next(w, 1);

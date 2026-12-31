@@ -39,7 +39,7 @@ SPOTS = {
     # loose beside him, until he is up
     "hurt": roll(19, 23), "dazed": [(27 + (i // 2) % 2, -4, i // 2) for i in range(8)], "revive": roll(24, 20, 16),
     # on his lap, and under the table
-    "sit": rest(4, 8, -15), "eat": rest(6, 3),
+    "sit": rest(4, 8, -15), "eat": rest(6, 3), "bike": rest(2, -20, -14), "bikekick": rest(1, -20, -14), "bikewave": rest(2, -20, -14),
     "emote": [(x, y, i) for i, (x, y) in enumerate(((13, -11), (13, -25), (12, -23), (6, -46), (4, -52), (5, -62), (13, -38), (13, -11), (13, -20)))] + rest(5, 12),
     # it is somewhere else, and he is looking at it
     "waiting": rest(4),

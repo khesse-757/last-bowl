@@ -166,7 +166,47 @@ export type EventType =
   | 'splash'
   | 'beep'
   | 'crack'
-  | 'snapback';
+  | 'snapback'
+  | 'skid'
+  /** A picture over somebody's head: 0 what he loves, 1 a lie, 2 the truth. */
+  | 'thought'
+  /** Blue Moon: what it says, its beam from the red line to the way back, its guns, its mold, its sky and its strings. */
+  | 'moontalk'
+  | 'beamwarn'
+  | 'beamlock'
+  | 'beamfire'
+  | 'beamback'
+  | 'wokup'
+  | 'gunhit'
+  | 'gunbreak'
+  | 'rindfall'
+  | 'podfall'
+  | 'moldpuff'
+  | 'moldhiss'
+  | 'moldclear'
+  | 'littleone'
+  | 'munch'
+  | 'slamwarn'
+  | 'skydown'
+  | 'lampout'
+  | 'rattle'
+  | 'eyeopen'
+  | 'finds'
+  | 'stringgone'
+  | 'wallhole'
+  | 'grunt'
+  | 'coocatch'
+  | 'cut'
+  | 'breathein'
+  | 'lastfart'
+  | 'moonlight'
+  /** The golden horn, an engine, and somebody who lands in the sea. */
+  | 'goldhorn'
+  | 'vroom'
+  | 'kickup'
+  | 'sea'
+  /** The light in the sky goes blue. */
+  | 'bluelight';
 
 export interface SimEvent {
   type: EventType;

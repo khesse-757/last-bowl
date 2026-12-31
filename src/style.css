@@ -488,7 +488,7 @@ kbd {
   margin: 3px 0;
 }
 .short .rooms button,
-.short .settings button,
+.low .settings button,
 .short .crew-tabs button {
   padding: 8px 10px;
   font-size: 13.5px;
@@ -502,10 +502,18 @@ kbd {
 .short .rooms button {
   margin: 3px 4px;
 }
-.short .settings {
+.low .panel:has(.settings) {
+  padding: 6px 12px;
+}
+.low .panel:has(.settings) h2 {
+  margin: 0 0 2px;
+  font-size: 20px;
+  line-height: 22px;
+}
+.low .settings {
   gap: 0 16px;
 }
-.short .settings .field {
+.low .settings .field {
   grid-template-columns: auto 1fr;
   gap: 10px;
   font-size: 13.5px;
@@ -718,6 +726,18 @@ kbd {
   to {
     box-shadow: 0 0 0 9px rgba(255, 211, 77, 0.35);
   }
+}
+/* a button that does nothing here says so: no color, no light, no ring */
+.pad.off {
+  background: rgba(18, 10, 32, 0.5);
+  border-color: rgba(255, 246, 216, 0.18);
+  border-style: dashed;
+  color: rgba(255, 246, 216, 0.4);
+  opacity: 0.55;
+  animation: none;
+}
+.pad.off i {
+  display: none;
 }
 .pad.held {
   border-color: var(--cream);
@@ -942,6 +962,20 @@ button .early {
 .stink .crew-tabs {
   gap: 2px;
 }
+/* seventeen of them and a way back, on one line */
+.stink .crew-tabs .face {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 48px;
+  margin: 2px 0;
+}
+.stink .unmet canvas {
+  filter: brightness(0);
+  opacity: 0.55;
+}
+.stink .about .huge {
+  max-height: 118px;
+}
 .stink .face {
   margin: 2px;
   padding: 2px;
@@ -951,8 +985,9 @@ button .early {
   place-items: center;
 }
 .stink .face canvas {
-  width: 40px;
-  height: 40px;
+  width: 100%;
+  max-width: 40px;
+  height: auto;
 }
 .stink .crew-body {
   grid-template-columns: 220px 1fr;

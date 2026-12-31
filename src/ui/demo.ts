@@ -1,3 +1,4 @@
+import { Bot } from '../bot/bot';
 import { Cast } from '../render/cast';
 import { Effects } from '../render/effects';
 import { FlatStage } from '../render/flatStage';
@@ -5,6 +6,9 @@ import { CLOUDS } from '../render/gasView';
 import type { Sheet } from '../render/sheet';
 import { spawnFoe } from '../sim/enemies';
 import { FLOOR } from '../sim/rooms';
+import { pack, unpack } from '../sim/snapshot';
+import { startScene } from '../sim/scenes';
+import { FIRST_SCENE } from '../sim/scenes/rooms';
 import { ACT, type Foe, type Hero } from '../sim/state';
 import { defaultTuning } from '../sim/tuning';
 import { World } from '../sim/world';
@@ -20,8 +24,12 @@ export interface Demo {
   /** Steps until it starts over. */
   last: number;
   begin?: (w: World, f: Foe | undefined, h: Hero) => void;
+  /** Bosses fight in their own place: the scene, the part of it, the dice, and how many steps have gone by already. A robot plays. */
+  at?: { scene: number; part: number; seed: number; skip: number };
+  /** How much more of the world fits into the picture. */
+  wide?: number;
   /** Which buttons he presses at a step. */
-  play: (t: number, w: World, f: Foe | undefined, h: Hero) => number;
+  play?: (t: number, w: World, f: Foe | undefined, h: Hero) => number;
   /** The middle of the picture, ahead of the hero. */
   look?: number;
   /** Friends who are in the picture too. */
@@ -40,12 +48,17 @@ export class DemoFight {
   /** Steps since he was beaten: a moment to enjoy it, and then again from the top. */
   private over = 0;
 
+  private bot: Bot | undefined;
+
   constructor(readonly demo: Demo) {
     this.restart();
   }
 
   restart(): void {
-    const { hero, foe, x = 400, gap, begin, friends = [] } = this.demo;
+    const { hero, foe, x = 400, gap, begin, friends = [], at } = this.demo;
+    this.t = 0;
+    this.over = 0;
+    if (at) return this.boss(at);
     const w = new World(5, 0, [hero, ...friends], defaultTuning());
     this.world = w;
     w.foes = [];
@@ -54,8 +67,23 @@ export class DemoFight {
     Object.assign(h, { x, y: FLOOR, face: 1 });
     this.foe = foe === undefined ? undefined : Object.assign(spawnFoe(w, foe, x + gap, FLOOR), { rest: 24, face: -1 });
     begin?.(w, this.foe, h);
-    this.t = 0;
-    this.over = 0;
+  }
+
+  /** The real scene with the real boss, wound forward to the moment worth showing. */
+  private boss(at: NonNullable<Demo['at']>): void {
+    const w = new World(at.seed, FIRST_SCENE + at.scene - 1, [this.demo.hero], defaultTuning());
+    this.world = w;
+    startScene(w, at.part);
+    this.bot = new Bot(0, at.seed);
+    // getting there takes a slow phone half a second, so it only does that once
+    const key = `${at.scene} ${at.part} ${at.seed} ${at.skip} ${this.demo.hero}`;
+    const known = SEEN.get(key);
+    if (known) unpack(w, known);
+    else {
+      for (let n = 0; n < at.skip; n++) w.step([this.bot.think(w), 0, 0, 0]);
+      SEEN.set(key, pack(w));
+    }
+    this.foe = w.foes.find((f) => f.kind === this.demo.foe);
   }
 
   /** One step. Returns false when it started over. */
@@ -66,12 +94,16 @@ export class DemoFight {
     }
     const w = this.world;
     const h = w.heroes[0] as Hero;
-    w.step([h.act === ACT.down ? 0 : this.demo.play(this.t, w, this.foe, h), 0, 0, 0]);
+    const press = this.bot ? this.bot.think(w) : h.act === ACT.down ? 0 : (this.demo.play?.(this.t, w, this.foe, h) ?? 0);
+    w.step([press, 0, 0, 0]);
     this.t++;
     if (this.foe && !w.foes.includes(this.foe)) this.over++;
     return true;
   }
 }
+
+/** Boss fights that were wound forward before. */
+const SEEN = new Map<string, Uint8Array>();
 
 /** The same fight on a canvas in a menu. */
 export class DemoShow implements Show {
@@ -94,8 +126,8 @@ export class DemoShow implements Show {
   }
 
   private get start(): number {
-    const { x = 400, gap, look = gap / 2 } = this.fight.demo;
-    return x + look;
+    const { x = 400, gap, look = gap / 2, at } = this.fight.demo;
+    return at ? (this.fight.world.heroes[0]?.x ?? x) + look : x + look;
   }
 
   step(): void {
@@ -141,6 +173,7 @@ export class DemoShow implements Show {
     g.fillStyle = '#6a4468';
     g.fillRect(0, ground, width, 2);
     const stage = new FlatStage(g);
+    this.cast.far(stage, w, camera);
     this.cast.draw(stage, w, camera, lift);
     this.effects.draw(stage, camera, lift);
     // farts: round puffs with a clear edge and a lighter top, back to front

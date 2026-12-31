@@ -1,4 +1,4 @@
-import { Container, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import type { Room } from '../sim/rooms';
 import type { Light } from './pipeline';
 import { loadNearest } from './sheet';
@@ -139,6 +139,8 @@ const PLACES: Record<string, Place> = {
 export class Backdrop {
   /** Everything behind the heroes. */
   readonly back = new Container();
+  /** Between the hills and the houses. */
+  readonly behind = new Container();
   /** Everything in front of them. */
   readonly front = new Container();
   private readonly sliding: { sprite: TilingSprite; speed: number; leg?: number }[] = [];
@@ -178,6 +180,11 @@ export class Backdrop {
     shows.forEach((show, i) => {
       show();
       if (i === 1) for (const s of far) b.back.addChild(s);
+      if (i !== 1) return;
+      // never over the street itself
+      const above = new Graphics().rect(0, -60, WORLD.widest, 262).fill(0xffffff);
+      b.behind.mask = above;
+      b.back.addChild(b.behind, above);
     });
     return b;
   }

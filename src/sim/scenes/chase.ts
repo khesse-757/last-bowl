@@ -5,8 +5,9 @@ import { EXIT, LAST, WRONG } from './booth';
 import { ROOF, ROOF_AT } from './escapeMap';
 import { lead } from './kit';
 import { BECOMES, halfAt, OLD, OVER, potUp, SPLITS } from './changes';
-import { POT, STEP } from './finale';
+import { LONG, POT, STEP } from './finale';
 import { deckOf, HOME, right } from './convoy';
+import { flaunts, whispers } from './tales';
 
 /** Where the Stink is and what it is doing. `held` is only the bowl, shining inside something bigger that somebody else draws. */
 export interface Sighting {
@@ -76,8 +77,12 @@ function rooftops(w: World): Sighting | null {
   const hit = part < 2 && w.foes.some((f) => f.kind === FOE.lever && f.mode === MODE.dying && f.t < RINGS);
   const x = Math.min(part < 2 ? 1480 : 2330, lead(w) + 170 + Math.sin(w.run.tick * 0.011) * 60);
   // she gets the whole roof to herself, and the Stink goes down onto whatever drives by
-  if (part === 3) return partT < 100 ? see('hurt', 2290, 60 + Math.min(300, partT ** 2 * 0.05)) : null;
-  if (part > 3) return null;
+  if (part >= 3) {
+    // up and away while she lands, back to tell her a lie, and once more when it is over
+    if (part === 3 && partT < 70) return see('hurt', 2150 + partT * 5, 80 - partT * 2.4);
+    const s = whispers(w) ?? flaunts(w);
+    return s && see('fly', s.x, s.y + bob(w), s.face);
+  }
   return see(
     hit ? 'hurt' : 'fly',
     x + (hit ? Math.sin(w.run.tick * 0.9) * 3 : 0),
@@ -102,7 +107,7 @@ function finale(w: World): Sighting | null {
     const u = Math.min(1, t / BECOMES.pour);
     return t < BECOMES.pour ? see('fly', 330 + (OLD - 330) * u, 116 - Math.sin(u * Math.PI) * 40 + 10 * u) : null;
   }
-  if (part === STEP.over) return t > OVER.glow && t < OVER.rise + 20 ? see('held', POT, FLOOR - 84 + potUp(part, t)) : null;
+  if (part === STEP.over) return t > OVER.glow && t < LONG.over ? see('held', POT, FLOOR - 84 + potUp(part, t)) : null;
   if (part > STEP.over) return null;
   const whole = part === STEP.splits && t >= SPLITS.fall ? w.foes.find((o) => o.kind === FOE.cheese) : undefined;
   if (whole) {
@@ -132,8 +137,11 @@ export function theStink(w: World): Sighting | null {
       return rooftops(w);
     case 5:
       return convoy(w);
-    case 6:
+    case 6: {
+      const s = whispers(w) ?? flaunts(w);
+      if (s) return see('fly', s.x, s.y + bob(w), s.face);
       return see(w.run.d ? 'hurt' : 'fly', 1210 + bob(w, 20), 40 + bob(w), -1);
+    }
     case 7:
       // far too tired to hide. It limps past while everybody sits
       return see('tired', 800 - w.run.t * 0.3, 128, -1);

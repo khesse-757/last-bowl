@@ -6,8 +6,9 @@ import { lob } from '../missiles';
 import { ACT, FOE, MISSILE, MODE, type Foe } from '../state';
 import { pps, steps } from '../tuning';
 import type { World } from '../world';
-import { deckOf, left, right, ROAD } from './convoy';
-import { say, spawnIn, up } from './kit';
+import { deckOf, left, right, NEAR } from './convoy';
+import { SHOOK, say, spawnIn, up } from './kit';
+import { HOG_SEES, HOG_TALE } from './beats';
 
 /** Lance high: duck. Lance low: jump. Then he bumps the truck, or throws what he ran over. In `bounces`. */
 export const HOG = { high: 0, low: 1, ram: 2, toss: 3 } as const;
@@ -20,20 +21,49 @@ export const BUMP = 9;
 const RETURNS = 3;
 
 export function hogComing(w: World): void {
-  const f = spawnFoe(w, FOE.hog, left(deckOf(w)) - 330, ROAD);
-  Object.assign(f, { face: 1, rest: 150, tag: 0, hp: f.max * (1 + 0.45 * (w.crew - 1)) });
+  const f = spawnFoe(w, FOE.hog, left(deckOf(w)) - 330, NEAR);
+  Object.assign(f, { face: 1, rest: HOG_TALE.end - HOG_TALE.mind + 100, tag: 0, hp: f.max * (1 + 0.45 * (w.crew - 1)) });
   f.max = f.hp;
   w.emit('beep', f.x, f.y - 40, -1, 3);
-  say(w, 12);
+}
+
+/** He looks up at the cab, and there is dinner, inside somebody who is not us. So he spins out, salutes, and gives us the road. */
+export function sorryHog(w: World): void {
+  const t = w.run.partT;
+  let f = w.foes.find((o) => o.kind === FOE.hog);
+  if (t === 1) {
+    const [x, face] = [Math.max(170, Math.min(470, f?.x ?? 300)), 1];
+    w.foes = w.foes.filter((o) => o !== f);
+    f = Object.assign(spawnFoe(w, FOE.hog, x, NEAR), { face, hp: 1, tag: SHOOK, mode: MODE.dazed });
+  }
+  if (!f) return;
+  if (t === HOG_SEES.from) {
+    f.mode = MODE.calm;
+    w.emit('thought', f.x, f.y - 120, -1, 2);
+  }
+  if (t >= HOG_SEES.spin && t < HOG_SEES.salute) {
+    // round and round, all by himself
+    const u = t - HOG_SEES.spin;
+    if (u % 9 === 0) f.face = -f.face;
+    if (u % 18 === 0) w.emit('skid', f.x, f.y, -1, 1, f.face);
+    f.x -= 0.9;
+  }
+  if (t === HOG_SEES.salute) {
+    f.face = 1;
+    w.emit('beep', f.x, f.y - 40, -1, 3);
+    say(w, 13);
+  }
+  if (t > HOG_SEES.off) f.x -= (t - HOG_SEES.off) * 0.24;
 }
 
 /** The Road Hog. He rides beside the truck, so all of him can be hit all the time, and only what he does can hurt. */
 export function hog(w: World, f: Foe): void {
+  if (f.tag === SHOOK) return;
   const t = w.tune.hog;
   const z = deckOf(w);
   const crew = up(w);
   const hero = crew.sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0];
-  f.y = ROAD + (w.run.t % 9 < 2 ? -1 : 0);
+  f.y = NEAR - (w.run.b > 1 && w.run.t % 9 < 2 ? 1 : 0);
   f.grounded = 1;
   const pull = (x: number, most: number) => {
     f.vx = Math.max(-most, Math.min(most, (x - f.x) * 0.08));
@@ -60,8 +90,8 @@ export function hog(w: World, f: Foe): void {
   if (f.bounces <= HOG.low) f.face = f.x < z.x ? 1 : -1;
   w.run.a = f.hp < f.max / 2 ? 1 : 0;
   go(f, f.bounces === HOG.ram ? MODE.warnSlam : MODE.warn);
-  w.emit('warn', f.x, f.y - 90);
-  w.emit('windup', f.x, f.y - 60, -1, f.kind);
+  w.emit('warn', f.x, f.y - 116);
+  w.emit('windup', f.x, f.y - 86, -1, f.kind);
   // a crew that is big enough gets company from above
   if (w.crew > 2 && f.bounces <= HOG.low) spawnIn(w, FOE.duster, z.x, 40, 0, 0);
 }
@@ -100,10 +130,11 @@ function joust(w: World, f: Foe): void {
     // angry: straight back again, at the other height
     w.run.a = 0;
     Object.assign(f, { face: -f.face, bounces: f.bounces ? HOG.high : HOG.low });
-    w.emit('windup', f.x, f.y - 60, -1, f.kind);
+    w.emit('windup', f.x, f.y - 86, -1, f.kind);
     return go(f, MODE.warn);
   }
   f.vx = 0;
+  w.emit('skid', f.x, f.y, -1, 1, f.face);
   // nobody was in the way, so the plunger finds something else to stick to
   if (f.hits) return rest(f, w.tune.hog.restMs);
   go(f, MODE.dazed);
@@ -129,8 +160,8 @@ function toss(w: World, f: Foe, x: number): void {
   const n = (f.t - 8) / 20;
   if (Number.isInteger(n) && n >= 0 && n < 3 + (w.crew > 2 ? 2 : 0)) {
     const to = Math.max(left(z) + 10, Math.min(right(z) - 10, x + (n - 1) * 46));
-    lob(w, MISSILE.junk, f.id, f.x + f.face * 14, f.y - 74, to, groundBelow(w, to, z.y - 6), 52);
-    w.emit('lob', f.x, f.y - 70, -1, 0, f.face);
+    lob(w, MISSILE.junk, f.id, f.x + f.face * 14, f.y - 100, to, groundBelow(w, to, z.y - 6), 52);
+    w.emit('lob', f.x, f.y - 96, -1, 0, f.face);
   }
   if (f.t > 110) rest(f, w.tune.hog.restMs);
 }

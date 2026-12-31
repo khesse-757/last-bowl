@@ -1,5 +1,6 @@
 import type { World } from '../sim/world';
 import { jobOf, type Job, type Spot } from './job';
+import { covers, VEIL, type Screen } from './clear';
 import { drawText, textWidth } from './text';
 
 const GLOW = 40;
@@ -27,12 +28,13 @@ export class JobLine {
   }
 
   /** `middle` and `y` say where the line goes, the rest where the picture is. */
-  draw(g: CanvasRenderingContext2D, w: World, middle: number, y: number, cx: number, cy: number): void {
+  draw(g: CanvasRenderingContext2D, w: World, middle: number, y: number, cx: number, cy: number, screen?: Screen): void {
     const { job } = this;
     if (!job) return;
     const count = job.all ? ` ${Math.min(job.done ?? 0, job.all)}/${job.all}` : '';
     const wide = textWidth(job.text + count, 1) + 12;
     const x = Math.round(middle - wide / 2);
+    if (screen && covers(w, screen, { x, y, w: wide, h: 14 })) g.globalAlpha = VEIL;
     const hot = this.fresh > 0 && this.fresh % 10 < 6;
     g.fillStyle = hot ? '#ffd34d' : '#120a20';
     g.fillRect(x - 1, y - 1, wide + 2, 15);
@@ -40,6 +42,7 @@ export class JobLine {
     g.fillRect(x, y, wide, 13);
     drawText(g, job.text, x + 6, y + 2, hot ? '#ffd34d' : '#fff6d8', 1);
     if (count) drawText(g, count, x + wide - 6, y + 2, '#ffd34d', 1, 'right');
+    g.globalAlpha = 1;
     this.arrow(g, w, job.goals ?? [], cx, cy);
   }
 

@@ -43,7 +43,7 @@ export const FOE_SIZE = [
   { half: 34, high: 78 },
   { half: 46, high: 44 },
   // the hog, chopper and all
-  { half: 30, high: 84 },
+  { half: 30, high: 112 },
   // champ, porta, dog, coo, moon
   { half: 30, high: 92 },
   { half: 15, high: 50 },
@@ -60,6 +60,10 @@ export const FOE_SIZE = [
   { half: 8, high: 70 },
   { half: 14, high: 28 },
   { half: 11, high: 26 },
+  // gun, clamp, wok
+  { half: 24, high: 36 },
+  { half: 16, high: 34 },
+  { half: 18, high: 34 },
 ] as const;
 
 /** The ground at this spot. Flat, unless the scene has other ideas. */
@@ -104,6 +108,19 @@ export function groundBelow(w: World, x: number, y: number): number {
   return best;
 }
 
+/** Where something stands when it is put down here: the room, a roof that drives, a raft. Not the top of somebody's wall. */
+export function standBelow(w: World, x: number, y: number): number {
+  let best = roomBelow(w, x, y);
+  for (const z of w.zones) {
+    if ((z.kind !== ZONE.plat && z.kind !== ZONE.solid) || z.w <= 0 || Math.abs(x - z.x) >= z.w / 2 + 6) continue;
+    // a cloud or a balloon that is gone in a moment holds no tent
+    if (z.kind === ZONE.plat && z.life < 60000) continue;
+    const top = z.kind === ZONE.plat ? z.y : z.y - z.h;
+    if (top >= y - 1.5 && top < best) best = top;
+  }
+  return best;
+}
+
 /** Moves a body one step and lands it. Returns the falling speed at the moment it touched down, or 0. */
 export function moveBody(w: World, b: Body, half: number, dropping: boolean): number {
   const was = b.x;
@@ -142,7 +159,8 @@ export const toward = (v: number, goal: number, by: number): number => (v < goal
 /** Floating things with an owner from here on are roofs of vehicles: solid from above, with edges to hang on to. */
 export const FIRM = 20;
 
-/** Brick is solid. Nobody drops through a roof by ducking on it. */
+/** Brick is solid. Nobody drops through a roof by ducking on it, and nobody ducks through the last raft into nothing. */
 export const solidUnder = (w: World, h: Hero): boolean =>
+  (h.y < floorAt(w, h.x) - 260 && groundBelow(w, h.x, h.y + 4) - h.y > 260) ||
   w.zones.some((z) => z.kind === ZONE.plat && z.owner >= FIRM && Math.abs(z.y - h.y) < 2 && Math.abs(h.x - z.x) < z.w / 2 + 5) ||
   w.room.platforms.some((p) => p.look === 'brick' && Math.abs(p.y - h.y) < 2 && h.x > p.x - 5 && h.x < p.x + p.w + 5);

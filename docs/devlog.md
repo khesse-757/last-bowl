@@ -500,3 +500,123 @@ half a second there was nothing but black and the words THE BIG ONE. We had look
 cracks, it rains cheese, and four friends fall past the roof they stood on, all the way home, with the bowl coming down after them.
 
 The second best: JARL and SPIDER could miss a moon that fills the whole sky, because the thing to hit was a small spot on the right of it.
+
+# Gate 2.7
+
+## A pig, fifteen pixels too high
+
+The Road Hog looked like a sticker. He rides in front of the truck, but his tires touched the picture higher than the truck's own wheels, so the eye
+put him behind it and in the air at the same time. He is now 26 pixels lower, every tire on that road stands on a dark spot, and he leaves black
+lines when he brakes. The plunger had to be drawn higher, or it would have hit the paint.
+
+The camp had the same kind of bug. It asked the room for a floor, and the room does not know that a truck is a floor. While fixing that a test
+found a better one: on a raft in the fondue, holding down to lay a wall dropped JARL straight into the cheese.
+
+## The same lie three times
+
+Nobody knew why a pigeon, a boar and a wrestler wanted to fight us. They are regulars now. Their photos hang in the shop, and before each fight there
+are two pictures in a bubble: what this one loves, and what the Stink tells them. It is the same picture every time: four friends with full cheeks
+around an empty bowl. The second time you see it you laugh, the third time you are angry. After the fight they see the bowl glow in its belly.
+
+The opening has one window and four seasons in it. COACH leans to one side in spring. By winter it has eyes.
+
+A bug worth remembering: the truck ride never ended, because two scene files read a number from each other while both were still loading. The number
+was undefined, and nothing is ever greater than undefined. Timings live in a file without imports now.
+
+### Gate 2.7, step 3: the bikers
+
+A golden horn drops beside the cab, and whoever hits it gets two motorbikes and their own song. SPIDER and INK do not press a button to call a helper, they sit down and steer. That one change made it the best twenty seconds of the stage: jump off the truck, wheelie past the cab, kick a sock on a moped over the railing, ramp back up. INK drags a purple ribbon and has to think backwards, because what is behind him burns. If nobody plays them they come anyway, wave, and ride off.
+
+The robots found four old bugs on the way, all of them real lives that a player would have lost for nothing. SPIDER's red car drove off the end of the truck and put him on the road (8 lives a run, now 1.7). INK's Special danced off the back of the roof. A Special out of the saddle ended on the asphalt. And after the Road Hog the game took the noodle truck for the vehicle before it and drove it backwards out of the picture with everybody on board. Nobody had seen that, because the goodbye used to be shorter than the drive.
+
+### Gate 2.7, step 4: the moon is not a ball
+
+The old moon was a boss with a health bar who happened to be blue. It is gone. The new one is the upper half of the picture. It has four craters that
+shoot, and the best thing in the street is an iron wok: stand behind it, put it up, and the laser goes back where it came from.
+
+First measurement, all in plain shapes: robots that turn its weapons around win in three to five minutes. Robots that only hit and shoot never got out of
+the first part in twelve. That is the rule of the whole fight in one number.
+
+Two bugs were worth the trip. In the last room the floor tips, and it tipped everybody off the platform that the Champ was about to lift, so nobody
+could ever have reached the top string alone. And the entrance looked wrong until the moon came up behind the roofs and just did not stop.
+
+### Gate 2.7, step 5: what a player could never have seen
+
+The moon got its real skin, a face as tall as a room, and a wok that glows after it caught a laser, so the next beam belongs to the bell. Then the
+numbers said that a crew of four loses most of its lives on the climb, and the first two guesses (the Stink is too fast, too many crumbs) were wrong.
+
+Printing the second before each fall showed it: every fourth plank turns over after a while, and the fourth hero always arrives when it has just
+turned. The rule was right and tested. But nobody had ever drawn it. A plank that had turned over looked exactly like one that had not, and a plank
+cut in half by the beam still looked whole. Now they shake, tilt and hang on their end, and they hold longer with friends on them.
+
+The same afternoon: the last fart, four colors, forty eight clouds, was invisible. The gas is only drawn over things that are not people, and a face
+as tall as the room counted as people.
+
+Six seeds of a robot run turned out to be the same run six times. They start at different moments now, and the averages mean something.
+
+Lines the moon does not get to say: "I contain multitudes. Mostly cheese." "You call that a laser? Yes. It is mine." "I am waxing. Give me a
+moment." "The dog likes me." "One small step for you. One big OW for me." "I have a dark side. It is the back." "Can I at least smell it?"
+"I practiced this speech all month." "No refunds." "I was full once. I miss it." "Tides are hard work, you know." "Put me down. Wait." "This is why
+nobody visits." With the twenty seven that stayed that makes forty.
+
+### Gate 2.7, step 6: a fifth chair
+
+In the opening something small and green sits outside on the sill and looks in. The ending is the same shop from the inside, and the smallest movement
+of the whole game: COACH turns round and there is a chair. Then the regulars squeeze in, the little one takes a bite, is very happy, and farts.
+Everybody looks at COACH. No line there, only a lamp.
+
+The hardest part was leaving things out. The usual joke at the end of a scene ("We won. I am still hungry.") came up while the little one still held
+its hands over its head and waited to be yelled at. It had to go.
+
+### Gate 2.7, step 7: the pages do not lie
+
+The pages about the bosses do not show a drawing of a fight. They run the real fight, with the real robot, wound forward to a good moment. So they
+can never show something that is not true, and a test tells us when a change to a boss makes one of them a lie.
+
+### Gate 2.7: four players with real keys
+
+Robots won the siege every time. Then four heroes played it with real key presses, by a player who is slower and makes mistakes, and after seven
+minutes three of the four were still in the siege. They had understood the wok and turned six of ten beams around. But every GAME OVER put all four
+guns back. Now two broken guns stay broken, and a gun takes three beams instead of four.
+
+### Gate 2.7: four things a green check did not know
+
+Two people who had never seen the game looked at pictures of it. They knew who took the bowl and why. They did not know where the moon came from:
+"arrives from nowhere". They were right, we had only written it down. Now the Stink shoots out of the pot with the bowl, into the small friendly moon
+over the shops. It turns green, opens its eyes, turns blue and sinks behind the roofs. Two other people were asked, and told us exactly that.
+
+Then real keys. The game says "clear the mold with gas". JARL, SPIDER and COACH pressed the gas button beside it, spent the whole tank, and nothing
+happened, because theirs is a laugh, a car and a camp and not a cloud. Only INK could do it. Robots never noticed: they jump three times, and that
+leaves a cloud. Now every one of the four works, and one is enough.
+
+On the climb you could lose two bowls in one second. The Stink waits now until you are back on your feet.
+
+And rebuilding every drawing at once, which nobody had done for a week, showed that two drawings had the same name. The hole in the moon had replaced
+the splinters of the broken roof boards.
+
+### Gate 2.7: the review
+
+A reviewer who had not built any of it found no blocker and six majors. The best one: the run across the moon was harder on Mild than on Spicy.
+Mild makes everything slower, but the craters came by the clock, so slow meant close together. JARL fell 19 times on Mild and never on Spicy. They
+come by the way you have run now, and Mild costs the robots nothing.
+
+The saddest one: whoever was still hammering the buttons when the bowl came down skipped the whole ending in 130 milliseconds. A tap counts now after
+a moment of quiet.
+
+And a robot friend could let go of the last fart of the chapter before you did. Not any more.
+
+### Gate 2.7: how it plays with real keys
+
+JARL, INK and COACH played Blue Moon from the first gun to the last fart with real key presses, in six and a half, four and a half and six minutes. The
+long part is the last string. The Champ only lifts for three seconds in every nine, and light hitters needed four rides, with a hot pool under them.
+It takes half as much now. He also held up his arms with nothing in them while the platform lay on the floor. Now he waves you over.
+
+With that change SPIDER got there too, in six and a half minutes, so all four have won it by keyboard. SPIDER is the hard one: the lightest hits, two game
+overs in the siege and one inside. COACH also played the whole stage in one go, from the booth to the last page, in seventeen and a half minutes.
+
+A crew of four got shorter pauses in the siege than one hero alone. That was meant to keep them busy, and it only buried them. Same pauses now: robots
+lose 7 lives instead of 10, and the siege is shorter, not longer.
+
+A last viewer who knew nothing got eleven new pictures. "It fills the whole sky, wider than the screen." The bell: "very sure it is usable." The wrestler:
+"friend, he lifts them toward the upper clamp." Before, both were a mystery. One line of ours was still bad: "send it back" never said what "it" is. Now it
+says the beam goes back.

@@ -20,7 +20,7 @@ export interface Hit {
   lift: number;
   stunMs: number;
   who: number;
-  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap' | 'sky' | 'back' | 'blast';
+  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap' | 'sky' | 'back' | 'blast' | 'beam';
   /** It came down on the head. */
   above?: boolean;
   freezeMs?: number;
@@ -33,7 +33,13 @@ const BOSSES: readonly number[] = [FOE.cheese, FOE.halfCheese, FOE.washer, FOE.c
 export const isBoss = (f: Foe): boolean => BOSSES.includes(f.kind);
 /** Beating him is worth something: enemies, bosses, and the few things that fight back. */
 export const counts = (f: { kind: number }): boolean =>
-  f.kind !== FOE.dummy && (f.kind < FOE.lever || f.kind === FOE.vent || f.kind === FOE.scooter || f.kind === FOE.string);
+  f.kind !== FOE.dummy &&
+  (f.kind < FOE.lever ||
+    f.kind === FOE.vent ||
+    f.kind === FOE.scooter ||
+    f.kind === FOE.string ||
+    f.kind === FOE.gun ||
+    f.kind === FOE.clamp);
 export const alive = (f: Foe): boolean => f.mode !== MODE.dying;
 
 /** One place where foes get hurt, so every hit freezes, shakes and throws by the same rules. */
@@ -63,7 +69,7 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
     damage *= t.scenes.robot;
     if (f.kind === FOE.lever) return;
     // cutting strings is fine: that only hurts the cheese, and the last bite is still yours
-    if (isBoss(f) || (f.kind >= FOE.lever && f.kind !== FOE.string && f.kind !== FOE.crate))
+    if (isBoss(f) || (f.kind >= FOE.lever && f.kind !== FOE.string && f.kind !== FOE.crate && f.kind !== FOE.scooter))
       damage = Math.min(damage, Math.max(0, f.hp - 1));
   }
   if (sceneOf(w)?.spared?.(w, f)) damage = Math.min(damage, Math.max(0, f.hp - 1));

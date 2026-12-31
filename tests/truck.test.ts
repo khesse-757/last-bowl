@@ -27,7 +27,7 @@ function ride(crew: readonly number[], seed: number) {
     for (const f of w.foes) {
       if (f.kind >= FOE.lever || isBoss(f)) continue;
       if (!seen.has(f.id)) seen.set(f.id, false);
-      const van = f.y === 190 && f.grounded;
+      const van = f.y === 200 && f.grounded;
       const aboard =
         f.grounded &&
         w.zones.some((z) => z.kind === ZONE.plat && z.owner >= 20 && Math.abs(z.y - f.y) < 2 && Math.abs(z.x - f.x) < z.w / 2 + 6);

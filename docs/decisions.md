@@ -108,6 +108,20 @@
   - The truck and Blue Moon are the two centerpieces.
   - Aim Help for the whole game, on or off in Settings.
   - Tests prove that the thing a scene is about really happens, not only that the scene can end.
+- 2026-12-30, Gate 2.7: the brief is `prompts/gate-2.7.md` and wins over anything older. All rules of 2.6 stay. In short:
+  - The old Blue Moon fight is thrown away. The drawing style, the five shapes that lead to it and the climb stay. It becomes the final boss of the first chapter:
+    five to six minutes, four parts, and the boss is the place. You win by turning its own weapons around.
+  - Why the bowl was stolen: the Stink is years of noodle night farts, it listened at the window, and it only wanted to be invited. Shown, not told.
+  - The line is "Noodle Boyz for life.", used as it is. On the stoop COACH says it, and it comes back at the table.
+  - Big Coo, the Road Hog and the Champ are regulars of the Dandelion. The Stink told each of them that the boyz ate the last bowl. They come back in the finale.
+  - The chapter ends with a fifth chair for the little Stink. The secret at the very end of the story now belongs to a bigger, older one in the fort. Never hint at it.
+  - SPIDER and INK ride motorbikes in the truck scene, called by a gold horn. Whoever is missing comes as a guest.
+  - Nothing important is ever hidden behind the lives, the health bars or a line of text.
+  - Meet the Stink gets its six missing pages. A boss page opens after you have met him.
+  - The three small things left open from the 2.6 review are fixed with the first fixes: Settings scrolls on phones, the six missing pages, and the attack buttons in Clear the Air.
+- 2026-12-31, Gate 2.7: approved by the owner, PR 6 merges as 0.5.0. The length of Blue Moon is fine as long as it stays under eight minutes. A crew
+  of four stays as hard as it is for now.
+- 2026-12-31, for the next brief, Gate 2.8: a second SPIDER or INK gets a ride too, and SPIDER's new move fixes his fight against the Champ.
 
 ## Defaults the owner can still change
 
@@ -310,3 +324,45 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Part C: Meet the Stink still has eleven pages. The six new ones (Porta Potty, Wet Dog, Road Hog, Champ, Big Coo, Blue Moon) are for Gate 2.7, with the real Stink Report.
 - 2026-12-30, Part C: crumbs fall a little more often on whoever floats over a cheese, and socks run a little faster at far shooters. With that all four heroes lose 7 to 10 lives on average with robots, over 16 runs each.
 - 2026-12-30, Gate 2.6: approved by the owner, PR 5 merges as 0.4.0. Known and left open: SPIDER's full run took 17.5 minutes with real keys, over the 16 we wanted, and three small things from the review (Settings scrolls on phones, six enemies missing from Meet the Stink, attack buttons look active in Clear the Air).
+- 2026-12-30, Gate 2.7: everything placed or dropped rides on the floor it stands on, and falls when that floor is gone. INK's tiger stays on
+  the deck. SPIDER's car comes up onto the truck, because it is that kind of car.
+- 2026-12-30, Gate 2.7: nobody can duck through the last raft into nothing. JARL lost bowls in the fondue just by laying a wall.
+- 2026-12-30, Gate 2.7: one rule in `src/ui/clear.ts` knows what matters on the screen. During a boss the lives are one small line, and any piece
+  of the HUD with something important behind it turns into a shadow of itself. Words look for a free line.
+- 2026-12-30, Gate 2.7: the opening is 17 seconds instead of 13, because of the seasons in the window. One tap still skips all of it.
+- 2026-12-30, Gate 2.7: boss stories are pictures in bubbles. All three regulars hear the same lie in the same picture.
+- 2026-12-30, Gate 2.7: a fifth photo frame on the wall of the shop is empty. Nobody ever took a picture of the Stink.
+- 2026-12-30, Gate 2.7: Big Coo flies the crew off her roof herself and drops them on the bus, so two scenes became one trip.
+- 2026-12-30, Gate 2.7: The Road Hog comes at 1900 steps instead of 700, so the bikers have the bridge for themselves for twenty seconds.
+- 2026-12-30, Gate 2.7: Nobody has to hit the horn: after six seconds a girder does it. The best toy of the stage should not be something you can miss.
+- 2026-12-30, Gate 2.7: On a bike nothing hurts you. It is a reward, not a test.
+- 2026-12-30, Gate 2.7: On the truck nobody's own Special or car carries him over the edge any more.
+- 2026-12-30, Gate 2.7: Blue Moon has no health bar. Four gun icons, then four string icons, break under the street.
+- 2026-12-30, Gate 2.7: The moon talks on the empty strip under the street, so its words never cover a health bar or a warning.
+- 2026-12-30, Gate 2.7: The Champ holds his platform level while the room tips.
+- 2026-12-30, Gate 2.7: The song of the moon starts as a heartbeat and gains a voice with each of the eight blows.
+- 2026-12-30, Gate 2.7: A wok that caught a beam is red hot for four seconds. The next beam belongs to the bell, so the siege has somewhere to run to.
+- 2026-12-30, Gate 2.7: Every broken gun and string heals everybody a little: the street cheers.
+- 2026-12-30, Gate 2.7: Planks that turn over hold about half a second longer for each friend, and the Stink waits for the last one.
+- 2026-12-30, Gate 2.7: The moon has 27 lines, not 25. Forty were written, the other thirteen are in the devlog.
+- 2026-12-30, Gate 2.7: After the last scene there is no pose, no line and no fart. The pictures start at once.
+- 2026-12-30, Gate 2.7: No cards and no lives on the screen while the bowl comes down.
+- 2026-12-30, Gate 2.7: The ending has two lines before the title: one from the crew, and "Something bigger smells dinner." The line about the noodles is gone.
+- 2026-12-30, Gate 2.7: Boss pages are dark shadows until you have stood in front of the boss. Whoever has been further in an old save has met him.
+- 2026-12-30, Gate 2.7: Try it on a boss page starts the real scene at his fight. The Porta Potty and the Wet Dog come to the Back Room, on the keys [ and ].
+- 2026-12-30, Gate 2.7: Two broken guns are a checkpoint. The siege alone was longer than the minute and a half that losing may cost.
+- 2026-12-30, Gate 2.7: Everything a hero spends gas on clears mold: a cloud, JARL's laugh, SPIDER's car, COACH's camp. One press is enough for the big one.
+- 2026-12-30, Gate 2.7: The Stink on the climb rests while the lowest hero is still blinking after losing a bowl.
+- 2026-12-30, Gate 2.7: The Stink moves into a small moon over the shops before the big one rises. Two fresh viewers could not tell where Blue Moon came from.
+- 2026-12-30, Gate 2.7: A tap only skips the pictures after 0.7 seconds of quiet, so nobody hammers himself past the ending.
+- 2026-12-30, Gate 2.7: The craters on the moon come by the way you have run, not by the clock.
+- 2026-12-30, Gate 2.7: The ground guns on the moon roll along until they have fired.
+- 2026-12-30, Gate 2.7: With people in the crew only a person can start the last fart. After twenty seconds it goes by itself.
+- 2026-12-30, Gate 2.7: On phones the moon speaks between the thumbs, in two lines if it has to.
+- 2026-12-30, Gate 2.7: There are two bikes, one for SPIDER and one for INK. A second SPIDER in the crew gets no third one.
+- 2026-12-30, Gate 2.7: Nothing lies around to be picked up during the last fart. A garlic was hanging in the white light.
+- 2026-12-30, Gate 2.7: The last clamp takes half as much as the middle ones, because you only reach it while the Champ lifts.
+- 2026-12-30, Gate 2.7: The Champ waves while his platform is down, and lifts with both hands.
+- 2026-12-30, Gate 2.7: In the siege a crew of four gets the same pauses as one hero. Three things at once are enough.
+- 2026-12-30, Gate 2.7: Robots get twelve minutes for scene 8 before they count as stuck, not eight. It was set before Blue Moon had four parts. Two slow runs were followed to the end: both finished, after 8 and 9.4 minutes.
+- 2026-12-30, Gate 2.7: The job text for the guns is SMASH WOK OR BELL: BEAM GOES BACK. A viewer did not know what "it" was.

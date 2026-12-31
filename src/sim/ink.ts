@@ -1,7 +1,6 @@
-import { FOE_SIZE } from './body';
+import { FIRM, FOE_SIZE, standBelow } from './body';
 import { alive, hitFoe } from './combat';
 import { BTN } from './input';
-import { FLOOR } from './rooms';
 import { shoot } from './shots';
 import { ACT, ZONE, type Foe, type Hero, type Shot, type Zone } from './state';
 import { pps, steps } from './tuning';
@@ -108,21 +107,30 @@ function petals(w: World, z: Zone, h: Hero): void {
 /** Runs down the nearest foe and swipes. With nobody around it trots at his heel. */
 function tiger(w: World, z: Zone, h: Hero): void {
   const t = w.tune.living;
-  z.y = FLOOR;
+  // he runs on whatever INK runs on, up onto it and down from it
+  const ground = standBelow(w, z.x, Math.min(z.y, h.grounded ? h.y : z.y) - 1);
+  z.y = ground < z.y ? Math.max(ground, z.y - 9) : Math.min(ground, z.y + 7);
   const f = prey(w, z.x, z.y, t.range);
   const goal = f ? f.x : h.x - h.face * 34;
   const gap = goal - z.x;
   const reach = f ? (FOE_SIZE[f.kind] ?? FOE_SIZE[1]).half + 14 : 6;
   if (Math.abs(gap) > reach) {
     z.hp = Math.sign(gap);
+    // no cat walks off a truck
+    if (standBelow(w, z.x + z.hp * 12, z.y - 1) - z.y > 60 || w.zones.some((o) => o.owner >= FIRM && o.kind === ZONE.plat && onEdge(z, o)))
+      return;
     z.x += z.hp * Math.min(Math.abs(gap), pps(t.tigerSpeed));
-  } else if (f && z.w <= 0 && f.y > FLOOR - 60) {
+  } else if (f && z.w <= 0 && f.y > z.y - 60 && f.y < z.y + 70) {
     z.hp = Math.sign(gap) || z.hp;
     z.w = steps(t.tigerMs);
     z.h = 16;
     bite(w, z, f, t.tiger, 110, 110);
   }
 }
+
+/** The next step would be over the edge of a roof that drives. */
+const onEdge = (z: Zone, roof: Zone): boolean =>
+  Math.abs(z.y - roof.y) < 2 && Math.abs(z.x - roof.x) < roof.w / 2 + 6 && Math.abs(z.x + z.hp * 5 - roof.x) > roof.w / 2 - 4;
 
 /** Circles above him, then dives. */
 function crane(w: World, z: Zone, h: Hero): void {

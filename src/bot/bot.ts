@@ -1,3 +1,4 @@
+import { isFriend } from '../sim/scenes/kit';
 import { topOf } from '../sim/scenes/finale';
 import { BTN } from '../sim/input';
 import { Rng } from '../sim/rng';
@@ -67,7 +68,7 @@ export class Bot {
     const me = w.heroes[this.seat];
     this.memory.push({
       foes: w.foes
-        .filter((f) => f.kind !== FOE.dummy && f.mode !== MODE.dying && f.kind < FOE.lever)
+        .filter((f) => f.kind !== FOE.dummy && !isFriend(f) && f.mode !== MODE.dying && f.kind < FOE.lever)
         .map((f) => ({ kind: f.kind, mode: f.mode, x: f.x, y: f.y, vx: f.vx, vy: f.vy, riding: f.cling === this.seat + 1 })),
       scents: w.zones.filter((z) => z.kind === ZONE.scent).map((z) => z.x),
       missiles: w.missiles.filter((m) => !m.back).map((m) => ({ kind: m.kind, x: m.x, y: m.y, vx: m.vx })),

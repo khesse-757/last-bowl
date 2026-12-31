@@ -1,8 +1,9 @@
-import { HERO_SIZE, heroHigh } from './body';
+import { HERO_SIZE, heroHigh, standBelow } from './body';
 import { hurtHero } from './combat';
 import { stepLiving } from './ink';
 import { stepProp } from './props';
 import { stepQuake } from './skyhammer';
+import { PLACED } from './riders';
 import { addSpecial } from './special';
 import { stepCar } from './spider';
 import { statsOf } from './stats';
@@ -14,6 +15,7 @@ import type { World } from './world';
 export function stepZones(w: World): void {
   for (const z of w.zones) {
     z.t++;
+    if (PLACED.includes(z.kind)) settle(w, z);
     if (z.kind === ZONE.scent) scent(w, z);
     else if (z.kind === ZONE.camp) camp(w, z);
     else if (z.kind === ZONE.car) stepCar(w, z);
@@ -29,6 +31,14 @@ export function stepZones(w: World): void {
     }
     return z.t < z.life;
   });
+}
+
+/** The floor under it broke or drove away: down it goes, and into the deep it goes for good. */
+function settle(w: World, z: Zone): void {
+  const ground = standBelow(w, z.x, z.y);
+  if (ground - z.y <= 1.5) return;
+  z.y = Math.min(ground, z.y + 5);
+  if (ground - z.y > 220) z.life = Math.min(z.life, z.t + 40);
 }
 
 function scent(w: World, z: Zone): void {

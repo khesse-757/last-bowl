@@ -153,6 +153,13 @@ export class Effects {
       case 'burst':
         for (let i = 0; i < 5; i++) this.add('boom', 'bang', x + (i - 2) * 46, y + (i % 2) * 40, { life: 24 + i * 6 });
         return this.chips('dizzy', x, y, 24, 5);
+      case 'kickup':
+        return this.dust(x, y - 3, 1, 1.4);
+      case 'sea':
+        this.chips('petal', x, y, 7, 3);
+        return this.dust(x, y, 5, 2);
+      case 'skid':
+        return this.dust(x - dir * 30, y - 2, 9, 3);
       case 'gust':
         return this.dust(x + dir * 50, 230, 6, 3);
       case 'bubble':

@@ -62,7 +62,6 @@ export function gadgets(to: Flat, w: World): void {
     if (f.kind < FOE.lever || (f.mode === MODE.dying && f.t % 4 < 2)) continue;
     const white = f.flash > 0;
     if (f.kind === FOE.pigeon) pigeon(to, f, t);
-    else if (f.kind === FOE.scooter) scooter(to, f, t, white);
     else if (f.kind === FOE.string) string(to, f, t, white);
   }
 }
@@ -75,21 +74,6 @@ function pigeon(to: Flat, f: Foe, t: number): void {
   to.box(f.x + f.face * 9, f.y - 11, 3, 2, PAINT.gold);
   to.box(f.x - 6, up ? f.y - 17 : f.y - 7, 9, 5, 0x66708c);
   cake(to, f.x, f.y + 9);
-}
-
-function scooter(to: Flat, f: Foe, t: number, white: boolean): void {
-  for (const s of [-1, 1]) {
-    to.disc(f.x + s * 14, f.y - 6, 6, PAINT.ink);
-    to.box(f.x + s * 14 - 1 + (Math.floor(t / 2) % 3) - 1, f.y - 7, 2, 2, PAINT.steelTop);
-  }
-  to.block(f.x - 16, f.y - 16, 32, 7, white ? 0xffffff : 0x35b36b, 0x9af0b8);
-  to.box(f.x + f.face * 13, f.y - 30, 3, 16, PAINT.steel);
-  // a sock drives, of course, and looks where it is going now and then
-  to.box(f.x - 9, f.y - 38, 14, 23, PAINT.ink);
-  to.box(f.x - 8, f.y - 37, 12, 21, PAINT.cream);
-  to.box(f.x - 8, f.y - 34, 12, 3, PAINT.red);
-  to.box(f.x - 1, f.y - 29, 2, 3, PAINT.ink);
-  to.box(f.x + 2, f.y - 29, 2, 3, PAINT.ink);
 }
 
 function string(to: Flat, f: Foe, t: number, white: boolean): void {

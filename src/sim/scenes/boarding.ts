@@ -2,7 +2,7 @@ import { FOE, MODE, ZONE, type Foe, type Zone } from '../state';
 import type { World } from '../world';
 import { FOE_GRAVITY, flier } from '../enemies';
 import { ROWS } from './roadblocks';
-import { add, deckOf, drive, left, RIDE, rideOf, right, ROAD } from './convoy';
+import { add, deckOf, drive, left, RIDE, rideOf, right, ROAD, TIRES } from './convoy';
 import { fighters, spawnIn, up, zone } from './kit';
 
 /** How somebody gets aboard: thrown from a car behind, over the side, off a bridge, in from the front, by air, or on a van that keeps pace. */
@@ -22,7 +22,9 @@ export const WAVES: readonly (readonly Wave[])[] = [
     [900, 'cat', sock, sock], [1020, 'front', can, can], [1130, 'van', bug], [1180, 'drop', sock, sock, sock], [1300, 'air', duster], [1400, 'cat', sock, sock, sock],
     [1530, 'front', rat, can], [1620, 'side', cologne, sock, sock], [1720, 'van', bug], [1760, 'front', can, can], [1840, 'cat', sock, sock, sock], [2090, 'side', sock, sock], [2220, 'cat', sock, sock],
   ],
-  [[60, 'air', duster, duster], [170, 'side', sock, sock, cologne], [300, 'front', rat, can], [435, 'cat', sock, sock, sock], [520, 'drop', sock, sock]],
+  [[60, 'air', duster, duster], [170, 'side', sock, sock, cologne], [300, 'front', rat, can], [435, 'cat', sock, sock, sock], [520, 'drop', sock, sock],
+    // while two of us are out on the road, the truck does not get lonely
+    [700, 'side', sock, sock], [880, 'cat', sock, sock, sock], [1030, 'drop', cologne, sock], [1170, 'air', duster], [1300, 'side', sock, sock, sock], [1470, 'cat', sock, sock, sock], [1640, 'drop', sock, cologne]],
 ]; // prettier-ignore
 
 /** Off he goes, and he comes down exactly there. Nobody is thrown at a truck to miss it. */
@@ -67,7 +69,7 @@ function arrive(w: World, how: How, kind: number, n: number): void {
   if (how === 'cat') {
     const car = rideOf(w, RIDE.catapult);
     const x = car ? car.x : left(z) - 72;
-    if (toss(w, kind, x, ROAD - 40, to, z.y, 46)) w.emit('spring', x, ROAD - 30);
+    if (toss(w, kind, x, TIRES - 40, to, z.y, 46)) w.emit('spring', x, ROAD - 30);
   } else if (how === 'side') toss(w, kind, Math.max(left(z) + 40, Math.min(right(z) - 40, to)), ROAD - 4, to, z.y, 34);
   else if (how === 'drop') toss(w, kind, to + 40, -10, to, z.y, 40);
   else if (how === 'front') toss(w, kind, right(z) + 70, ROAD - 10, right(z) - 40 - n * 24, z.y, 36);
@@ -85,7 +87,7 @@ export function escorts(w: World, part: number, t: number): void {
   const soon = (how: How, lead: number, tail: number) => (WAVES[part] ?? []).some(([at, h]) => h === how && t > at - lead && t < at + tail);
   const cat = rideOf(w, RIDE.catapult);
   if (soon('cat', 130, 90)) {
-    const car = cat ?? zone(w, ZONE.plat, -70, ROAD, -40, 6, { owner: RIDE.catapult });
+    const car = cat ?? zone(w, ZONE.plat, -70, TIRES, -40, 6, { owner: RIDE.catapult });
     car.x += Math.max(-3, Math.min(3, (left(z) - 72 - car.x) * 0.05));
   } else if (cat && (cat.x -= 2.4) < -90) w.zones = w.zones.filter((o) => o !== cat);
   const van = rideOf(w, RIDE.van);

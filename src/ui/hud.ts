@@ -4,12 +4,16 @@ import type { GameView } from '../render/gameView';
 import { PART } from '../sim/scenes/block';
 import { bossLeft, showsBar } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
+import { isFriend } from '../sim/scenes/kit';
+import { taleOf } from '../sim/scenes/tales';
 import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { waveOf } from '../sim/waves';
 import { BowlShow, LIVES_WIDE } from './bowls';
 import { FOE_NAMES } from './foes';
+import { STEP } from '../sim/scenes/finale';
+import { covers, lineAt, livesAt, VEIL, type Screen } from './clear';
 import { Dice } from './dice';
 import { JobLine } from './jobLine';
 import { COLORS, Painter } from './painter';
@@ -17,6 +21,8 @@ import { cardAt, playerCard } from './playerCard';
 import { heroMarks } from './heroMarks';
 import { Teacher } from './teacher';
 import { FIRSTS, LINES } from './lines';
+import { moonParts } from './moonParts';
+import { MoonTalk } from './moonTalk';
 import { drawText, textWidth } from './text';
 import { Words } from './words';
 import { BigShow } from './bigShow';
@@ -39,8 +45,11 @@ export class Hud {
   /** The crew came here on foot, so there is no curtain to open. */
   walked = false;
   readonly big = new BigShow();
+  private readonly moon = new MoonTalk();
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
+  /** The lives stay small for a moment, so they never flicker between two sizes. */
+  private small = 0;
   /** Room for the pause button, which does not shrink with the picture. */
   private corner = 54;
 
@@ -78,7 +87,9 @@ export class Hud {
     this.teacher.clear();
     this.bowls.clear();
     this.big.clear();
+    this.moon.clear();
     this.banner.t = 0;
+    this.small = 0;
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
@@ -91,6 +102,7 @@ export class Hud {
     this.bowls.on(e);
     this.words.on(e);
     this.big.on(e);
+    this.moon.on(e);
     switch (e.type) {
       case 'roll':
         return this.dice.add(e);
@@ -113,7 +125,9 @@ export class Hud {
         // in a Sock Storm the counter does the talking
         if (w.room.safe && e.n < 36) return;
         // what friends say to each other at the end is bigger than what somebody mumbles in a fight
-        return e.n >= 36 ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true) : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
+        return e.n >= 36 || e.n < 3
+          ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true)
+          : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
       case 'first':
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
       case 'checkpoint':
@@ -122,6 +136,8 @@ export class Hud {
   }
 
   step(w: World): void {
+    this.moon.step();
+    if (this.small) this.small--;
     this.bowls.step();
     this.job.step(w);
     this.words.step();
@@ -138,9 +154,13 @@ export class Hud {
     const { x: camX, lift: camY } = this.view.camera;
     const cards = this.inset.left + cardAt(w, w.crew);
     // the cards step aside for anyone flying behind them
-    g.globalAlpha = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === 0) && h.y - camY < 100 && h.x - camX < cards + 16) ? 0.35 : 1;
+    const screen: Screen = { width: this.canvas.width, x: camX, y: camY };
+    const flown = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === 0) && h.y - camY < 100 && h.x - camX < cards + 16);
+    g.globalAlpha = covers(w, screen, { x: 0, y: 0, w: cards, h: 40 + this.inset.top }) ? VEIL : flown ? 0.35 : 1;
+    // it is over, and nobody counts anything
+    const quiet = w.room.scene === 8 && w.run.part === STEP.dinner;
     w.heroes.forEach((h, i) => {
-      if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
+      if (h.on && !quiet) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
     if (!this.view.travels) {
@@ -149,11 +169,13 @@ export class Hud {
       this.warnings(w);
     }
     const mid = this.canvas.width / 2;
-    if (!w.room.practice) {
+    if (!w.room.practice && !quiet) {
       const right = this.canvas.width - this.inset.right - this.corner;
       // a full crew's cards need the whole first row
       const row = this.inset.top + (w.crew > 2 && cards + LIVES_WIDE > right ? 34 : 0);
-      this.bowls.draw(w, right, row, mid);
+      const lives = livesAt(w, screen, right, row);
+      if (lives.small) this.small = 50;
+      this.bowls.draw(w, right, row, mid, this.small > 0, lives.alpha);
       // between the cards and the bowl if it fits there, or under them
       const free = [cards, right - LIVES_WIDE] as const;
       const fits = free[1] - free[0] > 170;
@@ -164,6 +186,7 @@ export class Hud {
         this.inset.top + (fits ? 8 : w.crew > 2 ? 50 : 38),
         this.view.camera.x,
         this.view.camera.lift,
+        screen,
       );
       if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 62, '#fff6d8', 1, 'right');
     }
@@ -175,8 +198,11 @@ export class Hud {
       g.globalAlpha = flying && !solid ? 0.3 : 1;
       // a boss keeps his name, the words go below it
       const wide = textWidth(text, scale) > g.canvas.width - 2 * (LIVES_WIDE + 60);
+      const long = Math.max(textWidth(text, scale), textWidth(small, 1)) + 8;
       // the lives sit one row lower with a full crew
-      const y = wide && w.crew > 2 ? 108 : w.foes.some(isBoss) || w.crew > 2 || wide ? 74 : 54;
+      const first = wide && w.crew > 2 ? 108 : w.foes.some(isBoss) || w.crew > 2 || wide ? 74 : 54;
+      const { y, alpha } = lineAt(w, screen, long, 14 + scale * 8, [first, 54, 74, 108, 132, 236]);
+      g.globalAlpha = Math.min(g.globalAlpha, alpha);
       drawText(g, text, mid, y, color, scale, 'center');
       if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
@@ -237,10 +263,16 @@ export class Hud {
   }
 
   private boss(w: World): void {
+    if (w.room.scene === 8) {
+      moonParts(this.g, w, this.canvas.height - 16);
+      this.moon.draw(this.g, w, this.canvas.height - 32, this.guide?.device === 'touch');
+    }
     const parts = w.foes.filter(isBoss);
     // nobody counts the hits of somebody in the shower
     if (
       !parts.length ||
+      parts.every(isFriend) ||
+      !!taleOf(w) ||
       (w.room.scene === 6 && w.run.part === PART.friend) ||
       (w.room.scene === 8 && !showsBar(w)) ||
       (w.room.scene === 4 && w.run.part !== ROOFS_PART.fight)
@@ -253,6 +285,8 @@ export class Hud {
     // under the cards of a full crew, not on top of them
     // and never across the face of the moon, or of somebody who flies up there
     const y = w.room.scene === 8 || w.room.scene === 4 ? this.canvas.height - 24 : w.crew > 2 ? 56 : 50;
+    const screen = { width: this.canvas.width, x: this.view.camera.x, y: this.view.camera.lift };
+    this.g.globalAlpha = covers(w, screen, { x, y, w: width, h: 24 }) ? VEIL + 0.2 : 1;
     this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
     const [first] = parts;
     if (first?.kind === FOE.champ) {
@@ -277,5 +311,6 @@ export class Hud {
       1,
       'center',
     );
+    this.g.globalAlpha = 1;
   }
 }

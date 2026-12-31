@@ -4,7 +4,7 @@ import math
 from convoy import DARK, GOLD, RUBBER, STEEL, WOOD, flat, wheel
 from px import Px
 
-W, H, FX, FY = 224, 160, 104, 148
+W, H, FX, FY = 224, 172, 104, 160
 HIDE = ["6a2f3c", "a8564a", "dc8a68", "ffc09a"]
 SNOUT = ["b8566a", "f08fa0", "ffc8cc"]
 LEATHER = ["1c1230", "3a2858", "5f4688"]
@@ -105,20 +105,21 @@ def hog(t=0, mood="calm", lean=0, lift=0, arm=(16, 16), reach=None, dx=0, dy=0, 
     return p.finish(DARK)
 
 
-# where the rubber end is: 97 above the road for the high lance, 60 for the low one, 66 in front of him
-HIGH = dict(arm=(18, -33), reach=(74, -33))
-LOW = dict(arm=(18, 4), reach=(74, 4))
+# where the rubber end is: 123 above the road for the high lance, 86 for the low one, 66 in front of him
+HIGH = dict(arm=(18, -52), reach=(74, -59))
+LOW = dict(arm=(18, -20), reach=(74, -22))
 CLIPS = {
     "idle": [(hog(t), 3) for t in range(4)],
-    "warn0": [(hog(t, "go", lean=(0, 8, 14, 10)[t], arm=(4, -30), reach=(30 + t * 14, -48 + t * 5)), 4) for t in range(4)],
+    "warn0": [(hog(t, "go", lean=(0, 8, 14, 10)[t], arm=(4, -44), reach=(30 + t * 14, -74 + t * 5)), 4) for t in range(4)],
     "act0": [(hog(t, "go", **HIGH, dx=6), 2) for t in range(4)],
-    "warn1": [(hog(t, "go", lean=(0, 8, 14, 10)[t], arm=(6, 14), reach=(34 + t * 13, 34 - t * 10)), 4) for t in range(4)],
+    "warn1": [(hog(t, "go", lean=(0, 8, 14, 10)[t], arm=(6, -4), reach=(34 + t * 13, 8 - t * 10)), 4) for t in range(4)],
     "act1": [(hog(t, "go", **LOW, dx=6), 2) for t in range(4)],
     "warn2": [(hog(t, "go", dx=(-4, -8, -11, -12)[t], arm=(8, -16)), 4) for t in range(4)],
     "act2": [(hog(t, "go", dx=(12, 18, 12, 4)[t], dy=(-6, -2, 0, 0)[t], arm=(24, -6)), 4) for t in range(4)],
     "warn3": [(hog(t, "go", dx=-4, arm=(-10, -18 - t * 2), junk=True), 4) for t in range(4)],
     "act3": [(hog(t, "go", dx=(4, 8)[t % 2], arm=((-12, -20), (22, -18))[t % 2], junk=t % 2 == 0), 6) for t in range(4)],
-    "dazed": [(hog(t, "x", dx=4, dy=3, arm=(26, 4), reach=(74, 4 - t % 2 * 2), stars=3), 5) for t in range(4)],
+    "dazed": [(hog(t, "x", dx=4, dy=3, arm=(26, -18), reach=(74, -22 - t % 2 * 2), stars=3), 5) for t in range(4)],
+    "salute": [(hog(t, arm=(24, -34 - t % 2)), 5) for t in range(4)],
     "hurt": [(hog(t, "x", lean=(10, 22, 30, 16)[t], lift=(4, 9, 7, 2)[t], dx=-6, dy=-6 - t * 2, arm=(-20, -22), stars=3), 4) for t in range(4)],
 }
 FOOT = (FX, FY)

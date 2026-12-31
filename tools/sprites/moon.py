@@ -2,8 +2,10 @@
 import math
 
 import cheese
+import numpy as np
+from PIL import Image
 from convoy import BRICK, CREAM, GOLD, IRON, RED, STEEL, WOOD, box, flat, stripes, wheel
-from px import Px
+from px import Px, rgb
 from villain import dinner
 
 DARK = "120b2b"
@@ -60,51 +62,6 @@ def ball(p, x, y, rx, ry, t=0):
             p.limb((px_, py_ + 4), (px_ - math.cos(a) * 3, py_ + 13 + (i * 7) % 9 + math.sin(t * 1.57 + i) * 2), 4, 2.6, SLIME[1:3])
 
 
-def moon(t=0, mood="mad", sx=1.0, sy=1.0, open_=8, look=0, guests=0, dx=0):
-    p = Px(W, H)
-    rx, ry = R * sx, R * sy
-    x, y = FX + dx, FY - ry
-    ball(p, x, y, rx, ry, t)
-    if guests:  # somebody lives in there
-        for i, (u, v, s) in enumerate(PITS[:guests]):
-            for q in (-3, 3):
-                p.ellipse(x + u * rx + q, y + v * ry, 2, 2.4, ["ffe27a"])
-    eyes(p, x, y - 17 * sy, mood, look=look)
-    if mood == "x":
-        mouth(p, x, y + 6, 20, 14)
-        p.ellipse(x + 7, y + 19 + t % 2 * 2, 7, 10, ["c9283f", "ff7a8a"], edge=DARK)
-    elif mood == "sleep":
-        p.limb((x - 13, y + 8), (x + 13, y + 8), 1.4, 1.4, [DARK])
-    else:
-        mouth(p, x, y + 4, 28, open_)
-    p.ellipse(x, y + 37 * sy, 20, 16, ["ffb52c", "ffe27a", "fff8c8"], edge=BLUE[0])
-    dinner(p, x, y + 36 * sy, 1.0, t)
-    return p.finish(DARK)
-
-
-def giant(t, crack=0):
-    """So close that only the lower half of it fits. It eats the sky, and its rind has seen better days."""
-    p = Px(452, 252)
-    x, y = 226, 66
-    ball(p, x, y, 200, 160, t)
-    eyes(p, x, y - 28, "mad", 1.9)
-    p.ellipse(x, y + 52, 92, 46 + t % 2 * 2, ["1a0c2c", "2c1040"], edge=DARK)
-    for k in range(9):
-        a = math.pi * (0.06 + 0.88 * k / 8)
-        for s in (-1, 1):
-            ex, ey = x + math.cos(a) * 88, y + 52 + s * math.sin(a) * 42
-            p.poly([(ex - 9, ey), (ex + 9, ey), (ex * 0.86 + x * 0.14, ey - s * 18)], ["fff7e2"], edge=DARK)
-    dinner(p, x, y + 56, 2.0, t)
-    if crack:
-        lit = ["ffc145", "fff3b0"] if t % 2 else ["ff9a3c", "ffe27a"]
-        for pts in (((-150, 60), (-120, 84), (-128, 104), (-92, 124), (-84, 142)), ((150, 50), (124, 78), (132, 100), (98, 122), (90, 138)), ((-60, 106), (-34, 124), (-40, 138), (-8, 152)), ((58, 108), (36, 126), (44, 140), (14, 154))):
-            for a, b in zip(pts, pts[1:]):
-                p.limb((x + a[0], y + a[1]), (x + b[0], y + b[1]), 4.6, 4, [DARK])
-            for a, b in zip(pts, pts[1:]):
-                p.limb((x + a[0], y + a[1]), (x + b[0], y + b[1]), 2.8, 2.2, lit)
-    return p.finish(DARK)
-
-
 def ball_(t):
     """A whole little cheese with a stripe, so you can see it spin."""
     p = Px(40, 40)
@@ -128,15 +85,6 @@ def grater(t):
         for u in (-4, 0, 4):
             x, y = q(u, v)
             p.dots([(x, y), (x + 1, y)], DARK)
-    return p.finish(DARK)
-
-
-def ring(t):
-    p = Px(48, 40)
-    h = (18, 22, 20)[t]
-    p.poly([(8, 34), (13, 34 - h * 0.7), (24, 34 - h), (35, 34 - h * 0.6), (40, 34)], ["eda62c", "ffd45a", "fff6c0"], edge=DARK)
-    p.ellipse(20, 34 - h * 0.45, 3.4, 3, ["c98a24"], edge="a8641a")
-    p.ellipse(29, 34 - h * 0.3, 2.2, 2, ["c98a24"], edge="a8641a")
     return p.finish(DARK)
 
 
@@ -186,9 +134,9 @@ def pour(t):
 
 
 # ---- pieces of the street. The middle of the top edge is where you stand
-def piece(n):
-    p = Px(196, 104)
-    x, y = 98, 14
+def piece(n, crumbs=True):
+    p = Px(196, 152)
+    x, y = 98, 64
     if n == 0:  # a van, upside nothing at all
         box(p, x - 60, y, 120, 34, ["2f4a8a", "4a7ad0", "9cc4ff"])
         box(p, x + 20, y + 6, 32, 14, ["1c2a6a", "2a3a88", "7fd0ff"])
@@ -234,8 +182,79 @@ def piece(n):
             p.ellipse(x - 33 + k * 22, y + 13, 7, 6, [c], edge=DARK)
     else:  # a whole roof
         box(p, x - 2, y, 4, 4, WOOD)
-    for k in range(4):  # crumbs of street come along
+    for k in range(4 if crumbs else 0):  # crumbs of street come along
         p.poly([(x - 30 + k * 21, y + 56 + (k * 7) % 12), (x - 25 + k * 21, y + 54 + (k * 7) % 12), (x - 26 + k * 21, y + 60 + (k * 7) % 12)], BRICK[1:], edge=DARK)
+    return p.finish(DARK)
+
+
+WIDTHS = [120, 92, 72, 92, 72, 124, 72, 92, 92]
+
+
+def turned(n, angle):
+    """It swings round and hangs on its end, so nobody thinks it is still a floor."""
+    out = []
+    for a in piece(n, crumbs=False):
+        rows, cols = np.where(a[..., 3].any(1))[0], np.where(a[..., 3].any(0))[0]
+        cut = Image.fromarray(a[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1])
+        cut = cut.transpose(Image.Transpose.ROTATE_270) if angle == 90 else cut.rotate(-angle, Image.Resampling.NEAREST, expand=True)
+        sheet = Image.new("RGBA", (a.shape[1], a.shape[0]))
+        sheet.paste(cut, (98 - cut.width // 2, 74 - cut.height // 2))
+        out.append(np.array(sheet))
+    return tuple(out)
+
+
+def halved(n, keep):
+    """What the beam left of it. The cuts still burn blue."""
+    rgba, normal = (a.copy() for a in piece(n, crumbs=False))
+    half = WIDTHS[n] * keep / 2
+    for y in range(rgba.shape[0]):
+        jag = (y * 7 % 5) - 2 if y > 67 else 0
+        left, right = round(98 - half + jag), round(98 + half - jag)
+        solid = rgba[y, :, 3] > 0
+        for a in (rgba, normal):
+            a[y, :left] = 0
+            a[y, right:] = 0
+        for x, c in ((left, "f0faff"), (left + 1, "79b0f2"), (left + 2, "4a78d2"), (right - 1, "f0faff"), (right - 2, "79b0f2"), (right - 3, "4a78d2")):
+            if solid[x]:
+                rgba[y, x, :3] = rgb(c)
+    return rgba, normal
+
+
+def little(mood, t=0):
+    """All that is left of the biggest thing in the sky. It has the same eyes, and it knows what it did."""
+    p = Px(56, 48)
+    x, y = 28, 42
+    if mood in ("crumb", "stirs"):
+        dx = (0, 2, 0, -2)[t % 4] if mood == "stirs" else 0
+        for u, v, r in ((-8, -7, 8), (8, -7, 8), (0, -13, 10)):
+            p.ellipse(x + u + dx, y + v, r, r * 0.86, BLUE[:3], edge=DARK)
+        p.ellipse(x - 3 + dx, y - 14, 3, 2.4, PIT, edge=BLUE[0])
+        p.ellipse(x + 7 + dx, y - 7, 2.4, 2, PIT, edge=BLUE[0])
+        return p.finish(DARK)
+    low = 5 if mood == "braces" else t % 2
+    for u, v, r in ((-10, -7, 8), (10, -7, 8), (0, -12 + low, 13), (2, -25 + low * 1.6, 6)):
+        p.ellipse(x + u, y + v, r, r * 0.88, SLIME[1:], edge=SLIME[0])
+    ey = y - 14 + low
+    for d in (-6, 6):
+        ex = x - 1 + d
+        if mood == "braces":  # eyes shut as hard as it can
+            s = 1 if d > 0 else -1
+            p.limb((ex - 4 * s, ey), (ex + 3 * s, ey - 3), 0.9, 0.9, [DARK])
+            p.limb((ex - 4 * s, ey), (ex + 3 * s, ey + 2), 0.9, 0.9, [DARK])
+            continue
+        p.ellipse(ex, ey, 5.4, 5.4, ["fff8a8", "fffde0"], edge=DARK)
+        gx, gy = (0, 0) if mood == "wakes" else (-2, -1.5)
+        p.ellipse(ex + gx, ey + gy, 2.4, 2.8, ["e5384f", "8f1c34"], edge=DARK)
+        # the brows go up in the middle now
+        s = 1 if d > 0 else -1
+        p.limb((ex - 4 * s, ey - 8), (ex + 5 * s, ey - 5), 1, 1, [SLIME[0]])
+    if mood == "braces":
+        for s in (-1, 1):  # and its hands over its head
+            p.limb((x + 13 * s, y - 9), (x + 11 * s, y - 24), 3, 2.6, SLIME[1:], edge=DARK)
+            p.limb((x + 11 * s, y - 24), (x + 3 * s, y - 27), 2.6, 2.6, SLIME[1:], edge=DARK)
+        p.limb((x - 4, y - 5), (x + 3, y - 5), 0.8, 0.8, [DARK])
+    else:
+        p.ellipse(x - 1, y - 5, 2, 1.4, [DARK])
     return p.finish(DARK)
 
 
@@ -267,21 +286,54 @@ def drop(t):
     return p.finish("a8641a")
 
 
-def moods(n):
-    return {f"warn{n}": [(moon(t, "mad", 1.02, 0.98, (6, 22, 5, 5, 20, 5)[n], look=(0, 0, 0, 0, 0, 0)[n], guests=(0, 0, 7, 0, 0, 0)[n]) if n not in (1, 3) else moon(t, "down", 1.08 + t % 2 * 0.03, 0.9 - t % 2 * 0.03, 6), 5) for t in range(2)],
-            f"act{n}": [(moon(t, "mad", 1.0, 1.0, (24, 8, 14, 8, 24, 10)[n] + t % 2 * 3, guests=(0, 0, 7, 0, 0, 0)[n]), 5) for t in range(2)]}
+PALE = ["6a5a8a", "b8a8c8", "efe2d0", "fffbea"]
+GREEN = ["5f7426", "8fa032", "b7c94a", "e8f27a"]
+
+
+def flees(size, t):
+    """The Stink on its way out of the pot, with the bowl in its belly. The further away, the smaller."""
+    k = (1.0, 0.68, 0.42)[size]
+    p = Px(72, 104)
+    x, y = 36, 32
+    for n in range(4, 0, -1):  # what it leaves behind
+        p.ellipse(x + math.sin(t * 1.57 + n * 1.7) * 4 * k, y + n * 16 * k, (17 - n * 2.8) * k, (13 - n * 2) * k, GREEN[: 4 if n < 3 else 3], edge=GREEN[0])
+    for u, v, r in ((-13, 4, 12), (13, 4, 12), (0, -3, 18), (-6, -15, 9), (8, -14, 8)):
+        p.ellipse(x + u * k, y + v * k, r * k, r * 0.9 * k, GREEN[1:], edge=GREEN[0])
+    eyes(p, x, y - 7 * k, "mad", 0.42 * k + 0.06)
+    p.ellipse(x, y + 9 * k, 9 * k, 6 * k, ["ffcf6a", "fff3b0"], edge="a8641a")
+    p.poly([(x - 6 * k, y + 8 * k), (x + 6 * k, y + 8 * k), (x + 3 * k, y + 13 * k), (x - 3 * k, y + 13 * k)], ["c22a3c", "ff5a5a"], edge=DARK)
+    return p.finish(DARK)
+
+
+def night(n, t=0):
+    """A small, friendly moon over the shops. Then something moves in: 0 as always, 1 hit, 2 to 4 green, 5 awake, 6 blue."""
+    p = Px(72, 64)
+    x, y = 36, 32
+    rx, ry = (25, 19) if n == 1 else (22, 22)
+    skin = PALE if n < 4 else GREEN if n < 6 else BLUE
+    p.ellipse(x, y, rx, ry, skin, edge=DARK)
+    for u, v, r in ((-0.55, -0.45, 4), (0.5, 0.55, 4.6), (-0.4, 0.6, 3), (0.66, -0.4, 2.6)):
+        p.ellipse(x + u * rx, y + v * ry, r, r * 0.86, [skin[0], skin[1]], edge=skin[1])
+    if n in (2, 3):  # it soaks in from where it was hit
+        for u, v, r in ((0, 14, 9), (-8, 10, 6), (9, 9, 7)) if n == 2 else ((0, 8, 14), (-12, 4, 8), (12, 3, 9), (0, -4, 9)):
+            p.ellipse(x + u, y + v, r, r * 0.82, GREEN[1:], edge=GREEN[0])
+    if n >= 4:
+        p.ellipse(x, y + 12, 6, 3.6, ["ffcf6a", "fff3b0"], edge="a8641a")
+    if n >= 5:
+        eyes(p, x, y - 1, "mad", 0.5, look=(-1, 1)[t % 2])
+    return p.finish(DARK)
 
 
 SHEETS = {
-    "moon": ({"idle": [(moon(t, sx=1 + 0.012 * (t % 2), sy=1 - 0.012 * (t % 2), open_=8 + t % 2 * 2), 9) for t in range(4)], "sleep": [(moon(t, "sleep"), 20) for t in range(2)],
-              **{k: v for n in range(6) for k, v in moods(n).items()}, "slam": [(moon(t, "down", 0.95, 1.05, 18), 4) for t in range(2)], "dazed": [(moon(t, "x", 1.05, 0.95, dx=(-1, 1)[t % 2]), 9) for t in range(4)], "hurt": [(moon(0, "x"), 1)]}, (FX, FY)),
-    "giantmoon": ({"loop": [(giant(t), 8) for t in range(2)], "cracked": [(giant(t, 1), 6) for t in range(2)]}, (226, 236)),
     "cheeseball": ({"spin": [(ball_(t), 3) for t in range(8)]}, (20, 20)),
     "grater": ({"spin": [(grater(t), 3) for t in range(8)]}, (24, 24)),
-    "cheesering": ({"loop": [(ring(t), 4) for t in range(3)]}, (24, 34)),
     "bigpot": ({"loop": [(pot(t), 8) for t in range(4)], "glow": [(pot(t, True), 6) for t in range(4)]}, (98, 118)),
     "pour": ({"go": [(pour(t), 1) for t in range(6)]}, (70, 140)),
-    "floaters": ({f"p{n}": [(piece(n), 1)] for n in range(9)}, (98, 14)),
+    "floaters": ({**{f"p{n}": [(piece(n), 1)] for n in range(9)}, **{f"tilt{n}": [(turned(n, 14), 1)] for n in range(9)}, **{f"edge{n}": [(turned(n, 50), 1)] for n in range(9)}, **{f"over{n}": [(turned(n, 90), 1)] for n in range(9)},
+                  **{f"half{n}": [(halved(n, 0.56), 1)] for n in range(9)}, **{f"rest{n}": [(halved(n, 0.32), 1)] for n in range(9)}}, (98, 64)),
+    "little": ({"crumb": [(little("crumb"), 1)], "stirs": [(little("stirs", t), 1) for t in range(4)], "wakes": [(little("wakes"), 4)], "looks": [(little("looks", t), 5) for t in range(2)], "braces": [(little("braces"), 9)]}, (28, 42)),
+    "flees": ({f"s{k}": [(flees(k, t), 4) for t in range(4)] for k in range(3)}, (36, 32)),
+    "nightmoon": ({**{f"n{n}": [(night(n), 1)] for n in range(5)}, "awake": [(night(5, t), 14) for t in range(2)], "blue": [(night(6, t), 14) for t in range(2)]}, (36, 32)),
     "summit": ({"loop": [(summit(), 1)]}, (190, 14)),
     "soup": ({"loop": [(soup(t), 6) for t in range(4)]}, (48, 60)),
     "cheesedrop": ({"loop": [(drop(t), 4) for t in range(2)]}, (10, 14)),
