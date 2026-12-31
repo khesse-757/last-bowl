@@ -12,6 +12,8 @@ export const PLACES = [-54, 54, -92, 92] as const;
 
 /** `a` counts from the moment somebody lets go, 0 while everybody waits for that. */
 export function lastStart(w: World): void {
+  // nothing left to pick up, only dinner
+  w.pickups = [];
   for (const h of w.heroes) if (h.on) Object.assign(h, { special: 100, gas: 100, hp: Math.max(h.hp, 60), act: ACT.free, t: 0, revive: 0 });
   talk(w, TALK.last[0]);
 }

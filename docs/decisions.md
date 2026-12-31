@@ -357,3 +357,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: With people in the crew only a person can start the last fart. After twenty seconds it goes by itself.
 - 2026-12-30, Gate 2.7: On phones the moon speaks between the thumbs, in two lines if it has to.
 - 2026-12-30, Gate 2.7: There are two bikes, one for SPIDER and one for INK. A second SPIDER in the crew gets no third one.
+- 2026-12-30, Gate 2.7: Nothing lies around to be picked up during the last fart. A garlic was hanging in the white light.

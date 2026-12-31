@@ -62,51 +62,6 @@ def ball(p, x, y, rx, ry, t=0):
             p.limb((px_, py_ + 4), (px_ - math.cos(a) * 3, py_ + 13 + (i * 7) % 9 + math.sin(t * 1.57 + i) * 2), 4, 2.6, SLIME[1:3])
 
 
-def moon(t=0, mood="mad", sx=1.0, sy=1.0, open_=8, look=0, guests=0, dx=0):
-    p = Px(W, H)
-    rx, ry = R * sx, R * sy
-    x, y = FX + dx, FY - ry
-    ball(p, x, y, rx, ry, t)
-    if guests:  # somebody lives in there
-        for i, (u, v, s) in enumerate(PITS[:guests]):
-            for q in (-3, 3):
-                p.ellipse(x + u * rx + q, y + v * ry, 2, 2.4, ["ffe27a"])
-    eyes(p, x, y - 17 * sy, mood, look=look)
-    if mood == "x":
-        mouth(p, x, y + 6, 20, 14)
-        p.ellipse(x + 7, y + 19 + t % 2 * 2, 7, 10, ["c9283f", "ff7a8a"], edge=DARK)
-    elif mood == "sleep":
-        p.limb((x - 13, y + 8), (x + 13, y + 8), 1.4, 1.4, [DARK])
-    else:
-        mouth(p, x, y + 4, 28, open_)
-    p.ellipse(x, y + 37 * sy, 20, 16, ["ffb52c", "ffe27a", "fff8c8"], edge=BLUE[0])
-    dinner(p, x, y + 36 * sy, 1.0, t)
-    return p.finish(DARK)
-
-
-def giant(t, crack=0):
-    """So close that only the lower half of it fits. It eats the sky, and its rind has seen better days."""
-    p = Px(452, 252)
-    x, y = 226, 66
-    ball(p, x, y, 200, 160, t)
-    eyes(p, x, y - 28, "mad", 1.9)
-    p.ellipse(x, y + 52, 92, 46 + t % 2 * 2, ["1a0c2c", "2c1040"], edge=DARK)
-    for k in range(9):
-        a = math.pi * (0.06 + 0.88 * k / 8)
-        for s in (-1, 1):
-            ex, ey = x + math.cos(a) * 88, y + 52 + s * math.sin(a) * 42
-            p.poly([(ex - 9, ey), (ex + 9, ey), (ex * 0.86 + x * 0.14, ey - s * 18)], ["fff7e2"], edge=DARK)
-    dinner(p, x, y + 56, 2.0, t)
-    if crack:
-        lit = ["ffc145", "fff3b0"] if t % 2 else ["ff9a3c", "ffe27a"]
-        for pts in (((-150, 60), (-120, 84), (-128, 104), (-92, 124), (-84, 142)), ((150, 50), (124, 78), (132, 100), (98, 122), (90, 138)), ((-60, 106), (-34, 124), (-40, 138), (-8, 152)), ((58, 108), (36, 126), (44, 140), (14, 154))):
-            for a, b in zip(pts, pts[1:]):
-                p.limb((x + a[0], y + a[1]), (x + b[0], y + b[1]), 4.6, 4, [DARK])
-            for a, b in zip(pts, pts[1:]):
-                p.limb((x + a[0], y + a[1]), (x + b[0], y + b[1]), 2.8, 2.2, lit)
-    return p.finish(DARK)
-
-
 def ball_(t):
     """A whole little cheese with a stripe, so you can see it spin."""
     p = Px(40, 40)
@@ -130,15 +85,6 @@ def grater(t):
         for u in (-4, 0, 4):
             x, y = q(u, v)
             p.dots([(x, y), (x + 1, y)], DARK)
-    return p.finish(DARK)
-
-
-def ring(t):
-    p = Px(48, 40)
-    h = (18, 22, 20)[t]
-    p.poly([(8, 34), (13, 34 - h * 0.7), (24, 34 - h), (35, 34 - h * 0.6), (40, 34)], ["eda62c", "ffd45a", "fff6c0"], edge=DARK)
-    p.ellipse(20, 34 - h * 0.45, 3.4, 3, ["c98a24"], edge="a8641a")
-    p.ellipse(29, 34 - h * 0.3, 2.2, 2, ["c98a24"], edge="a8641a")
     return p.finish(DARK)
 
 
@@ -378,18 +324,9 @@ def night(n, t=0):
     return p.finish(DARK)
 
 
-def moods(n):
-    return {f"warn{n}": [(moon(t, "mad", 1.02, 0.98, (6, 22, 5, 5, 20, 5)[n], look=(0, 0, 0, 0, 0, 0)[n], guests=(0, 0, 7, 0, 0, 0)[n]) if n not in (1, 3) else moon(t, "down", 1.08 + t % 2 * 0.03, 0.9 - t % 2 * 0.03, 6), 5) for t in range(2)],
-            f"act{n}": [(moon(t, "mad", 1.0, 1.0, (24, 8, 14, 8, 24, 10)[n] + t % 2 * 3, guests=(0, 0, 7, 0, 0, 0)[n]), 5) for t in range(2)]}
-
-
 SHEETS = {
-    "moon": ({"idle": [(moon(t, sx=1 + 0.012 * (t % 2), sy=1 - 0.012 * (t % 2), open_=8 + t % 2 * 2), 9) for t in range(4)], "sleep": [(moon(t, "sleep"), 20) for t in range(2)],
-              **{k: v for n in range(6) for k, v in moods(n).items()}, "slam": [(moon(t, "down", 0.95, 1.05, 18), 4) for t in range(2)], "dazed": [(moon(t, "x", 1.05, 0.95, dx=(-1, 1)[t % 2]), 9) for t in range(4)], "hurt": [(moon(0, "x"), 1)]}, (FX, FY)),
-    "giantmoon": ({"loop": [(giant(t), 8) for t in range(2)], "cracked": [(giant(t, 1), 6) for t in range(2)]}, (226, 236)),
     "cheeseball": ({"spin": [(ball_(t), 3) for t in range(8)]}, (20, 20)),
     "grater": ({"spin": [(grater(t), 3) for t in range(8)]}, (24, 24)),
-    "cheesering": ({"loop": [(ring(t), 4) for t in range(3)]}, (24, 34)),
     "bigpot": ({"loop": [(pot(t), 8) for t in range(4)], "glow": [(pot(t, True), 6) for t in range(4)]}, (98, 118)),
     "pour": ({"go": [(pour(t), 1) for t in range(6)]}, (70, 140)),
     "floaters": ({**{f"p{n}": [(piece(n), 1)] for n in range(9)}, **{f"tilt{n}": [(turned(n, 14), 1)] for n in range(9)}, **{f"edge{n}": [(turned(n, 50), 1)] for n in range(9)}, **{f"over{n}": [(turned(n, 90), 1)] for n in range(9)},

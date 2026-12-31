@@ -56,7 +56,7 @@ const FOE_SHEETS = [
   'porta',
   'dog',
   'coo',
-  'moon',
+  'mooneye',
 ] as const;
 /** The same wheel, with the Stink inside. */
 const WEARS: Readonly<Record<number, string>> = { [FOE.cheese]: 'bigcheese', [FOE.halfCheese]: 'bighalf' };

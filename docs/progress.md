@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 2.7 on `gate-2.7/blue-moon`, brief in `prompts/gate-2.7.md`. Order: fixes, story, bikers, Blue Moon rough, Blue Moon real, ending, Meet the Stink. Gate 2.6 is released as 0.4.0.
+**Now:** Gate 2.7 on `gate-2.7/blue-moon`, brief in `prompts/gate-2.7.md`. All seven parts are built, reviewed and pushed (PR #6). It waits for the owner to play it. Gate 2.6 is released as 0.4.0.
 
 ## Roadmap
 
@@ -10,7 +10,7 @@
 | 2 The feel        | Moving, hitting, shooting, Meet the Crew                                                                     | Approved |
 | 2.5 The full crew | SPIDER and INK, unique movement, signature moves, links, crowds                                              | Approved |
 | 2.6 The journey   | Refined heroes and the first stage: eight scenes from the booth to Blue Moon, and Clear the Air              | Approved |
-| 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Building |
+| 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | To play  |
 | 3 Online          | Room codes and four devices                                                                                  |          |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
@@ -27,6 +27,8 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Who is playing: four seats, each a person, a robot or empty. Keyboard or touch plus gamepads on one screen
 - Last Call: eight rough scenes in `src/sim/scenes/`, one file each, with `kit.ts` for what they share. Flat shapes in `src/render/blocks/`
 - Health and bowls: three hits hurt, no hit takes a healthy hero down, forty fish cakes make a life, no lives is game over (`src/sim/bowls.ts`)
+- Blue Moon in `src/sim/scenes/blue/` and `src/render/blue/`: siege, breath, climb, moon run, inside, last fart. Measure it with `node tools/bluemoon.mjs`
+- Boss pages in Meet the Stink run the real fights: `src/ui/bossPages.ts`
 - Eight enemies and two small bosses, one file each in `src/sim/enemies/`. Things in the air that can be hit back: `missiles.ts`
 - Scenes 1 to 3 with drawn sprites: the booth goes wrong, the kitchen with the Dishwasher, and a 66 floor fire escape with the Crop Duster.
   The climb is a list in `src/sim/scenes/escapeMap.ts`. The helpers are `escapeParts.ts` and `doors.ts`
@@ -63,6 +65,8 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-1. The owner plays all eight scenes from the main screen to TO BE CONTINUED, and sends notes
-2. Part C, `prompts/gate-2.6-part-c.md`: C0, C1, C2, C3 (convoy, Aim Help, Road Hog) and C4 (three machines, the Champ) are done. The Big Cheese, Blue Moon, the rooftops and the full crew are in too. The bonus room is in, and full runs with real keys are done. Next: the owner plays it and answers the DECISION NEEDED message. Then merge, and bump the version after a yes
-3. Gate 2.7: real backgrounds first for scenes 5 to 8, which still borrow the old street
+1. The owner plays Blue Moon (Scenes, scene 8) and the whole stage once, and answers the DECISION NEEDED message of Gate 2.7
+2. After a yes: merge PR #6 and bump `VERSION`
+3. Then Gate 3, online play. The sim state of Blue Moon already fits into a snapshot
+
+Known and left alone: robots need four to five minutes for Blue Moon, not five to six. A second SPIDER or INK gets no bike. A few files are longer than 200 lines.

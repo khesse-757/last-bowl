@@ -1073,42 +1073,6 @@
     "footY": 110,
     "clips": { "off": { "frames": [0], "holds": [1] }, "on": { "frames": [1], "holds": [1] } }
   },
-  "moon": {
-    "w": 150,
-    "h": 138,
-    "room": 15,
-    "cols": 8,
-    "footX": 75,
-    "footY": 137,
-    "clips": {
-      "idle": { "frames": [0, 1, 2, 3], "holds": [9, 9, 9, 9] },
-      "sleep": { "frames": [4, 5], "holds": [20, 20] },
-      "warn0": { "frames": [6, 7], "holds": [5, 5] },
-      "act0": { "frames": [8, 9], "holds": [5, 5] },
-      "warn1": { "frames": [10, 11], "holds": [5, 5] },
-      "act1": { "frames": [0, 12], "holds": [5, 5] },
-      "warn2": { "frames": [13, 14], "holds": [5, 5] },
-      "act2": { "frames": [15, 16], "holds": [5, 5] },
-      "warn3": { "frames": [10, 11], "holds": [5, 5] },
-      "act3": { "frames": [0, 12], "holds": [5, 5] },
-      "warn4": { "frames": [17, 18], "holds": [5, 5] },
-      "act4": { "frames": [8, 9], "holds": [5, 5] },
-      "warn5": { "frames": [19, 20], "holds": [5, 5] },
-      "act5": { "frames": [21, 22], "holds": [5, 5] },
-      "slam": { "frames": [23, 24], "holds": [4, 4] },
-      "dazed": { "frames": [25, 26, 27, 28], "holds": [9, 9, 9, 9] },
-      "hurt": { "frames": [29], "holds": [1] }
-    }
-  },
-  "giantmoon": {
-    "w": 402,
-    "h": 227,
-    "room": 0,
-    "cols": 4,
-    "footX": 201,
-    "footY": 236,
-    "clips": { "loop": { "frames": [0, 1], "holds": [8, 8] }, "cracked": { "frames": [2, 3], "holds": [6, 6] } }
-  },
   "cheeseball": {
     "w": 26,
     "h": 26,
@@ -1126,15 +1090,6 @@
     "footX": 16,
     "footY": 16,
     "clips": { "spin": { "frames": [0, 1, 2, 3, 4, 5, 6, 7], "holds": [3, 3, 3, 3, 3, 3, 3, 3] } }
-  },
-  "cheesering": {
-    "w": 34,
-    "h": 24,
-    "room": 5,
-    "cols": 3,
-    "footX": 17,
-    "footY": 23,
-    "clips": { "loop": { "frames": [0, 1, 2], "holds": [4, 4, 4] } }
   },
   "bigpot": {
     "w": 166,

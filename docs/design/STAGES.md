@@ -75,7 +75,8 @@ his own ropes. He ends as a friend, takes a shower at last, and comes back in th
 2. **It splits.** It hits the wall, a crack runs through its grin, it looks down, and two halves blame each other. Short turns when you are alone.
 3. **It melts.** Both halves chase the crew and crash into the giant street pot. Silence. One bubble. The ground gets warm, and the fondue rises.
 4. **It is over.** The pot sinks. Quiet. Somebody cheers. A gold glow shows in the pot, one of the crew reaches for the bowl, and everything on the street starts to
-   float. The street lamps go out one by one.
+   float. The Stink shoots out of the pot with the bowl and into the small friendly moon over the shops. It turns green, opens its eyes and goes blue. The
+   street lamps go out one by one, the small moon sinks behind the roofs, and the big one comes up.
 5. **Blue Moon.** See below.
 
 **Blue Moon** is the final boss of this chapter, five to six minutes long. **The boss is the place:** you are under it, on it, or in it, never beside it. It fills the
@@ -84,21 +85,22 @@ changes the place, the light, the voice and the music. It never stops talking, i
 
 | Weapon | What you see | What you do |
 | --- | --- | --- |
-| The Blue Beam | A crater glows, a thin red line follows you and stops. Then a thick laser cuts across the street and leaves burning blue mold | Get out of the line, or stand behind an iron wok or a dinner bell, turn it, and the beam goes back up |
+| The Blue Beam | A crater glows, a thin red line follows you and stops. Then a thick laser cuts across the street and leaves burning blue mold | Get out of the line, or stand behind an iron wok or a dinner bell, turn it, and the beam goes back up. After that the wok is red hot for a while, so the next one belongs to the bell |
 | Curds | A shadow, then bouncing cheese curds as big as heads | Hit them back up into a gun |
-| Mold breath | Craters puff blue fog that creeps along the ground and eats food | Your gas clears it |
+| Mold breath | Craters puff blue fog that creeps along the ground and eats food | Whatever you spend gas on clears it: a cloud, JARL's laugh, SPIDER's car, COACH's camp |
 | Sock pods | Hatches open, pods fall and burst | Fill the Special. A Bean Can is a gift |
 | The Slam | The whole sky comes down. One gap stays bright | Get into the gap. Then it is stuck, and you can climb onto its face |
 
 Two at once alone, three with three or four players. Everything is announced at least 700 ms ahead, with its own sound.
 
 1. **The Siege.** Four guns in its rind. Break each with its own beam, a curd or a bell. Each one tears off a piece that changes the street. After two it starts to slam.
-2. **It breathes in.** The street floats up and the crew climbs the wreckage. Big Coo catches one fall for each player.
+2. **It breathes in.** The street floats up and the crew climbs the wreckage. Big Coo catches one fall for each player. Every fourth piece turns over when you stand on it too long: it
+   shakes, tilts and hangs on its end. It holds longer with friends on it.
 3. **On the moon.** A blue horizon that curves, the city far below, higher jumps. Half a minute at full speed, then down through the open eye.
 4. **Inside.** A cathedral of cheese. The bowl hangs in gold light, held by four strings: turn a beam, smash the clamp, clear the mold, ride a slam. After each
    one a regular breaks in and the room changes. Then every Special fills, and one last fart, all four together. Alone, the others stand there as light.
 
-A checkpoint after every part, and after two strings. Four guns, then four strings, shown as icons that break. Never a health bar.
+A checkpoint after every part, after two guns, and after two strings. Every gun and every string heals the crew a little. Four guns, then four strings, shown as icons that break. Never a health bar.
 
 Losing goes back to the start of the phase, fast, with a joke.
 
