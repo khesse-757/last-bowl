@@ -1,10 +1,60 @@
 {
   "noodle-night": {
+    "files": [
+      "noodle-night"
+    ],
+    "bpm": 76,
+    "bars": 16,
     "loopStart": 1.0,
     "loopEnd": 51.52633
   },
   "stink-street": {
+    "files": [
+      "stink-street"
+    ],
+    "bpm": 94,
+    "bars": 16,
     "loopStart": 1.0,
     "loopEnd": 41.85107
+  },
+  "going-up": {
+    "files": [
+      "going-up-1",
+      "going-up-2"
+    ],
+    "bpm": 112,
+    "bars": 16,
+    "loopStart": 1.0,
+    "loopEnd": 35.28571
+  },
+  "getaway": {
+    "files": [
+      "getaway"
+    ],
+    "bpm": 148,
+    "bars": 24,
+    "loopStart": 1.0,
+    "loopEnd": 39.91891
+  },
+  "heavy-hitter": {
+    "files": [
+      "heavy-hitter"
+    ],
+    "bpm": 86,
+    "bars": 16,
+    "loopStart": 1.0,
+    "loopEnd": 45.65116
+  },
+  "blue-moon": {
+    "files": [
+      "blue-moon-1",
+      "blue-moon-2",
+      "blue-moon-3",
+      "blue-moon-4"
+    ],
+    "bpm": 92,
+    "bars": 16,
+    "loopStart": 1.0,
+    "loopEnd": 42.73914
   }
 }
