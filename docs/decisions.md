@@ -431,3 +431,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8: with friends on a phone, the lives and the guns that are left stand in a column at the left edge. In the top row they covered an eye or a gun.
 - 2026-12-31, Gate 2.8: the moon stops talking when somebody stands in mold, so the job line can say what to do.
 - 2026-12-31, Gate 2.8: `npm run art` packs the heroes before it draws the ending. Both at once could stop the build.
+- 2026-12-31, Gate 2.8, owner: no picture of the pot between the scenes. The crew runs straight from one place into the next. The ember beside the lives still gets dimmer. This replaces the line in the brief.
+- 2026-12-31, Gate 2.8, owner: a Level Select on the title. All levels are open from the start, and Blue Moon has four ways in: the street, the moon, inside, the last stand.
+- 2026-12-31, Gate 2.8, owner: SPIDER's ball comes home faster. It follows him now instead of flying to where he was. A Punt is back in 1.2 seconds, 2.7 before, and at worst in 1.7, 4.2 before.

@@ -876,6 +876,49 @@ kbd {
   line-height: 12px;
   color: #c9b8e8;
 }
+.levels-top {
+  grid-template-columns: auto 1fr auto;
+}
+.rooms-top.levels-top .spice {
+  margin: 0;
+}
+.rooms-top.levels-top .spice button {
+  justify-self: auto;
+}
+.levels-top h2 {
+  white-space: nowrap;
+}
+.rooms .levels-top button {
+  padding: 7px 9px;
+  font-size: 13.5px;
+}
+.rooms .levels-top h2 {
+  font-size: 22px;
+}
+.low .rooms .scene-list {
+  gap: 3px;
+}
+.low .rooms .scene-list button {
+  margin: 0;
+  padding: 5px 2px;
+  line-height: 14px;
+}
+.low .levels-top + * .seat-hero canvas {
+  width: 72px;
+}
+.low .scene-list small,
+.rooms .scene-list + p:empty {
+  display: none;
+}
+.short .rooms .scene-list button {
+  padding: 5px 2px;
+  font-size: 12px;
+}
+.short .ways .small button {
+  margin: 3px 2px;
+  padding: 9px 7px;
+  font-size: 13.5px;
+}
 .rate h2,
 .rate h3 {
   margin: 0 0 6px;

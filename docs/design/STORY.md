@@ -109,8 +109,7 @@ The ending further down belongs to a later gate, and to that bigger, older Stink
 - A trail of noodles on the ground, to follow.
 - The sign of the shop, glowing far behind and getting smaller.
 - Across the water, an old star shaped stone fort with a lighthouse. Something bigger lives there.
-- The ember sits beside the lives and gets a little dimmer after every scene. After each scene we see the old pot for two seconds, a little darker, a little less steam. By the
-  stoop it is one spark.
+- The ember sits beside the lives and gets a little dimmer after every scene. By the stoop it is one spark. Nothing stops the run between two scenes.
 - One line between friends after a scene, then on. Then somebody farts.
 
 ## Stage frame

@@ -27,8 +27,8 @@ import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
 import { PARTNER_KEYS, trainingRow } from '../ui/training';
-import { embersAfter, PAYOFF, storyScreen, warmPot } from '../ui/story';
-import { payoffCue, potCue, storyCue } from '../audio/stings';
+import { PAYOFF, storyScreen } from '../ui/story';
+import { payoffCue, storyCue } from '../audio/stings';
 import { toFight } from '../sim/scenes/booth';
 import { howToScreen } from '../ui/howTo';
 import { stinkScreen } from '../ui/stink';
@@ -82,6 +82,8 @@ export class App {
   private toldBest = false;
   /** The record from before this run. Less than nothing until the first wave. */
   private toBeat = -1;
+  /** This game came from Level Select, so leaving it goes back there. */
+  private picked = false;
   /** The screen that is up is the pause screen. */
   private paused = false;
   /** What a press on a gamepad does while a picture is up. */
@@ -185,7 +187,7 @@ export class App {
     this.hud.clear();
     await this.view.enter('street');
     this.resize();
-    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves())); // prettier-ignore
+    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), levels: () => void this.showScenes(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves())); // prettier-ignore
   }
 
   private spice(): HTMLElement {
@@ -197,19 +199,25 @@ export class App {
 
   /** Last Call: who is playing, then straight to dinner. */
   private showSeats(): void {
+    this.picked = false;
     this.show(roomScreen(this.choices, this.view.sheets, () => void this.playScene(1), () => void this.showTitle(), this.spice(), false)); // prettier-ignore
   }
 
   private async showScenes(): Promise<void> {
     if (this.session) await this.showTitle();
-    this.show(sceneSelect(this.choices, this.view.sheets, (n) => void this.playScene(n), () => void this.showTitle(), this.spice())); // prettier-ignore
+    this.picked = true;
+    this.show(sceneSelect(this.choices, this.view.sheets, (n, part) => void this.playScene(n, part), () => void this.showTitle(), this.spice(), this.link.has('scenes'))); // prettier-ignore
   }
 
-  /** Starts Last Call at a scene. */
-  private async playScene(n: number): Promise<void> {
+  /** Starts Last Call at a scene, or somewhere in the middle of it. */
+  private async playScene(n: number, part = 0): Promise<void> {
     this.choices.room = FIRST_SCENE + n - 1;
     await this.play();
     this.choices.room = 2;
+    if (part && this.session) {
+      startScene(this.session.world, part);
+      this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
+    }
     if (n === 1 && this.session) this.showStory(this.session);
   }
 
@@ -224,22 +232,6 @@ export class App {
         this.show(null);
         s.opened();
       },
-    );
-    this.show(story.root);
-    this.waited = 0;
-    this.confirm = story.skip;
-  }
-
-  /** What everybody is running for: the fire under the old pot, a little smaller every time. */
-  private showPot(s: Session, scene: number, then: () => void): void {
-    const story = storyScreen(
-      () => potCue(this.synth, scene),
-      () => {
-        if (this.session !== s) return;
-        this.confirm = null;
-        then();
-      },
-      embersAfter(scene),
     );
     this.show(story.root);
     this.waited = 0;
@@ -272,8 +264,8 @@ export class App {
     const chapter = CHAPTERS.find((c) => c.to === scene);
     const results = () => this.showResults(s, scene + 1);
     const on = () => (scene === SCENE_ROOMS.length ? this.showPayoff(s, results) : chapter ? results() : void this.goTo(s, scene + 1));
-    // the real game never stops to ask
-    if (!this.link.has('scenes')) return scene < SCENE_ROOMS.length ? this.showPot(s, scene, on) : on();
+    // the real game never stops to ask: the crew runs right on into the next place
+    if (!this.link.has('scenes')) return on();
     this.show(ratingScreen(scene, s.crew, scene === SCENE_ROOMS.length, on));
   }
 
@@ -283,7 +275,7 @@ export class App {
   }
 
   private leave(): void {
-    void (this.link.has('scenes') ? this.showScenes() : this.showTitle());
+    void (this.link.has('scenes') || this.picked ? this.showScenes() : this.showTitle());
   }
 
   /** The same crew, with everything it has, in the next room. */
@@ -294,7 +286,6 @@ export class App {
     const room = ROOMS[at];
     this.view.leave(s.world);
     await this.view.enter(room?.place ?? 'street', room?.scene).finally(() => (this.moving = false));
-    warmPot();
     if (this.session !== s) return;
     this.hud.clear();
     if (scene === STORM || scene === FRESH || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
@@ -387,6 +378,7 @@ export class App {
   }
 
   private showRooms(): void {
+    this.picked = false;
     this.show(roomScreen(this.choices, this.view.sheets, () => void this.play(), () => void this.showTitle(), this.spice(), true, loadWaves())); // prettier-ignore
   }
 
@@ -453,7 +445,6 @@ export class App {
     if (crowd) crowdSeats(this.choices);
     const { room, seats } = this.choices;
     await this.view.enter(ROOMS[room]?.place ?? ROOMS[room]?.name ?? 'street', ROOMS[room]?.scene);
-    warmPot();
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
     this.session = new Session(

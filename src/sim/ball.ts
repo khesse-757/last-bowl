@@ -56,10 +56,10 @@ export function stepBall(w: World, s: Shot): boolean {
   const here = Math.abs(dx) < 24 && Math.abs(dy) < 36 && h.act !== ACT.down;
   if (s.look === TRIP.back) {
     const d = Math.hypot(dx, dy) || 1;
-    // a punted one has further to go, and it is in no hurry
+    // a punted one has further to go
     const v = pps(t.backSpeed) * (s.left ? w.tune.punt.back : 1);
-    // it aims at where he was when it turned, so he has to meet it
-    const grip = s.t < 14 ? 0.2 : 0.012;
+    // it comes after him, wherever he runs
+    const grip = 0.2;
     s.vx += ((dx / d) * v - s.vx) * grip;
     s.vy += ((dy / d) * v - s.vy) * grip;
     // right in somebody's face it still needs a moment to come down

@@ -167,11 +167,11 @@ export const defaultTuning = () => ({
     push: 60,
     stunMs: 200,
     freezeMs: 30,
-    outMs: 620,
-    backSpeed: 430,
+    outMs: 540,
+    backSpeed: 620,
     windowMs: 380,
-    missMs: 900,
-    rollSpeed: 150,
+    missMs: 700,
+    rollSpeed: 360,
   },
   // SPIDER's Punt: `holdMs` is where a tap ends, `fullMs` when it glows, `back` how slowly it comes home, `seeks` how far a meteor looks around
   punt: {
@@ -189,7 +189,7 @@ export const defaultTuning = () => ({
     stunMs: 800,
     crater: 48,
     seeks: 240,
-    back: 0.5,
+    back: 0.9,
     walk: 0.72,
   },
   // Aim Help: how wide it looks around the way he aims, how far, how far for bricks, and how hard a blast leans on the way

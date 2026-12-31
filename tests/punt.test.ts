@@ -96,17 +96,19 @@ describe('the Punt', () => {
     for (const f of foes) expect(f.hp).toBeLessThan(200);
   });
 
-  it('is paid for: the ball takes much longer to come home than after a tap', () => {
-    const home = (held: number) => {
+  it('the ball is home again in a second and a half, and in two if he runs away from it', () => {
+    const home = (held: number, bits: number) => {
       const w = street();
       play(w, BTN.shoot, held);
       play(w, 0, 1);
       expect(me(w).ammo).toBe(0);
-      for (let n = 1; n < 500; n++) if ((play(w, 0, 1), me(w).ammo)) return n;
+      for (let n = 1; n < 500; n++) if ((play(w, n % 40 < 30 ? bits : 0, 1), me(w).ammo)) return n;
       return 999;
     };
-    expect(home(ready)).toBeGreaterThan(home(3) * 1.4);
-    expect(home(ready)).toBeLessThan(260);
+    for (const held of [3, ready]) {
+      expect(home(held, 0)).toBeLessThan(90);
+      expect(home(held, BTN.left)).toBeLessThan(120);
+    }
   });
 });
 

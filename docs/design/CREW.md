@@ -49,7 +49,7 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
   forehead. Never a stiff pompadour. Clear short beard and mustache, warm brown skin, easy smile. Sage green long sleeve, dark jeans, black watch, gold ring, white trainers.
 - **Ranged:** one ball, and it is his. It bounces off up to two enemies and curls back. Strike it again on the way, up to three times.
 - **Punt:** hold Shoot. He flicks the ball up and juggles it on his knee while it starts to glow, and on release it goes like a cannon: through small enemies, through lids, and big
-  ones fall over. Hold Up for a high one that comes down like a meteor. The price: the ball takes longer to come back. A thump, a whistle, a crowd.
+  ones fall over. Hold Up for a high one that comes down like a meteor. The price is the time it takes to glow. The ball comes straight back to him, wherever he runs. A thump, a whistle, a crowd.
 - **The ball is always somewhere,** and there is only ever one. Standing, under his foot. Running, dribbled just ahead. In kicks and tackles it is part of the
   move. In the air, between his feet. Hurt or down, it rolls loose beside him. Kicked away, it is out in the world and he stands differently, waiting for it.
 - **Close:** sliding tackle, flick up, volley. The ball stays with him unless he presses Shoot

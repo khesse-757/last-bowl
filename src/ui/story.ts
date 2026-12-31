@@ -58,12 +58,6 @@ export const PAYOFF: readonly Shot[] = [
   { art: 'payoff-fort', last: 480, frame: (t) => (t < 56 ? 0 : t < 84 ? 1 : t < 120 ? 2 : t < 150 ? 3 : 4 + (Math.floor((t - 150) / 44) % 2)), words: 'Something bigger smells dinner.', at: 130, until: 222, end: 'TO BE CONTINUED' },
   { art: 'payoff-home', last: 480, frame: (t) => Math.floor(t / 9) % 8, words: 'For the boyz.', at: 80 },
 ]; // prettier-ignore
-/** Two seconds with the old pot, after each of the seven scenes. */
-/** Fetched while a scene is still being played, so nobody ever looks at an empty screen. */
-export const warmPot = (): void => void loadNearest(files['../assets/scene/story-embers.png'] as string).catch(() => undefined);
-export const embersAfter = (scene: number): readonly Shot[] => [
-  { art: 'embers', last: 126, frame: (t) => (Math.max(1, Math.min(7, scene)) - 1) * 2 + (Math.floor(t / 11) % 2) },
-];
 export const STORY_STEPS = SHOTS.reduce((n, s) => n + s.last, 0);
 const FADE = 14;
 

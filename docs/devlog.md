@@ -708,3 +708,6 @@ Specials in a row end in a bang that stops all four, and the fourth had not coun
 
 The shop changed its name for the last time. For a few days it was the Japanese word for the flower, now it is Dandelion again, in plain letters. Nine letters instead of seven, so three signs had to grow.
 Drawing them again also showed that the art build only worked by luck: the ending cut its heroes out of a picture that was still being written.
+
+The owner played again. The pot between the scenes had to go: a nice picture, and a stop in the middle of a run. SPIDER's ball felt slow, and measuring it showed why. It flew to where he had been, missed
+him, and rolled the rest. Now it comes after him. And there is a Level Select, because nobody should have to play seven scenes to look at the eighth.

@@ -67,11 +67,3 @@ export function payoffCue(s: Synth, shot: number, beat: number): void {
     s.tone({ wave: 'sine', from: 46, to: 62, seconds: 1.6, gain: 0.3 });
   } else if (shot === 9) notes(s, [392, 494, 587, 784, 587, 494, 392], 0.62, 1.6, 0.12);
 }
-
-/** The old pot after a scene: a crackle, and a chord that gets thinner. */
-export function potCue(s: Synth, scene: number): void {
-  s.hiss({ from: 500, to: 260, seconds: 1.6, gain: 0.16 - scene * 0.014 });
-  for (let i = 0; i < 8 - scene; i++)
-    s.tone({ wave: 'square', from: 1500 + ((i * 370) % 900), seconds: 0.015, gain: 0.07, delay: 0.1 + i * 0.19 });
-  notes(s, [294, 262, 220].slice(0, scene > 5 ? 1 : 3), 0.36, 1.1, 0.1);
-}

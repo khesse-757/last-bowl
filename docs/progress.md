@@ -42,6 +42,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Meet the Crew: every move as a looping card. It turns pages with arrows, a swipe or the arrow keys. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - Tap to Start with full screen, a turned picture on upright phones, menus for short screens, and a home screen app
+- Level Select on the title: `src/ui/sceneSelect.ts`, the eight scenes and four ways into Blue Moon. Leaving a level goes back to it. `tests/levels.test.ts`
 - Gate 2.8: all six steps are built, and it waits for the owner to play it. The recipe story, the eyes, the last stand, no cuts, the Punt, INK's Open Road (`openRoad.ts`), the shop is called Dandelion
 - Nothing cuts in Blue Moon: `blue/flights.ts` (sim), `blue/ways.ts` (picture). `node tools/seams.mjs 0123` prints how far anybody moves in one step, `tests/seams.test.ts` holds it
 - `?debug` adds a Tune drawer: change any number live, then copy the changes
@@ -75,6 +76,6 @@ Known and left alone:
 
 - Blue Moon takes robots three to five minutes, people more.
 - The second half of the fight inside the moon ("deeper") is the longest part. SPIDER once needed 105 seconds.
-- Big Coo is hard for SPIDER when a slow hand plays him: eight lives and seven minutes in one run. The others needed about a minute.
+- Big Coo was hard for SPIDER when a slow hand played him: at least eight lives and seven minutes in one run. That was before his ball came home faster.
 - On Spicy a robot alone loses 1 to 5 lives in Blue Moon, not always the 2 the brief asks for.
 - A few files are longer than 200 lines.
