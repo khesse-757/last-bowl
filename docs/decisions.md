@@ -126,6 +126,7 @@
 - 2026-12-31, Gate 2.8: the brief is `prompts/gate-2.8.md` and wins over anything older. This is the polish gate. In short:
   - The shop is called **Tanpopo**. This replaces the Dandelion everywhere. The flower stays, the lettering is our own.
   - The word "Dandelion" may stay where it already is, as a small keepsake: Tanpopo means dandelion. Decided later the same day.
+  - In the final scene the bowl never covers the boyz' faces. The picture of everybody is a polaroid with **Noodle Boyz** written on the bottom.
   - The Stink wants the secret recipe: if it smelled like that broth, somebody would let it in. The regulars took jobs from its flyers
     and were each promised something. This replaces the lie that the boyz ate the last bowl.
   - The three machines are its kitchen, where it tries to cook the broth.

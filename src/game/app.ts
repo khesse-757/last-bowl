@@ -185,7 +185,7 @@ export class App {
     this.hud.clear();
     await this.view.enter('street');
     this.resize();
-    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves())); // prettier-ignore
+    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves(), knowsWay(ENDING))); // prettier-ignore
   }
 
   private spice(): HTMLElement {

@@ -8,7 +8,7 @@ import { BOWL, END } from './plan';
 import { talk, TALK } from './voice';
 
 /** Where everybody stands for it. */
-export const PLACES = [-54, 54, -92, 92] as const;
+export const PLACES = [-78, 78, -126, 126] as const;
 
 /** `a` counts from the moment somebody lets go, 0 while everybody waits for that. */
 export function lastStart(w: World): void {

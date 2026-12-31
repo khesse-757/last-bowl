@@ -1,3 +1,4 @@
+import polaroid from '../assets/scene/polaroid.png';
 import type { Settings } from '../game/settings';
 import { bestFor, type Waves } from '../game/waves';
 import { onPads, readPads } from '../input/gamepad';
@@ -18,7 +19,7 @@ export interface TitleWays {
   stink: () => void;
   settings: () => void;
 }
-export function titleScreen({ play, night, how, crew, stink, settings }: TitleWays, waves: Waves): HTMLElement {
+export function titleScreen({ play, night, how, crew, stink, settings }: TitleWays, waves: Waves, finished = false): HTMLElement {
   const late = button('Late Night', night);
   // the best wave there ever was, right where you can go and beat it
   late.append(waves.all ? el('small', 'best', `Best wave ${waves.all}`) : el('small', 'early', 'early'));
@@ -38,7 +39,14 @@ export function titleScreen({ play, night, how, crew, stink, settings }: TitleWa
       button('Settings', settings),
     ),
   );
-  return el('section', 'screen title', '', logo(), row);
+  const page = el('section', 'screen title', '', logo(), row);
+  if (finished) {
+    // the frame on the wall is not empty any more
+    const photo = el('img', 'polaroid');
+    Object.assign(photo, { src: polaroid, alt: 'Everybody at the table. Somebody has written Noodle Boyz on it.' });
+    page.append(photo);
+  }
+  return page;
 }
 
 const BLURBS = [

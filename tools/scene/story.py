@@ -479,7 +479,7 @@ def far_sign(k):
 
 HALF_W, HALF_H = W // 2, H // 2
 HEROES = Path(__file__).resolve().parents[2] / "src/assets/heroes"
-EATERS = (("jarl", 112), ("spider", 146), ("ink", 177), ("coach", 212))
+EATERS = (("jarl", 112), ("spider", 146), ("ink", 180), ("coach", 212))
 SEASONS = (  # sky, wall, wall lines, what grows, what lies on the sill
     ("5a7ac8", "8a5a6a", "7a4c5e", ("ff8fc0", "ffc0dc", "ff5fa0"), None),
     ("2f8fb0", "94605a", "82504e", ("3f9a4a", "6ac05a", "2a7a4a"), None),
@@ -543,14 +543,13 @@ def nights(t):
         lean = name == "coach" and t == 1
         eater(p, name, x + (-5 if lean else 0), base + (2 if lean else 0), 0 if lean else (t * 2 + i * 3) % 6)
     # the table, and one bowl in the middle of it
-    p.rect(x0, base - 6, x1 - x0, 3, "f4c47a")
-    p.rect(x0, base - 3, x1 - x0, y1 - base + 3, "8a4a24")
-    bx = 161
-    p.poly([(bx - 13, base - 15), (bx + 13, base - 15), (bx + 8, base - 5), (bx - 8, base - 5)], "1a1026")
-    p.poly([(bx - 12, base - 15), (bx + 12, base - 15), (bx + 7, base - 6), (bx - 7, base - 6)], "e5384f")
-    p.blob(bx, base - 15, 12, 3, "ffd36e")
-    for i in range(3):
-        p.blob(bx - 6 + i * 6 + (t % 2), base - 21 - i % 2 * 3, 2, 2, "fff0c2")
+    p.rect(x0, base - 6, x1 - x0, y1 - base + 6, "c98a50")
+    p.rect(x0, base - 6, x1 - x0, 2, "f4c47a")
+    # low enough that it never stands in front of a face
+    bx, by = 161, y1 - 1
+    p.poly([(bx - 13, by - 9), (bx + 13, by - 9), (bx + 8, by), (bx - 8, by)], "1a1026")
+    p.poly([(bx - 12, by - 9), (bx + 12, by - 9), (bx + 7, by - 1), (bx - 7, by - 1)], "e5384f")
+    p.blob(bx, by - 9, 12, 3, "ffd36e")
     # frames of the glass. The one on the right stands open
     for x in (x0 + 78,):
         p.rect(x, y0, 3, 18, "7a3e2a")

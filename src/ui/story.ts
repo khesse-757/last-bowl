@@ -18,6 +18,8 @@ interface Shot {
   until?: number;
   /** Large, over the second half. */
   end?: string;
+  /** What somebody has written on a card, line by line: when, and what. */
+  card?: readonly (readonly [number, string])[];
 }
 /** Spring, a puff, one on the sill, summer, fall, winter, eyes, and the look they give. */
 const NIGHTS = [36, 78, 114, 150, 186, 226, 272] as const;
@@ -30,21 +32,31 @@ export const SHOTS: readonly Shot[] = [
   { art: 'last', last: 115, frame: (t) => 2 + (Math.floor(t / 20) % 2), words: '"Last bowl."', at: 14 },
   { art: 'table', last: 188, frame: (t) => Math.max(0, Math.min(4, Math.floor((t - 20) / 24))), words: 'The last bowl is always shared.', at: 126 },
 ]; // prettier-ignore
-/** A gap, a chair, somebody on it, the regulars, a bite, joy, a fart, a silence, and a light across the water. */
-const FIFTH = [0, 96, 160, 262, 430, 480, 548, 572, 612, 720] as const;
+/** A gap, a chair, somebody on it, the regulars, a bite, joy, a fart, a silence, and all eyes on COACH. */
+const FIFTH = [0, 96, 160, 262, 430, 480, 548, 572, 612] as const;
 function fifth(t: number): number {
   const n = FIFTH.filter((at) => t >= at).length - 1;
   // they never sit quite still
   const twice = Math.floor(t / 16) % 2;
-  return n < 3 ? n : n === 3 ? 3 + twice : n < 9 ? n + 1 : 10 + twice;
+  return n < 3 ? n : n === 3 ? 3 + twice : n + 1;
 }
+/** The next drawing at each of these. */
+const steps =
+  (...at: number[]) =>
+  (t: number): number =>
+    at.filter((n) => t >= n).length;
 /** After the last fight. One spoon is enough, if somebody kept the fire. */
 export const PAYOFF: readonly Shot[] = [
   { art: 'payoff-spoon', last: 330, frame: (t) => (t < 100 ? 0 : t < 130 ? 1 : t < 160 ? 2 : t < 205 ? 3 : t < 235 ? 4 : 5 + (Math.floor(t / 7) % 2)), words: 'One spoon was left.', at: 24 },
   { art: 'payoff-lights', last: 170, frame: (t) => (t < 60 ? 0 : 1 + (Math.floor(t / 14) % 2)) },
   { art: 'payoff-shared', last: 150, frame: (t) => Math.max(0, Math.min(4, Math.floor((t - 20) / 24))) },
-  { art: 'payoff-fifth', last: 860, frame: fifth, words: '"Noodle Boyz for life."', at: 292, until: 420 },
+  { art: 'payoff-recipe', last: 660, frame: steps(100, 170, 236, 246), card: [[276, '1. Never let it go cold.'], [364, '2. Share the last bowl.'], [452, '3. Open a window.']] },
+  { art: 'payoff-fifth', last: 716, frame: fifth, words: '"Noodle Boyz for life."', at: 292, until: 420 },
+  { art: 'payoff-photo', last: 360, frame: steps(80, 90, 124, 150, 172, 194) },
+  { art: 'payoff-wall', last: 200, frame: steps(56, 66, 76) },
+  { art: 'payoff-fifth', last: 130, frame: (t) => 10 + (Math.floor(t / 16) % 2) },
   { art: 'payoff-fort', last: 480, frame: (t) => (t < 56 ? 0 : t < 84 ? 1 : t < 120 ? 2 : t < 150 ? 3 : 4 + (Math.floor((t - 150) / 44) % 2)), words: 'Something bigger smells dinner.', at: 130, until: 222, end: 'TO BE CONTINUED' },
+  { art: 'payoff-home', last: 480, frame: (t) => Math.floor(t / 9) % 8, words: 'For the boyz.', at: 80 },
 ]; // prettier-ignore
 export const STORY_STEPS = SHOTS.reduce((n, s) => n + s.last, 0);
 const FADE = 14;
@@ -111,7 +123,20 @@ export function storyScreen(
         const frame = shot.frame(at.t);
         const beat =
           at.n * 100 +
-          (['table', 'last', 'nights', 'payoff-spoon', 'payoff-shared', 'payoff-fifth', 'payoff-fort'].includes(shot.art) ? frame : 0);
+          ([
+            'table',
+            'last',
+            'nights',
+            'payoff-spoon',
+            'payoff-shared',
+            'payoff-recipe',
+            'payoff-fifth',
+            'payoff-photo',
+            'payoff-wall',
+            'payoff-fort',
+          ].includes(shot.art)
+            ? frame
+            : 0);
         if (beat !== was) cue(at.n, frame);
         was = beat;
         draw(g, art.get(shot.art), shot, frame, at.t);
@@ -129,7 +154,9 @@ function draw(g: CanvasRenderingContext2D, image: CanvasImageSource | undefined,
   g.imageSmoothingEnabled = false;
   g.drawImage(image, 0, frame * H, W, H, 0, 0, W, H);
   if (shot.art === 'street' || shot.art === 'payoff-lights') {
-    drawText(g, 'Dandelion', 292, 86, '#ffe9a0', 1);
+    drawText(g, 'TANPOPO', 288, 82, '#ffe9a0', 2);
+    // what it means, for whoever asks
+    drawText(g, 'Dandelion', 320, 109, '#e8b0a0', 1, 'center');
     snow(g, t);
   }
   if (shot.words && t >= (shot.at ?? 0) && t < (shot.until ?? 1e9)) {
@@ -138,6 +165,7 @@ function draw(g: CanvasRenderingContext2D, image: CanvasImageSource | undefined,
     g.fillRect(W / 2 - wide / 2 - 12, 228, wide + 24, 27);
     drawText(g, shot.words, W / 2, 233, '#fff6d8', 2, 'center');
   }
+  shot.card?.forEach(([at, text], n) => t >= at && drawText(g, text, 308, 74 + n * 52, '#4a2414', 2, 'left', false));
   if (shot.end && t > shot.last / 2 - 10) {
     drawText(g, shot.end, W / 2 + 3, 155, '#120b2b', 4, 'center');
     drawText(g, shot.end, W / 2, 152, '#ffd34d', 4, 'center');
