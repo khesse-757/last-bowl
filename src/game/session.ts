@@ -1,11 +1,8 @@
 import { playEvents } from '../audio/sounds';
 import type { Synth } from '../audio/synth';
-import { Music, songOf } from '../audio/music';
-import { blows } from '../sim/scenes/blue/blows';
-import { riding } from '../sim/scenes/bikers';
+import type { Music } from '../audio/music';
 import { NOTHING, Tally, type Line } from './tally';
 import { Bot } from '../bot/bot';
-import { PHASE } from '../sim/state';
 import type { GameView } from '../render/gameView';
 import type { Inputs } from '../sim/input';
 import type { Tuning } from '../sim/tuning';
@@ -27,7 +24,6 @@ export class Session {
   readonly world: World;
   private readonly bots = new Map<number, Bot>();
   private readonly seats: readonly number[];
-  private readonly music = new Music();
   /** Steps of slow motion left. */
   private slow = 0;
   /** Everything the results screen wants to know. A chapter starts a new one. */
@@ -41,6 +37,7 @@ export class Session {
     private readonly view: GameView,
     private readonly hud: Hud,
     private readonly synth: Synth,
+    private readonly music: Music,
     spice: number,
     aimHelp: boolean,
   ) {
@@ -66,9 +63,8 @@ export class Session {
     return this.seats.filter((i) => !this.bots.has(i));
   }
 
-  /** On the way to the next scene the world waits. The new song starts halfway, on its own beat. True when they are there. */
+  /** On the way to the next scene the world waits. True when they are there. */
   walk(): boolean {
-    if (this.view.halfway) this.music.play(this.synth, this.world.room.scene ?? 0);
     return this.view.walk();
   }
 
@@ -90,8 +86,7 @@ export class Session {
       this.hud.on(e, w);
     }
     playEvents(this.synth, w);
-    // a beat of quiet when it is over
-    if (w.room.scene && w.run.phase !== PHASE.done) this.music.play(this.synth, songOf(w.room.scene, w.run.part, riding(w)), blows(w));
+    this.music.hear(w.events);
     this.buzz();
     this.view.step(w);
     this.hud.step(this.world);

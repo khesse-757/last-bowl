@@ -12,7 +12,7 @@ Twelve to sixteen minutes that tell the opening of the story by playing it. **On
 the way.** STORY.md says where they are in every scene.
 
 **Scenes and phases connect, never cut.** The last hit lands, everything stops for a moment, something visibly changes, the camera travels, the next thing
-arrives. Four to six seconds, a tap skips it after the first time, and the music changes on the beat. No enemy, floor or backdrop just appears or vanishes.
+arrives. Four to six seconds, the Skip button skips it after the first time (fight buttons never do), and the music changes on the beat. No enemy, floor or backdrop just appears or vanishes.
 
 **Three chapters:** Dinner Time (1 to 3), The Getaway (4 to 7), The Big Cheese (8). A chapter ends with a results screen: the crew poses, the
 numbers roll up for each hero, and everybody gets one silly award that is never an insult. From there: Next, Play again, or **Sock Storm**.
@@ -55,7 +55,7 @@ aboard: from a catapult car, up the sides, off bridges. At least nine in ten lan
 on breaks, burns or turns off, so you have to go. Everything on the road is announced 1.5 seconds ahead with a big JUMP or DUCK arrow at the height it will come, plus a horn.
 Obstacles weigh a ton and flatten enemies too. **The Road Hog** is a boar on a chopper who rams, jousts with a plunger and throws what he runs over. It is his truck.
 
-**The horn.** On the bridge a big gold horn drops down beside the cab, and once more against the Road Hog. Hit it, and two bikes roar in from behind with their own music.
+**The horn.** On the bridge a big gold horn drops down beside the cab, and once more against the Road Hog. Hit it, and two bikes roar in from behind.
 Whoever plays SPIDER or INK rides for about twenty seconds, a second one too, on the road in front of the truck: SPIDER does wheelies and kicks scooters into the sea, INK drags a violet
 trail that cuts everything behind him. They can ramp up onto the truck and back, and nobody on a bike can fall off. Whoever of the two is not in the crew comes as a guest,
 does his part, waves and rides off.

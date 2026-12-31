@@ -105,7 +105,7 @@ describe('the booth', () => {
     while (w.run.part < 2) {
       w.step([0, 0, 0, 0]);
       seen.push(...w.events.map((e) => e.type));
-      // a deep happy sniff takes its time, and any button skips it
+      // a deep happy sniff takes its time, and Skip skips it
       expect(w.run.t).toBeLessThan(60 * 14);
     }
     for (const e of ['flicker', 'rumble', 'glass', 'roar', 'scream', 'flip'] as const) expect(seen).toContain(e);

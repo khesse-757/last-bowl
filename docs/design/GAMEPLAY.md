@@ -37,7 +37,7 @@ shoots forward.
 Down crouches on the ground. On a platform a tap of down only ducks, and holding it a moment drops you through. Down plus
 jump drops at once. An upright phone draws the whole game sideways.
 Every screen names the buttons of the device and layout in use.
-Settings: keyboard layout, button size, left handed layout, screen shake, flash reduction, music and effects volume, fart volume.
+Settings: keyboard layout, button size, left handed layout, screen shake, flash reduction, a Sound switch, and volumes for music, effects and farts.
 
 ## In the air
 

@@ -1,4 +1,5 @@
 import { BTN } from '../input';
+import { PHASE } from '../state';
 import type { World } from '../world';
 import { UP } from './blue/plan';
 import { peace } from './peace';
@@ -39,19 +40,28 @@ export const FIGHTS: readonly number[] = [
   STEP.deeper,
   STEP.stand,
 ];
-/** The bit in `firsts` that says this player has seen it all before and may tap through it. */
+/** The bit in `firsts` that says this player has seen it all before and may skip it. */
 export const KNOWS = 30;
 
 /** The street of the finale: two walls, a pot between them, and a roof on each side of it. */
 export const WALLS = { left: 34, right: 726 } as const;
 export const POT = 380;
 
+const CHANGE: readonly number[] = [STEP.becomes, STEP.splits, STEP.melts, STEP.over, STEP.rises, STEP.breath];
+/** True while there is something to skip, for somebody who has seen it all before. */
+export const canSkip = (w: World, from = w.run.part === STEP.dinner ? DOWN.lands : 24): boolean =>
+  w.room.scene === 8 &&
+  w.run.phase === PHASE.fight &&
+  (CHANGE.includes(w.run.part) || w.run.part === STEP.dinner) &&
+  !!((w.run.firsts >> KNOWS) & 1) &&
+  w.run.partT > from;
+
 /** Everybody stops and looks. Nobody can be hurt, and nobody stays on the ground. */
 export function watch(w: World, long: number, from = 24): boolean {
   const { run } = w;
   peace(w);
-  const tap = (run.firsts >> KNOWS) & 1 && run.partT > from && w.heroes.some((h) => h.on && h.held & (BTN.jump | BTN.smash | BTN.shoot));
-  if (tap) run.partT = Math.max(run.partT, long);
+  // only the Skip button. Whoever is still mashing from the last fight would never see the moon arrive
+  if (canSkip(w, from) && w.heroes.some((h) => h.on && h.held & BTN.skip)) run.partT = Math.max(run.partT, long);
   return run.partT >= long;
 }
 

@@ -5,6 +5,11 @@ export interface Settings {
   leftHanded: boolean;
   shake: number;
   reduceFlash: boolean;
+  /** The switch above all three sliders. */
+  sound: boolean;
+  /** The first little loops of the game instead of the songs. */
+  original: boolean;
+  music: number;
   effects: number;
   farts: number;
   /** Which keyboard layout, see input/layouts.ts. */
@@ -20,6 +25,9 @@ export const DEFAULTS: Settings = {
   leftHanded: false,
   shake: 1,
   reduceFlash: false,
+  sound: true,
+  original: false,
+  music: 0.6,
   effects: 0.8,
   farts: 1,
   keys: 0,
@@ -57,7 +65,7 @@ function store(change: Save): void {
   }
 }
 
-/** The first time, the way to a scene is part of the story. After that a press skips it. */
+/** The first time, the way to a scene is part of the story. After that there is a Skip button. */
 /** Getting to the last scene is one thing, seeing how it ends is another. */
 export const ENDING = 20;
 export const knowsWay = (scene: number): boolean => !!((loadSave().ways ?? 0) & (1 << scene));

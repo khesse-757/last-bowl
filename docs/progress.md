@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 2.8 is approved, version 0.6.0. Next is Gate 3, online, on `gate-3/online`.
+**Now:** Gate 2.9 is approved, version 0.7.0. Next is Gate 3, online, on `gate-3/online`.
 
 ## Roadmap
 
@@ -12,6 +12,7 @@
 | 2.6 The journey   | Refined heroes and the first stage: eight scenes from the booth to Blue Moon, and Clear the Air              | Approved |
 | 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Approved |
 | 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Approved |
+| 2.9 Music         | Six songs from the owner in the right places, sound settings, the jukebox                                    | Approved |
 | 3 Online          | Room codes and four devices                                                                                  |          |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
@@ -43,6 +44,10 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - Tap to Start with full screen, a turned picture on upright phones, menus for short screens, and a home screen app
 - The menu: `tools/scene/menu.py` (street), `src/game/titleLife.ts` (who does what), `src/render/menuSet.ts` (the Stink behind the roof), `src/ui/start.ts` (the upright poster)
+- Music: `src/audio/score.ts` says what plays where (only this file, it reads the world), `player.ts` plays it on the audio clock, `beat.ts` is the maths, `music.ts` mixes and ducks,
+  `songs.ts` loads, `loops.ts` is the original music (Settings, Music, Original). Cutscenes are quiet (`isTold`). `?jukebox` plays every song and layer. The songs come from the owner: `src/assets/music/` and `tools/music/beats.py`
+- Every scene without a fight has a Skip button, and nothing else skips it: the pictures, dinner and the theft, the poses after a boss, the walk to the next scene, the changes in the finale (`canSkip` in `app.ts`).
+  Enter and the View button of a gamepad do the same. The walk and the finale only have it from the second time on
 - Level Select on the title: `src/ui/sceneSelect.ts`, the eight scenes and four ways into Blue Moon. Leaving a level goes back to it. `tests/levels.test.ts`
 - Gate 2.8: approved by the owner. The recipe story, the eyes, the last stand, no cuts, the Punt, INK's Open Road (`openRoad.ts`), the shop is called Dandelion
 - Nothing cuts in Blue Moon: `blue/flights.ts` (sim), `blue/ways.ts` (picture). `node tools/seams.mjs 0123` prints how far anybody moves in one step, `tests/seams.test.ts` holds it
@@ -51,7 +56,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - `npm run art` rebuilds every sprite and layer. Only Python is needed.
 - Screenshots in `docs/art/gate-1/`, `gate-2/`, `gate-2.5/` and `gate-2.6/`
 
-- The opening story (`src/ui/story.ts`), then dinner goes wrong in the shop. Any button skips to the fight
+- The opening story (`src/ui/story.ts`), then dinner goes wrong in the shop. Skip goes to the fight
 - Every scene ends on purpose (`outro.ts`), three chapters with results (`src/game/tally.ts`, `src/ui/results.ts`), and Sock Storm (`storm.ts`)
 - Best waves overall, for each hero alone and for crews of two to four (`src/game/waves.ts`)
 - How to Play (`src/ui/howPages.ts`) and Meet the Stink (`src/ui/stinkPages.ts`): little fights that play themselves, in the real game
@@ -65,7 +70,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Not there yet
 
-- No real music, only a short loop for each scene. No code entry screen. No online play.
+- No code entry screen. No online play.
 - One touch passes for SPIDER. They wait for a later gate.
 
 ## Next actions

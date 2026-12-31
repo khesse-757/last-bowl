@@ -1,5 +1,5 @@
 import { loadNearest } from '../render/sheet';
-import { el } from './dom';
+import { button, el } from './dom';
 import { drawText, textWidth } from './text';
 
 const files = import.meta.glob<string>('../assets/scene/story-*.png', { eager: true, query: '?url', import: 'default' });
@@ -72,35 +72,31 @@ export function shotAt(t: number, shots = SHOTS): { n: number; t: number } | nul
   return null;
 }
 
-/** The opening. `cue` makes the sounds: the number of the picture and what happens in it. One tap or key ends all of it. */
-const QUIET = 700;
-
+/** The opening. `cue` makes the sounds: the number of the picture and what happens in it. Only Skip or Enter ends it early. */
 export function storyScreen(
   cue: (shot: number, beat: number) => void,
   done: (skipped: boolean) => void,
   shots = SHOTS,
-): { root: HTMLElement; skip: () => void } {
+): { root: HTMLElement; button: HTMLElement; skip: () => void } {
   const canvas = el('canvas', 'story-pic');
   Object.assign(canvas, { width: W, height: H });
-  const root = el('section', 'screen story', '', canvas, el('span', 'story-skip', 'Tap to skip'));
+  const way = button('Skip', () => skip(), 'skip');
+  const root = el('section', 'screen story', '', canvas, way);
   const g = canvas.getContext('2d') as CanvasRenderingContext2D;
   const art = new Map<string, CanvasImageSource>();
   let over = false;
-  const end = (skipped: boolean) => {
-    if (over) return;
+  const forget = () => {
     over = true;
     removeEventListener('keydown', key);
-    done(skipped);
   };
-  // whoever is still hammering the buttons from the fight has not seen a thing yet: a tap counts after a moment of quiet
-  let tapped = performance.now();
-  const skip = () => {
-    const now = performance.now();
-    const quiet = now - tapped > QUIET;
-    tapped = now;
-    if (quiet) end(true);
+  const end = (skipped: boolean) => {
+    if (over) return;
+    forget();
+    if (root.isConnected) done(skipped);
   };
-  const key = (e: KeyboardEvent) => !e.repeat && skip();
+  const skip = () => end(true);
+  const key = (e: KeyboardEvent) => e.code === 'Enter' && !e.repeat && skip();
+  addEventListener('keydown', key);
   void Promise.all(
     [...new Set(shots.map((s) => s.art))].map(async (name) => {
       const t = await loadNearest(files[`../assets/scene/story-${name}.png`] as string);
@@ -108,13 +104,12 @@ export function storyScreen(
     }),
   ).then(
     () => {
-      tapped = performance.now();
-      root.addEventListener('pointerdown', skip);
-      addEventListener('keydown', key);
       let start = 0;
       let was = -1;
       const tick = (now: number) => {
         if (over) return;
+        // somebody took the pictures away: nothing may go on behind the game
+        if (!root.isConnected) return forget();
         start ||= now;
         const t = Math.floor((now - start) / (1000 / 60));
         const at = shotAt(t, shots);
@@ -146,7 +141,7 @@ export function storyScreen(
     },
     () => end(true),
   );
-  return { root, skip };
+  return { root, button: way, skip };
 }
 
 function draw(g: CanvasRenderingContext2D, image: CanvasImageSource | undefined, shot: Shot, frame: number, t: number): void {

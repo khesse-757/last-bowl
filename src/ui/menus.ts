@@ -19,7 +19,11 @@ export interface TitleWays {
   levels: () => void;
   settings: () => void;
 }
-export function titleScreen({ play, night, how, crew, stink, levels, settings }: TitleWays, waves: Waves): HTMLElement {
+export function titleScreen(
+  { play, night, how, crew, stink, levels, settings }: TitleWays,
+  waves: Waves,
+  speaker: HTMLElement,
+): HTMLElement {
   const late = button('Late Night', night);
   // the best wave there ever was, right where you can go and beat it
   late.append(waves.all ? el('small', 'best', `Best wave ${waves.all}`) : el('small', 'early', 'early'));
@@ -40,7 +44,7 @@ export function titleScreen({ play, night, how, crew, stink, levels, settings }:
       button('Settings', settings),
     ),
   );
-  return el('section', 'screen title', '', logo(), row);
+  return el('section', 'screen title', '', logo(), row, speaker);
 }
 
 const BLURBS = [
@@ -122,8 +126,9 @@ export function pauseScreen(
   crew: () => void,
   settings: () => void,
   leave: () => void,
+  speaker: HTMLElement,
 ): HTMLElement {
-  const panel = el('div', 'panel', '', el('h2', '', 'Paused'));
+  const panel = el('div', 'panel', '', el('div', 'paused', '', el('h2', '', 'Paused'), speaker));
   panel.append(
     el(
       'div',
@@ -164,11 +169,14 @@ export function settingsScreen(s: Settings, changed: (key: keyof Settings) => vo
     s[key] = value;
     changed(key);
   };
-  const panel = el('div', 'panel', '', el('h2', '', 'Settings'));
+  const sound = el('div', 'sound', 'Sound', choice('Sound', [[true, 'On'], [false, 'Off']] as const, s.sound, (v) => set('sound', v))); // prettier-ignore
+  const band = el('div', 'sound', 'Music', choice('Music', [[false, 'New'], [true, 'Original']] as const, s.original, (v) => set('original', v))); // prettier-ignore
+  const panel = el('div', 'panel', '', el('div', 'settings-top', '', el('h2', '', 'Settings'), band, sound));
   const grid = el('div', 'settings');
   grid.append(
-    slider('Fart volume', s.farts, [0, 1, 0.05], (v) => set('farts', v)),
+    slider('Music volume', s.music, [0, 1, 0.05], (v) => set('music', v)),
     slider('Effects volume', s.effects, [0, 1, 0.05], (v) => set('effects', v)),
+    slider('Fart volume', s.farts, [0, 1, 0.05], (v) => set('farts', v)),
     slider('Screen shake', s.shake, [0, 1.5, 0.1], (v) => set('shake', v)),
     slider('Button size', s.buttonSize, [0.8, 1.25, 0.05], (v) => set('buttonSize', v)),
     el('div', 'field', 'Stick side', choice('Stick side', [[false, 'Left'], [true, 'Right']] as const, s.leftHanded, (v) => set('leftHanded', v))), // prettier-ignore

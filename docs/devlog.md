@@ -718,3 +718,21 @@ The menu had borrowed the street people fight on, so it had porches in the road 
 outside. The Stink sits behind the roof and enjoys the smell until all four let one go. That is the whole game in ten seconds, without a word. The faces were already there from the first scene.
 
 A notch cut the title off: it left less room, so the two words took two lines. We had measured every phone without a notch.
+
+## Gate 2.9: the music
+
+Six songs came in, made with nothing but maths. Our job was only to put them in the right places. One file looks at the world and says what should play. It never remembers anything, so a restart
+and a skip needed no code at all.
+
+The player asks the audio clock and nothing else. We recorded what really comes out of three browsers and laid it over a perfect loop: the largest shift across the seam was 0.008 ms, and a new song
+landed on beat 11.0000 of the old one. The files bring a second of music before and after the loop, which is why no browser stumbles over it.
+
+Silence turned out to be the best instrument. The warm song plays on while the wall comes down and a huge face sniffs the soup, and stops dead when the bowl is gone.
+
+The owner found that mashing skipped the moon. After the first time any held fight button jumped over a change, and at the end of a boss fight everybody is holding one. Skip is its own button now. The same turned out to be true for dinner, the poses
+after a boss and the walk to the next scene, so now they all share one button and one rule.
+
+The review at the end found what 1,092 green tests did not. Escape closed the opening pictures, and they went on unseen behind the game. One long Enter on the results also skipped the walk after
+it. Losing to a boss threw away the song the next try needed. All three sat between two parts that were each fine alone.
+
+Then the owner missed the beeps. Four instruments in 90 lines had more charm than we gave them credit for, so they are back, note for note, as a choice next to the songs.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { WRONG } from '../src/sim/scenes/booth';
+import { canSkipDinner, WRONG } from '../src/sim/scenes/booth';
 import { FIRST_SCENE } from '../src/sim/scenes/rooms';
 import { ACT, ZONE } from '../src/sim/state';
 import { jobOf } from '../src/ui/job';
@@ -27,10 +27,17 @@ describe('the last bowl is taken from the table', () => {
     for (const h of w.heroes) if (h.on) expect(h.act).not.toBe(ACT.feast);
   });
 
-  it('a real button still skips all of it', () => {
+  it('nobody mashes past dinner or the theft', () => {
+    const w = dinner([0]);
+    for (let t = 0; t < 400; t++) hold(w, t % 2 ? BTN.smash | BTN.jump : BTN.shoot | BTN.support | BTN.special, 1);
+    expect(w.run.part).toBe(1);
+    expect(canSkipDinner(w)).toBe(true);
+  });
+
+  it('the Skip button skips all of it', () => {
     const w = dinner([0]);
     hold(w, 0, 60);
-    hold(w, BTN.smash, 3);
+    hold(w, BTN.skip, 3);
     expect(w.run.part).toBe(2);
     expect(w.heroes[0]!.act).not.toBe(ACT.feast);
   });
@@ -56,7 +63,7 @@ describe('a full count means done', () => {
   it('the group that is still here does not count yet', () => {
     const w = dinner([0]);
     hold(w, 0, 60);
-    hold(w, BTN.smash, 3);
+    hold(w, BTN.skip, 3);
     for (let n = 0; n < 600 && !w.run.a; n++) w.step([0, 0, 0, 0]);
     expect(w.run.a).toBe(1);
     expect(jobOf(w)).toMatchObject({ text: 'CLEAR THE SHOP', done: 0 });

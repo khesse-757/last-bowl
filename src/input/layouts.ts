@@ -17,7 +17,7 @@ export const LAYOUTS: readonly KeyLayout[] = [
     up: 'ArrowUp',
     keys: {
       ArrowLeft: BTN.left, ArrowRight: BTN.right, ArrowDown: BTN.down, Space: BTN.jump,
-      KeyA: BTN.smash, KeyS: BTN.shoot, KeyD: BTN.support, KeyE: BTN.emote, KeyF: BTN.special,
+      KeyA: BTN.smash, KeyS: BTN.shoot, KeyD: BTN.support, KeyE: BTN.emote, Enter: BTN.skip, KeyF: BTN.special,
     }, // prettier-ignore
     labels: {
       move: 'Left / Right', up: 'Up', down: 'Down', jump: 'Up', smash: 'A', shoot: 'S', support: 'D', emote: 'E', special: 'F',
@@ -28,7 +28,7 @@ export const LAYOUTS: readonly KeyLayout[] = [
     up: 'KeyW',
     keys: {
       KeyA: BTN.left, KeyD: BTN.right, KeyS: BTN.down, Space: BTN.jump,
-      KeyJ: BTN.smash, KeyK: BTN.shoot, KeyL: BTN.support, KeyE: BTN.emote, Semicolon: BTN.special,
+      KeyJ: BTN.smash, KeyK: BTN.shoot, KeyL: BTN.support, KeyE: BTN.emote, Enter: BTN.skip, Semicolon: BTN.special,
     }, // prettier-ignore
     labels: {
       move: 'A / D', up: 'W', down: 'S', jump: 'W', smash: 'J', shoot: 'K', support: 'L', emote: 'E', special: ';',
