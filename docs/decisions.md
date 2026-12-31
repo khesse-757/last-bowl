@@ -108,6 +108,17 @@
   - The truck and Blue Moon are the two centerpieces.
   - Aim Help for the whole game, on or off in Settings.
   - Tests prove that the thing a scene is about really happens, not only that the scene can end.
+- 2026-12-30, Gate 2.7: the brief is `prompts/gate-2.7.md` and wins over anything older. All rules of 2.6 stay. In short:
+  - The old Blue Moon fight is thrown away. The drawing style, the five shapes that lead to it and the climb stay. It becomes the final boss of the first chapter:
+    five to six minutes, four parts, and the boss is the place. You win by turning its own weapons around.
+  - Why the bowl was stolen: the Stink is years of noodle night farts, it listened at the window, and it only wanted to be invited. Shown, not told.
+  - The line is "Noodle Boyz for life.", used as it is. On the stoop COACH says it, and it comes back at the table.
+  - Big Coo, the Road Hog and the Champ are regulars of the Dandelion. The Stink told each of them that the boyz ate the last bowl. They come back in the finale.
+  - The chapter ends with a fifth chair for the little Stink. The secret at the very end of the story now belongs to a bigger, older one in the fort. Never hint at it.
+  - SPIDER and INK ride motorbikes in the truck scene, called by a gold horn. Whoever is missing comes as a guest.
+  - Nothing important is ever hidden behind the lives, the health bars or a line of text.
+  - Meet the Stink gets its six missing pages. A boss page opens after you have met him.
+  - The three small things left open from the 2.6 review are fixed with the first fixes: Settings scrolls on phones, the six missing pages, and the attack buttons in Clear the Air.
 
 ## Defaults the owner can still change
 

@@ -47,13 +47,18 @@ hangs open, panting, and can be finished. Shots from afar only tickle it while t
 **The Crop Duster** is a rusty helicopter flown by a very proud raccoon. It strafes, drops bulging garbage bags that burst, and blows people toward the edge. Its engine
 opens after every dive. Hit bags back, slam it from above, or hang from its skids. It crashes, the smoke clears, a neon arrow lights up, and the wreck is the way out.
 
-**Big Coo** is a pigeon the size of a car, furious about the noise. She sweeps the roof, drops what pigeons drop, and pecks where you stood. A bell rung in her ear
+**Big Coo** is a pigeon the size of a car, furious about the noise and about the cold chimney she sleeps beside. She sweeps the roof, drops what pigeons drop, and pecks where you stood. A bell rung in her ear
 makes her dizzy.
 
 **The truck** is a character: a glowing noodle sign, steam, swinging lanterns, bouncing springs. The Stink holds on to the roof of the cab, bowl and all. Boarders always get
 aboard: from a catapult car, up the sides, off bridges. At least nine in ten land where somebody has to deal with them. The trucks pull close and drift apart, and the one you stand
 on breaks, burns or turns off, so you have to go. Everything on the road is announced 1.5 seconds ahead with a big JUMP or DUCK arrow at the height it will come, plus a horn.
-Obstacles weigh a ton and flatten enemies too. **The Road Hog** is a boar on a chopper who rams, jousts with a plunger and throws what he runs over.
+Obstacles weigh a ton and flatten enemies too. **The Road Hog** is a boar on a chopper who rams, jousts with a plunger and throws what he runs over. It is his truck.
+
+**The horn.** On the bridge a big gold horn drops down beside the cab, and once more against the Road Hog. Hit it, and two bikes roar in from behind with their own music.
+Whoever plays SPIDER or INK rides for about twenty seconds, on the road in front of the truck: SPIDER does wheelies and kicks scooters into the sea, INK drags a violet
+trail that cuts everything behind him. They can ramp up onto the truck and back, and nobody on a bike can fall off. Whoever of the two is not in the crew comes as a guest,
+does his part, waves and rides off.
 
 **The machines** pump out the Stink's smoke. **The Pump** sits behind Lid Rats and a Stink Bug nest. **The Lung** breathes in and out, and its breath throws Bean Cans at you.
 **The Runner** flees through the floors and drops Fruit Fly Clouds behind it. As each one dies the smoke thins, the street behind it lights up and the others get angrier.
@@ -61,7 +66,7 @@ Obstacles weigh a ton and flatten enemies too. **The Road Hog** is a boar on a c
 **The Champ** is a wrestler the size of a garage who has never once showered after a match. Proud, funny, very good at his job. Shots slide off the sweat. Smashes, grabs,
 tackles and dives fill a stagger bar, and when he staggers everybody piles on. He charges, claps a shockwave, leaps off the ropes and tries to hug you. At half health he tears
 down the ropes and gets faster. Then he turns around, winks and lifts one leg: one second to get out of the way of a wall of gas, or fart back so the clouds meet and he flies over
-his own ropes. He ends as a friend, takes a shower at last, and comes back in the finale.
+his own ropes. He ends as a friend, takes a shower at last, and comes back in the finale. He won the shop's eating contest nine years in a row.
 
 **The Big Cheese** is the Stink, one creature in five shapes. The bowl glows in its belly the whole time.
 
@@ -69,12 +74,33 @@ his own ropes. He ends as a friend, takes a shower at last, and comes back in th
    gold and panting when it is open.
 2. **It splits.** It hits the wall, a crack runs through its grin, it looks down, and two halves blame each other. Short turns when you are alone.
 3. **It melts.** Both halves chase the crew and crash into the giant street pot. Silence. One bubble. The ground gets warm, and the fondue rises.
-4. **It is over.** The pot sinks. Quiet. Somebody cheers. A gold glow shows in the pot, one of the crew reaches for the bowl, and everything on the street starts to float. The moon goes out.
-5. **Blue Moon.** A giant, moldy, floating moon of cheese over the old street. It owns the sky and throws wheels, and a rung bell shakes it lower. It comes down like a wrecking ball
-   while friends arrive one by one: the cook on the noodle truck, the Champ, the Wet Dog. Then it breathes in, the street floats up in pieces, and the crew climbs them with the
-   Stink rising below. At the top is its rind, cracked and glowing, and one last fart, all four together. Alone, faint versions of the crew stand beside you.
+4. **It is over.** The pot sinks. Quiet. Somebody cheers. A gold glow shows in the pot, one of the crew reaches for the bowl, and everything on the street starts to
+   float. The street lamps go out one by one.
+5. **Blue Moon.** See below.
 
-Losing goes back to the start of the phase, fast, with a joke. Three minutes of clever play, never a long health bar.
+**Blue Moon** is the final boss of this chapter, five to six minutes long. **The boss is the place:** you are under it, on it, or in it, never beside it. It fills the
+upper half of the picture and runs off both sides. **You win with its own weapons:** hitting it does little, sending its attacks back does a lot. Every blow
+changes the place, the light, the voice and the music. It never stops talking, in short lines and a wobbly blue voice, funny first, then nervous, then honest.
+
+| Weapon | What you see | What you do |
+| --- | --- | --- |
+| The Blue Beam | A crater glows, a thin red line follows you and stops. Then a thick laser cuts across the street and leaves burning blue mold | Get out of the line, or stand behind an iron wok or a dinner bell, turn it, and the beam goes back up |
+| Curds | A shadow, then bouncing cheese curds as big as heads | Hit them back up into a gun |
+| Mold breath | Craters puff blue fog that creeps along the ground and eats food | Your gas clears it |
+| Sock pods | Hatches open, pods fall and burst | Fill the Special. A Bean Can is a gift |
+| The Slam | The whole sky comes down. One gap stays bright | Get into the gap. Then it is stuck, and you can climb onto its face |
+
+Two at once alone, three with three or four players. Everything is announced at least 700 ms ahead, with its own sound.
+
+1. **The Siege.** Four guns in its rind. Break each with its own beam, a curd or a bell. Each one tears off a piece that changes the street. After two it starts to slam.
+2. **It breathes in.** The street floats up and the crew climbs the wreckage. Big Coo catches one fall for each player.
+3. **On the moon.** A blue horizon that curves, the city far below, higher jumps. Half a minute at full speed, then down through the open eye.
+4. **Inside.** A cathedral of cheese. The bowl hangs in gold light, held by four strings: turn a beam, smash the clamp, clear the mold, ride a slam. After each
+   one a regular breaks in and the room changes. Then every Special fills, and one last fart, all four together. Alone, the others stand there as light.
+
+A checkpoint after every part, and after two strings. Four guns, then four strings, shown as icons that break. Never a health bar.
+
+Losing goes back to the start of the phase, fast, with a joke.
 
 **A full crew gets a harder game.** With three or four players: bigger groups from more sides at once, bosses with an extra attack, and moments that need two places at the
 same time. Never more health.
