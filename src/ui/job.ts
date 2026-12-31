@@ -161,7 +161,6 @@ function cheese(w: World): Job | null {
   if (part === STEP.pot) return { text: 'CUT THE STRINGS', goals: left(w, FOE.string) };
   if (part === STEP.climb) return { text: 'CLIMB!' };
   if (part === STEP.surface) return { text: w.run.partT > RUN.eye + 40 ? 'INTO THE EYE!' : 'RUN! JUMP THE CRATERS' };
-  if (part === STEP.last) return w.run.a ? null : { text: 'ALL TOGETHER NOW' };
   if (part === STEP.stand) return stand(w);
   if (part === STEP.siege) return siege(w);
   if (part === STEP.inside || part === STEP.deeper) return strings(w);

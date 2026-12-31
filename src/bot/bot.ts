@@ -1,5 +1,7 @@
 import { isFriend } from '../sim/scenes/kit';
-import { STEP, topOf } from '../sim/scenes/finale';
+import { isRobot } from '../sim/bowls';
+import { atLastBowl, STEP, topOf } from '../sim/scenes/finale';
+import { lastCall } from '../sim/scenes/blue/last';
 import { mayLand } from '../sim/scenes/blue/now';
 import { BTN } from '../sim/input';
 import { Rng } from '../sim/rng';
@@ -84,6 +86,8 @@ export class Bot {
       this.sloppy = (this.rng.next() - 0.5) * 26;
       this.lazy = this.rng.next();
     }
+    // the last one belongs to the people. Only a crew of robots does it by itself
+    if (atLastBowl(w)) return lastCall(w) && !w.heroes.some((h, i) => h.on && !isRobot(w, i)) && w.run.tick % 8 < 4 ? BTN.special : 0;
     let bits = this.aim(w, me, seen);
     bits |= this.legs();
     // he stays up by himself now, so whoever wants to come down has to say so

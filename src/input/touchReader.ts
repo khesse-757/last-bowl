@@ -34,15 +34,18 @@ export class TouchReader {
   bits = 0;
   private readonly buttons = new Set<number>();
   private readonly spots = new Map<number, number>();
+  /** Fingers that count again once they have been lifted. */
+  private readonly idle = new Set<number>();
 
   update(fingers: readonly Finger[]): number {
     const here = new Map(fingers.map((f) => [f.id, f]));
     if (this.stick && !here.has(this.stick.id)) this.stick = null;
     for (const id of this.buttons) if (!here.has(id)) this.buttons.delete(id);
     for (const id of this.spots.keys()) if (!here.has(id)) this.spots.delete(id);
+    for (const id of this.idle) if (!here.has(id)) this.idle.delete(id);
     let bits = 0;
     for (const f of fingers) {
-      if (this.stick?.id === f.id) continue;
+      if (this.stick?.id === f.id || this.idle.has(f.id)) continue;
       if (!this.buttons.has(f.id)) {
         const onSide = f.x >= this.layout.stickFrom && f.x < this.layout.stickTo;
         const spot = this.layout.spots?.find((p) => Math.hypot(f.x - p.x, f.y - p.y) < p.r);
@@ -60,7 +63,14 @@ export class TouchReader {
     return bits;
   }
 
+  /** The buttons move: whoever rests on one of them has to press again. */
+  rest(): void {
+    for (const id of this.buttons) this.idle.add(id);
+    this.bits = 0;
+  }
+
   clear(): void {
+    this.idle.clear();
     this.stick = null;
     this.buttons.clear();
     this.spots.clear();

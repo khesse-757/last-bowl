@@ -109,7 +109,8 @@ Two at once alone, three with three or four players. Everything is announced at 
 5. **The last stand.** The last string snaps, the bowl falls toward your hands, and the hand of the Stink catches it. About a minute and a half: three attacks, then a breath. Socks,
    golden blisters and attacks turned around fill your Special. A bowl with four parts, one in each hero's color, shows who is ready. Then it breathes in, a ring closes with four
    drum beats, and a Special while the ring is gold breaks a quarter of its mask. Within five seconds of each other they chain. Missing costs half the bar and one more round.
-   Alone, yours opens the door and the boyz come in one after another. Then one last fart, all four together. Nobody gets a free Special.
+   Alone, yours opens the door and the boyz come in one after another. Nobody gets a free Special in the fight. Then one last
+   fart, all four together: every bar fills in one gulp, everybody walks to the bowl, and one fresh press of Special lets go. After twenty seconds it goes by itself.
 
 **It never cuts.** The bowl shoots out of the pot and we follow it to the small moon, which comes closer and does not stop. The piece of street you stand on is the first to rise. One
 last jump, and up becomes down in the middle of it. The great eye grows on the horizon, you jump in and fall for three seconds through cheese. At the end you fall with the rain of

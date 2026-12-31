@@ -736,3 +736,8 @@ The review at the end found what 1,092 green tests did not. Escape closed the op
 it. Losing to a boss threw away the song the next try needed. All three sat between two parts that were each fine alone.
 
 Then the owner missed the beeps. Four instruments in 90 lines had more charm than we gave them credit for, so they are back, note for note, as a choice next to the songs.
+
+## 0.7.1: the last button
+
+The game asked for the Special right after everybody had spent it. The button was dark, the words named no button, and it only worked because Smash and Jump did it too. Now the bar fills in one
+gulp and the real key is on the screen. The pictures found what the tests could not: our pixel font had no semicolon, so one of the two keyboard layouts got an empty key.

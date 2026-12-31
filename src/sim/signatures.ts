@@ -1,3 +1,4 @@
+import { atLastBowl } from './scenes/finale';
 import { FOE_SIZE } from './body';
 import { alive, hitFoe } from './combat';
 import { bigOneSoon, inLink, joinLink, linkCount } from './links';
@@ -30,6 +31,8 @@ const FROM: readonly number[] = [ACT.free, ACT.melee, ACT.emote, ACT.feast, ACT.
 /** The Special button does nothing at all until the meter is full. */
 export function trySignature(w: World, i: number): boolean {
   const h = w.heroes[i] as Hero;
+  // around the last bowl it is all of them together, see last.ts
+  if (atLastBowl(w)) return false;
   if (!h.specialBuf || !isFull(h) || !FROM.includes(h.act)) return false;
   const road = startsRoad(h);
   Object.assign(h, {

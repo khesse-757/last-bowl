@@ -242,6 +242,12 @@ export const BLUE_SOUNDS: Partial<Record<EventType, Player>> = {
     s.hiss({ from: 6200, to: 2400, seconds: 0.25, gain: 0.3 });
     s.tone({ wave: 'triangle', from: 260, to: 90, seconds: 0.3, gain: 0.3 });
   },
+  gulp: (s) => {
+    s.tone({ wave: 'sine', from: 90, to: 420, seconds: 0.34, gain: 0.7 });
+    s.hiss({ from: 300, to: 1800, seconds: 0.3, gain: 0.2 });
+    s.tone({ wave: 'sine', from: 300, to: 110, seconds: 0.12, gain: 0.6, delay: 0.36 });
+    run(s, [523, 784, 1047, 1568], 0.05, 0.2, 0.12);
+  },
   breathein: (s) => s.hiss({ from: 200, to: 3400, seconds: 0.62, gain: 0.35 }),
   lastfart: (s) => {
     for (const kind of [0, 1, 2, 3]) s.fart(kind, 2.4, 0.8);
