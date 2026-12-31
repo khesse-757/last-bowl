@@ -1,3 +1,4 @@
+import { spin } from './spin';
 import { aimMarks } from './aimMark';
 import { closeness } from './climbSet';
 import { WebGLRenderer, type Texture } from 'pixi.js';
@@ -234,11 +235,9 @@ export class GameView {
     this.under.begin(x, lift);
     // up becomes down, for everything that is not a hero
     const by = turned(w);
-    for (const v of [this.under.view, this.backdrop.back]) {
-      v.pivot.set(width / 2, 135);
-      v.position.set(width / 2, 135);
-      v.rotation = by;
-    }
+    // around the middle of the screen. The backdrop is raised for thumbs, and has to stay raised
+    spin(this.under.view, width, 0, by);
+    spin(this.backdrop.back, width, lift, by);
     if (w.room.scene) {
       SETS[w.room.scene]?.(this.under, w, w.run.tick);
       if (w.room.scene === 8) {

@@ -418,3 +418,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8: on a phone the picture is raised less in Blue Moon, or half of the eye is cut off.
 - 2026-12-31, Gate 2.8: a life won or lost in Blue Moon is said next to the counter. The big bowl in the middle hid the eye.
 - 2026-12-31, Gate 2.8: a small moon stands beside everything the moon says, and it stops talking when the floor turns red.
+- 2026-12-31, Gate 2.8, owner's note: on phones the heroes floated above the street. The code that turns the world over for the moon set the raised backdrop back to zero. It is one tested function now (`src/render/spin.ts`).
+- 2026-12-31, Gate 2.8: the ring of the last stand is blue until it is gold. A fresh viewer would have pressed too early.
+- 2026-12-31, Gate 2.8: whoever stands in mold on the street is told to clear it with gas.

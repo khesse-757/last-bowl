@@ -140,6 +140,9 @@ export function standLight(to: Flat, w: World, left: number, width: number): voi
   if (boyz && boyz.t < 10) to.box(left - 4, -50, width + 8, 340, C.white, 0.7 * (1 - boyz.t / 10));
 }
 
+/** Gold means now, and nothing else on this screen may say it before. */
+const WAITS = 0x5a86dc;
+
 /** It closes with four beats, and then it is thick and gold for as long as you may. */
 function ring(to: Flat, w: World, t: number, ends: number, gold: boolean, left: number, width: number): void {
   const { x, y } = { x: BOWL.x, y: BOWL.y + 12 };
@@ -152,12 +155,12 @@ function ring(to: Flat, w: World, t: number, ends: number, gold: boolean, left: 
     const step = Math.floor(t / NOW.beat);
     // it jumps closer on every beat and waits there
     const r = 58 + (4 - step - Math.min(1, beat * 2.6)) * 34 + 0;
-    for (const [d, color] of [[-2, C.ink], [2, C.ink], [0, C.pale], [1, C.gold], [-1, C.gold]] as const) to.ring(x, y, r + d, color); // prettier-ignore
+    for (const [d, color] of [[-2, C.ink], [2, C.ink], [0, C.pale], [1, WAITS], [-1, WAITS]] as const) to.ring(x, y, r + d, color); // prettier-ignore
     // four drums, one lamp each
     for (let k = 0; k < 4; k++) {
       const [bx, by] = [x - 33 + k * 22, 204];
       to.disc(bx, by, 7, C.ink);
-      to.disc(bx, by, k <= step ? 5 : 3, k <= step ? C.gold : 0x4a3a78);
+      to.disc(bx, by, k <= step ? 5 : 3, k <= step ? WAITS : 0x4a3a78);
       if (k === step && beat < 0.3) to.disc(bx, by, 7, C.white);
     }
   }

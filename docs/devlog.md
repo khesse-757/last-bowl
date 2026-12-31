@@ -696,3 +696,6 @@ floor.
 
 Then the owner played on a phone: the boss health was under the buttons. That was true, and it was worse than that. All our pictures of Blue Moon were taken with a keyboard layout. With thumbs on the
 glass the job, the guns and the lives were behind Support, and the top half of the eye was not in the picture at all. Every boss is now filmed with touch controls, on a big and a small phone.
+
+The next note was shorter: the guys are floating. On a phone the picture is raised to make room for thumbs. The heroes were raised and the street was not, because the code that turns the moon over put
+the backdrop back every frame. It showed in our own touch pictures too, and nobody had looked at the feet. Now a test looks at them.

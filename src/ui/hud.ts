@@ -161,6 +161,8 @@ export class Hud {
     this.dice.step();
     this.teacher.step();
     this.big.step();
+    // the whole picture is the eye here
+    if (w.room.scene === 8 && w.run.part === STEP.leap) this.banner.t = 0;
     if (this.banner.t > 0) this.banner.t--;
   }
 
@@ -305,7 +307,7 @@ export class Hud {
     if (w.room.scene === 8) {
       const row = this.moonRow(w);
       moonParts(this.g, w, row?.partsY ?? this.canvas.height - 16, row?.parts);
-      this.moon.draw(this.g, w, this.canvas.height - 32, this.guide?.device === 'touch');
+      this.moon.draw(this.g, w, this.canvas.height - 32, this.view.raise > 0);
     }
     const parts = w.foes.filter(isBoss);
     // nobody counts the hits of somebody in the shower

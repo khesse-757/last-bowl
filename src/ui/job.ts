@@ -13,7 +13,7 @@ import { isGoldNow, nowOf } from '../sim/scenes/blue/now';
 import { gunsOf } from '../sim/scenes/blue/guns';
 import { clampsOf, isOpen } from '../sim/scenes/blue/inside';
 import { BEAM, RUN, SLAM } from '../sim/scenes/blue/plan';
-import { skyOf, stuck } from '../sim/scenes/blue/weapons';
+import { crumbles, skyOf, stuck } from '../sim/scenes/blue/weapons';
 import { cracks } from '../sim/scenes/halves';
 import { ARENA } from '../sim/scenes/rooms';
 import { buttonsOf, HOT, PREP } from '../sim/scenes/kitchen';
@@ -114,6 +114,13 @@ function stoop(w: World): Job {
   return sat ? { text: 'ENJOY YOUR DINNER' } : { text: 'DUCK TO SIT DOWN', goals: [{ x: STEPS, y: FLOOR - 24 }] };
 }
 
+/** Somebody stands in mold that has not turned to dust yet. */
+const moldy = (w: World, all: boolean): boolean =>
+  zonesOf(w, ZONE.mold).some(
+    (z) =>
+      (all || !z.owner) && z.hp !== 9 && !crumbles(z) && w.heroes.some((h) => h.on && Math.abs(h.x - z.x) < z.w / 2 + 2 && h.y > z.y - z.h),
+  );
+
 /** What to do about whatever is on its way. */
 function siege(w: World): Job {
   const beam = zonesOf(w, ZONE.beam).some((z) => z.t < BEAM.fires);
@@ -122,7 +129,9 @@ function siege(w: World): Job {
   if (stuck(w)) return { text: 'HIT ITS SOFT SIDE' };
   if (zonesOf(w, ZONE.clash).length) return { text: 'MASH SHOOT!' };
   if (eyesOf(w).some(isGold)) return { text: 'IT IS DIZZY! HIT THE EYE' };
+  if (moldy(w, false)) return { text: 'CLEAR THE MOLD WITH GAS' };
   if (beam) return { text: 'SMASH WOK OR BELL: BEAM GOES BACK', goals: woksOf(w).filter((f) => !isUp(f) && !isHot(f)).map((f) => ({ x: f.x, y: f.y - 30 })) }; // prettier-ignore
+  if (moldy(w, true)) return { text: 'CLEAR THE MOLD WITH GAS' };
   return { text: 'BREAK ITS GUNS', done: 4 - gunsOf(w).length, all: 4 };
 }
 function stand(w: World): Job | null {
