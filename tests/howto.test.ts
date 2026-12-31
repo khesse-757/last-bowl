@@ -26,8 +26,8 @@ const watch = (words: string) => {
 };
 
 describe('How to Play', () => {
-  it('has fourteen pictures with five words at most', () => {
-    expect(HOW).toHaveLength(14);
+  it('has fifteen pictures with five words at most', () => {
+    expect(HOW).toHaveLength(15);
     for (const h of HOW) expect(h.words.split(' ').length, h.words).toBeLessThanOrEqual(5);
   });
   it('every picture shows what its words say', () => {
@@ -42,6 +42,7 @@ describe('How to Play', () => {
     expect(watch('Help').friend).toBe(true);
     expect(watch('Gold').seen).toContain('kill');
     expect(watch('Chili').seen).toContain('hit');
+    expect(watch('Hold shoot').seen).toContain('punthit');
   });
   it('COACH floats with nothing pressed, and whoever ducks is not hit', () => {
     const coach = watch('COACH');

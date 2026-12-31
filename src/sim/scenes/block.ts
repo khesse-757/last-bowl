@@ -68,7 +68,8 @@ export const block: Scene = {
     } else pump(w, f);
     return true;
   },
-  soak: (w, f, from) => (f.kind !== FOE.champ ? 1 : w.run.part === PART.match && w.run.partT > ENTRANCE ? champSoak(w, f, from) : 0),
+  soak: (w, f, from, who) =>
+    f.kind !== FOE.champ ? 1 : w.run.part === PART.match && w.run.partT > ENTRANCE ? champSoak(w, f, from, who) : 0,
   spared: (w, f) => f.kind === FOE.champ && !w.run.b,
   killed(w, f, who) {
     if (f.kind === FOE.champ) return void ((w.run.d = 1), lastHit(w, f.x, f.y - 50));

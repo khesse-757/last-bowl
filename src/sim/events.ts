@@ -21,6 +21,17 @@ export type EventType =
   | 'ink'
   | 'inkhit'
   | 'charged'
+  /** INK's charge growing, leaving and landing. */
+  | 'hum'
+  | 'boom'
+  | 'boomhit'
+  /** SPIDER's Punt: a knee, the glow, the cannon, the top of a high one, and what it does down there. */
+  | 'knee'
+  | 'glows'
+  | 'punt'
+  | 'punthit'
+  | 'meteor'
+  | 'crater'
   | 'beat'
   | 'bounce'
   | 'chai'

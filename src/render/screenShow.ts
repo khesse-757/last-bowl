@@ -27,14 +27,26 @@ const NONE: Show = { dim: 0, blast: [0, 0, 0, 0], a: [0, 0, 0], b: [0, 0, 0] };
  */
 export class ScreenShow {
   private big = { t: 99, x: 0 };
+  /** The flash of a full charge or a cannon. Short, and only yours. */
+  private flash = { t: 99, x: 0, y: 0, ink: 1 };
 
   on(e: SimEvent): void {
     if (e.type === 'bigone') this.big = { t: 0, x: e.x };
     if (e.type === 'restart') this.big.t = 99;
+    if ((e.type === 'boom' && e.n === 2 && e.who === 0) || (e.type === 'crater' && e.who === 0))
+      this.flash = { t: 0, x: e.x, y: e.y, ink: e.type === 'boom' ? 1 : 0 };
   }
 
   step(): void {
     this.big.t++;
+    this.flash.t++;
+  }
+
+  private short(camera: number, lift: number, most: number): Show {
+    const { t, x, y, ink } = this.flash;
+    if (t > 13) return NONE;
+    const [a, b] = ink ? [0x8f5aff, 0xffb0f0] : [0xff9a3c, 0xffe27a];
+    return { dim: 0, blast: [x - camera, y - lift, 14 + t * 11, most * 0.7 * (1 - t / 14)], a: rgb(a), b: rgb(b) };
   }
 
   pick(w: World, camera: number, lift: number, gentle: boolean): Show {
@@ -52,7 +64,7 @@ export class ScreenShow {
     const acting = w.heroes.filter((h) => h.on && h.act === ACT.signature && h.t > 1);
     const own = w.heroes[0];
     const h = own && acting.includes(own) ? own : acting.sort((p, q) => p.t - q.t)[0];
-    if (!h) return NONE;
+    if (!h) return this.short(camera, lift, most);
     const { hit, last } = signOf(h.kind);
     const since = h.t - hit;
     const waiting = h.t >= last;

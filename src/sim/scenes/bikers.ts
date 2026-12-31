@@ -61,20 +61,28 @@ export function bikers(w: World): void {
   }
 }
 
-/** Two bikes, from behind, with their own music. */
+/** The first bike is for the first SPIDER, the second one of the same kind for the second. -1 if nobody here rides it. */
+function riderOf(w: World, z: Zone): number {
+  const nth = bikesOf(w).filter((o) => o.owner === z.owner && o.id < z.id).length;
+  return w.heroes.flatMap((h, i) => (h.on && h.kind === kindOf(z) ? [i] : []))[nth] ?? -1;
+}
+
+/** Two bikes, from behind, with their own music. More when there are two of a kind. */
 export function blow(w: World): void {
   const horn = theHorn(w);
   w.emit('goldhorn', horn?.x ?? 0, horn?.y ?? 0);
   w.emit('shake', horn?.x ?? 0, horn?.y ?? 0, -1, 5, 0);
   w.foes = w.foes.filter((f) => f !== horn);
   if (bikesOf(w).length) return;
-  OWNERS.forEach((owner, n) => zone(w, ZONE.plat, -70 - n * 80, NEAR, -34, 0, { owner, hp: 0 }));
+  const many = (kind: number) => Math.max(1, w.heroes.filter((h) => h.on && h.kind === kind).length);
+  const all = OWNERS.flatMap((owner) => Array<number>(many(kindOf({ owner } as Zone))).fill(owner));
+  all.forEach((owner, n) => zone(w, ZONE.plat, -70 - n * 80, NEAR, -34, 0, { owner, hp: 0 }));
 }
 
 /** Brings the bikes back for the second verse, right into his face. */
 function bike(w: World, z: Zone): void {
   const deck = deckOf(w);
-  const seat = w.heroes.findIndex((h) => h.on && h.kind === kindOf(z));
+  const seat = riderOf(w, z);
   const h = w.heroes[seat];
   if (leaving(w, z)) return off(w, z);
   if (z.hp > 0 && z.hp < GUEST && !(h?.act === ACT.ride && h.ride === z.id)) z.hp = 0;

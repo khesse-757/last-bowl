@@ -55,7 +55,7 @@ export const rat: Brain = (w, f, hero, slot, pace) => {
 export function lidStops(w: World, f: Foe, hit: Hit): boolean {
   if (lidless(f) || f.mode === MODE.dazed || f.mode === MODE.thrown || f.mode === MODE.stunned) return false;
   if (hit.from === 'gas' || hit.from === 'burn' || hit.from === 'signature' || hit.from === 'blast') return false;
-  if (hit.from === 'sky') {
+  if (hit.from === 'sky' || hit.from === 'punt') {
     f.tag = 1;
     w.emit('lidsplit', f.x + f.face * 10, f.y - 16, hit.who, 0, f.face);
     return false;

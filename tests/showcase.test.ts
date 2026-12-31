@@ -63,6 +63,8 @@ it.each([HERO.jarl, HERO.spider, HERO.ink, HERO.coach])('every line of the check
     ev('bright'),
     ev('print'),
     ev('crouch'),
+    ev('charged'),
+    ev('punt'),
     ev('emote'),
   ];
   const names = all.flatMap((e) => [moveName(e, kind, ''), moveName(e, kind, 'low')]);

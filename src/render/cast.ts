@@ -19,6 +19,8 @@ import { roofFront, roofSet } from './roofSet';
 import { convoyFront, convoySet } from './convoySet';
 import { drawMissiles } from './missiles';
 import { ballFrame, ballOn } from './ball';
+import { ballGlow, glowRim, puntTrail } from './puntView';
+import { goesOut } from '../sim/ball';
 import { blastSize } from '../sim/ink';
 import { BRIGHT } from '../sim/shots';
 import { ACT, FOE, FREE, HERO, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
@@ -142,7 +144,7 @@ export class Cast {
           tint: friend ? FRIEND_TINT : undefined,
           rim: h.chili && h.act !== ACT.down ? warm(time) : undefined,
         });
-      if (h.charge > CHARGE_SHOWS)
+      if (h.kind === HERO.ink && h.charge > CHARGE_SHOWS)
         put('blast', frameAt(clip('blast', `glow${blastSize(w, h.charge)}`), time), h.x + h.face * 21, h.y - (h.crouch ? 13 : 22), {
           face: h.face,
         });
@@ -150,8 +152,10 @@ export class Cast {
       if (ball) {
         const balls = clip('fx', 'ball').frames;
         const face = facing(w, h);
-        put('fx', ballFrame(balls, ball.turn), h.x + face * ball.x, h.y - back + ball.y, {
-          rim: ball.hot ? 0xff7a2f : undefined,
+        const at = [h.x + face * ball.x, h.y - back + ball.y] as const;
+        if (ball.glow) ballGlow(put, clip, ...at, ball.glow, time);
+        put('fx', ballFrame(balls, ball.turn), ...at, {
+          rim: ball.hot ? 0xff7a2f : ball.glow ? glowRim(ball.glow, time) : undefined,
           tint: friend ? FRIEND_TINT : undefined,
         });
       }
@@ -181,6 +185,7 @@ export class Cast {
         put('blast', frameAt(clip('blast', `size${s.look}`), s.t), s.x, s.y, { face: Math.sign(s.vx) || 1, alpha: shotAlpha(w, s.owner) });
         continue;
       }
+      if (s.kind === SHOT.ball && s.left && goesOut(s)) puntTrail(put, clip, s, time, shotAlpha(w, s.owner));
       const name = s.kind === SHOT.card && s.look === BRIGHT ? 'gold20' : (SHOTS[s.kind] ?? 'card');
       put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y, { alpha: shotAlpha(w, s.owner) });
     }

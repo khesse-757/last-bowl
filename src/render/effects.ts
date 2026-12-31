@@ -210,6 +210,32 @@ export class Effects {
       case 'ink':
         this.add('burst', 'pop', x, y + 20);
         return this.chips('petal', x, y, 12, 2.4);
+      case 'boom':
+        this.add('burst', n === 2 ? 'bang' : 'pop', x + dir * 6, y + (n === 2 ? 0 : 20));
+        this.dust(x - dir * 34, y + 22, n * 3, n * 1.1);
+        return this.chips('petal', x, y, n * 5, 1.4 + n, dir);
+      case 'boomhit':
+        this.add('burst', n === 2 ? 'bang' : 'pop', x, y + (n === 2 ? 0 : 18));
+        if (n === 2) this.add('burst', 'poof', x + dir * 16, y);
+        return this.chips('petal', x, y, n * 6, 1.6 + n, dir);
+      case 'knee':
+        return this.add('fx', 'spark', x, y);
+      case 'glows':
+        this.add('burst', 'pop', x, y + 22);
+        return this.chips('dizzy', x, y, 6, 2);
+      case 'punt':
+        this.add('burst', 'bang', x + dir * 8, y);
+        this.dust(x - dir * 14, y + 24, 8, 2.4);
+        return this.chips('dizzy', x, y, 6, 2.6, dir);
+      case 'punthit':
+        this.add('burst', 'bang', x, y);
+        return this.chips('dizzy', x, y, n ? 10 : 4, n ? 4 : 2.6, dir);
+      case 'meteor':
+        return this.add('burst', 'pop', x, y + 20);
+      case 'crater':
+        this.add('boom', 'bang', x, y - 6, { life: 22 });
+        this.dust(x, y, 12, 3);
+        return this.chips('brick', x, y - 4, 7, 3.4);
       case 'inkhit':
         return this.chips('petal', x, y, 4, 1.8, dir);
       case 'wallhit':

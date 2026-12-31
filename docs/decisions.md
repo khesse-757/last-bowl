@@ -381,3 +381,9 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: In the siege a crew of four gets the same pauses as one hero. Three things at once are enough.
 - 2026-12-30, Gate 2.7: Robots get twelve minutes for scene 8 before they count as stuck, not eight. It was set before Blue Moon had four parts. Two slow runs were followed to the end: both finished, after 8 and 9.4 minutes.
 - 2026-12-30, Gate 2.7: The job text for the guns is SMASH WOK OR BELL: BEAM GOES BACK. A viewer did not know what "it" was.
+- 2026-12-31, Gate 2.8: SPIDER's tap leaves when he lets go of Shoot, like INK's. A fresh press right when the ball comes back still strikes at once.
+- 2026-12-31, Gate 2.8: the Punt is a hit of its own (`punt`): it splits lids like the Sky Hammer, and the Champ feels it. It can ring a bell from very far away, because that is funny.
+- 2026-12-31, Gate 2.8: a fair fight, for the loop search, is the better of a held combo and his usual shot. The crop and the washer are measured wide open, or it only measures their shells.
+- 2026-12-31, Gate 2.8: right in somebody's face SPIDER's ball needs a moment longer to come back. Tapping Shoot there was worth 1.6 fair fights.
+- 2026-12-31, Gate 2.8: COACH's cards wear the Champ down more, so losing the endless dive does not make him slower than before.
+- 2026-12-31, Gate 2.8: every SPIDER and every INK gets a bike of his own.

@@ -1,6 +1,7 @@
 import { FOE, FREE, HERO, MISSILE, type EventType, type SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
 import { BLUE_SOUNDS } from './blueSounds';
+import { CANNONS } from './cannons';
 import type { Synth } from './synth';
 
 type Player = (s: Synth, e: SimEvent, kind: number) => void;
@@ -478,7 +479,7 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   },
   ride: (s) => chord(s, [523, 659, 880], 0.05, 0.12),
   chai: (s) => chord(s, [440, 587], 0.07, 0.1),
-  charged: (s) => chord(s, [659, 988, 1319], 0.04, 0.14),
+  ...CANNONS,
   beat: (s, e) => s.tone({ wave: 'triangle', from: 330 * 2 ** (([0, 0, 3, 7, 10, 12][e.n] ?? 12) / 12), seconds: 0.09, gain: 0.16 }),
   ink: (s) => {
     chord(s, [294, 370, 440, 587], 0.08, 0.12);

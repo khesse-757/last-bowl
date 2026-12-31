@@ -45,7 +45,7 @@ describe('SPIDER', () => {
   it('he has one ball: it hits two enemies, never the same one twice in a row, and curls back to him', () => {
     const w = street();
     const foes = [390, 450, 510].map((x) => still(w, x));
-    const seen = hold(w, BTN.shoot, 30);
+    const seen = [...hold(w, BTN.shoot, 4), ...hold(w, 0, 6)];
     expect(w.shots.filter((s) => s.kind === SHOT.ball)).toHaveLength(1);
     for (let n = 0; n < 200 && !seen.includes('trap'); n++) seen.push(...hold(w, 0, 1));
     expect(seen.filter((e) => e === 'shoot')).toHaveLength(1);

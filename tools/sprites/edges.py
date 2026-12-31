@@ -12,7 +12,7 @@ FULL = {("fx", "warn"), ("items", "topping2"), ("missiles", "fork")}
 LOOSE = {
     "jarl": {"hammer1", "hammer2", "hammer3", "hammerair", "crouchhit", "emote", "eat"},
     "coach": {"jab2", "jab3", "jabair", "shootup"},
-    "spider": {"jab2", "jab3", "jabair", "shoot", "airshoot", "crouchshoot"},
+    "spider": {"jab2", "jab3", "jabair", "punt", "shoot", "airshoot", "crouchshoot"},
     "ink": {"jab1", "jab2", "jab3", "crouchhit", "dashup"},
     "bubble": {"loop"},
     "jarlsign": {"sign"}, "inksign": {"sign"}, "coachsign": {"sign"},

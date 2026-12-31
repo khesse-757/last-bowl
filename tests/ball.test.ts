@@ -39,8 +39,8 @@ describe('exactly one ball, at every moment', () => {
     ['crouching', BTN.down, 60],
     ['the whole kick combo', BTN.smash, 150],
     ['a low kick', BTN.down | BTN.smash, 60],
-    ['shooting, waiting, trapping', BTN.shoot, 400],
-    ['shooting on the run', BTN.right | BTN.shoot, 300],
+    ['juggling it for a long time', BTN.shoot, 400],
+    ['juggling it on the run', BTN.right | BTN.shoot, 300],
     ['whistling for the car', BTN.support, 200],
     ['the emote', BTN.emote, 260],
   ])('%s', (_, bits, steps) => {
@@ -53,6 +53,22 @@ describe('exactly one ball, at every moment', () => {
     const w = spider();
     for (const bits of [BTN.jump, 0, BTN.jump, 0, BTN.jump, 0, BTN.smash, 0]) watch(w, bits, 7);
     watch(w, 0, 90);
+  });
+
+  it.each([
+    ['a tap', 0, 4],
+    ['half a glow', 0, 30],
+    ['the cannon', 0, 60],
+    ['the cannon on the run', BTN.right, 60],
+    ['the cannon from a crouch', BTN.down, 60],
+    ['the meteor', BTN.up, 60],
+  ])('%s, out there and all the way home', (_, more, held) => {
+    const w = spider();
+    for (let n = 0; n < 3; n++) {
+      watch(w, more | BTN.shoot, held);
+      watch(w, more, 260);
+      expect(w.heroes[0]!.ammo).toBe(1);
+    }
   });
 
   it('hurt, down, and up again', () => {
@@ -68,6 +84,7 @@ describe('exactly one ball, at every moment', () => {
   it('knocked down while the ball is away', () => {
     const w = spider();
     hold(w, BTN.shoot, 6);
+    hold(w, 0, 1);
     expect(w.heroes[0]!.ammo).toBe(0);
     w.heroes[0]!.safe = 0;
     knockDown(w, 0, 1);
@@ -78,6 +95,7 @@ describe('exactly one ball, at every moment', () => {
     for (const first of [0, BTN.shoot]) {
       const w = spider();
       hold(w, first, 6);
+      hold(w, 0, 1);
       Object.assign(w.heroes[0]!, { special: 100, act: ACT.free });
       watch(w, BTN.special, 3);
       expect(w.heroes[0]!.act).toBe(ACT.signature);

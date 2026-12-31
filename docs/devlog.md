@@ -625,3 +625,11 @@ says the beam goes back.
 
 The owner has played Blue Moon to the end. It works. Now it has to be special. He tried to punch the eyes and nothing happened, he thought the mold was an enemy, he did not see where to
 go when the sky fell, and every new part began with a snap. All of that is ours to fix, not his to learn.
+
+### Step 1: three heroes
+
+A robot now repeats every small trick of every hero for twenty seconds, on the dummy and on seven bosses. COACH's endless dive was the famous one, and it is gone: half, a quarter, an eighth, until he
+lands. The robot also found one nobody had complained about. SPIDER standing nose to nose and tapping Shoot did 1.6 times a fair fight.
+
+SPIDER got the Punt. Hold Shoot, knee, knee, knee, gold, and then a cannon with a tail of fire and a stadium behind it. His fight with the Champ takes 66 seconds by robot. The others take 31, 42 and 88.
+INK's full charge used to go "zap". Now it hums, clicks, booms and rolls away between the houses.

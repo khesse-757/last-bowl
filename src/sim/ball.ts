@@ -1,12 +1,15 @@
 import { toward } from './body';
 import { alive, hitFoe } from './combat';
+import { stepPunt } from './punt';
 import { aimAt } from './shots';
 import { ACT, SHOT, type Foe, type Hero, type Shot } from './state';
 import { pps, steps } from './tuning';
 import type { World } from './world';
 
 /** Where the ball is on its trip. Lives in the shot's `look`. */
-export const TRIP = { out: 0, back: 1, rolling: 2 } as const;
+export const TRIP = { out: 0, back: 1, rolling: 2, cannon: 3, meteor: 4 } as const;
+/** Still on its way to somebody. */
+export const goesOut = (s: Shot): boolean => s.look !== TRIP.back && s.look !== TRIP.rolling;
 
 const mine = (w: World, i: number): Shot | undefined => w.shots.find((s) => s.kind === SHOT.ball && s.owner === i);
 
@@ -40,6 +43,10 @@ export function turnBack(s: Shot): void {
 export function stepBall(w: World, s: Shot): boolean {
   const h = w.heroes[s.owner] as Hero;
   const t = w.tune.ball;
+  if (s.look >= TRIP.cannon) {
+    stepPunt(w, s);
+    return false;
+  }
   if (s.look === TRIP.out) {
     curl(w, s);
     if (s.t > steps(t.outMs)) turnBack(s);
@@ -49,18 +56,21 @@ export function stepBall(w: World, s: Shot): boolean {
   const here = Math.abs(dx) < 24 && Math.abs(dy) < 36 && h.act !== ACT.down;
   if (s.look === TRIP.back) {
     const d = Math.hypot(dx, dy) || 1;
-    const v = pps(t.backSpeed);
+    // a punted one has further to go, and it is in no hurry
+    const v = pps(t.backSpeed) * (s.left ? w.tune.punt.back : 1);
     // it aims at where he was when it turned, so he has to meet it
     const grip = s.t < 14 ? 0.2 : 0.012;
     s.vx += ((dx / d) * v - s.vx) * grip;
     s.vy += ((dy / d) * v - s.vy) * grip;
-    if (here && s.t > 5) {
+    // right in somebody's face it still needs a moment to come down
+    if (here && s.t > 14) {
       h.ammo = 1;
+      if (s.left) h.heat = 0;
       h.reloadT = steps(t.windowMs);
       w.emit('trap', s.x, s.y, s.owner, h.heat);
       return true;
     }
-    if (s.t > steps(t.missMs)) Object.assign(s, { look: TRIP.rolling, t: 0 });
+    if (s.t > steps(t.missMs) * (s.left ? 2 : 1)) Object.assign(s, { look: TRIP.rolling, t: 0 });
     return false;
   }
   s.vx = toward(s.vx, Math.sign(dx) * pps(t.rollSpeed) * (Math.abs(dx) > 260 ? 2 : 1), 0.25);

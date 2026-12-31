@@ -108,6 +108,6 @@ export function refreshAir(w: World, i: number): void {
   const h = w.heroes[i] as Hero;
   if (!h.grounded) return;
   h.fuel = fullTank(w);
-  h.fly = 0;
+  h.fly = h.dives = 0;
   if (h.airUsed) h.airUsed = 0;
 }

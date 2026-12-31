@@ -2,7 +2,8 @@ import { FOE_SIZE, floorAt } from './body';
 import { alive, hitFoe } from './combat';
 import { aimAngle, lean } from './aim';
 import { blastSize, burst } from './ink';
-import { bounceFloor, bounceOff, stepBall, strike as strikeBall, TRIP, turnBack } from './ball';
+import { bounceFloor, bounceOff, goesOut, stepBall, strike as strikeBall, TRIP, turnBack } from './ball';
+import { crater, puntHit } from './punt';
 import { shotDown } from './missiles';
 import { blast } from './shotgun';
 import { HERO, SHOT, ZONE, type Foe, type Hero, type Shot } from './state';
@@ -64,7 +65,8 @@ type Add = [
   look?: number,
   left?: number,
 ];
-function add(...[w, kind, owner, x, y, vx, vy, roll, low, look = w.rng.int(0, 3), left = 0]: Add): void {
+/** Everything that flies out of a hero's hands or off his foot. */
+export function add(...[w, kind, owner, x, y, vx, vy, roll, low, look = w.rng.int(0, 3), left = 0]: Add): void {
   if (w.shots.length >= 48) w.shots.shift();
   w.shots.push({ id: w.id(), kind, owner, x, y, vx, vy, t: 0, roll, look, low, last: 0, left });
 }
@@ -83,13 +85,15 @@ export function stepShots(w: World): void {
     if (s.y > floor) {
       if (!ball) return false;
       bounceFloor(s, floor);
+      if (s.look === TRIP.meteor) crater(w, s);
     }
     const gone = s.x < -20 || s.x > w.room.width + 20;
     if (ball) {
       // it hits people on the way out only, and nothing but SPIDER ever makes it go away
       if (gone || (s.look === TRIP.out && blocked(w, s))) turnBack(s);
+      if (s.look >= TRIP.cannon) shotDown(w, s.x, s.y);
       if (s.look === TRIP.out && shotDown(w, s.x, s.y)) turnBack(s);
-      if (s.look === TRIP.out) strike(w, s);
+      if (goesOut(s)) strike(w, s);
       return true;
     }
     if (s.t > (life[s.kind] ?? 60) || gone || blocked(w, s) || shotDown(w, s.x, s.y)) return false;
@@ -138,11 +142,18 @@ function strike(w: World, s: Shot): boolean {
     if (!alive(f) || Math.abs(f.x - s.x) > size.half + 4 || s.y > f.y + 2 || s.y < f.y - size.high - 4) continue;
     if (s.kind !== SHOT.blast && s.last === f.id) continue;
     const dir = Math.sign(s.vx) || 1;
-    if (s.kind === SHOT.ball) return (bounceOff(w, s, f, dir), false);
-    if (s.kind === SHOT.blast) {
+    const flies = s.kind === SHOT.ball && s.look >= TRIP.cannon;
+    if (s.kind === SHOT.ball && !flies) return (bounceOff(w, s, f, dir), false);
+    if (s.kind === SHOT.blast || flies) {
       // it flies through people, so it only counts on the way in
       const before = Math.abs(f.x - f.vx - (s.x - s.vx));
-      if (s.t > 1 && before <= size.half + 4) continue;
+      const under = flies && Math.abs(s.vy) > Math.abs(s.vx);
+      if (s.t > 1 && before <= size.half + 4 && !under) continue;
+      if (flies) {
+        puntHit(w, s, f, dir);
+        if (!goesOut(s)) return false;
+        continue;
+      }
       burst(w, s, f, dir);
       if (s.roll <= 0) return true;
       continue;

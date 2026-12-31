@@ -147,7 +147,7 @@ export interface Hero {
   combo: number;
   comboT: number;
   shootT: number;
-  /** Steps INK has been holding Shoot, stops at 255. */
+  /** Steps INK or SPIDER has been holding Shoot, stops at 255. */
   charge: number;
   /** How many kicks in a row INK has pressed in rhythm. */
   beat: number;
@@ -199,6 +199,8 @@ export interface Hero {
   /** 1 while COACH stands on his cards, and the steps of flight he has left. */
   fly: number;
   fuel: number;
+  /** COACH's dives that hit something since he last stood somewhere. */
+  dives: number;
   /** Steps Jump has been held down, stops at 255. A long press is what calls COACH's cards. */
   jumpT: number;
   /** COACH: steps left in which a second tap of Down is a dive. */

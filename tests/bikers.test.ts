@@ -72,6 +72,20 @@ describe('the bikers', () => {
     expect(bikesOf(w)).toHaveLength(0);
   });
 
+  it.each([
+    ['two SPIDERs', [HERO.spider, HERO.spider], 3],
+    ['two INKs', [HERO.ink, HERO.jarl, HERO.ink], 3],
+    ['two of each', [HERO.spider, HERO.ink, HERO.spider, HERO.ink], 4],
+  ] as const)('%s: everybody who rides gets a bike of his own', (_, crew, bikes) => {
+    const w = bridge(crew);
+    ring(w);
+    go(w, 420);
+    expect(bikesOf(w)).toHaveLength(bikes);
+    const riders = w.heroes.filter((h) => h.on && (h.kind === HERO.spider || h.kind === HERO.ink));
+    for (const h of riders) expect(h.act).toBe(ACT.ride);
+    expect(new Set(riders.map((h) => h.ride)).size).toBe(riders.length);
+  });
+
   it('he steers it, jumps up onto the truck and down again, and cannot fall off', () => {
     const w = bridge([HERO.spider]);
     ring(w);

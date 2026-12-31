@@ -256,9 +256,15 @@ export class Bot {
     if (me.kind === HERO.jarl) return gap < 62 && me.ammo && this.lazy < 0.45 ? BTN.shoot : near || gap < 60 ? BTN.smash : 0;
     // COACH from the air: dive now and then, cards the rest of the time
     if (me.kind === HERO.coach && me.fly) return gap < 90 && gap > 24 && this.lazy > 0.75 ? BTN.smash : BTN.shoot;
+    // SPIDER lets the ball glow for whoever is big or hides behind a lid, and now and then for the fun of it
+    if (me.kind === HERO.spider) {
+      const worth = big(foe.kind) || foe.kind === FOE.rat || this.lazy < 0.3;
+      if (me.ammo && (me.charge > 6 || (worth && (!near || (foe.mode === MODE.dazed && this.lazy < 0.8)))))
+        return me.charge < 49 ? BTN.shoot : 0;
+      // otherwise he presses again when it is back
+      return near ? BTN.smash : me.ammo && this.tapped ? BTN.shoot : 0;
+    }
     if (near) return BTN.smash;
-    // SPIDER presses again when the ball is back
-    if (me.kind === HERO.spider) return me.ammo && this.tapped ? BTN.shoot : 0;
     return BTN.shoot;
   }
 

@@ -229,4 +229,54 @@ describe('the dive', () => {
     expect(me(w)).toMatchObject({ act: ACT.free, fly: 1 });
     expect(me(w).vy).toBeLessThan(1);
   });
+
+  it('the next ones before he lands do half of the one before, give no flight, and leave him open', () => {
+    const w = falling({ x: 430, y: FLOOR - 110, face: 1, fuel: 20, airUsed: 1 });
+    const f = Object.assign(spawnFoe(w, FOE.cologne, 540, FLOOR), { rest: 9999, hp: 900, max: 900 });
+    const lost: number[] = [];
+    for (let k = 0; k < 4; k++) {
+      Object.assign(me(w), {
+        x: 430,
+        y: FLOOR - 110,
+        vy: 1,
+        vx: 0,
+        face: 1,
+        act: ACT.free,
+        grounded: 0,
+        fuel: 20,
+        airUsed: 1,
+        safe: 0,
+        freeze: 0,
+        smashBuf: 0,
+      });
+      Object.assign(f, { x: 540, y: FLOOR, vx: 0, vy: 0, mode: 0, stun: 0, hp: 900, mark: 0 });
+      const seen = hold(w, BTN.smash, 1);
+      let open = false;
+      for (let n = 0; n < 40 && !seen.includes('divehit'); n++) {
+        seen.push(...hold(w, 0, 1));
+        open ||= !me(w).safe;
+      }
+      expect(seen).toContain('divehit');
+      lost.push(900 - f.hp);
+      expect(me(w).dives).toBe(k + 1);
+      if (!k) continue;
+      expect(me(w).fuel).toBeLessThanOrEqual(20);
+      expect(me(w).airUsed & 1).toBe(1);
+      expect(me(w).safe).toBe(0);
+      expect(open).toBe(true);
+    }
+    [1, 0.5, 0.25, 0.125].forEach((share, k) => expect(lost[k]).toBeCloseTo(t.dive.damage * share, 2));
+    hold(w, 0, 120);
+    expect(me(w)).toMatchObject({ grounded: 1, dives: 0 });
+  });
+
+  it('off a boss he bounces away from it', () => {
+    const w = falling({ x: 430, y: FLOOR - 110, face: 1 });
+    Object.assign(spawnFoe(w, FOE.cheese, 540, FLOOR), { rest: 9999 });
+    const seen = hold(w, BTN.smash, 1);
+    for (let n = 0; n < 40 && !seen.includes('divehit'); n++) seen.push(...hold(w, 0, 1));
+    const { x } = me(w);
+    hold(w, 0, 20);
+    expect(me(w).x).toBeLessThan(x - 30);
+  });
 });

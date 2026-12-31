@@ -1,6 +1,6 @@
 import { topOf } from './scenes/finale';
 import { FOE_SIZE } from './body';
-import { alive, hitFoe } from './combat';
+import { alive, hitFoe, isBoss } from './combat';
 import { BTN, dirX, dirY } from './input';
 import { batBack } from './missiles';
 import { gravityOf } from './jump';
@@ -56,7 +56,7 @@ export function tapDown(h: Hero, pressed: number): void {
   h.tapT = TAPS;
 }
 
-/** The dive punch: a straight line down across the screen. Whoever is in the way sends him back up with some flight in the tank. */
+/** The dive punch: a straight line down across the screen. Whoever is in the way sends him back up, the first time with some flight in the tank. */
 export function stepDive(w: World, i: number, m: Move): void {
   const h = w.heroes[i] as Hero;
   const start = steps(m.startMs);
@@ -92,7 +92,11 @@ export function stepDive(w: World, i: number, m: Move): void {
   }
   h.vx = h.face * pps(t.diveX);
   h.vy = pps(t.diveY);
-  h.safe = Math.max(h.safe, 3);
+  // the first one is worth everything. After that he is only a man falling fist first
+  const first = !h.dives;
+  if (first) h.safe = Math.max(h.safe, 3);
+  const damage = m.damage * t.again ** h.dives;
+  let boss = false;
   let hit = batBack(w, i, h, m.reach + 10, m.high, 14);
   for (const f of [...w.foes]) {
     const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
@@ -100,11 +104,22 @@ export function stepDive(w: World, i: number, m: Move): void {
     if (Math.abs(f.x - h.x) > size.half + m.reach || f.y < h.y - m.high || f.y - size.high > h.y + 10) continue;
     f.hits |= 1 << i;
     hit = true;
-    hitFoe(w, f, { ...m, dir: h.face, who: i, from: 'melee', above: true });
+    boss ||= isBoss(f);
+    hitFoe(w, f, { ...m, damage, dir: h.face, who: i, from: 'melee', above: true });
   }
   if (!hit) return;
-  Object.assign(h, { act: ACT.free, t: 0, combo: 0, airUsed: h.airUsed & ~AIR.free, vx: h.face * 1.1, canCut: 0, safe: 16 });
-  h.vy = -Math.sqrt(2 * gravityOf(statsOf(w.tune, h.kind)) * t.bounce);
-  h.fuel = Math.max(h.fuel, Math.min(fullTank(w), h.fuel + steps(t.backMs)));
+  Object.assign(h, {
+    act: ACT.free,
+    t: 0,
+    combo: 0,
+    vx: boss ? -h.face * pps(t.away) : h.face * 1.1,
+    canCut: 0,
+    dives: Math.min(9, h.dives + 1),
+  });
+  h.vy = -Math.sqrt(2 * gravityOf(statsOf(w.tune, h.kind)) * t.bounce * (first ? 1 : 0.5));
+  if (first) {
+    Object.assign(h, { airUsed: h.airUsed & ~AIR.free, safe: 16 });
+    h.fuel = Math.max(h.fuel, Math.min(fullTank(w), h.fuel + steps(t.backMs)));
+  }
   w.emit('divehit', h.x + h.face * 14, h.y - 8, i, 0, h.face);
 }

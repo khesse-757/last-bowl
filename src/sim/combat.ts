@@ -20,7 +20,7 @@ export interface Hit {
   lift: number;
   stunMs: number;
   who: number;
-  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap' | 'sky' | 'back' | 'blast' | 'beam';
+  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap' | 'sky' | 'back' | 'blast' | 'beam' | 'punt';
   /** It came down on the head. */
   above?: boolean;
   freezeMs?: number;
@@ -60,7 +60,7 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   let damage = hit.damage;
   if (f.mark > 0) damage *= t.whistle.times;
   if (f.mode === MODE.dazed) damage *= 1.5;
-  damage *= sceneOf(w)?.soak?.(w, f, hit.from) ?? 1;
+  damage *= sceneOf(w)?.soak?.(w, f, hit.from, hit.who) ?? 1;
   if (f.kind === FOE.crop) damage *= cropSoak(f, hit);
   damage *= washerSoak(w, f, hit);
   if (hero && campAt(w, hero)) damage *= t.camp.harder;
@@ -84,7 +84,13 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   if (hero && hit.from !== 'gas' && hit.from !== 'burn') {
     const { perHit, perBrick, perCard } = t.gas;
     const gain =
-      hit.from === 'melee' || hit.from === 'sky' ? perHit : hit.from === 'shot' ? (hero.kind === HERO.jarl ? perBrick : perCard) : 0;
+      hit.from === 'melee' || hit.from === 'sky' || hit.from === 'punt'
+        ? perHit
+        : hit.from === 'shot'
+          ? hero.kind === HERO.jarl
+            ? perBrick
+            : perCard
+          : 0;
     hero.gas = Math.min(100, hero.gas + gain);
     if (hero.chili) {
       f.burn = steps(t.toppings.burnMs);
