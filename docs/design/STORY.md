@@ -33,7 +33,7 @@ the table.
 
 **The three machines are its kitchen.** It is trying to cook the broth, and it only knows how to make one smell.
 
-## Opening, about 30 seconds, one tap to skip
+## Opening, about 30 seconds, with a Skip button
 
 Few words, big pictures.
 

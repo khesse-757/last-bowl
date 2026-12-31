@@ -118,7 +118,7 @@ describe('which song plays where', () => {
   it('the second layer of the climb follows the Stink', () => {
     const w = enter(3);
     const low = Math.max(...w.heroes.filter((h) => h.on).map((h) => h.y));
-    const far = [400, 210, 160, 110, 60, 0].map((gap) => ((w.run.a = low + gap), danger(w)));
+    const far = [400, 270, 190, 130, 80, 0].map((gap) => ((w.run.a = low + gap), danger(w)));
     expect(far[0]).toBe(0);
     expect(far[1]).toBe(0);
     expect(far[4]).toBe(1);
@@ -169,6 +169,11 @@ it('the next song is known before it is needed', () => {
   expect(chain(7, 'noodle-night')).toBe('noodle-night');
   expect(chain(8, 'heavy-hitter')).toBe('blue-moon');
   expect(chain(8, 'blue-moon')).toBe('noodle-night');
+  // and in every silence it is the song that ends it
+  expect(comesNext(at(1, 1, WRONG.grabs), null)).toBe('stink-street');
+  expect(comesNext(at(8, STEP.over), null)).toBe('blue-moon');
+  expect(comesNext(at(8, STEP.last, 90, 1), null)).toBe('noodle-night');
+  expect(comesNext(at(8, STEP.dinner), null)).toBe('noodle-night');
 });
 
 it('every song has its files, whole bars between its loop points, and a place in the game', () => {

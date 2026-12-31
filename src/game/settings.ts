@@ -62,7 +62,7 @@ function store(change: Save): void {
   }
 }
 
-/** The first time, the way to a scene is part of the story. After that a press skips it. */
+/** The first time, the way to a scene is part of the story. After that there is a Skip button. */
 /** Getting to the last scene is one thing, seeing how it ends is another. */
 export const ENDING = 20;
 export const knowsWay = (scene: number): boolean => !!((loadSave().ways ?? 0) & (1 << scene));

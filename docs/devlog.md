@@ -729,4 +729,5 @@ landed on beat 11.0000 of the old one. The files bring a second of music before 
 
 Silence turned out to be the best instrument. The warm song plays on while the wall comes down and a huge face sniffs the soup, and stops dead when the bowl is gone.
 
-The owner found that mashing skipped the moon. After the first time any held fight button jumped over a change, and at the end of a boss fight everybody is holding one. Skip is its own button now.
+The owner found that mashing skipped the moon. After the first time any held fight button jumped over a change, and at the end of a boss fight everybody is holding one. Skip is its own button now. The same turned out to be true for dinner, the poses
+after a boss and the walk to the next scene, so now they all share one button and one rule.

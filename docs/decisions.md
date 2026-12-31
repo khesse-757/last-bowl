@@ -450,3 +450,5 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.9: after game over the tape goes on where it sagged, however long somebody looked at the screen.
 - 2026-12-31, Gate 2.9: at most three songs stay unpacked in memory: this one, the last one and the next one. The moon alone is about 65 MB.
 - 2026-12-31, Gate 2.9: the loudest hits went over the top of what a speaker can do. A soft ceiling rounds them off, without any delay.
+- 2026-12-31, Gate 2.9, owner: the same for every cutscene. Only Skip skips: the pictures, dinner and the theft, the poses after a boss, the walk to the next scene and the finale. This replaces "any button skips" from Gates 2.6 to 2.8.
+- 2026-12-31, Gate 2.9: the walk between scenes and the changes of the finale still show Skip only to somebody who has seen them once, as STAGES.md says.

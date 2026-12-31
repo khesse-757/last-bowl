@@ -1229,15 +1229,6 @@ button .early {
   aspect-ratio: 640 / 270;
   transform: translate(-50%, -50%);
 }
-.story-skip {
-  position: absolute;
-  top: max(12px, var(--in-top));
-  right: max(16px, var(--in-right));
-  font-size: 16px;
-  opacity: 0.8;
-  text-shadow: 0 2px 0 var(--ink);
-}
-
 small.best {
   display: block;
   font-size: 13px;

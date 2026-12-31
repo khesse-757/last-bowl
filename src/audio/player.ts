@@ -168,7 +168,8 @@ export class Player {
     let moved = false;
     p.layers.forEach((g, i) => {
       const [was, will] = [p.levels[i] ?? 0, levels[i] ?? 0];
-      if (was === will) return;
+      // the Stink bobs up and down. Nobody needs to hear that
+      if (Math.abs(was - will) < 0.19) return;
       moved ||= !was || !will || will === 1;
       p.levels[i] = will;
       g.gain.setTargetAtTime(will, Math.max(time, p.at), SWELL);

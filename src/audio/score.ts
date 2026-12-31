@@ -33,7 +33,7 @@ const moon = (n: number): Cue => ({ song: 'blue-moon', layers: [0, 1, 2, 3].map(
 const MOON = [moon(0), moon(1), moon(2), moon(3), moon(4)] as const;
 
 /** The second layer of the climb: silent when the Stink is this far below the last one, all there when it is this close. */
-export const NEAR = { far: 210, close: 60 } as const;
+export const NEAR = { far: 270, close: 80 } as const;
 export function danger(w: World): number {
   if (w.run.part > 2) return 0;
   const low = Math.max(...w.heroes.filter((h) => h.on && h.act !== ACT.down).map((h) => h.y), -9999);
@@ -96,8 +96,9 @@ export function comesNext(w: World, now: SongName | null): SongName | null {
   const { scene } = w.room;
   if (!scene) return w.room.practice || now === 'heavy-hitter' ? null : 'heavy-hitter';
   const list = NEEDS[scene] ?? [];
-  const at = now ? list.indexOf(now) : -1;
-  const rest = list[at + 1];
+  // in a silence it is the song that ends it, and that one has to be right there
+  if (!now) return w.run.phase === PHASE.over ? null : scene === 8 && w.run.part > STEP.rises ? 'noodle-night' : (list[1] ?? null);
+  const rest = list[list.indexOf(now) + 1];
   if (rest) return rest;
   if (scene > 8) return null;
   return CHAPTERS.some((c) => c.to === scene) ? 'noodle-night' : firstOf(scene + 1);

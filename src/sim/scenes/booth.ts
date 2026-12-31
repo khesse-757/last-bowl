@@ -2,7 +2,7 @@ import { BTN } from '../input';
 import { hitFoe } from '../combat';
 import { toward } from '../body';
 import { FLOOR } from '../rooms';
-import { ACT, FOE, HERO, ZONE, type Foe } from '../state';
+import { ACT, FOE, HERO, PHASE, ZONE, type Foe } from '../state';
 import type { World } from '../world';
 import { ambush, type Exit, type Party } from './doors';
 import { arc, fighters, finish, lastHit, lead, next, say, cakes, thing, zone, type Scene } from './kit';
@@ -107,14 +107,17 @@ function dinner(w: World): void {
   if (t > BEATS.look && t < BEATS.not) w.heroes.forEach((h, i) => (h.face = Math.floor((t + i * 9) / 18) % 2 ? 1 : -1));
   // and then at COACH, who does not even look up
   if (t >= BEATS.not - 20 && coach) for (const h of w.heroes) if (h !== coach) h.face = Math.sign(coach.x - h.x) || 1;
-  if (t > 25 && skips(w)) return toFight(w);
+  if (skips(w)) return toFight(w);
   if (t < BEATS.out) return;
   next(w, 1);
   w.emit('flicker', 250, 100);
 }
 
-const skips = (w: World): boolean => w.heroes.some((h) => h.on && h.held & (BTN.smash | BTN.jump | BTN.shoot | BTN.support));
-/** Any button skips the talking, all of it. */
+/** Dinner and the theft, once they have begun. */
+export const canSkipDinner = (w: World): boolean =>
+  w.room.scene === 1 && w.run.phase === PHASE.fight && ((w.run.part === 0 && w.run.partT > 25) || (w.run.part === 1 && w.run.partT > 12));
+const skips = (w: World): boolean => canSkipDinner(w) && w.heroes.some((h) => h.on && h.held & BTN.skip);
+/** Straight to the fight. Only the Skip button does it, never a fight button. */
 export function toFight(w: World): void {
   w.foes = w.foes.filter((f) => f.kind !== FOE.topping);
   if (!w.zones.some((z) => z.kind === ZONE.wall)) flip(w);
@@ -126,7 +129,7 @@ export function toFight(w: World): void {
 /** Nobody can hurt or be hurt in here. It is quick, and they are up on their feet before the first sock. */
 function wrong(w: World): void {
   const t = w.run.partT;
-  if (skips(w) && t > 12) return toFight(w);
+  if (skips(w)) return toFight(w);
   if (t === WRONG.wall) w.emit('rumble', 430, 60);
   if (t === WRONG.burst) for (const d of BOOTH_DOORS) if (d.look !== 'front') w.emit('glass', d.x, d.y - 20);
   // it leans in, and for one long breath it forgets that it is a monster. Then it sees four people looking at it

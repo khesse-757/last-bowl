@@ -31,7 +31,7 @@ import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe
 import { PARTNER_KEYS, trainingRow } from '../ui/training';
 import { PAYOFF, storyScreen } from '../ui/story';
 import { payoffCue, storyCue } from '../audio/stings';
-import { toFight } from '../sim/scenes/booth';
+import { canSkipDinner, toFight } from '../sim/scenes/booth';
 import { howToScreen } from '../ui/howTo';
 import { stinkScreen } from '../ui/stink';
 import { facing, metAs } from '../ui/bossPages';
@@ -40,7 +40,7 @@ import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
 import { speakerButton } from '../ui/speaker';
-import { canSkip, KNOWS } from '../sim/scenes/finale';
+import { canSkip as canSkipChange, KNOWS } from '../sim/scenes/finale';
 import { enterRoom, startScene } from '../sim/scenes';
 import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen } from '../ui/results';
@@ -56,6 +56,10 @@ const SHORT_RAISE = 82;
 
 const MEDAL_WORDS = ['', 'Bronze! ', 'Silver! ', 'Gold! '] as const;
 
+/** One rule for every scene without a fight: Skip is there, and nothing else skips. */
+const canSkip = (w: World): boolean =>
+  canSkipDinner(w) || canSkipChange(w) || (!!w.room.scene && w.run.phase === PHASE.done && w.run.t > OUTRO.fart);
+
 /** Title, room picker, play and pause. Wires input, sim, picture and sound together. */
 export class App {
   private readonly settings: Settings = loadSettings();
@@ -69,6 +73,7 @@ export class App {
   /** Only there while something can be skipped. Fight buttons never do it. */
   private readonly skipButton = button('Skip', () => (this.skips = true), 'skip');
   private skips = false;
+  private skipHeld = false;
   private readonly probe = safeAreaProbe();
   private readonly debug: ReturnType<typeof debugPanel> | null;
   private readonly link = new URLSearchParams(location.search);
@@ -97,6 +102,8 @@ export class App {
   private atHome = false;
   /** What a press on a gamepad does while a picture is up. */
   private confirm: (() => void) | null = null;
+  /** The buttons that confirm. A story only listens to Skip. */
+  private confirmBy = 0;
   private training: ReturnType<typeof trainingRow> | null = null;
   /** True while the next scene loads. */
   private moving = false;
@@ -171,6 +178,7 @@ export class App {
     this.screen = screen;
     this.paused = this.atHome = false;
     if (screen) this.root.append(screen);
+    this.skips = false;
     const playing = !!this.session && !screen;
     // out of bowls, Jump and Smash still work
     this.controls.enable(playing || !!this.again || !!this.confirm);
@@ -234,7 +242,7 @@ export class App {
     if (n === 1 && this.session) this.showStory(this.session);
   }
 
-  /** Two drawn pictures, then dinner. One tap goes straight to the fight. */
+  /** Two drawn pictures, then dinner. Skip goes straight to the fight. */
   private showStory(s: Session): void {
     const story = storyScreen(
       (shot, beat) => {
@@ -252,6 +260,7 @@ export class App {
     this.show(story.root);
     this.waited = 0;
     this.confirm = story.skip;
+    this.confirmBy = BTN.skip;
   }
 
   /** Dinner, at last, and somebody across the water. */
@@ -272,6 +281,7 @@ export class App {
     this.show(story.root);
     this.waited = 0;
     this.confirm = story.skip;
+    this.confirmBy = BTN.skip;
   }
 
   /** The scene is over and the picture is shut: how was it, and on, or first the results of a chapter. */
@@ -316,13 +326,12 @@ export class App {
     this.show(null);
   }
 
-  /** Between two scenes. Whoever has seen this way before may press something and be there. */
-  private walk(s: Session, people: readonly number[]): void {
-    const now = people.reduce((all, bits) => all | bits, 0) & (BTN.jump | BTN.smash | BTN.shoot);
+  /** Between two scenes. Whoever has seen this way before may skip it. */
+  private walk(s: Session, skip: boolean): void {
     const scene = s.world.room.scene ?? 0;
-    const skips = !!(now & ~this.was) && knowsWay(scene);
-    this.was = now;
-    if (!s.walk() && !skips) return;
+    this.skipButton.hidden = !knowsWay(scene);
+    if (!s.walk() && !(skip && knowsWay(scene))) return;
+    this.skipButton.hidden = true;
     this.view.arrive();
     learnWay(scene);
     this.hud.walked = true;
@@ -366,6 +375,7 @@ export class App {
     this.atHome = true;
     this.waited = 0;
     this.confirm = press;
+    this.confirmBy = ~(BTN.left | BTN.right | BTN.down);
     this.controls.enable(true);
   }
 
@@ -598,15 +608,18 @@ export class App {
       return;
     }
     if (this.confirm && this.screen) {
-      const now = people.reduce((all, bits) => all | bits, 0) & ~(BTN.left | BTN.right | BTN.down);
+      const now = people.reduce((all, bits) => all | bits, 0) & this.confirmBy;
       if (++this.waited > 20 && now & ~this.was && !this.onButton()) this.confirm();
       this.was = now;
       return;
     }
     if (this.screen) return;
-    if (this.view.travels) return this.walk(this.session, people);
-    this.session.step(this.skips ? people.map((bits) => bits | BTN.skip) : people);
+    const held = people.some((bits) => bits & BTN.skip);
+    const skip = this.skips || (held && !this.skipHeld);
+    this.skipHeld = held;
     this.skips = false;
+    if (this.view.travels) return this.walk(this.session, skip);
+    this.session.step(people.map((bits) => (skip ? bits | BTN.skip : bits & ~BTN.skip)));
     this.skipButton.hidden = !canSkip(this.session.world);
     if (this.link.has('crowd')) keepCrowd(this.session.world);
     const { world } = this.session;
@@ -616,10 +629,8 @@ export class App {
     this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : ~0);
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     if (world.run.phase === PHASE.done) {
-      // once everybody posed and said his line, anybody in a hurry may press something
-      const now = people.reduce((all, bits) => all | bits, 0) & (BTN.jump | BTN.smash | BTN.shoot);
-      if (world.run.t > OUTRO.fart && now & ~this.was) this.hurry = true;
-      this.was = now;
+      // once everybody posed and said his line, anybody in a hurry may skip the way out
+      if (world.run.t > OUTRO.fart && skip) this.hurry = true;
       return outroOver(world) || this.hurry ? this.sceneDone() : undefined;
     }
     if (world.run.phase === PHASE.over && world.run.t === 50) return this.gameOver();

@@ -92,6 +92,15 @@ describe('the player', () => {
     expect(player.levels).toEqual([1, 1, 1, 1]);
   });
 
+  it('lets a layer swell, and does not twitch with every pixel', () => {
+    run(cue('going-up', { layers: [1, 0] }), 1);
+    const knob = context.gains.at(-1)!.gain;
+    for (const v of [0.1, 0, 0.15, 0]) run(cue('going-up', { layers: [1, v] }), 0.1);
+    expect(knob.calls).toHaveLength(0);
+    run(cue('going-up', { layers: [1, 0.6] }), 0.1);
+    expect(knob.calls).toEqual([['swell', 0.6, expect.any(Number)]]);
+  });
+
   it('changes on a beat of the old song, not later than one beat, and fades for one beat', () => {
     run(cue('noodle-night'), 5.3);
     const [a] = context.sources;
