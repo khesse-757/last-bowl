@@ -360,3 +360,5 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: Nothing lies around to be picked up during the last fart. A garlic was hanging in the white light.
 - 2026-12-30, Gate 2.7: The last clamp takes half as much as the middle ones, because you only reach it while the Champ lifts.
 - 2026-12-30, Gate 2.7: The Champ waves while his platform is down, and lifts with both hands.
+- 2026-12-30, Gate 2.7: In the siege a crew of four gets the same pauses as one hero. Three things at once are enough.
+- 2026-12-30, Gate 2.7: Robots get twelve minutes for scene 8 before they count as stuck, not eight. It was set before Blue Moon had four parts. Two slow runs were followed to the end: both finished, after 8 and 9.4 minutes.

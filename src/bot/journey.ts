@@ -34,8 +34,8 @@ const causeName = (n: number): string => Object.entries({ ...CAUSE, ...FOE }).fi
 export function playScene(w: World, bots: readonly Bot[]): SceneResult {
   const from = w.run.tick;
   const out: SceneResult = { scene: w.room.scene ?? 0, done: false, seconds: 0, bowls: 0, causes: {}, hurt: 0, restarts: 0, most: 0, part: 0, damage: [0, 0, 0, 0], healed: 0, at: '' }; // prettier-ignore
-  // the last one is three fights long
-  const limit = w.room.scene === 8 ? LIMIT * 2 : LIMIT;
+  // the last one is the Big Cheese and all four parts of Blue Moon
+  const limit = w.room.scene === 8 ? LIMIT * 3 : LIMIT;
   while (w.run.tick - from < limit && w.run.phase !== PHASE.done) {
     const hp = w.heroes.map((h) => h.hp);
     w.step([0, 1, 2, 3].map((i) => bots[i]?.think(w) ?? 0) as unknown as Inputs);

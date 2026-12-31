@@ -71,7 +71,7 @@ export function siege(w: World, done: () => void): void {
   const verse = VERSES[n] ?? VERSES[0];
   attack(w, verse[run.a % verse.length] ?? BEAMS!);
   run.a++;
-  run.d = (PAUSE[n] ?? 120) * (w.crew > 2 ? 0.8 : 1);
+  run.d = PAUSE[n] ?? 120;
 }
 
 const aims = (w: World, f: Foe): boolean => zonesOf(w, ZONE.beam, f.tag).length > 0;
