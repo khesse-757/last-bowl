@@ -457,3 +457,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.9: two moments keep their music, because the owner's plan names them: the moon arriving, and the last dinner. To change it, see `isTold` in `score.ts`.
 - 2026-12-31, Gate 2.9, owner: the first little loops are back as a choice. Settings, Music, New or Original. This replaces "the old loops made of beeps are gone".
 - 2026-12-31, Gate 2.9: the title, the Back Room and Late Night never had a loop. With Original they borrow the ones from dinner, the rooftops and the match.
+- 2026-12-31, Gate 2.9: approved by the owner, PR 10 merges as 0.7.0. Claude's picks stay until the owner says otherwise: New is the default, and the moon and the last dinner keep their music.

@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 2.9, the music, waits for the owner on `gate-2.9/music`. After that Gate 3, online, on `gate-3/online`.
+**Now:** Gate 2.9 is approved, version 0.7.0. Next is Gate 3, online, on `gate-3/online`.
 
 ## Roadmap
 
@@ -12,7 +12,7 @@
 | 2.6 The journey   | Refined heroes and the first stage: eight scenes from the booth to Blue Moon, and Clear the Air              | Approved |
 | 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Approved |
 | 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Approved |
-| 2.9 Music         | Six songs from the owner in the right places, sound settings, the jukebox                                    | Waits    |
+| 2.9 Music         | Six songs from the owner in the right places, sound settings, the jukebox                                    | Approved |
 | 3 Online          | Room codes and four devices                                                                                  |          |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
