@@ -610,3 +610,13 @@ And a robot friend could let go of the last fart of the chapter before you did. 
 JARL, INK and COACH played Blue Moon from the first gun to the last fart with real key presses, in six and a half, four and a half and six minutes. The
 long part is the last string. The Champ only lifts for three seconds in every nine, and light hitters needed four rides, with a hot pool under them.
 It takes half as much now. He also held up his arms with nothing in them while the platform lay on the floor. Now he waves you over.
+
+With that change SPIDER got there too, in six and a half minutes, so all four have won it by keyboard. SPIDER is the hard one: the lightest hits, two game
+overs in the siege and one inside. COACH also played the whole stage in one go, from the booth to the last page, in seventeen and a half minutes.
+
+A crew of four got shorter pauses in the siege than one hero alone. That was meant to keep them busy, and it only buried them. Same pauses now: robots
+lose 7 lives instead of 10, and the siege is shorter, not longer.
+
+A last viewer who knew nothing got eleven new pictures. "It fills the whole sky, wider than the screen." The bell: "very sure it is usable." The wrestler:
+"friend, he lifts them toward the upper clamp." Before, both were a mystery. One line of ours was still bad: "send it back" never said what "it" is. Now it
+says the beam goes back.
