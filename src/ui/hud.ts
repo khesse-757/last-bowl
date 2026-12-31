@@ -1,3 +1,4 @@
+import { plate } from './plate';
 import { ROOFS_PART } from '../sim/scenes/rooftops';
 import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
@@ -133,7 +134,7 @@ export class Hud {
       case 'first':
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
       case 'gold':
-        return this.say('NOW!', `Special: ${keyFor(this.guide, 'special')}`, 1.9, '#ffd34d', true, 4);
+        return this.say('NOW!', this.view.raise > 0 ? 'Special!' : `Special: ${keyFor(this.guide, 'special')}`, 1.9, '#ffd34d', true, 4);
       case 'missed':
         return this.say(
           '',
@@ -175,10 +176,14 @@ export class Hud {
     // the cards step aside for anyone flying behind them
     const screen: Screen = { width: this.canvas.width, x: camX, y: camY };
     const flown = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === 0) && h.y - camY < 100 && h.x - camX < cards + 16);
-    g.globalAlpha = covers(w, screen, { x: 0, y: 0, w: cards, h: 40 + this.inset.top }) ? VEIL : flown ? 0.35 : 1;
+    const behind = covers(w, screen, { x: 0, y: 0, w: cards, h: 40 + this.inset.top });
+    // a story, or the thief at work: nobody has to count his health now
+    const watches = !!taleOf(w) || (w.room.scene === 1 && w.run.part === 1);
     // it is over, and nobody counts anything
     const quiet = w.room.scene === 8 && w.run.part === STEP.dinner;
     w.heroes.forEach((h, i) => {
+      // your own you can always read. Those of your friends make room
+      g.globalAlpha = watches ? 0 : behind ? (i === 0 ? 0.75 : VEIL) : flown ? (i === 0 ? 0.55 : 0.35) : 1;
       if (h.on && !quiet) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
@@ -231,9 +236,12 @@ export class Hud {
       // its name goes under its face, and over nobody else's
       const places = text === 'THE STINK' ? [144] : [first, 54, 74, 108, 132, ...(this.moon.busy || this.view.raise > 0 ? [] : [236])];
       const { y, alpha } = lineAt(w, screen, long, 14 + scale * 8, places);
-      g.globalAlpha = Math.min(g.globalAlpha, alpha);
-      drawText(g, text, mid, y, color, scale, 'center');
-      if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
+      // no room for a line of the story anywhere up there: between the thumbs there always is
+      const below = alpha < 1 && !(text && small) && this.view.raise > 0 && !this.moon.busy && !moonIsHere(w);
+      g.globalAlpha = below ? 1 : Math.min(g.globalAlpha, alpha);
+      if (!below) drawText(g, text, mid, y, color, scale, 'center');
+      if (below) plate(g, small || text, this.canvas.height - 32);
+      else if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
     }
     this.big.draw(g, w);

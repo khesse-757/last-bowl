@@ -14,9 +14,9 @@ export const nowOf = (w: World): Zone | undefined => zonesOf(w, ZONE.now)[0];
 export const isGoldNow = (z: Zone): boolean => z.t >= NOW.gold - NOW.early && z.t <= z.w;
 
 const people = (w: World): number[] => w.heroes.flatMap((h, i) => (h.on && !isRobot(w, i) ? [i] : []));
-/** Who may open the ring: a person who is full and has not had his turn. Robots only when there are no people at all. */
+/** Who may open the ring: a person who is full and has not had his turn. Robots only when no person is waiting for his, or a robot who was down at the wrong moment would hold up everybody forever. */
 function ready(w: World): number[] {
-  const who = people(w);
+  const who = people(w).filter((i) => !landed(w, i));
   const all = who.length ? who : w.heroes.flatMap((h, i) => (h.on ? [i] : []));
   return all.filter((i) => !landed(w, i) && isFull(w.heroes[i] as Hero) && w.heroes[i]!.act !== ACT.down);
 }
@@ -43,11 +43,7 @@ export function presses(w: World): void {
   for (const e of [...w.events]) {
     const h = w.heroes[e.who];
     if (!h) continue;
-    if (e.type === 'finish' && landed(w, e.who) && !((w.run.b >> (e.who + 4)) & 1)) {
-      w.run.b |= 16 << e.who;
-      w.emit('maskbreak', BOWL.x, BOWL.y - 10, e.who, pieces(w), h.kind);
-      w.emit('shake', BOWL.x, FLOOR, e.who, 7 + pieces(w) * 2, 0);
-    }
+    if (e.type === 'finish') breaks(w, e.who, h);
     if (e.type !== 'sign' || landed(w, e.who)) continue;
     if (z && isGoldNow(z)) {
       w.run.b |= 1 << e.who;
@@ -56,6 +52,16 @@ export function presses(w: World): void {
       w.heroes.forEach((o, i) => o.on && isRobot(w, i) && !landed(w, i) && addSpecial(w, i, 100));
     } else miss(w, e.who);
   }
+  // The Big One ends every signature at once. Whoever was still in the middle of his has landed it all the same
+  w.heroes.forEach((h, i) => h.on && h.act !== ACT.signature && breaks(w, i, h));
+}
+
+/** His piece of the mask comes off, once. */
+function breaks(w: World, i: number, h: Hero): void {
+  if (!landed(w, i) || (w.run.b >> (i + 4)) & 1) return;
+  w.run.b |= 16 << i;
+  w.emit('maskbreak', BOWL.x, BOWL.y - 10, i, pieces(w), h.kind);
+  w.emit('shake', BOWL.x, FLOOR, i, 7 + pieces(w) * 2, 0);
 }
 
 /** Half of the bar is gone, and there is another round. Never more than that. */

@@ -702,3 +702,6 @@ the backdrop back every frame. It showed in our own touch pictures too, and nobo
 
 Late request, and a good one: INK has a motorbike, so his Special should have one too. Special on the ground is still the wave. Special in the air is Open Road. The bike and the riding pose were
 already there from the bridge, so most of the work was timing: a beat in the air to look at it, then down.
+
+The reviewer found that the last stand could lock. Its cause was a robot on the floor at the wrong moment. We fixed that, ran thirty games to be sure, and one still locked. That one was The Big One: four
+Specials in a row end in a bang that stops all four, and the fourth had not counted yet. Four real friends would have hit it. The measurement found what the test did not.

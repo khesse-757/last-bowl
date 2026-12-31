@@ -222,6 +222,44 @@ describe('robots in the last stand', () => {
   });
 });
 
+describe('four Specials at once', () => {
+  it.each([4, 20, 24, 28, 32])('The Big One cuts nobody out of his piece, %i steps apart', (gap) => {
+    const w = at([0, 1, 2, 3]);
+    land(w, [0, 1, 2, 3], gap);
+    // whoever came too late for the gold gets another ring
+    for (let k = 0; k < 4 && w.run.part === STEP.stand; k++) {
+      if (until(w, () => w.run.part === STEP.last, 700) >= 0) break;
+      const late = [0, 1, 2, 3].filter((i) => !landed(w, i));
+      expect(late.length).toBeGreaterThan(0);
+      land(w, late, 6);
+    }
+    expect(w.run.part).toBe(STEP.last);
+  });
+});
+
+describe('a robot who was down at the wrong moment', () => {
+  it('gets a ring of his own, once every person has had his', () => {
+    const w = at([0, 1], 0b10);
+    const bot = new Bot(1, 21);
+    fill(w);
+    until(w, () => nowOf(w)?.t === NOW.gold + 2);
+    Object.assign(w.heroes[1]!, { act: ACT.down, t: 0, hp: 0, special: 0 });
+    run(w, 4, () => [BTN.special, 0, 0, 0]);
+    until(w, () => !nowOf(w), 400);
+    expect([landed(w, 0), landed(w, 1)]).toEqual([true, false]);
+    Object.assign(w.heroes[1]!, { act: ACT.free, hp: 100 });
+    fill(w, 1);
+    expect(
+      until(
+        w,
+        () => w.run.part === STEP.last,
+        1500,
+        () => [0, bot.think(w), 0, 0],
+      ),
+    ).toBeGreaterThan(0);
+  });
+});
+
 describe('played to the end', () => {
   it.each([[[0]], [[1]], [[2]], [[3]], [[0, 1]], [[1, 2, 3]], [[0, 1, 2, 3]]])(
     'crew %j needs between half a minute and two and a half',

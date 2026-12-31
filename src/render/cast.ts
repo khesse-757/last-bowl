@@ -177,7 +177,7 @@ export class Cast {
       else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     }
     inFrontSigns(w, put, clip);
-    tales(w, put, clip);
+    tales(w, put, clip, camera, this.width);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     drawMissiles(w, put, clip);
     if (w.room.scene === 3) climbFront(w, put, clip, camera, this.width, lift + 270);

@@ -16,8 +16,8 @@ const HERO_SCHEMA: Schema<Hero> = {
 }; // prettier-ignore
 const FOE_SCHEMA: Schema<Foe> = {
   id: 'u16', kind: 'u8', mode: 'u8', t: 'u16', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', face: 'i8', grounded: 'u8', hp: 'f32', max: 'f32',
-  freeze: 'u8', flash: 'u8', stun: 'u16', hits: 'u8', signs: 'u8', burn: 'u16', burnBy: 'u8', mark: 'u16', cling: 'u8', gasT: 'u8', rest: 'u16', speed: 'f32',
-  bounces: 'u8', tag: 'u8',
+  freeze: 'u8', flash: 'u8', stun: 'u16', hits: 'u8', signs: 'u8', burn: 'u16', burnBy: 'u8', mark: 'u16', cling: 'u8', gasT: 'u8', rest: 'f32', speed: 'f32',
+  bounces: 'i8', tag: 'u8',
 }; // prettier-ignore
 const SHOT_SCHEMA: Schema<Shot> = {
   id: 'u16', kind: 'u8', owner: 'u8', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', t: 'u8', roll: 'u8', look: 'u8', low: 'u8', last: 'u16', left: 'u8',

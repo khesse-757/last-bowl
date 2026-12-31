@@ -424,3 +424,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8, owner: the Noodle Boyz polaroid belongs to the ending only, at the table and on the wall. It is not on the main menu. This replaces the line in the brief.
 - 2026-12-31, Gate 2.8, owner: INK gets a second Special. On the ground it is Full Send, in the air it is a motorbike, in honor of the real one.
 - 2026-12-31, Gate 2.8: it is called Open Road and hits as hard as Full Send. In the sim INK stays where he landed and only the drawing rides, so he can never ride into a hole or off a roof.
+- 2026-12-31, Gate 2.8, review: the last stand could wait forever, in two ways. A robot who was down when the people landed theirs never got a ring, and The Big One cut the fourth Special short, so its piece never came off. Both are tested, and 240 games end.
+- 2026-12-31, Gate 2.8, review: while a regular tells a story, the picture on a phone comes down to its normal height and the cards go away, so the whole bubble is seen. A line with no room up there stands between the thumbs.
+- 2026-12-31, Gate 2.8, review: your own health never fades below three quarters. Only the cards of friends do.

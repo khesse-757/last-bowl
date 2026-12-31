@@ -227,7 +227,9 @@ export class Bot {
     if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
     // JARL wants to be close. COACH keeps his distance unless they come to him.
     const blocked = seen.scents.some((x) => (x - me.x) * (x - foe.x) < 0);
-    const like = blocked || foe.kind === FOE.flies ? 34 : (LIKES[me.kind] ?? 120);
+    // a lid that will not open from here gets a visit
+    const visit = me.kind === HERO.spider && foe.kind === FOE.rat && w.run.tick % 900 < 240;
+    const like = blocked || visit || foe.kind === FOE.flies ? 34 : (LIKES[me.kind] ?? 120);
     const open = foe.mode === MODE.dazed;
     const wanted = open ? 30 : boss ? Math.max(like, 80) : like;
     // he is standing on something above it: down there is where the fight is

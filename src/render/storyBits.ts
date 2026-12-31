@@ -69,10 +69,12 @@ export function photos(put: Put, clip: ClipOf): void {
 }
 
 /** What somebody has on their mind, in a picture. */
-export function tales(w: World, put: Put, clip: ClipOf): void {
+export function tales(w: World, put: Put, clip: ClipOf, left: number, width: number): void {
   const t = taleOf(w);
+  // all of it in the picture, and nothing of it behind the pause button
+  const x = t ? Math.max(left + 36, Math.min(left + width - (t.face > 0 ? 150 : 78), t.x)) : 0;
   if (t)
-    put('tales', frameAt(clip('tales', t.clip), w.run.tick), t.x, t.y, {
+    put('tales', frameAt(clip('tales', t.clip), w.run.tick), x, t.y, {
       face: t.clip === 'flyer' || t.clip === 'champwants' ? 1 : t.face,
     });
   const tin = theTin(w);
