@@ -1479,20 +1479,6 @@
       }
     }
   },
-  "rindtop": {
-    "w": 32,
-    "h": 305,
-    "room": 0,
-    "cols": 8,
-    "footX": 0,
-    "footY": 6,
-    "clips": {
-      "strip": {
-        "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25],
-        "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
-      }
-    }
-  },
   "moongun": {
     "w": 77,
     "h": 71,
@@ -2137,12 +2123,12 @@
   },
   "stinkgrip": {
     "w": 62,
-    "h": 130,
+    "h": 150,
     "room": 0,
-    "cols": 3,
+    "cols": 6,
     "footX": 31,
     "footY": 118,
-    "clips": { "loop": { "frames": [0, 1, 2], "holds": [2, 2, 2] } }
+    "clips": { "loop": { "frames": [0, 1, 2], "holds": [2, 2, 2] }, "sleeve": { "frames": [3, 4, 5], "holds": [2, 2, 2] } }
   },
   "standbowl": {
     "w": 104,
@@ -2195,5 +2181,51 @@
     "footX": 16,
     "footY": 16,
     "clips": { "loop": { "frames": [0, 1, 2], "holds": [1, 1, 1] } }
+  },
+  "streetpiece": {
+    "w": 70,
+    "h": 37,
+    "room": 7,
+    "cols": 3,
+    "footX": 35,
+    "footY": 1,
+    "clips": { "p0": { "frames": [0], "holds": [1] }, "p1": { "frames": [1], "holds": [1] }, "p2": { "frames": [2], "holds": [1] } }
+  },
+  "mooncomes": {
+    "w": 258,
+    "h": 258,
+    "room": 21,
+    "cols": 8,
+    "footX": 129,
+    "footY": 129,
+    "clips": { "grow": { "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } }
+  },
+  "moonclose": {
+    "w": 760,
+    "h": 200,
+    "room": 0,
+    "cols": 8,
+    "footX": 380,
+    "footY": 70,
+    "clips": { "grow": { "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } }
+  },
+  "horizoneye": {
+    "w": 254,
+    "h": 115,
+    "room": 0,
+    "cols": 8,
+    "footX": 127,
+    "footY": 111,
+    "clips": { "grow": { "frames": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "holds": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] } }
+  },
+  "shaftwall": { "w": 326, "h": 256, "room": 0, "cols": 1, "footX": 318, "footY": 0, "clips": { "loop": { "frames": [0], "holds": [1] } } },
+  "shaftback": {
+    "w": 58,
+    "h": 52,
+    "room": 6,
+    "cols": 3,
+    "footX": 29,
+    "footY": 26,
+    "clips": { "b0": { "frames": [0], "holds": [1] }, "b1": { "frames": [1], "holds": [1] }, "b2": { "frames": [2], "holds": [1] } }
   }
 }

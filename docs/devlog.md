@@ -660,3 +660,19 @@ other three walk in one after the other. One second each. A quarter of the mask 
 
 First version: a clap needed 104 pixels of running in 40 steps. Nobody can do that. Now it is 72 in 54, and the floor shows it. The first version also took 24 seconds, because everybody came in with a
 nearly full bar. A robot now needs 38 to 67 seconds, and a person will need a little more.
+
+### Step 4: never a cut
+
+First we measured. A robot played the scene and a small tool wrote down how far every hero moves in one step. In five places he was simply put somewhere else: 87, 270, 326, 415 and once 996 pixels. That
+is what a cut is. Now what you stand on takes you there.
+
+A cheese float lifts you out of the fondue. The street breaks under your boots and the piece you stand on goes up. On the last roof you jump, the moon turns over around you, and its ceiling is your
+floor. An eye sits on the horizon from your first step on, and grows, and at the end you fall into it. Then three seconds of tunnel, a room full of ropes, and the bowl that drops toward your hands until
+a green arm is faster. At the end the bowl breaks open in white light and everybody falls home through a rain of fondue.
+
+The only real trick is boring: the moon is not another place any more. It is 1700 pixels above the street, in the same world, so the camera can follow.
+
+The tool found two things nobody had seen. The far wall of a crater lifted a hero 56 pixels in one step. And a second tool, which compares every picture with the one before, found the big light going
+out in a single picture right after the finest moment of the game.
+
+COACH flew over all of it and lost 0.3 lives where the others lose 2 or 3. Now the moon throws a curd at whoever stays up there.

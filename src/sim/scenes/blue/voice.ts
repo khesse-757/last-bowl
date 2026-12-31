@@ -10,6 +10,8 @@ export const TALK = {
   breath: [10],
   climb: [11, 12],
   surface: [14, 15, 16],
+  leap: [27],
+  fall: [28],
   inside: [18, 19, 20, 21],
   stand: [24],
   last: [24],

@@ -10,7 +10,7 @@ import { clap, eyeOf, stepClaps, stepSweeps, sweep } from './claps';
 import { dizzy, EYES, eyesOf, FROM, putEyes } from './eyes';
 import { cheered, flying } from './guns';
 import { landed, nowOf, openNow, pieces, presses, stepNow, wantsNow } from './now';
-import { BLISTERS, BOWL, OWN, STAND } from './plan';
+import { BLISTERS, BOWL, GRAB, OWN, STAND } from './plan';
 import { talk, TALK } from './voice';
 import { curds, skyOf, slam, stepMold, stepSky } from './weapons';
 
@@ -46,13 +46,18 @@ export function standStart(w: World, fresh: boolean): void {
     if (fresh) Object.assign(h, { x: BOWL.x - 90 + n * 60, y: FLOOR, vx: 0, vy: 0, grounded: 1, act: ACT.free, revive: 0, safe: 90 });
   }); // prettier-ignore
   cheered(w);
-  w.run.d = 150;
+  // the last string has just gone, and it is not yours yet
+  w.run.d = GRAB.starts;
   talk(w, TALK.stand[0]);
 }
 
 export function stand(w: World, done: () => void): void {
   const { run } = w;
-  for (const h of w.heroes) if (h.on) h.x = Math.max(STAND.from + 9, Math.min(STAND.to - 9, h.x));
+  // the walls have come closer, and they push
+  const most = run.partT < 60 ? 6 : 999;
+  for (const h of w.heroes) if (h.on) h.x += Math.max(-most, Math.min(most, Math.max(STAND.from + 9, Math.min(STAND.to - 9, h.x)) - h.x));
+  if (run.partT === GRAB.drops) w.emit('bowldrops', BOWL.x, BOWL.y);
+  if (run.partT === GRAB.caught) w.emit('grabbed', BOWL.x, FLOOR - 60);
   const boyz = boyzOf(w);
   if (boyz) return stepBoyz(w, boyz) ? done() : undefined;
   stepMold(w);

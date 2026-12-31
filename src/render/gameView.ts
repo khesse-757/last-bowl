@@ -1,7 +1,8 @@
 import { aimMarks } from './aimMark';
 import { closeness } from './climbSet';
 import { WebGLRenderer, type Texture } from 'pixi.js';
-import { finaleDark, finaleLights, finaleSky } from './finaleSet';
+import { finaleDark, finaleLights } from './finaleLights';
+import { finaleSky } from './finaleSet';
 import { blockDark, blockGloom, blockLights, smoke } from './blockSet';
 import { FogHoles } from '../sim/fog';
 import { Rng } from '../sim/rng';
@@ -16,6 +17,8 @@ import { Effects } from './effects';
 import { Flat } from './blocks/flat';
 import { blueLight, lampPosts } from './blue/light';
 import { isBlue } from './blue/moon';
+import { shaftDeep, turned } from './blue/ways';
+import { UP } from '../sim/scenes/blue/plan';
 import { topSky } from './blue/top';
 import { STEP } from '../sim/scenes/finale';
 import { gadgets, props } from './blocks/props';
@@ -216,6 +219,7 @@ export class GameView {
     if (!this.backdrop) return;
     const x = Math.round(this.camera.x);
     const lift = Math.round(this.camera.lift);
+    const { width } = this.view;
     const low = this.quality === 0;
     this.fog.clear.set(w.fog.clear);
     // a truck stands still and the world runs past it
@@ -224,12 +228,23 @@ export class GameView {
       this.backdrop.scroll(x + Math.round(w.run.d), lift, x, { ...p, x: p.x - x });
     } else this.backdrop.scroll(x, lift);
     this.under.begin(x, lift);
+    // up becomes down, for everything that is not a hero
+    const by = turned(w);
+    for (const v of [this.under.view, this.backdrop.back]) {
+      v.pivot.set(width / 2, 135);
+      v.position.set(width / 2, 135);
+      v.rotation = by;
+    }
     if (w.room.scene) {
       SETS[w.room.scene]?.(this.under, w, w.run.tick);
-      if (w.room.scene === 8) finaleSky(w, (...b) => this.under.box(...b), x, lift, this.view.width);
+      if (w.room.scene === 8) {
+        const more = by ? 240 : 0;
+        finaleSky(w, (...b) => this.under.box(...b), x - more, lift - more, width + more * 2);
+        shaftDeep(this.under, w, x, width, lift);
+      }
       if (w.room.scene === 6) blockGloom(w, (...b) => this.under.box(...b), lift);
-      if (isBlue(w)) lampPosts(this.under, w);
-      if (isBlue(w) && w.run.part === STEP.surface) topSky(this.under, w, x, this.view.width);
+      lampPosts(this.under, w);
+      if (isBlue(w) && (w.run.part === STEP.surface || (w.run.part === STEP.fall && lift < UP + 300))) topSky(this.under, w, x, width);
       props(this.under, w);
       gadgets(this.under, w);
     }
@@ -250,7 +265,10 @@ export class GameView {
     this.thunder.draw(this.over, w);
     if (!travels) aimMarks(this.over, w);
     melted(this.over, w);
-    if (isBlue(w)) blueLight(this.over, w, x, this.view.width);
+    if (isBlue(w)) blueLight(this.over, w, x, width, lift);
+    // the light of the last fart is still in everybody's eyes
+    if (w.room.scene === 8 && w.run.part === STEP.dinner && w.run.partT < 76)
+      this.over.box(x - 4, lift - 10, width + 8, 300, 0xffffff, Math.min(1, 1 - (w.run.partT - 12) / 64));
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     if (w.room.scene === 8) lights.unshift(...finaleLights(w, x, lift));

@@ -201,6 +201,12 @@ export type EventType =
   | 'drum'
   | 'gold'
   | 'maskbreak'
+  /** Between the parts: the last jump, the world turns around, the long fall, and somebody is faster than you. */
+  | 'hugejump'
+  | 'upsidedown'
+  | 'longfall'
+  | 'bowldrops'
+  | 'grabbed'
   | 'missed'
   | 'blown'
   | 'timestop'

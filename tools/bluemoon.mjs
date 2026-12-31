@@ -1,7 +1,7 @@
-// Robots play Blue Moon: `node tools/bluemoon.mjs [seeds] [spice] [plain] [from part]`. `plain` takes the woks and curds away, so they can only hit and shoot.
+// Robots play Blue Moon: `node tools/bluemoon.mjs [seeds] [spice] [plain] [from part] [JARL|SPIDER|INK|COACH|ALL]`. Name one crew to run them side by side. `plain` takes the woks and curds away, so they can only hit and shoot.
 import { createServer } from 'vite';
 
-const [seeds = '3', spice = '1', plain = '', from = '8'] = process.argv.slice(2);
+const [seeds = '3', spice = '1', plain = '', from = '8', only = ''] = process.argv.slice(2);
 const server = await createServer({ server: { middlewareMode: true, hmr: false, ws: false }, appType: 'custom', logLevel: 'error' });
 const load = (path) => server.ssrLoadModule(path);
 const { World } = await load('/src/sim/world.ts');
@@ -22,6 +22,7 @@ for (const [who, crew, robots] of [
   ['COACH', [3], 0],
   ['ALL 4', [0, 1, 2, 3], 0],
 ]) {
+  if (!who.startsWith(only)) continue;
   for (let seed = 1; seed <= Number(seeds); seed++) {
     const w = new World(seed, FIRST_SCENE + 7, crew, defaultTuning());
     Object.assign(w.run, { robots, spice: Number(spice) });

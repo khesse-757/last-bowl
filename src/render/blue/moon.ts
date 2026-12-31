@@ -29,31 +29,17 @@ export function lowOf(w: World): number {
     const u = 1 - share(t, RISES.there - 56, RISES.there);
     return -150 * u * u * u;
   }
-  if (part === STEP.breath) return -t * 0.5;
+  // up and away, from wherever it hung
+  if (part === STEP.breath) return b * (1 - share(t, 0, 70)) - t * 0.35 - 0.007 * Math.max(0, t - 50) ** 2;
   if (part === STEP.climb) return SUMMIT - 150;
   return part === STEP.siege ? b : 0;
 }
 
-/** Behind the roofs: first its upper edge, and then it does not stop coming. */
-export function moonFar(w: World, put: Put, clip: ClipOf): void {
-  const { part, partT: t, tick } = w.run;
-  if (part !== STEP.rises || t < RISES.curve - 10 || t > RISES.there + 30) return;
-  const u = share(t, RISES.curve, RISES.there - 30);
-  const top = 156 - 250 * u * u * (3 - 2 * u);
-  const fades = share(t, RISES.there - 46, RISES.there + 20);
-  const { frames } = clip('rindtop', 'strip');
-  for (let n = 0; n < STRIPS; n++) {
-    const y = top + Math.sin(tick * 0.03 + n * 0.5) * 1.4;
-    put('rindtop', frames[n] ?? 0, LEFT + n * STRIP, y, { alpha: 1 - fades });
-  }
-}
-
 /** The upper half of the picture. In a slam all of it comes down, and one crater is deep enough to stand in. */
-export function moonNear(w: World, front: Put, clip: ClipOf): void {
+export function moonNear(w: World, front: Put, clip: ClipOf, low = lowOf(w)): void {
   const put = behind(front);
   const { part, partT: t, tick } = w.run;
   if (part === STEP.rises && t < RISES.there - 58) return;
-  const low = lowOf(w);
   const sky = skyOf(w);
   const { frames } = clip('rind', 'strip');
   const guns = gunsOf(w);
@@ -63,6 +49,8 @@ export function moonNear(w: World, front: Put, clip: ClipOf): void {
     // it shivers where it was hit
     const hurt = guns.find((f) => f.flash > 0 && Math.abs(f.x - mid) < 90);
     const wave = Math.sin(tick * 0.035 + n * 0.45) * 1.4 + (hurt ? Math.sin(tick * 1.3 + n * 1.5) * 4 : 0);
+    // on its side you can see how thick it is
+    if (part === STEP.leap) put('rind', frames[n] ?? 0, x, low - 240);
     put('rind', frames[n] ?? 0, x, low + wave);
   }
   // the crater you should be standing in: it opens long before anything falls, and closes on the way up
@@ -95,7 +83,7 @@ function eye(w: World, put: Put, clip: ClipOf, low: number): void {
     const frames = clip('mooneye', 'open').frames;
     return put('mooneye', frames[t < RISES.opens ? 0 : Math.min(3, Math.floor((t - RISES.opens) / 4))] ?? 0, EYE.x, y);
   }
-  const mood = part === STEP.climb ? 'mad' : 'loop';
+  const mood = part >= STEP.climb ? 'mad' : 'loop';
   const of = clip('mooneye', mood);
   const lids = frameAt(of, tick);
   put('mooneye', lids, EYE.x, y);
@@ -109,22 +97,24 @@ function eye(w: World, put: Put, clip: ClipOf, low: number): void {
 
 /** What it left on the street, and what the shop put there against it. */
 export function street(w: World, put: Put, clip: ClipOf): void {
-  const { tick, part } = w.run;
-  if (part !== STEP.siege && part !== STEP.inside && part !== STEP.deeper) return;
-  if (part === STEP.siege) {
+  const { tick, part, partT } = w.run;
+  const goes = part === STEP.breath || part === STEP.climb;
+  if (part !== STEP.siege && part !== STEP.inside && part !== STEP.deeper && !goes) return;
+  if (part === STEP.siege || goes) {
     for (const z of zonesOf(w, ZONE.plat)) {
       if (z.owner < OWN.slab || z.owner > OWN.hole || z.y > 400) continue;
       put('slab', clip('slab', Math.abs(z.w) > 110 ? 'roof' : 'ramp').frames[0] ?? 0, z.x, z.y);
     }
     const hole = holeOf(w);
-    if (hole) put('pothole', frameAt(clip('pothole', 'loop'), tick), hole.x, 236);
+    if (hole && (part === STEP.siege || goes)) put('pothole', frameAt(clip('pothole', 'loop'), tick), hole.x, 236);
   }
   for (const f of woksOf(w)) {
     const sheet = f.tag ? 'dinnerbell' : 'wok';
     const pose = isHot(f) ? 'glow' : !isUp(f) ? 'down' : f.t < 5 ? 'flip' : f.rest ? 'hot' : 'up';
     // it glints while a line is on its way
+    const y = f.y - (part === STEP.breath ? 0.03 * Math.max(0, partT - 40) ** 2 : 0);
     const wanted = !isUp(f) && !isHot(f) && zonesOf(w, ZONE.beam).length > 0 && tick % 16 < 8;
-    put(sheet, frameAt(clip(sheet, pose), f.t), f.x, f.y + 1, { rim: wanted ? 0xffe27a : undefined });
+    put(sheet, frameAt(clip(sheet, pose), f.t), f.x, y + 1, { rim: wanted ? 0xffe27a : undefined });
     // steam says how long
     if (isHot(f) && tick % 3) for (const k of [0, 1, 2]) put('fx', frameAt(clip('fx', 'dust'), tick + k * 20), f.x - 12 + k * 12, f.y - 26 - ((tick + k * 22) % 34), { alpha: 0.8, tint: 0xfff0d0 }); // prettier-ignore
   }

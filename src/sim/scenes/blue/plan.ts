@@ -44,6 +44,9 @@ export const MOVES = { goes: 40, hits: 92, green: 100, awake: 126, blue: 158, si
 /** Half a minute across it, and then it opens its eye. */
 export const RUN = { long: 1740, eye: 1760, falls: 1900, slow: 3, fast: 4.6 } as const;
 
+/** A curd for whoever flies: how often, and how long it is on its way. */
+export const SWAT = { every: 66, air: 52 } as const;
+
 /** The room inside. The bowl hangs in the middle, the four clamps around it. */
 export const BOWL = { x: 380, y: 116 } as const;
 export const CLAMPS = [
@@ -109,3 +112,15 @@ export const BLISTERS = [
   { x: 204, y: 112 },
   { x: 556, y: 112 },
 ] as const;
+
+/** How far the ground of the moon is above the street. Everything up there stands on it. */
+export const UP = -1700;
+/** The piece of the street under each of them: when it breaks loose, how fast it goes up, and where it hangs in the climb. */
+export const SLAB = { owner: 12, breaks: 58, wide: 64, high: 188, pace: 0.62, spots: [214, 392, 128, 500] } as const;
+/** The jump from the last roof to the moon. `over` is how high above the ground they are when it hands over. */
+export const LEAP = { x: 380, from: -992, jumps: 34, turns: 48, turned: 112, long: 124, over: 34 } as const;
+/** The tunnel down from the eye into the room, and how they fall in it. `until` is where the room takes over. */
+export const SHAFT = { x: 380, half: 124 } as const;
+export const FALL = { slow: 4, fast: 7.4, steer: 2.7, until: -300 } as const;
+/** The last string: it swings, it drops, and somebody is faster than you. */
+export const GRAB = { dark: 10, drops: 40, caught: 78, back: 128, starts: 150 } as const;

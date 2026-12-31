@@ -1,7 +1,7 @@
 import { FLOOR } from '../../sim/rooms';
 import { gunsOf } from '../../sim/scenes/blue/guns';
 import { clampsOf } from '../../sim/scenes/blue/inside';
-import { BEAM, BOWL, END, EYE, GUNS, MOVES, POOL, RISES, rindAt, SLAM } from '../../sim/scenes/blue/plan';
+import { BEAM, BOWL, END, EYE, GUNS, MOVES, POOL, RISES, rindAt, SHAFT, SLAM, UP } from '../../sim/scenes/blue/plan';
 import { LAMPS } from '../../sim/scenes/blue/rises';
 import { skyOf } from '../../sim/scenes/blue/weapons';
 import { STEP } from '../../sim/scenes/finale';
@@ -13,14 +13,16 @@ import type { Light } from '../pipeline';
 import { drawBeam } from './beams';
 import { lowOf, share } from './moon';
 import { standLight } from './stand';
+import { grabDark, rush } from './ways';
 
 const C = { ink: 0x120b2b, white: 0xffffff, gold: 0xffc145, pale: 0xfff0a8, red: 0xff2a3c } as const;
 
 /** The street lamps, on their way out. */
 export function lampPosts(to: Flat, w: World): void {
-  if (w.run.part !== STEP.rises) return;
+  if (w.room.scene !== 8 || w.run.part > STEP.climb) return;
   LAMPS.forEach((x, n) => {
-    const left = RISES.lamps + n * RISES.each - w.run.partT;
+    const { part, partT } = w.run;
+    const left = part < STEP.rises ? 99 : part > STEP.rises ? 0 : RISES.lamps + n * RISES.each - partT;
     const on = left > 0 && !(left < 14 && left % 6 < 3);
     to.box(x - 2, 150, 5, FLOOR - 150, C.ink);
     to.box(x - 1, 150, 2, FLOOR - 150, 0x4a3a78);
@@ -98,8 +100,11 @@ function shadow(to: Flat, w: World, left: number, width: number): void {
   }
 }
 
-export function blueLight(to: Flat, w: World, left: number, width: number): void {
+export function blueLight(to: Flat, w: World, left: number, width: number, lift: number): void {
   const { part, a } = w.run;
+  rush(to, w, left, width, lift);
+  const dark = grabDark(w);
+  if (dark) to.box(left - 4, -50, width + 8, 340, C.ink, dark);
   shadow(to, w, left, width);
   for (const z of zonesOf(w, ZONE.beam)) drawBeam(to, w, z);
   if (part === STEP.stand) standLight(to, w, left, width);
@@ -133,16 +138,19 @@ export function blueLights(w: World, left: number, top: number): Light[] {
     LAMPS.forEach((x, n) => t < RISES.lamps + n * RISES.each && add(x, 150, 92, 0.6, GOLD));
     // the small moon over the shops: pale, then green, then cold
     const glow = t < MOVES.green ? PALE : t < MOVES.blue ? SLIME : COLD;
-    if (t < MOVES.gone) add(MOVES.x, MOVES.y, 78, 0.95 * (1 - share(t, MOVES.sinks, MOVES.gone)), glow);
-    if (t > RISES.curve) add(380, 90, 260, 0.75 * share(t, RISES.curve, RISES.there), COLD);
+    // its light grows with it
+    const near = share(t, MOVES.sinks, RISES.there);
+    add(MOVES.x + 96 * near, MOVES.y, 78 + 182 * near, 0.95 - 0.2 * near, glow);
   } else if (part === STEP.siege) {
     const low = lowOf(w);
     add(EYE.x, 128 + low, 250, 0.55, COLD);
     // warm light falls out of every hole
     GUNS.forEach((x, n) => !gunsOf(w).some((f) => f.tag === n + 1) && add(x, rindAt(x, low) + 20, 130, 0.75, GOLD));
     for (const s of [-1, 1]) add(EYE.x + s * 270, 110 + low, 170, 0.45, COLD);
-  } else if (part === STEP.surface) add(380, 190, 300, 0.5, COLD);
+  } else if (part === STEP.surface) add(380, 190 + UP, 300, 0.5, COLD);
+  else if (part === STEP.fall) add(SHAFT.x, top + 120, 240, 0.35 + 0.5 * share(t, 40, 100), GOLD);
   else if (part >= STEP.inside) {
+    if (part === STEP.inside && t < 70) add(SHAFT.x, Math.min(top + 120, 0), 240, 0.85 * (1 - share(t, 30, 70)), GOLD);
     add(BOWL.x, BOWL.y, 220, 0.85, GOLD);
     if (clampsOf(w).length < 4) add((POOL.from + POOL.to) / 2, FLOOR, 110, 0.6, [1, 0.5, 0.2]);
   }

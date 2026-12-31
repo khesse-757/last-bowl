@@ -50,6 +50,14 @@ def grip(t=0):
     return p.finish(DARK)
 
 
+def sleeve(t=0):
+    """More of the same arm, for when it has to reach far down."""
+    p = Px(84, 150)
+    for k in range(17):
+        p.ellipse(42 + math.sin(k * 0.7 + 0.4 + t * 1.6) * 3, 1 + k * 9, 10, 8, STINK[1:4])
+    return p.finish(DARK)
+
+
 def bowl(part=-1, level=6, lit=0):
     """Four staves, one for each of them. `part` -1 is the empty bowl, else only one stave, filled from the bottom."""
     p = Px(130, 100)
@@ -148,7 +156,7 @@ def shard(k):
 
 SHEETS = quick({
     "moonhand": ({"open": [(hand("open", t), 8) for t in (0, 1)], "ready": [(hand("ready", t), 2) for t in (0, 1)], "clap": [(hand("clap"), 1)]}, (52, 100)),
-    "stinkgrip": ({"loop": [(grip(t), 9) for t in range(3)]}, (42, 118)),
+    "stinkgrip": ({"loop": [(grip(t), 9) for t in range(3)], "sleeve": [(sleeve(t), 9) for t in range(3)]}, (42, 118)),
     "standbowl": ({"empty": [(bowl(), 1)], **{f"p{k}": [(bowl(k, n), 1) for n in range(7)] for k in range(4)}, **{f"f{k}": [(bowl(k, 6, 1), 3), (bowl(k, 6), 3)] for k in range(4)}}, (65, 50)),
     "blister": ({"loop": [(blister(t), 7) for t in range(3)], "hurt": [(blister(1, True), 1)]}, (22, 38)),
     "undermask": ({f"q{k}": [(under(k, t), 14) for t in range(2)] for k in range(5)}, (165, 128)),

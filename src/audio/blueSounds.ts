@@ -149,6 +149,29 @@ export const BLUE_SOUNDS: Partial<Record<EventType, Player>> = {
     s.hiss({ from: 3200, to: 180, seconds: 0.9, gain: 0.5 });
     s.tone({ wave: 'sawtooth', from: 160, to: 60, seconds: 0.8, gain: 0.2 });
   },
+  // one last huge jump, and in the middle of it the whole orchestra turns over
+  hugejump: (s) => {
+    s.tone({ wave: 'sine', from: 90, to: 40, seconds: 0.3, gain: 0.9 });
+    s.tone({ wave: 'triangle', from: 180, to: 1400, seconds: 1.1, gain: 0.25 });
+    s.hiss({ from: 400, to: 5200, seconds: 1.1, gain: 0.3 });
+  },
+  upsidedown: (s) => {
+    run(s, [523, 659, 784, 1047, 784, 659, 523, 392], 0.13, 0.4, 0.12, 'sine');
+    s.tone({ wave: 'sine', from: 600, to: 80, seconds: 1.1, gain: 0.25, delay: 0.3 });
+  },
+  longfall: (s) => {
+    s.tone({ wave: 'triangle', from: 1500, to: 220, seconds: 3, gain: 0.16 });
+    s.hiss({ from: 900, to: 2600, seconds: 3, gain: 0.22 });
+  },
+  bowldrops: (s) => {
+    s.duck(1.2);
+    s.tone({ wave: 'sine', from: 1600, to: 400, seconds: 0.62, gain: 0.3 });
+  },
+  grabbed: (s) => {
+    s.hiss({ from: 2400, to: 200, seconds: 0.12, gain: 0.7 });
+    s.tone({ wave: 'sawtooth', from: 130, to: 55, seconds: 0.7, gain: 0.35 });
+    s.tone({ wave: 'sine', from: 80, to: 30, seconds: 0.5, gain: 0.8 });
+  },
   // the clock stops. Then a door, and somebody you know
   timestop: (s) => {
     s.duck(4);

@@ -4,7 +4,8 @@ import { FLOOR } from '../../rooms';
 import { ACT, CAUSE, FOE, HERO, MISSILE, PICKUP, ZONE, type Foe, type Zone } from '../../state';
 import type { World } from '../../world';
 import { spawnIn, up, zone, zonesOf } from '../kit';
-import { MET, MIDDLE, MOLD, SLAM } from './plan';
+import { STEP } from '../finale';
+import { MET, MIDDLE, MOLD, SLAM, SWAT } from './plan';
 
 /** Blue cheese curds, as big as heads. The first one is for you, the others are for where you are going. */
 export function curds(w: World, from: Foe | { id: number; x: number; y: number }, many: number): void {
@@ -15,6 +16,19 @@ export function curds(w: World, from: Foe | { id: number; x: number; y: number }
     lob(w, MISSILE.curd, from.id, from.x, from.y - 6, Math.max(50, Math.min(710, at)), FLOOR, 74 + n * 14);
   }
   w.emit('lob', from.x, from.y, -1, 0, 1);
+}
+
+/** Whoever stays up on his cards gets one all to himself. The floor is not the only place that is dangerous. */
+export function swat(w: World): void {
+  if (w.run.tick % (SWAT.every * Math.min(2, w.crew))) return;
+  for (const h of up(w).filter((o) => o.fly)) {
+    const outside = w.run.part === STEP.surface;
+    const x = outside ? Math.min(h.x + 330, 800) : MIDDLE;
+    const y = outside ? h.y - 30 : FLOOR - 70;
+    if (Math.abs(x - h.x) < 50) continue;
+    lob(w, MISSILE.curd, 0, x, y, h.x + h.vx * SWAT.air * 0.6, h.y - 16, SWAT.air);
+    w.emit('lob', x, y, -1, 0, 1);
+  }
 }
 
 /** Who is in the pods, wave after wave. A can among them is a present. */

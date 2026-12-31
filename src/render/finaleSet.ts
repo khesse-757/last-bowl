@@ -2,29 +2,28 @@ import { flees } from './blue/moves';
 import { FLOOR } from '../sim/rooms';
 import { PIECES, piecesOf, TOP, turnOf, TURNS, turnsAt } from '../sim/scenes/ascent';
 import { BECOMES, CATCH, LITTLE, MELTS, OLD, OVER, SPLITS, bowlAt, halfAt, potUp } from '../sim/scenes/changes';
-import { DOWN, LONG, POT, STEP, SUMMIT } from '../sim/scenes/finale';
+import { DOWN, LONG, POT, STEP } from '../sim/scenes/finale';
 import { things } from '../sim/scenes/kit';
 import { FOE, type Zone } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
 import { frameAt } from './clips';
 import { blueFront } from './blue/front';
-import { blueLights } from './blue/light';
 import { PLACES } from '../sim/scenes/blue/last';
 import { isBlue, moonNear, street } from './blue/moon';
 import { room } from './blue/room';
+import { comesDown, overLeap, shaft, slabsPut } from './blue/ways';
 import { topGround } from './blue/top';
-import type { Light } from './pipeline';
 
 const share = (t: number, from: number, to: number): number => Math.max(0, Math.min(1, (t - from) / (to - from)));
 const ease = (u: number): number => u * u * (3 - 2 * u);
 
 /** Behind everybody. Every change is a handful of drawings and a number that says how far it is. */
-export function finaleSet(w: World, put: Put, clip: ClipOf, left: number, width: number): void {
+export function finaleSet(w: World, put: Put, clip: ClipOf, left: number, width: number, lift: number, turn: (a: number) => void): void {
   const { part, partT: t, tick } = w.run;
   const still = (sheet: string, name: string, n = 0): number => clip(sheet, name).frames[n] ?? 0;
   if (part === STEP.becomes) return becoming(w, put, clip, still);
-  if ((part >= STEP.halves && part <= STEP.over) || (part === STEP.splits && t >= SPLITS.pot)) {
+  if ((part >= STEP.halves && part <= STEP.rises) || (part === STEP.splits && t >= SPLITS.pot)) {
     const sinks = potUp(part, t);
     const glows = part === STEP.over && t > OVER.glow;
     put('bigpot', frameAt(clip('bigpot', glows ? 'glow' : 'loop'), tick), POT, FLOOR + 1 + sinks, {
@@ -34,14 +33,18 @@ export function finaleSet(w: World, put: Put, clip: ClipOf, left: number, width:
   if (part === STEP.splits) splitting(w, put, clip, still);
   if (part === STEP.rises || part === STEP.siege || part === STEP.breath) moonNear(w, put, clip);
   flees(w, put, clip);
-  if (part === STEP.surface) topGround(w, put, clip, left, width);
+  if (part === STEP.surface || part === STEP.fall) topGround(w, put, clip, left, width);
+  if (part === STEP.fall) shaft(put, clip, lift);
   if (part === STEP.inside || part === STEP.deeper || part === STEP.stand || part === STEP.last) room(w, put, clip, left, width);
+  if (part === STEP.inside) shaft(put, clip, lift);
   street(w, put, clip);
   if (part === STEP.breath)
     for (let n = 0; n < 5; n++) floater(put, still, n, PIECES[n]![1] + (1 - ease(share(t, 40 + n * 12, LONG.breath))) * 300);
-  if (part === STEP.climb) {
-    moonNear(w, put, clip);
-    breathing(tick, put, clip);
+  slabsPut(w, put, clip);
+  if (part === STEP.climb || part === STEP.leap) {
+    if (part === STEP.climb) moonNear(w, put, clip);
+    else overLeap(w, put, clip, left, width, lift, turn);
+    if (part === STEP.climb) breathing(tick, put, clip, share(t, 0, 60));
     for (const z of piecesOf(w)) {
       if (z.hp >= PIECES.length) put('summit', 0, z.x, z.y);
       else plank(w, z, put, still);
@@ -63,12 +66,7 @@ export function finaleSet(w: World, put: Put, clip: ClipOf, left: number, width:
               : 'braces';
       put('little', frameAt(clip('little', pose), t), LITTLE.x, FLOOR);
     }
-    for (let i = 0; i < 26; i++) {
-      // it rains fondue, and then it stops
-      const u = t * (2.4 + (i % 5) * 0.4) + i * 71;
-      if (t > DOWN.lands && (t < 300 || u % 300 > 150))
-        if (t < 390) put('cheesedrop', frameAt(clip('cheesedrop', 'loop'), t + i), POT - 300 + ((i * 97) % 600), (u % 300) - 30);
-    }
+    comesDown(w, put, clip, left, width, lift, DOWN.lands + 190);
   }
 }
 
@@ -130,11 +128,11 @@ function splitting(w: World, put: Put, clip: ClipOf, still: Still): void {
   }
 }
 
-function breathing(t: number, put: Put, clip: ClipOf): void {
+function breathing(t: number, put: Put, clip: ClipOf, comes: number): void {
   for (let i = 0; i < 16; i++) {
     const u = ((t * 1.6 + i * 41) % 640) / 640;
     put('fx', frameAt(clip('fx', 'dust'), 8), TOP.x + Math.sin(i * 2.4) * 260 * (1 - u * 0.7), 230 - u * 660, {
-      alpha: 0.5,
+      alpha: 0.5 * comes,
       tint: 0xa8d4ff,
     });
   }
@@ -184,9 +182,14 @@ function others(w: World, put: Put, clip: ClipOf): void {
 type Box = (x: number, y: number, wide: number, high: number, color: number, alpha: number) => void;
 /** Above the roofs there is only night, and it gets darker the higher you go. */
 export function finaleSky(w: World, box: Box, left: number, top: number, width: number): void {
-  if (w.run.part !== STEP.climb && w.run.part !== STEP.breath) return;
+  const { part, partT } = w.run;
+  const up =
+    part === STEP.climb || part === STEP.breath || part === STEP.leap || part === STEP.dinner || (part === STEP.surface && partT < 34);
+  if (!up) return;
   const night = [0x0c0a26, 0x100d30, 0x15113a, 0x1a1545, 0x201a50] as const;
-  for (let y = Math.floor(top / 30) * 30; y < 30; y += 30) {
+  // there is no street yet when the moon breaks open, only night
+  const end = part === STEP.dinner && partT < DOWN.high ? top + 300 : Math.min(30, top + 680);
+  for (let y = Math.floor(top / 30) * 30; y < end; y += 30) {
     box(left - 4, y, width + 8, 30, night[Math.max(0, Math.min(4, Math.floor((y + 640) / 140)))] ?? night[0], 1);
     for (let i = 0; i < 6; i++)
       box(
@@ -198,47 +201,4 @@ export function finaleSky(w: World, box: Box, left: number, top: number, width: 
         0.9,
       );
   }
-}
-
-/** The lights go when the moon goes, and come back for dinner. */
-/** What everybody should be looking at, or nothing while people are fighting. */
-export function finaleFocus(w: World): number | null {
-  const { part } = w.run;
-  if (part === STEP.becomes) return OLD - 80;
-  if (part === STEP.splits) return things(w, FOE.cheese)[0]?.x ?? OLD;
-  return part === STEP.melts ||
-    part === STEP.over ||
-    part === STEP.rises ||
-    part === STEP.breath ||
-    part === STEP.climb ||
-    part >= STEP.stand
-    ? POT
-    : null;
-}
-
-export function finaleDark(w: World): number {
-  const { part, partT: t } = w.run;
-  if (part === STEP.rises) return 0.12 + 0.26 * share(t, 40, 180) - 0.3 * share(t, 200, 330);
-  if (part === STEP.becomes) return 0.2;
-  return part === STEP.siege ? 0.06 : 0;
-}
-
-const GOLD = [1, 0.76, 0.3] as const;
-const COLD = [0.55, 0.75, 1] as const;
-export function finaleLights(w: World, left: number, top: number): Light[] {
-  const { part, partT: t } = w.run;
-  const at = (x: number, y: number, radius: number, power: number, color: readonly [number, number, number]): Light => ({
-    x: x - left,
-    y: y - top,
-    radius,
-    power,
-    color,
-  });
-  if (isBlue(w) && part !== STEP.climb && part !== STEP.breath) return blueLights(w, left, top);
-  if (part === STEP.dinner) return [at(POT, bowlAt(t), 190, 0.95, GOLD), at(210, 190, 110, 0.4 * share(t, CATCH, CATCH + 60), GOLD)];
-  if (part === STEP.climb) return [at(TOP.x, SUMMIT - 100, 230, 0.7, COLD)];
-  if (part === STEP.splits) return [at(POT, FLOOR - 76, 100, 0.6 * share(t, SPLITS.lands, LONG.splits), GOLD)];
-  if (part >= STEP.halves && part <= STEP.over)
-    return [at(POT, FLOOR - 76 + potUp(part, t), part === STEP.over && t > OVER.glow ? 170 : 100, 0.6, GOLD)];
-  return [];
 }

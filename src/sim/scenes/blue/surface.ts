@@ -1,15 +1,17 @@
 import { lose } from '../../bowls';
 import { hitFoe, spiceOf } from '../../combat';
 import { launch } from '../../missiles';
-import { FLOOR } from '../../rooms';
+import { FLOOR as STREET } from '../../rooms';
 import { ACT, CAUSE, FOE, MISSILE, MODE, ZONE, type Hero } from '../../state';
 import type { World } from '../../world';
 import { arc, cakes, spawnIn, thing, things, zone, zonesOf } from '../kit';
 import { fire, stepBeams } from './beam';
-import { MIDDLE, RUN } from './plan';
+import { LEAP, MIDDLE, RUN, UP } from './plan';
 import { chat, TALK } from './voice';
-import { stepMold } from './weapons';
+import { stepMold, swat } from './weapons';
 
+/** The ground up here. */
+const FLOOR = STREET + UP;
 /** The ground is a ball. It is highest in the middle of the picture. */
 export const curve = (x: number): number => FLOOR + 34 * ((x - MIDDLE) / 380) ** 2;
 /** `owner` of a pit: a crater, or the eye. */
@@ -47,9 +49,12 @@ const TRACK = [
 ];
 
 /** `a` is how far we have come, `b` where the next thing stands, `c` is when it talks, `d` counts the things. */
-export function surfaceStart(w: World): void {
+export function surfaceStart(w: World, fresh = true): void {
   Object.assign(w.run, { a: 0, b: 190, d: 0 });
-  w.heroes.filter((h) => h.on).forEach((h, n) => Object.assign(h, { x: 250 + n * 40, y: -20 - n * 30, vx: 0, vy: 0, grounded: 0, act: ACT.free, hp: Math.max(h.hp, 60), revive: 0, safe: 120, homeX: 330, homeY: curve(330) })); // prettier-ignore
+  w.heroes.filter((h) => h.on).forEach((h, n) => {
+    Object.assign(h, { vx: 0, vy: 4, grounded: 0, act: ACT.free, hp: Math.max(h.hp, 60), revive: 0, homeX: 330, homeY: curve(330) });
+    if (fresh) Object.assign(h, { x: 250 + n * 40, y: FLOOR - LEAP.over, safe: 120 });
+  }); // prettier-ignore
 }
 
 export function surface(w: World, inside: () => void): void {
@@ -63,6 +68,11 @@ export function surface(w: World, inside: () => void): void {
     const gun = things(w, FOE.gun).find((f) => f.tag === z.owner);
     if (gun) hitFoe(w, gun, { damage: gun.hp + 1, dir: 1, push: 0, lift: 0, stunMs: 0, shake: 5, who, from: 'beam' });
   });
+  // whoever is down in a hole goes along with it. The far wall never lifts him out
+  for (const z of pits(w))
+    for (const h of w.heroes)
+      if (h.on && h.y > curve(h.x) + 8 && Math.abs(h.x - z.x) <= z.w / 2 + 2)
+        h.x = Math.max(z.x - z.w / 2 + 5, Math.min(z.x + z.w / 2 - 5 - v, h.x));
   for (const z of w.zones) if (z.kind === ZONE.pit || z.kind === ZONE.mold) z.x -= v;
   for (const p of w.pickups) p.x -= v;
   for (const f of things(w, FOE.gun)) {
@@ -88,13 +98,14 @@ export function surface(w: World, inside: () => void): void {
   if (t === RUN.long) w.emit('eyeopen', 700, FLOOR);
   if (t === RUN.eye) zone(w, ZONE.pit, 1160, FLOOR, 900, 0, { owner: PIT.eye });
   const eye = pits(w).find((z) => z.owner === PIT.eye);
-  // it comes to meet you
-  if (eye) eye.x -= 5;
+  // it comes to meet you, and it stops when you are over it
+  if (eye && eye.x > MIDDLE + 40) eye.x -= 5;
   for (const h of w.heroes) if (h.on) light(h);
   fallers(w, !!eye);
+  if (!eye) swat(w);
   chat(w, TALK.surface);
   const crew = w.heroes.filter((h) => h.on);
-  if (eye && t > RUN.eye + 90 && crew.every((h) => h.y > FLOOR + 60 || t > RUN.falls + 120)) inside();
+  if (eye && t > RUN.eye + 90 && crew.every((h) => h.y > FLOOR + 60)) inside();
 }
 
 /** You weigh a sixth of nothing up here. */
@@ -113,9 +124,9 @@ function put(w: World, what: number): void {
   else if (what === ROT) zone(w, ZONE.mold, x + 40, FLOOR, 84, 30, { hp: 9, life: 900, t: 60 });
   else if (what === ROLL) {
     for (let k = 0; k < (w.crew > 2 ? 3 : 2); k++)
-      launch(w, { kind: MISSILE.curd, from: 0, x: 770 + k * 26, y: 130 - k * 40, vx: -3.6 - k * 0.5, vy: 0 });
-    w.emit('lob', 700, 130, -1, 0, -1);
-  } else for (const kind of [FOE.sock, FOE.sock, FOE.can]) spawnIn(w, kind, 740, 90, -2.4 - w.rng.next(), -2);
+      launch(w, { kind: MISSILE.curd, from: 0, x: 770 + k * 26, y: UP + 130 - k * 40, vx: -3.6 - k * 0.5, vy: 0 });
+    w.emit('lob', 700, UP + 130, -1, 0, -1);
+  } else for (const kind of [FOE.sock, FOE.sock, FOE.can]) spawnIn(w, kind, 740, UP + 90, -2.4 - w.rng.next(), -2);
 }
 
 function fallers(w: World, eye: boolean): void {

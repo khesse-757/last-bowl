@@ -27,4 +27,6 @@ export const BLUE_LINES: readonly string[] = [
   'It smells like you in here. It is nice.',
   'I only wanted to sit with you.',
   'Please stop turning my laser around. It is rude.',
+  'No. No no no. That is my good side.',
+  'Do not come in. I have not cleaned.',
 ];

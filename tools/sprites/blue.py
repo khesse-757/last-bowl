@@ -462,7 +462,6 @@ def few(f, n, hold, *a):
 
 SHEETS = quick({
     "rind": ({"strip": rind()}, (0, LINE)),
-    "rindtop": ({"strip": rind(True)}, (0, HIGH - 1 - LINE - 104)),
     "moongun": ({f"{m}{w}": few(gun, n, h, m, w) for w in range(3) for m, n, h in (("idle", 4, 12), ("warn", 2, 4), ("fire", 2, 3), ("hurt", 1, 9))}, (46, 58)),
     "tornrind": ({"loop": few(torn, 4, 9)}, (60, 64)),
     "cave": ({f"c{c}": [(cave(c, o), 1) for o in (0.12, 0.4, 0.75, 1)] for c in range(4)}, (140, 150)),

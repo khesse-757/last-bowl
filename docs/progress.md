@@ -42,6 +42,8 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Meet the Crew: every move as a looping card. It turns pages with arrows, a swipe or the arrow keys. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - Tap to Start with full screen, a turned picture on upright phones, menus for short screens, and a home screen app
+- Gate 2.8 so far: steps 1 to 4 are done (heroes; eyes, beams, slam and mold; the last stand; no cuts). Next: story, regulars, Tanpopo, photos, ending. Then polish and the end of the gate
+- Nothing cuts in Blue Moon: `blue/flights.ts` (sim), `blue/ways.ts` (picture). `node tools/seams.mjs 0123` prints how far anybody moves in one step, `tests/seams.test.ts` holds it
 - `?debug` adds a Tune drawer: change any number live, then copy the changes
 - `npm run playtest` runs robots through the waves room and prints a table
 - `npm run art` rebuilds every sprite and layer. Only Python is needed.

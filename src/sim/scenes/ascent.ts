@@ -5,6 +5,7 @@ import { ACT, CAUSE, FOE, ZONE, type Foe, type Hero, type Zone } from '../state'
 import type { World } from '../world';
 import { BEAM } from './blue/plan';
 import { fire, stepBeams } from './blue/beam';
+import { slabsDrift, slabsOf } from './blue/flights';
 import { chat, TALK, talk } from './blue/voice';
 import { SUMMIT } from './finale';
 import { glide, spawnIn, up, zone, zonesOf, type Goal } from './kit';
@@ -21,7 +22,7 @@ export const PIECES = [
 ] as const; // prettier-ignore
 /** The last piece is a whole roof, with room for four and a moon. */
 export const TOP = { x: 380, y: SUMMIT + 8, w: 330 } as const;
-const PIECE = 11;
+export const PIECE = 11;
 /** Touching it costs a bowl, and this is how much air you get after that. */
 const AIR = 175;
 const PACE = 0.5;
@@ -32,6 +33,8 @@ export function ascentStart(w: World): void {
   w.run.a = FLOOR + 90;
   PIECES.forEach(([x, y, width], n) => zone(w, ZONE.plat, x, y, width, 8, { owner: PIECE, hp: n }));
   zone(w, ZONE.plat, TOP.x, TOP.y, TOP.w, 10, { owner: PIECE, hp: PIECES.length });
+  // they come here on a piece of the street of their own. Only somebody who lost is put on the van
+  if (slabsOf(w).length) return;
   const crew = w.heroes.filter((h) => h.on);
   crew.forEach((h, n) => Object.assign(h, { x: 280 + n * 16, y: 186, homeX: 300, homeY: 186, vx: 0, vy: 0, grounded: 1, safe: 60 }));
 }
@@ -91,15 +94,18 @@ const highest = (w: World): number => Math.min(...up(w).map((h) => h.y), FLOOR);
 export function ascent(w: World, there: () => void): void {
   const { run } = w;
   const t = run.partT;
+  // they have just come up, so they start to swing slowly
+  const swings = Math.min(1, t / 120);
   for (const z of piecesOf(w)) {
     const n = z.hp;
     if (n >= PIECES.length) continue;
     const [x, y] = PIECES[n]!;
     // they hang in the breath, and every third one goes round in a circle
     const [wide, high, pace] = n % 3 === 2 ? [30, 13, 0.03] : [14, 5, 0.023];
-    glide(w, z, x + Math.sin(t * pace + n * 1.9) * wide - z.x, y + Math.cos(t * pace + n * 1.9) * high - z.y);
+    glide(w, z, x + Math.sin(t * pace + n * 1.9) * wide * swings - z.x, y + Math.cos(t * pace + n * 1.9) * high * swings - z.y);
     tips(w, z);
   }
+  slabsDrift(w);
   beams(w);
   if (t % 190 === 100 && crewHigh(w) > TOP.y + 150) {
     const f = spawnIn(w, FOE.sock, t % 380 === 100 ? 170 : 600, crewHigh(w) - 210, 0, 0);
@@ -111,7 +117,7 @@ export function ascent(w: World, there: () => void): void {
   // whoever has just been put back gets a moment to find his feet
   const rests = up(w).some((h) => h.safe > 0 && h.y > low - 4);
   run.a -=
-    t < 80 || rests
+    t < 170 || rests
       ? 0
       : (PACE * (gap < 110 ? (w.crew > 1 ? 0.3 : 0.6) : 1) + Math.max(0, (gap - 150) * 0.012)) *
         spiceOf(w).climb *

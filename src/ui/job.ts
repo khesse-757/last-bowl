@@ -11,7 +11,7 @@ import { eyesOf, isGold } from '../sim/scenes/blue/eyes';
 import { isGoldNow, nowOf } from '../sim/scenes/blue/now';
 import { gunsOf } from '../sim/scenes/blue/guns';
 import { clampsOf, isOpen } from '../sim/scenes/blue/inside';
-import { BEAM, SLAM } from '../sim/scenes/blue/plan';
+import { BEAM, RUN, SLAM } from '../sim/scenes/blue/plan';
 import { skyOf, stuck } from '../sim/scenes/blue/weapons';
 import { cracks } from '../sim/scenes/halves';
 import { ARENA } from '../sim/scenes/rooms';
@@ -150,7 +150,7 @@ function cheese(w: World): Job | null {
   if (part === STEP.halves) return { text: 'CRACK BOTH HALVES', done: c, all: cracks(w) };
   if (part === STEP.pot) return { text: 'CUT THE STRINGS', goals: left(w, FOE.string) };
   if (part === STEP.climb) return { text: 'CLIMB!' };
-  if (part === STEP.surface) return { text: 'RUN! JUMP THE CRATERS' };
+  if (part === STEP.surface) return { text: w.run.partT > RUN.eye + 40 ? 'INTO THE EYE!' : 'RUN! JUMP THE CRATERS' };
   if (part === STEP.last) return w.run.a ? null : { text: 'ALL TOGETHER NOW' };
   if (part === STEP.stand) return stand(w);
   if (part === STEP.siege) return siege(w);

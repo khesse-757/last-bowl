@@ -2,7 +2,7 @@ import { FLOOR } from '../../sim/rooms';
 import { boyzOf, missing, SPOTS } from '../../sim/scenes/blue/boyz';
 import { redFloor } from '../../sim/scenes/blue/claps';
 import { isGoldNow, landed, nowOf, pieces } from '../../sim/scenes/blue/now';
-import { BOWL, BOYZ, CLAP, NOW } from '../../sim/scenes/blue/plan';
+import { BOWL, BOYZ, CLAP, GRAB, NOW } from '../../sim/scenes/blue/plan';
 import { STEP } from '../../sim/scenes/finale';
 import { zonesOf } from '../../sim/scenes/kit';
 import { signOf } from '../../sim/signatures';
@@ -12,6 +12,7 @@ import type { Flat } from '../blocks/flat';
 import type { ClipOf, Put } from '../cast';
 import { frameAt, frameOver } from '../clips';
 import { oneSign } from '../signs';
+import { arm, grabbing } from './ways';
 
 const NAMES = ['jarl', 'spider', 'ink', 'coach'] as const;
 export const HUES = [0xff7a2f, 0xff3b4e, 0xa066ff, 0x3bd671] as const;
@@ -53,10 +54,11 @@ export function standBowl(w: World, put: Put, clip: ClipOf, swing: number): void
   }
   const z = nowOf(w);
   const pulls = z && z.t < NOW.gold ? Math.sin(tick * 0.9) * share(z.t, 0, NOW.gold) * 2 : 0;
-  const x = BOWL.x + Math.round(Math.sin(tick * 0.03) * 3 + swing + pulls);
-  const y = BOWL.y + Math.round(Math.sin(tick * 0.05) * 2);
-  // the hand comes down and catches it
-  put('stinkgrip', frameAt(clip('stinkgrip', 'loop'), tick), x, y - 6 - Math.round((1 - share(partT, 0, 24)) * 110));
+  let x = BOWL.x + Math.round(Math.sin(tick * 0.03) * 3 + swing + pulls);
+  let y = BOWL.y + Math.round(Math.sin(tick * 0.05) * 2);
+  // it drops, and the hand is faster than you
+  if (grabbing(w, put, clip, (gx, gy) => ([x, y] = [gx, gy])) && partT < GRAB.caught) return;
+  arm(put, clip, tick, x, y - 6);
   put('standbowl', clip('standbowl', 'empty').frames[0] ?? 0, x, y);
   const boyz = boyzOf(w);
   const came = boyz ? missing(w).slice(0, Math.max(0, Math.floor((boyz.t - BOYZ.still - BOYZ.hits) / BOYZ.each) + 1)) : [];

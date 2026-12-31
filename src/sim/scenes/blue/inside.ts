@@ -7,9 +7,10 @@ import { fire, putWok, stepBeams } from './beam';
 import { cheered, flying, thick } from './guns';
 import { dizzy, EYES, eyesOf, FROM, nerve, putEyes } from './eyes';
 import { BOWL, CLAMPS, KIND, OWN, POOL, ROOM, TOLL, WORTH } from './plan';
+import { dropIn } from './flights';
 import { invite, regulars, WHO, WOK_AT } from './regulars';
 import { chat, OUCH, talk, TALK, warns } from './voice';
-import { curds, pods, puff, skyOf, slam, stepMold, stepSky } from './weapons';
+import { curds, pods, puff, skyOf, slam, stepMold, stepSky, swat } from './weapons';
 
 /** How much each clamp takes. The last one is only within reach while the Champ lifts, so it takes less. */
 const CLAMP_HP = [1, 2.6, 2.6, 1.3] as const;
@@ -25,7 +26,7 @@ export const open = (w: World): number[] => {
 export const isOpen = (w: World, f: Foe): boolean => open(w).includes(f.tag);
 
 /** `a` counts attacks, `b` is how far the floor tips, `c` is when it talks, `d` is the pause. */
-export function insideStart(w: World, gone: number): void {
+export function insideStart(w: World, gone: number, fresh = true): void {
   CLAMPS.forEach((c, n) => {
     if (n >= gone) Object.assign(thing(w, FOE.clamp, c.x, c.y, thick(w) * CLAMP_HP[n]!, n), { grounded: 0 });
   });
@@ -33,9 +34,10 @@ export function insideStart(w: World, gone: number): void {
   zone(w, ZONE.plat, CLAMPS[1].x, CLAMPS[1].y, 116, 10, { owner: OWN.ledge });
   zone(w, ZONE.plat, 130, 168, 92, 10, { owner: OWN.ledge });
   zone(w, ZONE.plat, 374, 176, 84, 10, { owner: OWN.shelf });
-  w.heroes.filter((h) => h.on).forEach((h, n) => Object.assign(h, { x: 180 + n * 34, y: gone ? FLOOR : 20 - n * 24, vx: 0, vy: 0, grounded: 0, act: ACT.free, hp: Math.max(h.hp, 60), revive: 0, safe: 110, homeX: 180, homeY: FLOOR })); // prettier-ignore
+  if (!fresh) dropIn(w);
+  else w.heroes.filter((h) => h.on).forEach((h, n) => Object.assign(h, { x: 180 + n * 34, y: gone ? FLOOR : 20 - n * 24, vx: 0, vy: 0, grounded: 0, act: ACT.free, hp: Math.max(h.hp, 60), revive: 0, safe: 110, homeX: 180, homeY: FLOOR })); // prettier-ignore
   if (gone) putWok(w, WOK_AT, FLOOR, 0);
-  w.run.d = 130;
+  w.run.d = fresh ? 130 : 210;
   prepare(w);
 }
 
@@ -62,6 +64,7 @@ export function inside(w: World, done: () => void): void {
   stepSky(w, () => undefined);
   ride(w);
   changes(w, n);
+  swat(w);
   chat(w, TALK.inside);
   run.d -= spiceOf(w).pace;
   if (run.d > 0 || warns(w) || flying(w) > 2) return;

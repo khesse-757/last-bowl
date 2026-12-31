@@ -290,6 +290,12 @@ export class Effects {
       case 'cameo':
         this.add('boom', 'bang', x - dir * 230, y - 40, { life: 16 });
         return this.dust(x - dir * 60, y, 14, 3.4);
+      case 'hugejump':
+        for (let i = 0; i < 10; i++) this.dust(x + (i - 5) * 30, y, 3, 3.4);
+        return this.add('boom', 'bang', x, y, { life: 18 });
+      case 'grabbed':
+        this.dust(x, y + 50, 10, 2.4);
+        return this.chips('dizzy', x, y, 12, 4);
       case 'cameohit':
         return this.dust(x, y, 14, 3);
       case 'moldhint':

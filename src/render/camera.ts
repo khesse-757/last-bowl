@@ -1,7 +1,9 @@
-import { STEP, topOf } from '../sim/scenes/finale';
+import { leapAt } from '../sim/scenes/blue/flights';
+import { MOVES, UP } from '../sim/scenes/blue/plan';
+import { baseOf, STEP, topOf } from '../sim/scenes/finale';
 import { FLOOR } from '../sim/rooms';
 import { middle } from '../sim/director';
-import { finaleFocus } from './finaleSet';
+import { finaleFocus } from './finaleLights';
 import { roofFocus } from './roofSet';
 import { MIDDLE, RING, theChamp } from '../sim/scenes/champ';
 import type { World } from '../sim/world';
@@ -13,6 +15,7 @@ export class Camera {
   shakeX = 0;
   shakeY = 0;
   private ahead = 0;
+  private from = 0;
 
   snap(w: World, width: number, lift: number): void {
     this.x = this.limit(middle(w) - width / 2, w, width);
@@ -44,6 +47,12 @@ export class Camera {
   private height(w: World, raise: number): number {
     if (!topOf(w)) return raise;
     const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y);
+    const { part, partT } = w.run;
+    // a jump that knows where it goes takes the picture along
+    if (w.room.scene === 8 && part === STEP.leap) {
+      if (partT <= 1) this.from = this.lift;
+      return this.from + (UP + raise - this.from) * leapAt(partT);
+    }
     const mid = mine.reduce((a, b) => a + b, 0) / Math.max(1, mine.length);
     // on the roof it looks up, because that is where the helicopter is
     const lift = mid - (w.room.scene === 3 && w.run.part === 3 ? 226 : 165) + raise * 0.4;
@@ -60,11 +69,20 @@ export class Camera {
     const goal = this.limit(middle(w) + this.ahead - width / 2, w, width);
     this.x += (goal - this.x) * 0.12;
     // up on the platforms the picture comes back down, so nobody at this screen loses his head
-    const top = Math.min(FLOOR, ...w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y));
-    const goalY = Math.max(0, Math.min(raise, raise - (FLOOR - 70 - top)));
-    // a long fall is faster than any climb
-    const falls = w.room.scene === 8 && w.run.part === STEP.dinner;
-    this.lift += ((topOf(w) ? this.height(w, raise) : goalY) - this.lift) * (falls ? 0.24 : 0.08);
+    const top = Math.min(FLOOR + baseOf(w), ...w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y));
+    // on the moon the street is somewhere else
+    const base = baseOf(w);
+    const goalY = base + Math.max(0, Math.min(raise, raise - (FLOOR + base - 70 - top)));
+    const { part, partT } = w.run;
+    const last = w.room.scene === 8;
+    // whoever has fallen into the room is in the room
+    const tall = topOf(w) !== undefined && !base && !(last && part === STEP.inside && partT > 90);
+    // a long fall is faster than any climb, but the picture never starts one with a jerk
+    const falls = last && (part === STEP.dinner || part === STEP.fall || (part === STEP.inside && partT < 90));
+    const speed = last && part === STEP.leap ? 1 : falls ? Math.min(0.24, part === STEP.inside ? 1 : 0.06 + partT * 0.008) : 0.08;
+    // it looks up after the bowl
+    const looks = last && part === STEP.rises && partT > MOVES.goes && partT < MOVES.sinks ? 0 : goalY;
+    this.lift += ((tall ? this.height(w, raise) : looks) - this.lift) * speed;
     this.shakeX = Math.abs(this.shakeX) < 0.5 ? 0 : -this.shakeX * 0.74;
     this.shakeY = Math.abs(this.shakeY) < 0.5 ? 0 : -this.shakeY * 0.74;
   }
