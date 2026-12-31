@@ -48,6 +48,8 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Looks:** lean and quick. Loose, wavy, tousled black hair that falls forward to one side, with one curl on the
   forehead. Never a stiff pompadour. Clear short beard and mustache, warm brown skin, easy smile. Sage green long sleeve, dark jeans, black watch, gold ring, white trainers.
 - **Ranged:** one ball, and it is his. It bounces off up to two enemies and curls back. Strike it again on the way, up to three times.
+- **Punt:** hold Shoot. He flicks the ball up and juggles it on his knee while it starts to glow, and on release it goes like a cannon: through small enemies, through lids, and big
+  ones fall over. Hold Up for a high one that comes down like a meteor. The price: the ball takes longer to come back. A thump, a whistle, a crowd.
 - **The ball is always somewhere,** and there is only ever one. Standing, under his foot. Running, dribbled just ahead. In kicks and tackles it is part of the
   move. In the air, between his feet. Hurt or down, it rolls loose beside him. Kicked away, it is out in the world and he stands differently, waiting for it.
 - **Close:** sliding tackle, flick up, volley. The ball stays with him unless he presses Shoot
@@ -65,6 +67,7 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Looks:** black cap worn backwards over loose dark curls: strap and opening on the forehead, brim behind the head. Short dark beard, small nose ring. A sleeve of bright flower
   tattoos. Denim jacket with a cream fleece collar, tan boots.
 - **Ranged:** charged energy blast in three sizes. Hold Shoot to charge, let go to fire. Taps are small. A full charge goes through two enemies, glows brighter and makes him slow to turn.
+  It hums while it rises, clicks when it is full, and goes with a deep boom and a kick backward.
 - **Close:** spinning dance kicks that chain as long as you keep the rhythm
 - **Support, Living Ink:** the tattoos glow, lift off his arm and fight beside him: a crane, a tiger, a storm of petals
 - **Air, Petal Dash:** eight directions and a trail of petals
@@ -83,7 +86,7 @@ One to five. The game shows these in Meet the Crew, and the tuning has to agree 
 - **Close:** a quick gadget jab that stuns but barely hurts
 - **Support, Cozy Camp:** lantern, blanket, low table. Enemies slow down inside, friends heal. A ring on the ground shows
   how far it reaches, plus signs show healing, and blue arrows show who is slowed.
-- **Air, Card Flight:** a normal double jump, and a long press on any jump slides the cards in under him. He stays up by himself, calm, trailing small green puffs. Both hands are free. Smash or a double tap of down is a diagonal dive punch that bounces him back up
+- **Air, Card Flight:** a normal double jump, and a long press on any jump slides the cards in under him. He stays up by himself, calm, trailing small green puffs. Both hands are free. Smash or a double tap of down is a diagonal dive punch that bounces him back up. Every next dive before he lands does half of the one before, gives no flight and leaves him open
 - **Signature, Silent But Deadly:** a seal of cards, one tap, silence, then green and gold light
 - **Moves like:** a man with a plan. Short neat steps, stops on the spot, turns without fuss.
 - **Passive:** the whistle marks one target and everyone hits it harder

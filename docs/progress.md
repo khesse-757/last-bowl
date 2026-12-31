@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 2.7 is approved and released as 0.5.0. Next is Gate 2.8 on `gate-2.8/bow`. It waits for its brief.
+**Now:** Gate 2.8, the polish gate, on `gate-2.8/bow`. The brief is `prompts/gate-2.8.md`.
 
 ## Roadmap
 
@@ -11,6 +11,7 @@
 | 2.5 The full crew | SPIDER and INK, unique movement, signature moves, links, crowds                                              | Approved |
 | 2.6 The journey   | Refined heroes and the first stage: eight scenes from the booth to Blue Moon, and Clear the Air              | Approved |
 | 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Approved |
+| 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Building |
 | 3 Online          | Room codes and four devices                                                                                  |          |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
@@ -65,8 +66,13 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-1. The owner's brief for Gate 2.8. Nothing gets built before it is there
-2. Already decided for it: a second SPIDER or INK gets a ride too, and SPIDER gets a new move that fixes his fight against the Champ
-3. Blue Moon stays under eight minutes, and a crew of four stays as hard as it is for now
+The order of work in `prompts/gate-2.8.md`:
+
+1. COACH's dive, INK's sound, SPIDER's Punt
+2. The eyes, the beams, the slam, the mold
+3. The last stand
+4. The changes without cuts
+5. The story, the regulars, Tanpopo, the photos, the ending
+6. Polish, playtests, fresh eyes, the review, then DECISION NEEDED
 
 Known and left alone: robots need about four minutes for Blue Moon, people more. A few files are longer than 200 lines.

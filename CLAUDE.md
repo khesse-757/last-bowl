@@ -66,7 +66,8 @@ The owner wants you to work unattended and stop only at real decision points.
   Never write anyone's real name. `scripts/check-names.mjs` blocks commits that do.
 - Real photos and voice memos stay in `.private/`, which git ignores. Never upload them to any service.
 - No partners, children, workplaces, home addresses or real events from anyone's life.
-- The ramen shop is **the Dandelion**, never a real restaurant. Places are backdrops, not brands.
+- The ramen shop is **Tanpopo**, by the owner's own decision (Gate 2.8). Our own lettering: never copy the sign or logo of a real place.
+  Places are backdrops, not brands.
 - No real logos, club crests, toy brands, car badges, card art, anime characters or known melodies.
 
 ## Secrets

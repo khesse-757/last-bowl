@@ -123,10 +123,25 @@
   of four stays as hard as it is for now.
 - 2026-12-31, for the next brief, Gate 2.8: a second SPIDER or INK gets a ride too, and SPIDER's new move fixes his fight against the Champ.
 
+- 2026-12-31, Gate 2.8: the brief is `prompts/gate-2.8.md` and wins over anything older. This is the polish gate. In short:
+  - The shop is called **Tanpopo**. This replaces the Dandelion everywhere. The flower stays, the lettering is our own.
+  - The Stink wants the secret recipe: if it smelled like that broth, somebody would let it in. The regulars took jobs from its flyers
+    and were each promised something. This replaces the lie that the boyz ate the last bowl.
+  - The three machines are its kitchen, where it tries to cook the broth.
+  - The recipe has three lines: never let it go cold, share the last bowl, open a window. A picture of everybody goes into the empty frame,
+    and then onto the main screen.
+  - COACH's dive gets weaker with every repeat until he lands. Nobody may do more than one and a half times his normal damage by repeating one thing.
+  - INK's full charge gets a sound worth waiting for. SPIDER gets the Punt. A second SPIDER or INK gets a bike too.
+  - The eyes are the heart of the Blue Moon fight. Every hero has his own way to send a beam back. The first slam gives three and a half seconds.
+  - Mold is mold: no body, no health, only gas clears it.
+  - Blue Moon never cuts, and no hero is ever put somewhere else in one step.
+  - The last stand is earned: the free Special at the last string is gone. Alone, yours opens the door for the other three.
+  - Kept: the motorcycles, the wreckage, the craters, the flight with the bird, the shower, the photos, the regulars crashing in.
+  - No new systems that are not in the brief.
+
 ## Defaults the owner can still change
 
 - Handles: JARL, SPIDER, INK, COACH
-- The shop is called the Dandelion
 - The soccer bag twist
 - Boss concepts in STAGES.md
 - No relay server for online play

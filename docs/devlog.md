@@ -620,3 +620,8 @@ lose 7 lives instead of 10, and the siege is shorter, not longer.
 A last viewer who knew nothing got eleven new pictures. "It fills the whole sky, wider than the screen." The bell: "very sure it is usable." The wrestler:
 "friend, he lifts them toward the upper clamp." Before, both were a mystery. One line of ours was still bad: "send it back" never said what "it" is. Now it
 says the beam goes back.
+
+## Gate 2.8: tie a bow on it
+
+The owner has played Blue Moon to the end. It works. Now it has to be special. He tried to punch the eyes and nothing happened, he thought the mold was an enemy, he did not see where to
+go when the sky fell, and every new part began with a snap. All of that is ours to fix, not his to learn.
