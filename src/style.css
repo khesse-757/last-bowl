@@ -663,7 +663,7 @@ kbd {
     3px 0 0 var(--ink),
     -3px 0 0 var(--ink),
     0 -3px 0 var(--ink);
-  animation: call 1.2s steps(2, jump-none) infinite;
+  animation: invite 2.8s ease-in-out infinite alternate;
 }
 /* the words sit under the title, and the whole screen is the button */
 .start:not(.upright *) h1 {
@@ -673,9 +673,13 @@ kbd {
   padding-right: 57%;
   padding-bottom: max(12%, calc(var(--in-bottom) + 14px));
 }
-@keyframes call {
+/* it stands still and breathes slowly, like the light in the window */
+@keyframes invite {
+  from {
+    opacity: 0.6;
+  }
   to {
-    color: var(--gold);
+    opacity: 1;
   }
 }
 .start .poster {
@@ -836,12 +840,12 @@ kbd {
   border-color: #fff;
   color: var(--ink);
   opacity: 1;
-  animation: call 0.8s steps(6) infinite alternate;
+  animation: lastcall 0.8s steps(6) infinite alternate;
 }
 .touch.call .pad-special i {
   background: #fff6d8;
 }
-@keyframes call {
+@keyframes lastcall {
   from {
     transform: scale(1);
     box-shadow: 0 0 0 2px rgba(255, 211, 77, 0.9);

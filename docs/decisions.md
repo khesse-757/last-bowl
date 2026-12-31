@@ -462,3 +462,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, 0.7.1: one person is enough, as before. Around the last bowl nothing else does anything, also not walking, so everybody stands where he should.
 - 2026-12-31, 0.7.1: the big button on phones moves one step to the edge, or it would sit on COACH. A thumb that already rests there has to press again.
 - 2026-12-31, 0.7.1: alone the key stands between the eyes of the moon. With several people each key hangs over the head of its hero.
+- 2026-12-31, owner: the words on the first screen stand still and glow slowly. In 0.7.1 they jumped, because two animations had the same name.
