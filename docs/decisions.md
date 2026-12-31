@@ -452,3 +452,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.9: the loudest hits went over the top of what a speaker can do. A soft ceiling rounds them off, without any delay.
 - 2026-12-31, Gate 2.9, owner: the same for every cutscene. Only Skip skips: the pictures, dinner and the theft, the poses after a boss, the walk to the next scene and the finale. This replaces "any button skips" from Gates 2.6 to 2.8.
 - 2026-12-31, Gate 2.9: the walk between scenes and the changes of the finale still show Skip only to somebody who has seen them once, as STAGES.md says.
+- 2026-12-31, Gate 2.9: Escape and Start do nothing during the drawn pictures. Skip first, then Pause works as always. Skip sits halfway up the right edge, clear of the counters and the thumb.

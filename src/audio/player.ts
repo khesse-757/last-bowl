@@ -9,6 +9,8 @@ interface Playing {
   sources: AudioBufferSourceNode[];
   layers: GainNode[];
   levels: number[];
+  /** Since when a layer is asked for a level it is not at, and which. */
+  asked: { level: number; since: number }[];
   /** One for coming in, one for going out, so the two never argue about the same knob. */
   in: GainNode;
   out: GainNode;
@@ -137,7 +139,7 @@ export class Player {
       s.start(at, song.loopStart + from);
       return s;
     });
-    return { name, song, sources, layers, levels: buffers.map((_, i) => cue.layers[i] ?? 0), in: into, out, at, from };
+    return { name, song, sources, layers, levels: buffers.map((_, i) => cue.layers[i] ?? 0), asked: [], in: into, out, at, from };
   }
 
   private fade(p: Playing, at: number, long: number): void {
@@ -168,8 +170,10 @@ export class Player {
     let moved = false;
     p.layers.forEach((g, i) => {
       const [was, will] = [p.levels[i] ?? 0, levels[i] ?? 0];
-      // the Stink bobs up and down. Nobody needs to hear that
-      if (Math.abs(was - will) < 0.19) return;
+      if (p.asked[i]?.level !== will) p.asked[i] = { level: will, since: time };
+      if (was === will) return;
+      // the Stink bobs up and down. Nobody needs to hear that, but what stays that way counts
+      if (Math.abs(was - will) < 0.19 && time - p.asked[i]!.since < 1) return;
       moved ||= !was || !will || will === 1;
       p.levels[i] = will;
       g.gain.setTargetAtTime(will, Math.max(time, p.at), SWELL);

@@ -52,7 +52,7 @@ export class Music {
   private room!: GainNode;
   private level = 0.6;
   private isLow = false;
-  private dip = { left: 1, until: 0 };
+  private dips: { left: number; until: number }[] = [];
   /** While somebody moves the slider he hears what he is doing, even in a pause. */
   private sampled = 0;
   private snippet: AudioBufferSourceNode | null = null;
@@ -94,6 +94,8 @@ export class Music {
       this.sampled = 0;
       this.settle();
     }
+    // after game over the same place starts again, with the song it had
+    if (cue.leave === 'sag') return;
     // first what is wanted now, then what comes after it, and nothing else
     if (cue.song && player.song !== cue.song) return;
     if (next) void this.shelf?.fetch(next);
@@ -112,16 +114,15 @@ export class Music {
   duck(left: number, seconds: number): void {
     const now = this.context?.currentTime;
     if (now === undefined) return;
-    // a small one never ends a big one
-    if (now < this.dip.until) {
-      left = Math.min(left, this.dip.left);
-      seconds = Math.max(seconds, this.dip.until - now);
-    }
-    this.dip = { left, until: now + seconds };
+    // the deepest one counts, each for its own time: a small one neither ends a big one nor makes it longer
+    this.dips = this.dips.filter((d) => d.until > now && (d.left < left || d.until > now + seconds));
+    this.dips.push({ left, until: now + seconds });
+    this.dips.sort((a, b) => a.until - b.until);
+    const deepest = (from: number) => Math.min(1, ...this.dips.slice(from).map((d) => d.left));
     const { gain } = this.room;
     gain.cancelScheduledValues(now);
-    gain.setTargetAtTime(left, now, 0.03);
-    gain.setTargetAtTime(1, now + seconds, 0.22);
+    gain.setTargetAtTime(deepest(0), now, 0.03);
+    this.dips.forEach((d, i) => gain.setTargetAtTime(deepest(i + 1), d.until, 0.22));
   }
 
   /** The pause screen turns it down. */

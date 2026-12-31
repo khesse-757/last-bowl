@@ -278,8 +278,12 @@ input[type='range'] {
 }
 .skip {
   position: absolute;
-  top: calc(max(6px, var(--in-top)) + 58px);
+  /* between the counters above and the thumb below */
+  top: calc(var(--h) * 0.5 - 26px);
   right: max(8px, var(--in-right));
+}
+.story .skip {
+  top: max(6px, var(--in-top));
 }
 .settings-top {
   display: flex;

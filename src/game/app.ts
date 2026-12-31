@@ -258,6 +258,7 @@ export class App {
       },
     );
     this.show(story.root);
+    onSecondFinger(story.button, story.skip);
     this.waited = 0;
     this.confirm = story.skip;
     this.confirmBy = BTN.skip;
@@ -279,6 +280,7 @@ export class App {
       PAYOFF,
     );
     this.show(story.root);
+    onSecondFinger(story.button, story.skip);
     this.waited = 0;
     this.confirm = story.skip;
     this.confirmBy = BTN.skip;
@@ -510,6 +512,8 @@ export class App {
 
   private togglePause(): void {
     if (!this.session) return;
+    // closing the pictures would be a skip, and only Skip skips
+    if (this.confirm && this.confirmBy === BTN.skip) return;
     const { run } = this.session.world;
     // the card after a scene has its own way on. Closing it would leave everybody standing there
     if (this.screen && !this.paused && (run.phase === PHASE.over || (run.phase === PHASE.done && !!this.screen))) return;
@@ -595,6 +599,10 @@ export class App {
   private step(): void {
     this.listen();
     const people = this.controls.read();
+    // also behind a screen, so a press that closed one is not a new press after it
+    const held = people.some((bits) => bits & BTN.skip);
+    const pressed = held && !this.skipHeld;
+    this.skipHeld = held;
     if (!this.session) {
       this.life.step(this.title);
       this.view.step(this.title);
@@ -614,9 +622,7 @@ export class App {
       return;
     }
     if (this.screen) return;
-    const held = people.some((bits) => bits & BTN.skip);
-    const skip = this.skips || (held && !this.skipHeld);
-    this.skipHeld = held;
+    const skip = this.skips || pressed;
     this.skips = false;
     if (this.view.travels) return this.walk(this.session, skip);
     this.session.step(people.map((bits) => (skip ? bits | BTN.skip : bits & ~BTN.skip)));

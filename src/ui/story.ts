@@ -77,24 +77,22 @@ export function storyScreen(
   cue: (shot: number, beat: number) => void,
   done: (skipped: boolean) => void,
   shots = SHOTS,
-): { root: HTMLElement; skip: () => void } {
+): { root: HTMLElement; button: HTMLElement; skip: () => void } {
   const canvas = el('canvas', 'story-pic');
   Object.assign(canvas, { width: W, height: H });
-  const root = el(
-    'section',
-    'screen story',
-    '',
-    canvas,
-    button('Skip', () => skip(), 'skip'),
-  );
+  const way = button('Skip', () => skip(), 'skip');
+  const root = el('section', 'screen story', '', canvas, way);
   const g = canvas.getContext('2d') as CanvasRenderingContext2D;
   const art = new Map<string, CanvasImageSource>();
   let over = false;
-  const end = (skipped: boolean) => {
-    if (over) return;
+  const forget = () => {
     over = true;
     removeEventListener('keydown', key);
-    done(skipped);
+  };
+  const end = (skipped: boolean) => {
+    if (over) return;
+    forget();
+    if (root.isConnected) done(skipped);
   };
   const skip = () => end(true);
   const key = (e: KeyboardEvent) => e.code === 'Enter' && !e.repeat && skip();
@@ -110,6 +108,8 @@ export function storyScreen(
       let was = -1;
       const tick = (now: number) => {
         if (over) return;
+        // somebody took the pictures away: nothing may go on behind the game
+        if (!root.isConnected) return forget();
         start ||= now;
         const t = Math.floor((now - start) / (1000 / 60));
         const at = shotAt(t, shots);
@@ -141,7 +141,7 @@ export function storyScreen(
     },
     () => end(true),
   );
-  return { root, skip };
+  return { root, button: way, skip };
 }
 
 function draw(g: CanvasRenderingContext2D, image: CanvasImageSource | undefined, shot: Shot, frame: number, t: number): void {

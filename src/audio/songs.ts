@@ -14,6 +14,9 @@ export const SONG_NAMES = Object.keys(SONGS) as SongName[];
 
 const urls = import.meta.glob<string>('../assets/music/*.mp3', { eager: true, query: '?url', import: 'default' });
 
+/** A song that takes longer than this is asked for again. */
+const PATIENCE = 45_000;
+
 /** One song unpacked is about 20 MB, the moon four times that. So only what plays, what played last and what comes next is kept. */
 export class Shelf {
   private readonly ready = new Map<SongName, AudioBuffer[]>();
@@ -45,7 +48,7 @@ export class Shelf {
   private async load(name: SongName): Promise<AudioBuffer[]> {
     const bytes = await Promise.all(
       SONGS[name].files.map(async (file) => {
-        const answer = await fetch(urls[`../assets/music/${file}.mp3`] ?? '');
+        const answer = await fetch(urls[`../assets/music/${file}.mp3`] ?? '', { signal: AbortSignal.timeout?.(PATIENCE) });
         if (!answer.ok) throw new Error(`${file}: ${answer.status}`);
         return answer.arrayBuffer();
       }),

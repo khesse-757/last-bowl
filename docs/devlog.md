@@ -731,3 +731,6 @@ Silence turned out to be the best instrument. The warm song plays on while the w
 
 The owner found that mashing skipped the moon. After the first time any held fight button jumped over a change, and at the end of a boss fight everybody is holding one. Skip is its own button now. The same turned out to be true for dinner, the poses
 after a boss and the walk to the next scene, so now they all share one button and one rule.
+
+The review at the end found what 1,092 green tests did not. Escape closed the opening pictures, and they went on unseen behind the game. One long Enter on the results also skipped the walk after
+it. Losing to a boss threw away the song the next try needed. All three sat between two parts that were each fine alone.

@@ -99,6 +99,10 @@ describe('the player', () => {
     expect(knob.calls).toHaveLength(0);
     run(cue('going-up', { layers: [1, 0.6] }), 0.1);
     expect(knob.calls).toEqual([['swell', 0.6, expect.any(Number)]]);
+    run(cue('going-up', { layers: [1, 0.1] }), 0.1);
+    // a small step that stays gets all the way there
+    run(cue('going-up', { layers: [1, 0] }), 1.2);
+    expect(player.levels[1]).toBe(0);
   });
 
   it('changes on a beat of the old song, not later than one beat, and fades for one beat', () => {
