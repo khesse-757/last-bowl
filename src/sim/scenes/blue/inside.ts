@@ -17,6 +17,9 @@ export const EYES = [
 ] as const;
 const FROM = 30;
 
+/** How much each clamp takes. The last one is only within reach while the Champ lifts, so it takes less. */
+const CLAMP_HP = [1, 2.6, 2.6, 1.3] as const;
+
 export const clampsOf = (w: World): Foe[] => things(w, FOE.clamp);
 export const cut = (w: World): number => 4 - clampsOf(w).length;
 /** One after the other alone, two at a time with friends. */
@@ -30,7 +33,7 @@ export const isOpen = (w: World, f: Foe): boolean => open(w).includes(f.tag);
 /** `a` counts attacks, `b` is how far the floor tips, `c` is when it talks, `d` is the pause. */
 export function insideStart(w: World, gone: number): void {
   CLAMPS.forEach((c, n) => {
-    if (n >= gone) Object.assign(thing(w, FOE.clamp, c.x, c.y, thick(w) * (n === KIND.beam ? 1 : 2.6), n), { grounded: 0 });
+    if (n >= gone) Object.assign(thing(w, FOE.clamp, c.x, c.y, thick(w) * CLAMP_HP[n]!, n), { grounded: 0 });
   });
   zone(w, ZONE.plat, CLAMPS[1].x, CLAMPS[1].y, 116, 10, { owner: OWN.ledge });
   zone(w, ZONE.plat, 130, 168, 92, 10, { owner: OWN.ledge });

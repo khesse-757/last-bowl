@@ -604,3 +604,9 @@ The saddest one: whoever was still hammering the buttons when the bowl came down
 a moment of quiet.
 
 And a robot friend could let go of the last fart of the chapter before you did. Not any more.
+
+### Gate 2.7: how it plays with real keys
+
+JARL, INK and COACH played Blue Moon from the first gun to the last fart with real key presses, in six and a half, four and a half and six minutes. The
+long part is the last string. The Champ only lifts for three seconds in every nine, and light hitters needed four rides, with a hot pool under them.
+It takes half as much now. He also held up his arms with nothing in them while the platform lay on the floor. Now he waves you over.

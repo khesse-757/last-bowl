@@ -112,7 +112,8 @@ function guests(w: World, put: Put, clip: ClipOf): void {
     } else if (z.owner === WHO.champ) {
       const [bar] = zonesOf(w, ZONE.plat, OWN.chin);
       if (!bar) put('champ', frameAt(clip('champ', 'walk'), tick), 760 - Math.min(290, t * 4.2), FLOOR, { face: -1 });
-      else if (bar.y > 150) put('champ', frameAt(clip('champ', 'lift'), tick), bar.x, FLOOR + 14, { face: -1 });
+      else if (bar.y > 150)
+        put('champ', frameAt(clip('champ', bar.y > FLOOR - 12 ? 'clean' : 'lift'), tick), bar.x, FLOOR + 14, { face: -1 });
       else put('champ', frameAt(clip('champ', 'lift'), tick), bar.x, bar.y + 134, { face: -1 });
     }
   }
