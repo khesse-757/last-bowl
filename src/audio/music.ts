@@ -1,4 +1,5 @@
 import type { SimEvent } from '../sim/state';
+import { Loops } from './loops';
 import { Player } from './player';
 import type { Cue, SongName } from './score';
 import { Shelf } from './songs';
@@ -6,6 +7,8 @@ import type { Synth } from './synth';
 
 /** How loud the songs are next to everything else, with the slider all the way up. */
 const MIX = 0.6;
+/** The old loops are thinner. With this they are as loud as they always were. */
+const THIN = 2.2;
 /** Behind the pause screen. */
 const LOW = 0.35;
 
@@ -41,6 +44,8 @@ const DIPS: Partial<Record<SimEvent['type'], readonly [left: number, seconds: nu
   bowl: [0.5, 0.9],
 };
 
+const NOTHING: Cue = { song: null, layers: [], leave: 'beat' };
+
 /** The band: gets told what should play and what just happened, and keeps out of the way of both. */
 export class Music {
   private player: Player | null = null;
@@ -50,6 +55,12 @@ export class Music {
   private volume!: GainNode;
   private pause!: GainNode;
   private room!: GainNode;
+  /** Down while a cutscene tells its story. */
+  private stage!: GainNode;
+  private hushed = false;
+  private loops!: Loops;
+  /** The first music of the game instead of the songs. */
+  original = false;
   private level = 0.6;
   private isLow = false;
   private dips: { left: number; until: number }[] = [];
@@ -77,23 +88,32 @@ export class Music {
     this.context = context;
     this.volume = gain(this.level * MIX, to);
     this.pause = gain(this.isLow ? LOW : 1, this.volume);
-    this.room = gain(1, this.pause);
+    this.stage = gain(this.hushed ? 0 : 1, this.pause);
+    this.room = gain(1, this.stage);
+    this.loops = new Loops(this.synth, gain(THIN, this.room));
     this.shelf = new Shelf(context);
     this.player = new Player(context, this.room, this.shelf);
     return this.player;
   }
 
   /** Once a step, also while the game waits. `next` is fetched while there is time for it. */
-  play(cue: Cue, next: SongName | null = null): void {
+  play(cue: Cue, next: SongName | null = null, old = { loop: 1, layers: 8 }): void {
     const player = this.band();
     if (!player || !this.synth.running) return;
     const was = player.song;
-    player.want(cue);
+    player.want(this.original ? NOTHING : cue);
     if (player.song !== was) this.before = was;
     if (this.sampled && this.context && this.context.currentTime > this.sampled) {
       this.sampled = 0;
       this.settle();
     }
+    if (this.original) {
+      this.shelf?.keep([]);
+      if (cue.song || this.sampled) this.loops.play(old.loop, old.layers);
+      else this.loops.stop();
+      return;
+    }
+    this.loops.stop();
     // after game over the same place starts again, with the song it had
     if (cue.leave === 'sag') return;
     // first what is wanted now, then what comes after it, and nothing else
@@ -132,6 +152,13 @@ export class Music {
     this.settle();
   }
 
+  /** Cutscenes tell their story without it. It goes slowly and is back for the first punch. */
+  hush(on: boolean): void {
+    if (on === this.hushed) return;
+    this.hushed = on;
+    this.settle();
+  }
+
   set loud(level: number) {
     this.level = level;
     if (this.context) this.volume.gain.setTargetAtTime(level * MIX, this.context.currentTime, 0.02);
@@ -143,7 +170,7 @@ export class Music {
     const { currentTime } = this.context;
     this.sampled = currentTime + 1.4;
     this.settle();
-    if (this.player?.song || this.snippet) return;
+    if (this.original || this.player?.song || this.snippet) return;
     // nothing plays in this moment of the story, so a few beats of the song everybody knows
     const [buffer] = this.shelf.get('noodle-night') ?? this.shelf.get('stink-street') ?? [];
     if (!buffer) return void this.shelf.fetch('noodle-night');
@@ -159,11 +186,15 @@ export class Music {
   }
 
   private settle(): void {
-    if (this.context) this.pause.gain.setTargetAtTime(this.isLow && !this.sampled ? LOW : 1, this.context.currentTime, 0.12);
+    if (!this.context) return;
+    const { currentTime } = this.context;
+    this.pause.gain.setTargetAtTime(this.isLow && !this.sampled ? LOW : 1, currentTime, 0.12);
+    const quiet = this.hushed && !this.sampled;
+    this.stage.gain.setTargetAtTime(quiet ? 0 : 1, currentTime, quiet ? 0.5 : 0.08);
   }
 
   /** For the jukebox, the log and the tests in a real browser. */
-  get inside(): { player: Player | null; shelf: Shelf | null; context: AudioContext | null; out: AudioNode | null } {
-    return { player: this.player, shelf: this.shelf, context: this.context, out: this.player && this.volume };
+  get inside(): { loop: number; player: Player | null; shelf: Shelf | null; context: AudioContext | null; out: AudioNode | null } {
+    return { loop: this.loops?.loop ?? 0, player: this.player, shelf: this.shelf, context: this.context, out: this.player && this.volume };
   }
 }

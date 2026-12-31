@@ -76,6 +76,15 @@ export function scoreOf(w: World): Cue {
   return STREET;
 }
 
+const CHANGES: readonly number[] = [STEP.becomes, STEP.splits, STEP.melts, STEP.breath];
+/** Cutscenes are told without music. Only the moon and the last dinner bring their own, because there it is the story. */
+export const isTold = (w: World): boolean => {
+  const { scene } = w.room;
+  if (!scene) return false;
+  if (w.run.phase === PHASE.done) return true;
+  return w.run.phase === PHASE.fight && ((scene === 1 && w.run.part < 2) || (scene === 8 && CHANGES.includes(w.run.part)));
+};
+
 /** What each scene needs, in order. */
 const NEEDS: Readonly<Record<number, readonly SongName[]>> = {
   1: ['noodle-night', 'stink-street'],

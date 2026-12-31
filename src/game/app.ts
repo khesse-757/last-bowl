@@ -1,6 +1,7 @@
 import { medalOf } from '../sim/scenes/fresh';
+import { loopOf } from '../audio/loops';
 import { Music } from '../audio/music';
-import { comesNext, firstOf, HOME, scoreOf } from '../audio/score';
+import { comesNext, firstOf, HOME, scoreOf, isTold } from '../audio/score';
 import { Synth } from '../audio/synth';
 import { Controls } from '../input/controls';
 import { onPads } from '../input/gamepad';
@@ -468,7 +469,7 @@ export class App {
       saveSettings(this.settings);
       if (key === 'farts') this.synth.fart(this.choices.seats[0]?.hero ?? 0);
       if (key === 'effects') this.synth.tone({ from: 440, seconds: 0.1 });
-      if (key === 'music') this.music.sample();
+      if (key === 'music' || key === 'original') this.music.sample();
     };
     this.show(settingsScreen(this.settings, changed, back));
   }
@@ -537,6 +538,7 @@ export class App {
     this.synth.volumes(effects, farts);
     this.synth.mute(!sound);
     this.music.loud = music;
+    this.music.original = this.settings.original;
     this.controls.layout = keys;
     this.session?.aimHelp(this.settings.aimHelp);
     this.placeTouch();
@@ -559,12 +561,15 @@ export class App {
     const w = this.session?.world;
     // behind a menu that somebody opened in the middle of a game
     this.music.low(!!w && !!this.screen && !this.again && !this.confirm);
+    const story = !!this.confirm && this.confirmBy === BTN.skip;
+    const between = !!this.view.travels && !this.view.halfway;
+    this.music.hush(!!w && !this.atHome && (story || between || isTold(w)));
     if (!w) return this.music.play(HOME);
     if (this.atHome) return this.music.play(HOME, this.after <= SCENE_ROOMS.length ? firstOf(this.after) : null);
     // on the way to the next scene the new song starts halfway
-    if (this.view.travels && !this.view.halfway) return;
+    if (between) return;
     const cue = scoreOf(w);
-    this.music.play(cue, comesNext(w, cue.song));
+    this.music.play(cue, comesNext(w, cue.song), loopOf(w));
   }
 
   private placeTouch(): void {

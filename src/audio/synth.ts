@@ -11,6 +11,8 @@ export interface Tone {
   seconds: number;
   gain?: number;
   delay?: number;
+  /** Somewhere else than with the effects. */
+  out?: AudioNode;
 }
 
 export interface Hiss {
@@ -22,6 +24,7 @@ export interface Hiss {
   type?: BiquadFilterType;
   q?: number;
   delay?: number;
+  out?: AudioNode;
 }
 
 const VARIANTS = 5;
@@ -147,7 +150,7 @@ export class Synth {
     );
   }
 
-  private fade(gain: number, seconds: number, delay: number, bus: Bus): [AudioContext, GainNode, number] | null {
+  private fade(gain: number, seconds: number, delay: number, to: AudioNode): [AudioContext, GainNode, number] | null {
     const c = this.context;
     if (!c || c.state !== 'running') return null;
     const at = c.currentTime + delay;
@@ -155,12 +158,13 @@ export class Synth {
     g.gain.setValueAtTime(0.0001, at);
     g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain), at + 0.004);
     g.gain.exponentialRampToValueAtTime(0.0001, at + seconds);
-    g.connect(this.buses[bus]);
+    g.connect(to);
     return [c, g, at];
   }
 
-  tone({ wave = 'square', from, to = from, seconds, gain = 0.2, delay = 0 }: Tone): void {
-    const made = this.fade(gain, seconds, delay, 'effects');
+  tone({ wave = 'square', from, to = from, seconds, gain = 0.2, delay = 0, out }: Tone): void {
+    if (!this.context) return;
+    const made = this.fade(gain, seconds, delay, out ?? this.buses.effects);
     if (!made) return;
     const [c, g, at] = made;
     const o = c.createOscillator();
@@ -173,8 +177,9 @@ export class Synth {
     o.stop(at + seconds + 0.02);
   }
 
-  hiss({ from, to = from, seconds, gain = 0.2, type = 'bandpass', q = 1, delay = 0 }: Hiss): void {
-    const made = this.fade(gain, seconds, delay, 'effects');
+  hiss({ from, to = from, seconds, gain = 0.2, type = 'bandpass', q = 1, delay = 0, out }: Hiss): void {
+    if (!this.context) return;
+    const made = this.fade(gain, seconds, delay, out ?? this.buses.effects);
     if (!made) return;
     const [c, g, at] = made;
     const n = c.createBufferSource();
@@ -205,7 +210,8 @@ export class Synth {
 
   /** One "ha": a buzzy throat through two mouth shaped filters. */
   ha(pitch: number, gain: number, delay = 0): void {
-    const made = this.fade(gain, 0.2, delay, 'effects');
+    if (!this.context) return;
+    const made = this.fade(gain, 0.2, delay, this.buses.effects);
     if (!made) return;
     const [c, g, at] = made;
     const o = c.createOscillator();

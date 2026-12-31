@@ -734,3 +734,5 @@ after a boss and the walk to the next scene, so now they all share one button an
 
 The review at the end found what 1,092 green tests did not. Escape closed the opening pictures, and they went on unseen behind the game. One long Enter on the results also skipped the walk after
 it. Losing to a boss threw away the song the next try needed. All three sat between two parts that were each fine alone.
+
+Then the owner missed the beeps. Four instruments in 90 lines had more charm than we gave them credit for, so they are back, note for note, as a choice next to the songs.

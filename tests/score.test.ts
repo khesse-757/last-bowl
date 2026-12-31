@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { comesNext, danger, PLACES, scoreOf, type SongName } from '../src/audio/score';
+import { loopOf } from '../src/audio/loops';
+import { comesNext, danger, isTold, PLACES, scoreOf, type SongName } from '../src/audio/score';
 import { SONG_NAMES, SONGS } from '../src/audio/songs';
 import { spawnFoe } from '../src/sim/enemies';
 import { tryAgain } from '../src/sim/bowls';
@@ -184,4 +185,25 @@ it('every song has its files, whole bars between its loop points, and a place in
     expect(PLACES.some((p) => p[1] === name)).toBe(true);
   }
   expect(PLACES.every((p) => p[1] === null || SONG_NAMES.includes(p[1]))).toBe(true);
+});
+
+it('cutscenes are told without music, except the moon and the last dinner', () => {
+  const told = (scene: number, part: number) => isTold(at(scene, part));
+  expect([0, 1, 2, 3].map((p) => told(1, p))).toEqual([true, true, false, false]);
+  const quiet = Object.values(STEP).filter((p) => told(8, p));
+  expect(quiet).toEqual([STEP.becomes, STEP.splits, STEP.melts, STEP.breath]);
+  const w = at(2, 0);
+  expect(isTold(w)).toBe(false);
+  w.run.phase = PHASE.done;
+  expect(isTold(w)).toBe(true);
+  w.run.phase = PHASE.over;
+  expect(isTold(w)).toBe(false);
+});
+
+it('the original music has a loop for every place', () => {
+  expect(loopOf(null).loop).toBe(1);
+  expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => loopOf(at(n, 0)).loop)).toEqual([1, 2, 3, 4, 5, 6, 7, 7, 9, 4]);
+  expect(loopOf(at(4, 4)).loop).toBe(10);
+  expect(loopOf(at(8, STEP.pot)).loop).toBe(8);
+  expect(loopOf(at(8, STEP.siege)).loop).toBe(11);
 });

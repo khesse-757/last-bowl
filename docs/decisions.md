@@ -453,3 +453,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.9, owner: the same for every cutscene. Only Skip skips: the pictures, dinner and the theft, the poses after a boss, the walk to the next scene and the finale. This replaces "any button skips" from Gates 2.6 to 2.8.
 - 2026-12-31, Gate 2.9: the walk between scenes and the changes of the finale still show Skip only to somebody who has seen them once, as STAGES.md says.
 - 2026-12-31, Gate 2.9: Escape and Start do nothing during the drawn pictures. Skip first, then Pause works as always. Skip sits halfway up the right edge, clear of the counters and the thumb.
+- 2026-12-31, Gate 2.9, owner: the music fades out in cutscenes. That is the drawn pictures, dinner and the theft, the poses after a boss, the first half of the walk, and the changes of the finale.
+- 2026-12-31, Gate 2.9: two moments keep their music, because the owner's plan names them: the moon arriving, and the last dinner. To change it, see `isTold` in `score.ts`.
+- 2026-12-31, Gate 2.9, owner: the first little loops are back as a choice. Settings, Music, New or Original. This replaces "the old loops made of beeps are gone".
+- 2026-12-31, Gate 2.9: the title, the Back Room and Late Night never had a loop. With Original they borrow the ones from dinner, the rooftops and the match.

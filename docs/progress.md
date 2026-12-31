@@ -45,7 +45,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Tap to Start with full screen, a turned picture on upright phones, menus for short screens, and a home screen app
 - The menu: `tools/scene/menu.py` (street), `src/game/titleLife.ts` (who does what), `src/render/menuSet.ts` (the Stink behind the roof), `src/ui/start.ts` (the upright poster)
 - Music: `src/audio/score.ts` says what plays where (only this file, it reads the world), `player.ts` plays it on the audio clock, `beat.ts` is the maths, `music.ts` mixes and ducks,
-  `songs.ts` loads. `?jukebox` plays every song and layer. The songs come from the owner: `src/assets/music/` and `tools/music/beats.py`
+  `songs.ts` loads, `loops.ts` is the original music (Settings, Music, Original). Cutscenes are quiet (`isTold`). `?jukebox` plays every song and layer. The songs come from the owner: `src/assets/music/` and `tools/music/beats.py`
 - Every scene without a fight has a Skip button, and nothing else skips it: the pictures, dinner and the theft, the poses after a boss, the walk to the next scene, the changes in the finale (`canSkip` in `app.ts`).
   Enter and the View button of a gamepad do the same. The walk and the finale only have it from the second time on
 - Level Select on the title: `src/ui/sceneSelect.ts`, the eight scenes and four ways into Blue Moon. Leaving a level goes back to it. `tests/levels.test.ts`

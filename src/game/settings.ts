@@ -7,6 +7,8 @@ export interface Settings {
   reduceFlash: boolean;
   /** The switch above all three sliders. */
   sound: boolean;
+  /** The first little loops of the game instead of the songs. */
+  original: boolean;
   music: number;
   effects: number;
   farts: number;
@@ -24,6 +26,7 @@ export const DEFAULTS: Settings = {
   shake: 1,
   reduceFlash: false,
   sound: true,
+  original: false,
   music: 0.6,
   effects: 0.8,
   farts: 1,

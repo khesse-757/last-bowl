@@ -170,7 +170,8 @@ export function settingsScreen(s: Settings, changed: (key: keyof Settings) => vo
     changed(key);
   };
   const sound = el('div', 'sound', 'Sound', choice('Sound', [[true, 'On'], [false, 'Off']] as const, s.sound, (v) => set('sound', v))); // prettier-ignore
-  const panel = el('div', 'panel', '', el('div', 'settings-top', '', el('h2', '', 'Settings'), sound));
+  const band = el('div', 'sound', 'Music', choice('Music', [[false, 'New'], [true, 'Original']] as const, s.original, (v) => set('original', v))); // prettier-ignore
+  const panel = el('div', 'panel', '', el('div', 'settings-top', '', el('h2', '', 'Settings'), band, sound));
   const grid = el('div', 'settings');
   grid.append(
     slider('Music volume', s.music, [0, 1, 0.05], (v) => set('music', v)),

@@ -1,4 +1,5 @@
 import { beatOf } from '../audio/beat';
+import { LOOPS } from '../audio/loops';
 import { Music } from '../audio/music';
 import { PLACES, type Cue, type SongName } from '../audio/score';
 import { SONG_NAMES, SONGS } from '../audio/songs';
@@ -20,6 +21,7 @@ export function jukebox(root: HTMLElement): void {
   const cards = SONG_NAMES.map((name) => {
     const song = SONGS[name];
     const play = button('Play', () => {
+      music.original = false;
       cue = cue.song === name ? { song: null, layers: [], leave: 'beat' } : { song: name, layers: layersOf(name) };
     });
     const where = el('span', 'juke-where');
@@ -46,6 +48,16 @@ export function jukebox(root: HTMLElement): void {
     });
     const places = PLACES.filter((p) => p[1] === name).map(([place, , how]) => el('li', '', how ? `${place} (${how})` : place));
     return el('section', 'juke-card', '', el('h3', '', name), where, el('div', 'row', '', play, ...layers), el('ul', '', '', ...places));
+  });
+  let loop = 0;
+  const loops = LOOPS.map((name, i) => {
+    const b = button(name, () => {
+      loop = loop === i + 1 && music.original ? 0 : i + 1;
+      music.original = loop > 0;
+      cue = { song: loop ? 'noodle-night' : null, layers: [1], leave: 'beat' };
+    });
+    refresh.push(() => b.setAttribute('aria-pressed', String(music.inside.loop === i + 1)));
+    return b;
   });
   const quiet = PLACES.filter((p) => !p[1]).map(([place, , how]) => el('li', '', `${place} (${how})`));
 
@@ -74,13 +86,21 @@ export function jukebox(root: HTMLElement): void {
       volume,
     ),
     ...cards,
+    el(
+      'section',
+      'juke-card',
+      '',
+      el('h3', '', 'Original'),
+      el('span', 'juke-where', 'Settings, Music, Original'),
+      el('div', 'row', '', ...loops),
+    ),
     el('section', 'juke-card', '', el('h3', '', 'No song'), el('ul', '', '', ...quiet)),
   );
   root.replaceChildren(page);
   Object.assign(window, { juke: { synth, music } });
 
   const tick = () => {
-    music.play(cue);
+    music.play(cue, null, { loop, layers: 8 });
     for (const f of refresh) f();
     requestAnimationFrame(tick);
   };
