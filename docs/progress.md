@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 2.8, the polish gate, on `gate-2.8/bow`. The brief is `prompts/gate-2.8.md`.
+**Now:** Gate 2.8 is approved, version 0.6.0. Next is Gate 3, online, on `gate-3/online`.
 
 ## Roadmap
 
@@ -11,7 +11,7 @@
 | 2.5 The full crew | SPIDER and INK, unique movement, signature moves, links, crowds                                              | Approved |
 | 2.6 The journey   | Refined heroes and the first stage: eight scenes from the booth to Blue Moon, and Clear the Air              | Approved |
 | 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Approved |
-| 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Building |
+| 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Approved |
 | 3 Online          | Room codes and four devices                                                                                  |          |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
@@ -43,7 +43,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - Tap to Start with full screen, a turned picture on upright phones, menus for short screens, and a home screen app
 - Level Select on the title: `src/ui/sceneSelect.ts`, the eight scenes and four ways into Blue Moon. Leaving a level goes back to it. `tests/levels.test.ts`
-- Gate 2.8: all six steps are built, and it waits for the owner to play it. The recipe story, the eyes, the last stand, no cuts, the Punt, INK's Open Road (`openRoad.ts`), the shop is called Dandelion
+- Gate 2.8: approved by the owner. The recipe story, the eyes, the last stand, no cuts, the Punt, INK's Open Road (`openRoad.ts`), the shop is called Dandelion
 - Nothing cuts in Blue Moon: `blue/flights.ts` (sim), `blue/ways.ts` (picture). `node tools/seams.mjs 0123` prints how far anybody moves in one step, `tests/seams.test.ts` holds it
 - `?debug` adds a Tune drawer: change any number live, then copy the changes
 - `npm run playtest` runs robots through the waves room and prints a table
@@ -69,8 +69,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-1. The owner plays `gate-2.8/bow` and says yes or sends notes. Then merge and bump `VERSION`, not before.
-2. Gate 3, online.
+1. Gate 3, online: room codes and four devices. It waits for its brief.
 
 Known and left alone:
 

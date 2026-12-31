@@ -434,3 +434,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8, owner: no picture of the pot between the scenes. The crew runs straight from one place into the next. The ember beside the lives still gets dimmer. This replaces the line in the brief.
 - 2026-12-31, Gate 2.8, owner: a Level Select on the title. All levels are open from the start, and Blue Moon has four ways in: the street, the moon, inside, the last stand.
 - 2026-12-31, Gate 2.8, owner: SPIDER's ball comes home faster. It follows him now instead of flying to where he was. A Punt is back in 1.2 seconds, 2.7 before, and at worst in 1.7, 4.2 before.
+- 2026-12-31, Gate 2.8: approved by the owner, PR 7 merges as 0.6.0. Big Coo for SPIDER and the long part inside the moon stay as they are for now.
