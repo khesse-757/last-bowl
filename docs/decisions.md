@@ -119,6 +119,9 @@
   - Nothing important is ever hidden behind the lives, the health bars or a line of text.
   - Meet the Stink gets its six missing pages. A boss page opens after you have met him.
   - The three small things left open from the 2.6 review are fixed with the first fixes: Settings scrolls on phones, the six missing pages, and the attack buttons in Clear the Air.
+- 2026-12-31, Gate 2.7: approved by the owner, PR 6 merges as 0.5.0. The length of Blue Moon is fine as long as it stays under eight minutes. A crew
+  of four stays as hard as it is for now.
+- 2026-12-31, for the next brief, Gate 2.8: a second SPIDER or INK gets a ride too, and SPIDER's new move fixes his fight against the Champ.
 
 ## Defaults the owner can still change
 

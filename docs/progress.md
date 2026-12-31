@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 2.7 on `gate-2.7/blue-moon`, brief in `prompts/gate-2.7.md`. All seven parts are built, reviewed and pushed (PR #6). It waits for the owner to play it. Gate 2.6 is released as 0.4.0.
+**Now:** Gate 2.7 is approved and released as 0.5.0. Next is Gate 2.8 on `gate-2.8/bow`. It waits for its brief.
 
 ## Roadmap
 
@@ -10,7 +10,7 @@
 | 2 The feel        | Moving, hitting, shooting, Meet the Crew                                                                     | Approved |
 | 2.5 The full crew | SPIDER and INK, unique movement, signature moves, links, crowds                                              | Approved |
 | 2.6 The journey   | Refined heroes and the first stage: eight scenes from the booth to Blue Moon, and Clear the Air              | Approved |
-| 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | To play  |
+| 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Approved |
 | 3 Online          | Room codes and four devices                                                                                  |          |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
@@ -65,8 +65,8 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-1. The owner plays Blue Moon (Scenes, scene 8) and the whole stage once, and answers the DECISION NEEDED message of Gate 2.7
-2. After a yes: merge PR #6 and bump `VERSION`
-3. Then Gate 3, online play. The sim state of Blue Moon already fits into a snapshot
+1. The owner's brief for Gate 2.8. Nothing gets built before it is there
+2. Already decided for it: a second SPIDER or INK gets a ride too, and SPIDER gets a new move that fixes his fight against the Champ
+3. Blue Moon stays under eight minutes, and a crew of four stays as hard as it is for now
 
-Known and left alone: robots need four to five minutes for Blue Moon, not five to six. A second SPIDER or INK gets no bike. A few files are longer than 200 lines.
+Known and left alone: robots need about four minutes for Blue Moon, people more. A few files are longer than 200 lines.
