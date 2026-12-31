@@ -48,6 +48,11 @@ export class Synth {
     if (this.context.state !== 'running') void this.context.resume().catch(() => undefined);
   }
 
+  /** The clock music is written against, or null while there is no sound. */
+  get time(): number | null {
+    return this.context?.state === 'running' ? this.context.currentTime : null;
+  }
+
   get running(): boolean {
     return this.context?.state === 'running';
   }

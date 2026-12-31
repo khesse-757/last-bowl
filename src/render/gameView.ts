@@ -1,4 +1,8 @@
+import { aimMarks } from './aimMark';
+import { closeness } from './climbSet';
 import { WebGLRenderer, type Texture } from 'pixi.js';
+import { finaleDark, finaleLights, finaleSky } from './finaleSet';
+import { blockDark, blockGloom, blockLights, smoke } from './blockSet';
 import { FogHoles } from '../sim/fog';
 import { Rng } from '../sim/rng';
 import type { Room } from '../sim/rooms';
@@ -9,11 +13,19 @@ import { Camera } from './camera';
 import { Cast } from './cast';
 import { Drift } from './drift';
 import { Effects } from './effects';
+import { Flat } from './blocks/flat';
+import { gadgets, props } from './blocks/props';
+import { SETS } from './blocks/sets';
+import { melted } from './blocks/setsLate';
+import { places } from '../sim/scenes/truck';
 import { GasView } from './gasView';
+import { Thunder } from './thunder';
+import { Passage } from './passage';
 import { Pipeline } from './pipeline';
 import { AutoQuality } from './quality';
 import { ScreenShow } from './screenShow';
 import { Sheet, Stage } from './sheet';
+import { bowlLight } from './villain';
 import { fitView, WORLD, type View } from './view';
 
 export class NoWebGL2 extends Error {}
@@ -39,17 +51,24 @@ export class GameView {
   fixedQuality: number | null = null;
   private readonly fog = new FogHoles(FOG_SPAN, WORLD.height);
   private readonly pipeline: Pipeline;
+  private readonly passage: Passage;
   private readonly stage = new Stage();
   private readonly gas = new GasView();
   private bits: Texture[] = [];
   private backdrop: Backdrop | null = null;
   private drift: Drift | null = null;
   private readonly screenShow = new ScreenShow();
+  private readonly thunder = new Thunder();
+  /** Flat shapes in front of everybody. */
+  private readonly over = new Flat();
+  /** Flat shapes behind them: the sets and the furniture of a scene. */
+  private readonly under = new Flat();
   private time = 0;
 
   private constructor(private readonly renderer: WebGLRenderer) {
     this.canvas = renderer.canvas as HTMLCanvasElement;
     this.pipeline = new Pipeline(renderer, this.fog);
+    this.passage = new Passage(this.pipeline.old, this.pipeline.now);
   }
 
   static async create(): Promise<GameView> {
@@ -65,13 +84,44 @@ export class GameView {
     return view;
   }
 
-  async enter(room: Room['name']): Promise<void> {
-    const next = await Backdrop.load(room);
+  /** One last look at a place without anybody in it. */
+  leave(w: World): void {
+    this.passage.leave(w, this.camera.x, this.camera.lift);
+    this.cast.empty = true;
+    this.effects.clear();
+    this.draw(w);
+    this.pipeline.keep();
+    this.cast.empty = false;
+  }
+  /** On to the next one, which is already standing there. */
+  travel(w: World): void {
+    this.passage.begin(w, Math.round(this.camera.x), Math.round(this.camera.lift));
+  }
+  get travels(): boolean {
+    return this.passage.on;
+  }
+  get halfway(): boolean {
+    return this.passage.half;
+  }
+  /** Straight there. */
+  arrive(): void {
+    this.passage.stop();
+  }
+  /** One step of the way. True when everybody is there. */
+  walk(): boolean {
+    this.time += 1 / 60;
+    return this.passage.step();
+  }
+
+  async enter(room: Room['name'] | NonNullable<Room['place']>, far = 0): Promise<void> {
+    // whoever leaves in the middle of a passage has left it
+    this.passage.stop();
+    const next = await Backdrop.load(room, far);
     const { scene, normals, gas } = this.pipeline;
     scene.removeChildren();
     this.backdrop = next;
     this.drift = new Drift(this.bits, new Rng(31), next.leaves);
-    scene.addChild(next.back, this.stage.color, this.drift.view, next.front);
+    scene.addChild(next.back, this.under.view, this.stage.color, this.over.view, this.drift.view, next.front);
     normals.addChild(this.stage.normal);
     gas.addChild(this.gas.view);
     this.effects.clear();
@@ -90,9 +140,37 @@ export class GameView {
   on(e: SimEvent): void {
     this.effects.on(e);
     this.screenShow.on(e);
+    this.thunder.on(e);
     const { type, n, dir } = e;
     if (type === 'shake' || type === 'boost' || type === 'bigone') this.camera.shake(n * this.shakeScale, type === 'shake' ? dir : 0);
+    else if (type === 'bowl' && n < 0) this.camera.shake(8 * this.shakeScale, 0);
+    else if (type === 'kaboom') this.camera.shake(7 * this.shakeScale, 0);
+    else if (type === 'skyhammer') this.camera.shake((3 + n * 1.6) * this.shakeScale, 0);
     else if (type === 'slam') this.camera.shake((2 + n * 1.5) * this.shakeScale, 0);
+  }
+
+  /** The lamps fail, come back, and fail again. The last light of the shop goes out through the kitchen door. */
+  private dim(w: World): void {
+    const near = closeness(w);
+    if (near) {
+      const { width } = this.view;
+      const [left, top] = [this.camera.x, this.camera.lift];
+      const beat = near * (this.cast.reduceFlash ? 0.2 : 0.17 + 0.07 * Math.sin(w.run.tick * (0.1 + near * 0.14)));
+      for (let i = 0; i < 4; i++) {
+        this.over.box(left - 4, top - 4, 12 + i * 12, 280, 0xb7c94a, beat);
+        this.over.box(left + width - 8 - i * 12, top - 4, 14 + i * 12, 280, 0xb7c94a, beat);
+      }
+    }
+    if (w.room.scene === 8) {
+      const night = finaleDark(w);
+      if (night) this.over.box(this.camera.x - 4, this.camera.lift - 4, this.view.width + 8, 290, 0x0a0618, night);
+    }
+    if (w.room.scene === 6) blockDark(w, (...b) => this.over.box(...b), this.camera.x, this.camera.lift, this.view.width);
+    if (w.room.scene !== 1) return;
+    const { part, partT } = w.run;
+    const flicker = this.cast.reduceFlash ? 0.35 : partT % 13 < 6 ? 0.5 : 0.15;
+    const dark = part === 1 ? (partT < 170 ? flicker : 0.2) : part === 2 ? 0.12 : part === 3 ? Math.min(0.55, partT / 120) : 0;
+    if (dark) this.over.box(this.camera.x - 4, this.camera.lift - 4, this.view.width + 8, 290, 0x0a0618, dark);
   }
 
   /** One line for the tuning drawer. */
@@ -107,7 +185,10 @@ export class GameView {
     const { width } = this.view;
     this.camera.follow(w, width, this.raise);
     this.effects.share = this.quality === 0 ? 0.5 : 1;
+    this.effects.people = w.run.people || 1;
+    this.effects.hot = w.heroes.map((h) => h.chili > 0);
     this.effects.step();
+    this.thunder.step();
     this.screenShow.step();
     this.drift?.update(
       this.time,
@@ -127,24 +208,52 @@ export class GameView {
     const lift = Math.round(this.camera.lift);
     const low = this.quality === 0;
     this.fog.clear.set(w.fog.clear);
-    this.backdrop.scroll(x, lift);
+    // a truck stands still and the world runs past it
+    if (w.room.scene === 5) {
+      const p = places(w);
+      this.backdrop.scroll(x + Math.round(w.run.d), lift, x, { ...p, x: p.x - x });
+    } else this.backdrop.scroll(x, lift);
+    this.under.begin(x, lift);
+    if (w.room.scene) {
+      SETS[w.room.scene]?.(this.under, w, w.run.tick);
+      if (w.room.scene === 8) finaleSky(w, (...b) => this.under.box(...b), x, lift, this.view.width);
+      if (w.room.scene === 6) blockGloom(w, (...b) => this.under.box(...b), lift);
+      props(this.under, w);
+      gadgets(this.under, w);
+    }
+    const travels = this.passage.on;
+    this.cast.empty ||= travels;
     this.stage.begin();
+    this.cast.width = this.view.width;
     this.cast.draw(this.stage, w, x, lift);
     this.effects.draw(this.stage, x, lift);
     this.stage.end();
+    if (travels) this.cast.empty = false;
+    if (travels) this.passage.draw(w, this.sheets, this.cast.nameOf, this.view.width, lift);
+    this.over.begin(x, lift);
+    this.dim(w);
+    this.thunder.draw(this.over, w);
+    if (!travels) aimMarks(this.over, w);
+    melted(this.over, w);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
+    if (w.room.scene === 8) lights.unshift(...finaleLights(w, x, lift));
+    if (w.room.scene === 6) lights.unshift(...blockLights(w, x, lift, this.view.width).slice(0, low ? 4 : 11));
+    // when the crew travels, dinner has already left
+    const dinner = this.cast.empty || travels ? null : bowlLight(w, x, lift, this.view.width);
+    if (dinner) lights.unshift(dinner);
     const shake = [Math.round(this.camera.shakeX), Math.round(this.camera.shakeY)] as const;
-    this.pipeline.render({
+    const frame = {
       camera: x,
       lift,
       time: this.time,
       fog: this.fogReach,
-      thick: w.room.fog,
+      thick: w.room.scene === 6 ? smoke(w) : w.room.fog,
       quality: this.quality,
       lights,
       shake,
       show: this.screenShow.pick(w, x, lift, this.cast.reduceFlash),
-    });
+    };
+    this.pipeline.render(frame, travels ? this.passage.view : undefined);
   }
 }

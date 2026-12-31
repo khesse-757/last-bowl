@@ -50,6 +50,7 @@ export function fitPage(root: HTMLElement, probe: HTMLElement, mayTurn: boolean)
   for (const [name, px] of Object.entries(e)) root.style.setProperty(`--in-${name}`, `${px}px`);
   root.style.setProperty('--w', `${w}px`);
   root.classList.toggle('upright', h > w);
+  root.classList.toggle('low', h < 460);
   root.classList.toggle('short', h < 380);
   root.classList.toggle('tiny', h < 330);
   root.classList.toggle('big', w >= 1100 && h >= 640);

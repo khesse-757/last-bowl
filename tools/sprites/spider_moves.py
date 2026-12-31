@@ -4,14 +4,25 @@ import math
 from crew_b import spider
 from jarl_b_poses import crescent
 from rig import FX, FY, lift
-from spider_rig import ball, pose, with_ball
+from spider_rig import pose
 
 HOT = ["8f1c34", "ff3b4e", "ff9a8a", "fff6e0"]
 AIR = ((-9, -7, 20), (8, -10, 10))
 
 
 def idle():
-    return lift([spider(t) for t in range(4)])
+    return lift([spider(t, ball=False) for t in range(4)])
+
+
+def waiting():
+    """The ball is out there. Hand over his eyes, one toe tapping: come on, come home."""
+    look = dict(near=(-8, -14), far=(10, -37), hair=0)
+    return [
+        (pose(dy=0, lean=2, feet=((-6, 0), (8, 0)), face="calm", nod=(1, 0), **look), 2),
+        (pose(dy=0, lean=2, feet=((-6, 0), (8, -1, -20)), face="calm", nod=(1, 0), **look), 1),
+        (pose(dy=1, lean=3, feet=((-6, 0), (8, 0)), face="grit", nod=(2, 0), **look), 2),
+        (pose(dy=0, lean=2, feet=((-6, 0), (8, -1, -20)), face="calm", nod=(1, 0), **look), 1),
+    ]
 
 
 # contact, down, pass, up: a winger's stride, longer than anyone's
@@ -134,7 +145,7 @@ def land():
 
 
 def turn():
-    """A step over: the foot circles the ball he is imagining."""
+    """A step over: the foot circles the ball."""
     return [
         (pose(dy=2, lean=-5, feet=((14, -5, -20), (-4, 0)), near=(-15, -25), far=(12, -27), face="smirk", kick="near", hair=2), 1),
         (pose(dy=1, lean=3, feet=((9, 0), (-9, 0, 15)), near=(-15, -20), far=(15, -22), face="smirk", hair=-1), 1),
@@ -144,18 +155,18 @@ def turn():
 def stop():
     """Traps the ball under his sole and stands there as if nothing happened."""
     return [
-        (pose(dy=2, lean=-5, feet=((-6, 0), (13, -2, -24)), near=(-15, -22), far=(12, -28), hair=-2, more=with_ball(17, -9, 1)), 1),
-        (pose(dy=1, lean=-2, feet=((-6, 0), (9, -8, -4)), near=(-14, -18), far=(14, -23), face="smirk", hair=1, more=with_ball(12, -4, 2)), 2),
-        (pose(dy=0, feet=((-5, 0), (9, -8)), near=(-8, -14), far=(15, -20), face="wink", more=with_ball(12, -4, 3)), 1),
+        (pose(dy=2, lean=-5, feet=((-6, 0), (13, -2, -24)), near=(-15, -22), far=(12, -28), hair=-2), 1),
+        (pose(dy=1, lean=-2, feet=((-6, 0), (9, -8, -4)), near=(-14, -18), far=(14, -23), face="smirk", hair=1), 2),
+        (pose(dy=0, feet=((-5, 0), (9, -8)), near=(-8, -14), far=(15, -20), face="wink"), 1),
     ]
 
 
 def flick_jump():
     """Rolls the ball up off his shin, stamps on it, and leaves."""
     return [
-        (pose(dy=2, lean=2, feet=((4, -3, 12), (-6, -13, 30)), near=(-16, -22), far=(15, -26), face="grit", hair=1, kick="near", more=with_ball(6, 1, 0)), 1),
-        (pose(dy=-3, lean=1, feet=((3, 1, 40), (-5, -15, 40)), near=(-17, -32), far=(16, -36), face="happy", hair=-2, kick="near", more=with_ball(6, 11, 1)), 1),
-        (pose(dy=-4, lean=2, feet=((-4, -4, 50), (7, -15, 5)), near=(-17, -28), far=(16, -38), face="wink", hair=-1, more=with_ball(5, 19, 2)), 1),
+        (pose(dy=2, lean=2, feet=((4, -3, 12), (-6, -13, 30)), near=(-16, -22), far=(15, -26), face="grit", hair=1, kick="near"), 1),
+        (pose(dy=-3, lean=1, feet=((3, 1, 40), (-5, -15, 40)), near=(-17, -32), far=(16, -36), face="happy", hair=-2, kick="near"), 1),
+        (pose(dy=-4, lean=2, feet=((-4, -4, 50), (7, -15, 5)), near=(-17, -28), far=(16, -38), face="wink", hair=-1), 1),
         (pose(dy=-2, lean=1, feet=((-10, -7, 50), (9, -13, 0)), near=(-17, -24), far=(17, -30), face="calm"), 1),
     ]
 
@@ -191,7 +202,7 @@ def dazed():
     for i in range(8):
         a = i / 8 * math.tau
         out.append((pose(dy=11, dx=-6, lean=round(math.cos(a)), feet=((13, 0, -8), (19, 0, -8)), near=(-15, -3), far=(9, -4), face="dizzy",
-                         nod=(round(math.cos(a) * 1.6), round(abs(math.sin(a)))), more=with_ball(27, -4, i // 2)), 2))
+                         nod=(round(math.cos(a) * 1.6), round(abs(math.sin(a))))), 2))
     return out
 
 
@@ -215,7 +226,7 @@ HITS = {"jab1": 1, "jab2": 1, "jab3": 2, "jabair": 1, "crouchhit": 1}
 
 def clips():
     return {
-        "idle": idle(), "run": run(), "jab1": tackle(), "jab2": flick(), "jab3": volley(), "jabair": heel(), "jump": jump(), "boost": boost(), "land": land(),
+        "idle": idle(), "waiting": waiting(), "run": run(), "jab1": tackle(), "jab2": flick(), "jab3": volley(), "jabair": heel(), "jump": jump(), "boost": boost(), "land": land(),
         "turn": turn(), "stop": stop(), "free": flick_jump(), "wallkick": wall_kick(), "shoot": strike(), "shootup": strike(up=True), "airshoot": strike(air=True),
         "airshootup": strike(up=True, air=True), "runshoot": run_shoot(), "support": whistle(), "hurt": hurt(), "dazed": dazed(), "revive": revive(), "cough": cough(),
     }

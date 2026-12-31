@@ -32,6 +32,18 @@ def vault():
     ]
 
 
+def sky_stuck():
+    """The hammer is in the floor. He is proud of the hole, and then he has to get it out again."""
+    low = dict(front=True, two_hands=True, far=None)
+    wide = ((-14, 0, 0), (9, 0, 2))
+    return [
+        (body(dy=9, dx=1, lean=7, belly=5, ham=(18, -17, 78), reach=20, face="roar", hair=3, sag=3, feet=wide, nod=(3, 3), **low), 1),
+        (body(dy=8, dx=1, lean=6, belly=3, ham=(18, -17, 80), reach=20, face="laugh", hair=2, sag=2, feet=wide, nod=(2, 2), **low), 1),
+        (body(dy=7, dx=-1, lean=2, belly=2, ham=(17, -17, 74), reach=20, face="effort", hair=0, feet=wide, nod=(0, 1), **low), 1),
+        (body(dy=3, dx=0, lean=0, belly=1, ham=(14, -16, 30), reach=20, face="smile", hair=0, feet=((-10, 0, 0), (9, 0, 0)), **low), 1),
+    ]
+
+
 def hang():
     """One fist on the edge is plenty. The other one keeps the hammer."""
     out = []
@@ -68,4 +80,4 @@ def stop():
 
 
 def clips():
-    return {"free": vault(), "hang": hang(), "pull": pull(), "turn": turn(), "stop": stop()}
+    return {"free": vault(), "skystuck": sky_stuck(), "hang": hang(), "pull": pull(), "turn": turn(), "stop": stop()}

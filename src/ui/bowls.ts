@@ -1,0 +1,147 @@
+import type { GameView } from '../render/gameView';
+import type { SimEvent } from '../sim/state';
+import type { World } from '../sim/world';
+import type { Painter } from './painter';
+import { drawText, textWidth } from './text';
+
+interface Flying {
+  x: number;
+  y: number;
+  t: number;
+}
+
+const FLY = 34;
+/** A life lost: the bowl shakes, breaks, and the number under it counts down. */
+const LOST = 92;
+const BREAKS = 26;
+/** A life won: forty slices jump in, it slams down, and the words fill the screen. */
+const WON = 124;
+const SLAMS = 44;
+/** Room the lives need at the top right. */
+export const LIVES_WIDE = 92;
+
+/** Your lives: one big bowl and one big number, with the fish cakes on the way to the next one below. */
+export class BowlShow {
+  private flying: Flying[] = [];
+  private bump = 0;
+  private lost = 0;
+  private won = 0;
+
+  constructor(
+    private readonly paint: Painter,
+    private readonly view: GameView,
+  ) {}
+
+  clear(): void {
+    this.flying = [];
+    this.lost = this.won = this.bump = 0;
+  }
+
+  /** Something big is in the middle of the screen, so words can wait. */
+  get busy(): boolean {
+    return this.lost > 0 || this.won > 0;
+  }
+
+  on(e: SimEvent): void {
+    if (e.type === 'cake') this.flying.push({ x: e.x - this.view.camera.x, y: e.y - this.view.camera.lift, t: 0 });
+    else if (e.type === 'bowl' && e.n < 0) [this.lost, this.won] = [LOST, 0];
+    else if (e.type === 'bowl' && e.n > 0) [this.lost, this.won] = [0, WON];
+  }
+
+  step(): void {
+    if (this.lost) this.lost--;
+    if (this.won) this.won--;
+    if (this.bump) this.bump--;
+    this.flying = this.flying.filter((f) => {
+      if (++f.t < FLY) return true;
+      this.bump = 8;
+      return false;
+    });
+  }
+
+  /** What the counter says right now. It changes at the moment the show gets there. */
+  shown(w: World): { lives: number; cakes: number } {
+    const { bowls, cakes } = w.run;
+    const waiting = this.lost > LOST - BREAKS ? 1 : this.won > WON - SLAMS ? -1 : 0;
+    return { lives: bowls + waiting, cakes: Math.max(0, waiting < 0 ? w.tune.bowls.cakes : cakes - this.flying.length) };
+  }
+
+  /** `right` is the free edge of the screen, `y` the top of the row. */
+  draw(w: World, right: number, y: number, middle: number): void {
+    const { g } = this.paint;
+    const { lives, cakes } = this.shown(w);
+    const time = w.run.tick;
+    const low = lives <= 1;
+    const jolt = this.lost > 40 && this.lost < LOST - BREAKS + 14 ? (this.lost % 4 < 2 ? 2 : -2) : 0;
+    const pop = this.won > 40 && this.won < WON - SLAMS ? -(this.won % 8 < 4 ? 3 : 0) : 0;
+    const x = right - LIVES_WIDE;
+    // a dark corner of its own, so nothing in the street can be mistaken for it
+    g.fillStyle = 'rgba(18, 10, 32, 0.72)';
+    g.fillRect(x - 5, y - 3, LIVES_WIDE + 5, 66);
+    this.blit('bigbowl', 'full', time, x + jolt, y - 2 + pop);
+    // what is left of the fire under the old pot: a little less after every scene
+    if (w.room.scene && w.room.scene < 9) this.blit('ember', `at${Math.max(1, 9 - w.room.scene)}`, time, x + 6, y + 40);
+    const color = jolt || (low && time % 40 < 20) ? '#ff5f6b' : pop ? '#ffd34d' : '#ffffff';
+    drawText(g, `x${lives}`, x + 45 + jolt, y + 14 + pop, color, 3);
+    // the slices on the way to the next one
+    const words = `${cakes}/${w.tune.bowls.cakes}`;
+    const at = right - 4 - textWidth(words, 1);
+    this.slice(time, at - 31, y + 36 - (this.bump > 4 ? 3 : 0));
+    drawText(g, words, at, y + 47, this.bump ? '#ffd34d' : '#ffc4de');
+    for (const f of this.flying) {
+      const u = (f.t / FLY) ** 2;
+      this.slice(f.t * 3, f.x + (at - 19 - f.x) * u - 12, f.y + (y + 44 - f.y) * u - Math.sin(u * Math.PI) * 26 - 14);
+    }
+    if (this.lost) this.loss(middle, lives);
+    // in a Sock Storm the counter is the loudest thing there is
+    if (this.won && !w.room.safe) this.win(middle);
+  }
+
+  private loss(middle: number, lives: number): void {
+    const t = LOST - this.lost;
+    const x = middle - 66;
+    if (t < BREAKS) return this.blit('hugebowl', 'full', 0, x + (t > 6 ? (t % 4 < 2 ? 3 : -3) : 0), 48);
+    if (t < BREAKS + 30)
+      this.blit('hugebowl', 'crack', Math.min(3, Math.floor((t - BREAKS) / 5)), x, 48 + Math.max(0, t - BREAKS - 14) * 1.6);
+    if (t > LOST - 14 && t % 4 < 2) return;
+    if (lives > 0) drawText(this.paint.g, `x${lives}`, middle, 52, t < BREAKS + 6 ? '#ffffff' : '#ff5f6b', 6, 'center');
+  }
+
+  private win(middle: number): void {
+    const t = WON - this.won;
+    const x = middle - 66;
+    if (t < SLAMS) {
+      // from both sides, one after the other, into the bowl
+      this.blit('hugebowl', 'full', 0, x, 40 - (t % 6 < 3 ? 2 : 0));
+      for (let i = 0; i < 40; i++) {
+        const u = (t - i * 0.6) / 20;
+        if (u <= 0 || u >= 1) continue;
+        const side = i % 2 ? 1 : -1;
+        const from = middle + side * (150 + ((i * 37) % 70));
+        this.slice(
+          t * 2 + i * 5,
+          from + (middle + side * 14 - from) * u - 13,
+          210 - 90 * u - Math.sin(u * Math.PI) * (70 + (i % 5) * 9) - 20,
+        );
+      }
+      return;
+    }
+    const s = t - SLAMS;
+    const drop = s < 5 ? -40 + s * 10 : s < 10 ? (s % 2 ? 4 : 0) : 0;
+    if (t > WON - 14 && t % 4 < 2) return;
+    this.blit('hugebowl', 'full', t, x, 26 + drop);
+    if (s >= 5) drawText(this.paint.g, '+1 LIFE', middle, 158, s % 10 < 5 ? '#ffffff' : '#ffd34d', s < 9 ? 7 : 6, 'center');
+  }
+
+  private slice(t: number, x: number, y: number): void {
+    this.blit('cake', 'hop', t, x, y);
+  }
+
+  private blit(sheet: string, clip: string, t: number, x: number, y: number): void {
+    const s = this.view.sheets[sheet];
+    const c = s?.info.clips[clip];
+    if (!s || !c) return;
+    const frame = clip === 'crack' ? c.frames[t] : c.frames[Math.floor(t / (sheet === 'cake' ? 5 : 9)) % c.frames.length];
+    this.paint.blit(s, frame ?? 0, 0, 0, s.info.w, s.info.h, x, y);
+  }
+}

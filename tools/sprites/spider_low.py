@@ -4,7 +4,7 @@ from lay import chopsticks, over
 from px import Px
 from rig import FX, FY
 from spider_moves import HOT, strike
-from spider_rig import BROWN, pose, with_ball
+from spider_rig import BROWN, pose
 
 WIDE = ((-10, 0), (11, 0))
 
@@ -65,19 +65,19 @@ def emote():
     """Foot, knee, head, foot, trap. Then the cuffs, which matter more."""
     out = []
     juggle = (
-        (dict(dy=1, feet=((8, -5, -14), (-4, 0)), near=(-15, -22), far=(13, -25), face="calm"), (13, -11)),
-        (dict(dy=0, feet=((-5, 0), (6, 0)), near=(-15, -21), far=(14, -24), face="calm"), (13, -25)),
-        (dict(dy=0, feet=((4, -13, 10), (-4, 0)), near=(-15, -23), far=(13, -26), face="calm"), (12, -23)),
-        (dict(dy=0, feet=((-5, 0), (6, 0)), near=(-14, -20), far=(14, -23), face="happy", nod=(0, 1)), (6, -46)),
-        (dict(dy=2, feet=((-6, 0), (6, 0)), near=(-15, -19), far=(14, -21), face="happy", nod=(1, 1), hair=1), (4, -52)),
-        (dict(dy=-1, feet=((-6, 0), (6, 0)), near=(-16, -25), far=(15, -28), face="shout", nod=(0, -1), hair=-1), (5, -62)),
-        (dict(dy=1, feet=((-6, 0), (6, 0)), near=(-15, -22), far=(14, -25), face="calm"), (13, -38)),
-        (dict(dy=1, feet=((8, -5, -14), (-4, 0)), near=(-15, -22), far=(13, -25), face="calm"), (13, -11)),
-        (dict(dy=0, feet=((-5, 0), (6, 0)), near=(-15, -21), far=(14, -24), face="smirk"), (13, -20)),
+        dict(dy=1, feet=((8, -5, -14), (-4, 0)), near=(-15, -22), far=(13, -25), face="calm"),
+        dict(dy=0, feet=((-5, 0), (6, 0)), near=(-15, -21), far=(14, -24), face="calm"),
+        dict(dy=0, feet=((4, -13, 10), (-4, 0)), near=(-15, -23), far=(13, -26), face="calm"),
+        dict(dy=0, feet=((-5, 0), (6, 0)), near=(-14, -20), far=(14, -23), face="happy", nod=(0, 1)),
+        dict(dy=2, feet=((-6, 0), (6, 0)), near=(-15, -19), far=(14, -21), face="happy", nod=(1, 1), hair=1),
+        dict(dy=-1, feet=((-6, 0), (6, 0)), near=(-16, -25), far=(15, -28), face="shout", nod=(0, -1), hair=-1),
+        dict(dy=1, feet=((-6, 0), (6, 0)), near=(-15, -22), far=(14, -25), face="calm"),
+        dict(dy=1, feet=((8, -5, -14), (-4, 0)), near=(-15, -22), far=(13, -25), face="calm"),
+        dict(dy=0, feet=((-5, 0), (6, 0)), near=(-15, -21), far=(14, -24), face="smirk"),
     )
-    for i, (body, at) in enumerate(juggle):
-        out.append((pose(more=with_ball(*at, i), **body), 2))
-    trapped = dict(feet=((-5, 0), (9, -8)), more=with_ball(12, -4, 1))
+    for body in juggle:
+        out.append((pose(**body), 2))
+    trapped = dict(feet=((-5, 0), (9, -8)))
     out.append((pose(dy=0, near=(-9, -15), far=(14, -20), face="smirk", **trapped), 2))
     # chin up, tug one cuff, tug the other, done
     out += [(pose(dy=0, near=(5, -20), far=(9, -19), near_front=True, face="calm", nod=(0, 1), **trapped), 3), (pose(dy=-1, near=(3, -22), far=(11, -21), near_front=True, face="smirk", **trapped), 2)]

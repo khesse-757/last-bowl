@@ -99,7 +99,7 @@ describe('foes', () => {
 
   it('the cheese splits in two, and beating both halves clears the wave', () => {
     const { w, f } = duel(HERO.jarl, FOE.cheese, 200, STREET);
-    Object.assign(w.run, { wave: 5, phase: 2, spawned: 99 });
+    Object.assign(w.run, { wave: 6, phase: 2, spawned: 99 });
     f.hp = 1;
     w.safeMode = true;
     me(w).special = 100;

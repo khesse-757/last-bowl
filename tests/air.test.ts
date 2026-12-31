@@ -31,11 +31,6 @@ describe.each(ALL)('the three presses, hero %i', (kind) => {
     expect(second).not.toContain('boost');
     expect(me(w).gas).toBeGreaterThanOrEqual(90);
     hold(w, 0, 3);
-    // COACH is standing on his card now, so his next press is a plain jump off it
-    if (kind === HERO.coach) {
-      expect(hold(w, BTN.jump, 4)).toContain('jump');
-      hold(w, 0, 3);
-    }
     expect(hold(w, BTN.jump, 2)).toContain('boost');
     expect(me(w).gas).toBeLessThan(72);
     hold(w, 0, 3);
@@ -58,7 +53,7 @@ describe.each(ALL)('the three presses, hero %i', (kind) => {
     const w = world(STREET, [kind]);
     w.tune.gas.trickle = 0;
     me(w).gas = 0;
-    const seen = presses(w, kind === HERO.coach ? 4 : 3);
+    const seen = presses(w, 3);
     expect(seen).toContain('free');
     expect(seen).toContain('toot');
     expect(seen).not.toContain('boost');
@@ -155,28 +150,6 @@ describe('Petal Dash', () => {
     const w = flying(HERO.ink);
     hold(w, BTN.jump | BTN.right, 2);
     expect(hurtHero(w, 0, 20, 1)).toBe(false);
-  });
-});
-
-describe('Step Card', () => {
-  it('holds him for two seconds, then lets him fall', () => {
-    const w = flying(HERO.coach);
-    hold(w, BTN.jump, 1);
-    const { y } = me(w);
-    hold(w, 0, 100);
-    expect(me(w).y).toBe(y);
-    hold(w, 0, 60);
-    expect(me(w).y).toBeGreaterThan(y);
-  });
-
-  it('carries a friend, and gives the friend his air moves back but not COACH', () => {
-    const w = world(STREET, [HERO.coach, HERO.jarl]);
-    Object.assign(me(w), { y: FLOOR - 50, grounded: 0, ledge: 0 });
-    hold(w, BTN.jump, 1);
-    Object.assign(me(w, 1), { x: me(w).x, y: me(w).y - 20, vy: 0, grounded: 0, airUsed: 3 });
-    hold(w, 0, 30);
-    expect(me(w, 1)).toMatchObject({ grounded: 1, y: me(w).y, airUsed: 0 });
-    expect(me(w).airUsed).toBe(1);
   });
 });
 

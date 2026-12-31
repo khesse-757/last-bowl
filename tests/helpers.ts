@@ -1,4 +1,5 @@
 import { BTN, type Inputs } from '../src/sim/input';
+import { hurtHero } from '../src/sim/combat';
 import { Rng } from '../src/sim/rng';
 import { HERO, type EventType } from '../src/sim/state';
 import { defaultTuning } from '../src/sim/tuning';
@@ -11,6 +12,13 @@ export { BTN };
 
 export function world(room = KITCHEN, players: number[] = [HERO.jarl], seed = 7): World {
   return new World(seed, room, players, defaultTuning());
+}
+
+/** The street with nobody on it and nobody coming. */
+export function quiet(w: World): World {
+  Object.assign(w.run, { phase: 1, t: -30000 });
+  w.foes = [];
+  return w;
 }
 
 /** Holds the same buttons for some steps and returns every event type that fired. */
@@ -36,4 +44,11 @@ export function mash(seed: number): () => Inputs {
     }
     return [now[0], now[1], now[2], now[3]] as unknown as Inputs;
   };
+}
+
+/** No single hit takes a healthy hero down any more, so tests that need him on the floor wear him out first. */
+export function knockDown(w: World, i: number, dir: number): void {
+  const h = w.heroes[i];
+  if (h) h.hp = 1;
+  hurtHero(w, i, 50, dir);
 }

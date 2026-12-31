@@ -13,6 +13,8 @@ export function seatRow(
   seats: Seat[],
   sheets: Readonly<Record<string, Sheet>>,
   padCount: () => number,
+  /** The best wave of a hero on his own, where that matters. */
+  best?: (hero: number) => number,
 ): { root: HTMLElement; refresh: () => void } {
   const root = el('div', 'seats');
   const cards = seats.map((seat, i) => {
@@ -46,6 +48,8 @@ export function seatRow(
       const off = seat.who === 'off';
       card.classList.toggle('off', off);
       name.textContent = off ? 'Empty' : (HERO_NAMES[seat.hero] ?? '');
+      const wave = off || !best ? 0 : best(seat.hero);
+      if (wave) name.append(el('small', 'best', `Best wave ${wave}`));
       const mine = seat.who === 'me' ? held[person++] : undefined;
       const lost = !!mine && !mine.keys && mine.pad < 0;
       who.classList.toggle('lost', lost);

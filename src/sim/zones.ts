@@ -1,10 +1,12 @@
 import { HERO_SIZE, heroHigh } from './body';
 import { hurtHero } from './combat';
 import { stepLiving } from './ink';
+import { stepProp } from './props';
+import { stepQuake } from './skyhammer';
 import { addSpecial } from './special';
 import { stepCar } from './spider';
 import { statsOf } from './stats';
-import { ACT, ZONE, type Hero, type Zone } from './state';
+import { ACT, CAUSE, ZONE, type Hero, type Zone } from './state';
 import { pps } from './tuning';
 import type { World } from './world';
 
@@ -15,7 +17,10 @@ export function stepZones(w: World): void {
     if (z.kind === ZONE.scent) scent(w, z);
     else if (z.kind === ZONE.camp) camp(w, z);
     else if (z.kind === ZONE.car) stepCar(w, z);
-    else if (z.kind >= ZONE.crane) stepLiving(w, z);
+    else if (z.kind === ZONE.quake) stepQuake(w, z);
+    else if (z.kind === ZONE.foam) foam(w, z);
+    else if (z.kind >= ZONE.spring) stepProp(w, z);
+    else if (z.kind >= ZONE.crane && z.kind <= ZONE.petals) stepLiving(w, z);
   }
   w.zones = w.zones.filter((z) => {
     if (z.kind === ZONE.wall && (z.hp <= 0 || z.t >= z.life)) {
@@ -34,18 +39,32 @@ function scent(w: World, z: Zone): void {
     if (Math.abs(h.x - z.x) > z.w / 2 + half - 4 || h.y < z.y - z.h || h.y - heroHigh(w, h) >= z.y - w.tune.cologne.clearance) return;
     const damage = w.tune.cologne.sprayDamage;
     // the first puff out of the bottle stings, after that it is just unpleasant
-    if (z.t < 14) hurtHero(w, i, damage, Math.sign(h.x - z.x) || 1);
-    else if (z.t % 36 === 0 && hurtHero(w, i, damage * 0.6, 1, true) && !h.coughT) {
+    if (z.t < 14) hurtHero(w, i, damage, Math.sign(h.x - z.x) || 1, false, CAUSE.cloud);
+    else if (z.t % 36 === 0 && hurtHero(w, i, damage * 0.6, 1, true, CAUSE.cloud) && !h.coughT) {
       h.coughT = 70;
       w.emit('cough', h.x, h.y - 34, i);
     }
   });
 }
 
+/** It spreads first and burns after that. Anybody with both feet in it feels it. */
+function foam(w: World, z: Zone): void {
+  // a wave runs to the wall, a puddle stays
+  if (z.owner === 1 && z.t > 10) z.x += z.hp * 4;
+  if (z.t < 14 || z.life - z.t < 16) return;
+  w.heroes.forEach((h, i) => {
+    if (h.on && h.act !== ACT.down && Math.abs(h.x - z.x) < z.w / 2 && h.y > z.y - 5 && h.y < z.y + 4)
+      hurtHero(w, i, w.tune.washer.foam, z.hp || 1, false, CAUSE.foam);
+  });
+}
+
 function camp(w: World, z: Zone): void {
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act === ACT.down || Math.abs(h.x - z.x) > z.w / 2 || h.y < z.y - z.h) return;
-    const healed = Math.min(statsOf(w.tune, h.kind).health - h.hp, pps(w.tune.camp.healPerSecond));
+    const healed = Math.min(
+      statsOf(w.tune, h.kind).health - h.hp,
+      pps(w.tune.camp.healPerSecond) * (w.heroes[z.owner] === h ? w.tune.camp.own : 1),
+    );
     h.hp += healed;
     if (i !== z.owner) addSpecial(w, z.owner, healed * w.tune.special.perHeal);
   });

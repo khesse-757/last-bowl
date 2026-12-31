@@ -14,17 +14,90 @@ export const ACT = {
   ride: 10,
 } as const;
 export const SWING = { air: 4, low: 5 } as const;
-export const FOE = { dummy: 0, sock: 1, cologne: 2, cheese: 3, halfCheese: 4 } as const;
+export const FOE = {
+  dummy: 0,
+  sock: 1,
+  cologne: 2,
+  cheese: 3,
+  halfCheese: 4,
+  bug: 5,
+  raccoon: 6,
+  rat: 7,
+  duster: 8,
+  can: 9,
+  flies: 10,
+  washer: 11,
+  crop: 12,
+  hog: 13,
+  champ: 14,
+  porta: 15,
+  dog: 16,
+  /** Big Coo, and the moon that used to be a cheese. */
+  coo: 17,
+  moon: 18,
+  /** From here on they are things: they can be hit, but they never fight. */
+  lever: 19,
+  vent: 20,
+  pot: 21,
+  topping: 22,
+  pigeon: 23,
+  scooter: 24,
+  string: 25,
+  crate: 26,
+  lantern: 27,
+} as const;
+/** What hurt somebody last: a foe's kind, or one of these. */
+export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, sneaker: 59, egg: 60, pellet: 61, bag: 62, fork: 63, road: 64, fondue: 65, junk: 66, roll: 67, gas: 68, wheel: 69, grater: 70 } as const; // prettier-ignore
+/** How hot the player ordered it. */
+export const SPICE = { mild: 0, spicy: 1, fire: 2 } as const;
 export const MODE = { calm: 0, warn: 1, act: 2, thrown: 3, stunned: 4, cling: 5, dazed: 6, dying: 7, warnSlam: 8, slam: 9 } as const;
+/** What foes throw. The rules for each are in `missiles.ts`. */
+/** What an opening wall is made of. */
+export const GATE = { puff: 0, boxes: 1, slats: 2 } as const;
+export const MISSILE = {
+  pellet: 0,
+  egg: 1,
+  bottle: 2,
+  plate: 3,
+  sneaker: 4,
+  bag: 5,
+  fork: 6,
+  junk: 7,
+  roll: 8,
+  wheel: 9,
+  grater: 10,
+} as const;
 export const SHOT = { brick: 0, card: 1, ball: 2, blast: 3 } as const;
 /** The free air moves, by number. */
-export const FREE = { vault: 0, wallKick: 1, flick: 2, dash: 3, card: 4 } as const;
+export const FREE = { vault: 0, wallKick: 1, flick: 2, dash: 3, fly: 4, hop: 5 } as const;
 /** What is spent until the next landing. Wall kicks count up in steps of `kick`. */
 export const AIR = { free: 1, boost: 2, kick: 4 } as const;
-export const ZONE = { scent: 0, camp: 1, wall: 2, table: 3, step: 4, car: 5, crane: 6, tiger: 7, petals: 8 } as const;
-export const PICKUP = { food: 0, topping: 1 } as const;
+export const ZONE = {
+  scent: 0,
+  camp: 1,
+  wall: 2,
+  table: 3,
+  plat: 4,
+  car: 5,
+  crane: 6,
+  tiger: 7,
+  petals: 8,
+  solid: 9,
+  spring: 10,
+  fan: 11,
+  hazard: 12,
+  /** JARL's shockwave, running both ways. */
+  quake: 13,
+  /** Hot, and all over the floor. */
+  foam: 14,
+  /** The fire escape: windows, floors that are nailed shut, and a ride back up. */
+  door: 15,
+  grate: 16,
+  bubble: 17,
+} as const;
+export const PICKUP = { food: 0, topping: 1, cake: 2 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;
-export const PHASE = { practice: 0, ready: 1, fight: 2, pick: 3, over: 4 } as const;
+export const PHASE = { practice: 0, ready: 1, fight: 2, pick: 3, over: 4, done: 5 } as const;
 
 export interface Hero {
   on: number;
@@ -94,13 +167,31 @@ export interface Hero {
   passiveT: number;
   shieldT: number;
   revive: number;
-  usedUp: number;
+  /** The last good place he stood, for coming back after a fall, and what hurt him last. */
+  homeX: number;
+  homeY: number;
+  hitBy: number;
   chili: number;
   egg: number;
   eggReady: number;
   eggT: number;
   garlic: number;
   hurtT: number;
+  /** JARL's bricks in the barrel, COACH's cards since the last bright one, or 1 while SPIDER has his ball. */
+  ammo: number;
+  /** Steps until JARL has reloaded, or left to strike SPIDER's ball again. */
+  reloadT: number;
+  /** How many times in a row SPIDER struck the ball. */
+  heat: number;
+  /** 1 while COACH stands on his cards, and the steps of flight he has left. */
+  fly: number;
+  fuel: number;
+  /** Steps Jump has been held down, stops at 255. A long press is what calls COACH's cards. */
+  jumpT: number;
+  /** COACH: steps left in which a second tap of Down is a dive. */
+  tapT: number;
+  /** Steps left as a thunder god. */
+  godT: number;
 }
 
 export interface Foe {
@@ -132,6 +223,8 @@ export interface Foe {
   rest: number;
   speed: number;
   bounces: number;
+  /** Which one of its kind it is, for the scene that made it. */
+  tag: number;
 }
 
 export interface Shot {
@@ -145,12 +238,29 @@ export interface Shot {
   t: number;
   /** A card's die. For a ball or a blast, how many more foes it can hit. */
   roll: number;
-  /** Which drawing. For a blast it is the size, 0 to 2. */
+  /** Which drawing: a blast's size, 0 to 2, or BRIGHT for a card that bursts. For a ball, where it is on its trip. */
   look: number;
   /** 1 when fired from a crouch, so it stays under the perfume. */
   low: number;
   /** The foe it hit last, so nothing is hit twice in a row. */
   last: number;
+  /** How many more foes a card flies through. */
+  left: number;
+}
+
+/** Something a foe threw, or something a hero sent back. */
+export interface Missile {
+  id: number;
+  kind: number;
+  /** The foe that threw it. */
+  from: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  t: number;
+  /** Player slot plus one once somebody hit it back. */
+  back: number;
 }
 
 export interface Zone {
@@ -187,7 +297,6 @@ export interface Run {
   wave: number;
   spawned: number;
   spawnT: number;
-  lives: number;
   /** Players who already took a topping this round, one bit each. */
   picked: number;
   kills: number;
@@ -199,6 +308,28 @@ export interface Run {
   people: number;
   linkT: number;
   bigT: number;
+  /** Seats played by a robot while people are around, one bit each. They help and never hog. */
+  robots: number;
+  /** Seats with Aim Help on, one bit each. */
+  aim: number;
+  /** Last Call: ramen bowls the crew shares as lives, and cakes on the way to the next one. */
+  bowls: number;
+  cakes: number;
+  /** See SPICE. */
+  spice: number;
+  /** The last checkpoint of this scene. Try again starts here. */
+  mark: number;
+  /** What took the last bowl or knocked the last one down, for the game over screen. */
+  last: number;
+  /** Which things somebody has touched for the first time, one bit each. */
+  firsts: number;
+  /** Where a scene is: its part, the steps since that part began, and four numbers that mean what the scene says. */
+  part: number;
+  partT: number;
+  a: number;
+  b: number;
+  c: number;
+  d: number;
 }
 
 export type { EventType, SimEvent } from './events';

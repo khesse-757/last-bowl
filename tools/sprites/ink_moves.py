@@ -147,7 +147,7 @@ def stop():
 def dash(dx, dy):
     """Eight ways, five drawings: the arm goes first, the petals say where he was."""
     x, y = FX, FY - 20
-    trail = lambda s: (lambda p: streak(p, x - dx * 8, y - dy * 8, x - dx * (46 if s == 0 else 34) + (3 if not dx else 0), y - dy * (46 if s == 0 else 32), s))
+    trail = lambda s: (lambda p: streak(p, x - dx * 8, y - dy * 8, x - dx * (46 if s == 0 else 34) + (3 if not dx else 0), y - dy * ((44 if dx or dy > 0 else 36) if s == 0 else 32), s))
     if dx and not dy:
         body = dict(dy=2, lean=9, feet=((-24, -10, 74), (-15, -5, 60)), near=(30, -25), far=(-6, -31), nod=(2, 1), near_front=True)
     elif dx and dy < 0:

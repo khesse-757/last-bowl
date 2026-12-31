@@ -34,13 +34,24 @@ describe('charged blasts', () => {
     expect(me(w).charge).toBe(0);
   });
 
-  it('a full one goes through a crowd and hits each of them once, even shoulder to shoulder', () => {
+  it('a full one goes through two enemies, once each, even shoulder to shoulder', () => {
     const w = street();
     const foes = [400, 406, 440].map((x) => still(w, x));
     const seen = hold(w, BTN.shoot, steps(t.blast.fullMs) + 1);
     expect(seen.filter((e) => e === 'charged')).toHaveLength(1);
     hold(w, 0, 80);
-    for (const f of foes) expect(lost(f)).toBeCloseTo(t.blast.full, 3);
+    expect(foes.map(lost).map(Math.round)).toEqual([t.blast.full, t.blast.full, 0]);
+  });
+
+  it('a big charge makes him slow to turn', () => {
+    const turn = (charge: number) => {
+      const w = street();
+      hold(w, BTN.right, 30);
+      me(w).charge = charge;
+      hold(w, BTN.left | (charge ? BTN.shoot : 0), 8);
+      return me(w).vx;
+    };
+    expect(turn(steps(t.blast.fullMs))).toBeGreaterThan(turn(0) + 0.5);
   });
 
   it('a small one stops at the first', () => {

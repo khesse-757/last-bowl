@@ -184,3 +184,319 @@ now, and each page picks the largest pictures that still fit.
 ![The Big One](art/gate-2.5/the-big-one.png)
 ![Who is playing](art/gate-2.5/who-is-playing.png)
 ![Lost gamepad](art/gate-2.5/lost-gamepad.png)
+
+## Gate 2.6: Last Call
+
+- **The giant that is not stretched.** The drawing kit takes numbers, so the thunder god is every pose drawn again with a bigger pen.
+  His face is typed pixel by pixel and kept its size. A small face on all that body is funnier than a big one.
+- **A ball you could not miss.** The first version came home like a pigeon. Striking it again was free, so it was no trick at all.
+  Now it aims at where he was when it turned, and he has to go and meet it.
+- **Who does the damage, four robots, 20 fights.** Before: JARL 19, SPIDER 33, INK 29, COACH 19. After: JARL 27, SPIDER 19, INK 26,
+  COACH 28. Healing went from 52 to 70 a minute. The first try had COACH at 34, because a card through two enemies counts twice.
+
+![Shotgun](art/gate-2.6/shotgun.png)
+![Thunder god](art/gate-2.6/thunder-god.png)
+![Card flight](art/gate-2.6/card-flight.png)
+
+### Eight scenes, and what I changed after playing them
+
+Robots prove a scene can be finished. They say nothing about fun, so every idea below changed after somebody pressed real keys.
+
+- **The kitchen was over in 23 seconds.** You could hop over the fridge and never touch a pot. Now the pots hang where you swing, the door
+  is too tall to hop, and socks pour out of the dish washer behind you while you push.
+- **The fire escape was 12 seconds of holding up.** Twice as many floors, a stretch with nothing but laundry lines to bounce on, and a
+  Stink that follows whoever is last. It takes its time when it is close and hurries when it is far, so it is nearly always in the picture.
+- **The rooftops ended the moment you found the door.** Now the door rolls up only while somebody stands on the plates.
+- **The Old Cheese could be beaten by standing next to him.** Four robots cleared the hill in six seconds and the fondue in six. Now he laughs about
+  hits at the top of the hill, only strings really hurt him in the pot, and only a Special ends it.
+- **The halves were a chore alone.** Three trips up and down were one too many. Alone it takes two, a pair three, a full crew four.
+- **Everybody on one spot.** Four robots liked the same place and turned into one blob of beard and glasses. Whoever sits further down
+  the row now steps aside, and no robot jumps off the truck after a scooter.
+
+A trap worth remembering: a robot held Special down from a moment when it could not fire, so the press never counted, and JARL stood in front
+of a beaten cheese until the clock ran out. Robots now tap, like people.
+
+**What the reviewer caught.** My robot runs always played as four people. Nobody will play like that. With one person and three robot friends,
+who are not allowed the last hit, the fondue was lost nearly every time: the cheese had four people's worth of health and only one person could cut
+strings. Now robots cut strings too, and a robot counts as half a friend when health is worked out. The journey tool plays that crew as well.
+It also found that Escape closed the rating card and left everybody standing there, that JARL was two pixels too tall for the road signs, and
+that a robot could wait on the rooftops for ever while you lay on the ground.
+
+| Eight runs each, minutes   | JARL | SPIDER | INK | COACH |
+| -------------------------- | ---- | ------ | --- | ----- |
+| Alone                      | 5.4  | 5.4    | 5.2 | 5.2   |
+| With three robot friends   | 5.6  | 5.1    | 5.1 | 5.1   |
+| All four as people         | 5.3  |        |     |       |
+| Share of the crew's damage | 29%  | 22%    | 19% | 31%   |
+
+![The fire escape](art/gate-2.6/scene-3-one.png)
+![The rooftops with four](art/gate-2.6/scene-4-four.png)
+![Fondue with four](art/gate-2.6/scene-82-four.png)
+
+## Gate 2.6, second pass: it was too easy
+
+The owner played it and said so. So the first thing to change was not an enemy, it was what a hit means.
+
+**Lives you can see.** Lives are ramen bowls, big, at the top. Losing one breaks it in the middle of the screen. Forty swirls fill the empty one in
+five steps: noodles, broth, egg, greens, steam. At zero there is now a real game over, with a joke about whatever got you.
+
+![Bowls, and one of them breaking](art/gate-2.6b/bowls.png)
+
+**A robot that changed its mind in the air.** With the Stink no longer throwing people back up, robots fell off the fire escape 22 times a run. It looked
+like the laundry lines were too weak. Four bounce strengths later nothing had changed. The robots picked the next landing the moment their feet
+passed the last one, and steered off the edge they were about to stand on. Now the last thing you stood on decides what comes next. 22 became 2.
+
+**Drawing faster.** Rebuilding every sprite took 30 seconds in one process. Now each group has its own, and one group alone takes less than half a second.
+
+**The Sky Hammer.** Smash in the air: JARL hangs for a beat, then drops. A wave of broken road runs both ways, and it is longer and stronger the further
+he fell. The price is a quarter second with the hammer stuck in the floor.
+
+![The Sky Hammer as thunder god](art/gate-2.6b/sky-hammer.png)
+
+**One ball.** SPIDER's ball used to vanish when he jumped and was there twice when he stopped, because some drawings had a ball in them and the game drew
+another. Now no drawing has one. Each says where the ball belongs, the game draws the one real ball there, and a test counts it through a minute of
+mashing every button. It is always exactly one. Without it he stands with a hand over his eyes, tapping a toe.
+
+![Every move, and the ball in it](art/gate-2.6b/one-ball.png)
+
+**Eight kinds of trouble.** Each new enemy asks one question. The Stink Bug draws a line where he will shoot. The raccoon's egg has a ring where it lands,
+and you can hit it back at him. The Lid Rat stops everything from the front until somebody goes over, around, or through. The Little Duster dies if you land
+on it. A single shot goes straight through the flies. The Bean Can never breaks: you kick it, and it is somebody else's problem.
+All of them are in the training room, on buttons and on the keys 1 to 8.
+
+![The new enemies](art/gate-2.6b/enemies.png)
+
+**Late Night grew upward.** Two porches with a floor above, a van, a lamp post. Lids rattle and eyes look out before anybody comes. I played it with real keys and
+found two things no test had: a bean can that stayed on a roof forever because I stood right under it, and four helicopters parked on one spot out of reach.
+Now everybody jumps down after you, and helicopters keep their distance from each other.
+
+![Late Night](art/gate-2.6b/night.png)
+
+**Dinner goes wrong for real.** The lamps fail, a green wall comes down through the roof, the windows go, and for one second it has a face. My first version
+had its arms on upside down and looked like a field of asparagus. Then a table goes over and forty seconds of socks come through the windows.
+The kitchen got the same idea: nothing appears from nothing. The vent drips, the sink bubbles, a can on the shelf turns red, and then they come.
+It ends with a dishwasher that chokes on its own plates.
+
+![The shop and the kitchen](art/gate-2.6b/shop.png)
+
+**Sixty six floors.** The fire escape is written as a list, floor by floor, and only what is close to the climbers exists at any time.
+The first version cost the robots about thirty bowls each. It looked like it was far too hard. It was three mistakes: a robot on a swinging sign never looked up again,
+JARL was two pixels too tall to land under a nailed floor, and pressing Down on the roof dropped you through it to your death. The last two would have hit
+every player too. With those gone, two wide landings and wider signs brought it to one or two bowls.
+
+I played all three scenes in one go with real keys. The first try stood still in the kitchen for six minutes: the game forgot every held key when a scene
+changed, so anyone running through the door stopped dead. That was a bug for every player, and no robot could see it. The clean run took under four minutes,
+six bowls and one game over. Four of the six went to the Stink.
+
+Another good one: the game did not start in the browser while every test was green, because two files loaded each other in the wrong order.
+
+![The climb, from the first landing to the wreck](art/gate-2.6b/climb.png)
+
+**The review.** No blockers, seven majors. The best three: the Crop Duster sank through the roof while it was blowing at you, two people on one couch could
+climb out of each other's picture, and Late Night had no swirls at all, so the empty bowl was only decoration. All twelve findings are fixed, and most have a test.
+
+## Gate 2.6, the last pass: lives you can count from across the room
+
+Three small bowls and a fourth one filling up needed a sentence to explain them. Now there is one big bowl with one big
+number, and the slices of fish cake have a counter of their own. The loss happens in the middle of the screen: the bowl
+shakes, breaks, and the number drops. Forty slices jump into the same bowl from both sides, it slams down, and +1 LIFE
+is as wide as the kitchen. Food used to turn into fish cakes for anybody who was full, which gave one drawing two
+meanings. Now food is health, and a full hero leaves it on the floor for later.
+
+COACH used to fall the moment a thumb let go, and on glass that thumb has four other jobs. Now two taps put him up there
+and he stays, hands free, until the ring runs out. SPIDER's ball had gone missing on every menu, because the menus drew
+the hero by themselves. There is one function now that knows where the ball is, and a test that looks at every card at
+every moment and counts exactly one. Chili Oil wore flames, which is also how somebody on fire looks. Now his hands glow
+and his edge is warm. The hands are found by the art tool: they are the skin that is not a face.
+
+## Meet the Stink, and pictures that cannot lie
+
+The gallery needed two moving pictures for each of eleven enemies: what to watch for, and what beats him. Drawing
+twenty two loops by hand would have gone wrong the first time a number changed. So each picture is a real, tiny fight:
+the same sim, the same drawing code, one hero with a script of button presses, on a small canvas.
+
+A test plays all of them. The warning has to show the warning and the attack, and the answer has to hurt the enemy
+without the hero being touched. Seven of the first twenty two failed. Most were bad scripts. It is a good feeling when
+the help page has a test that says the help is true.
+
+The Lid Rat was not hard, he was unclear. He now stumbles for 1.6 seconds after a missed shove, turns slower, and after two
+clangs an arrow points over his head. The flies became flies: wings, red eyes and a stolen banana peel. A fart makes them
+cough and drop.
+
+The Back Room is a tap now, not a doorbell: a picked enemy keeps coming until you switch him off.
+
+## Break me, press me
+
+The owner could not tell which things in a scene mattered. Three rules came out of it. Everything you must break is old boards with
+light behind them and nails popping out. Everything you must press is chunky, gold rimmed and moving. Every wall that opens is a
+real thing with a picture of what opens it painted on: a bell on the shutter the bell opens, a red button on the one the button
+opens, two feet on the one that wants two people.
+
+One line at the top says the job and counts it: RING THE BELLS 1/3. A fat arrow at the edge points at the next one. The Little Duster drops old sneakers now,
+and the big one drops garbage. The trees were a joke that needed explaining.
+
+## The Dishwasher fights back
+
+The owner beat it from a shelf, from far away, without moving. So the test came first: put a hero on every spot of the room, floor
+and shelves, let him do nothing for thirty seconds, and measure the longest quiet spell. The rule is three seconds.
+
+The new moves are a deep breath that drags the whole room, forks that go wherever somebody is camping, shelves that glow and drop in
+turns, and at half health it breaks free and bounces wall to wall. Every one of them has a lazy answer: duck, move, jump, run under
+it. Shots from far away do six percent while the door is shut. A pot knocked into the open mouth chokes it at once.
+
+The test found a real bug nobody had seen. A shelf that is gone still held whoever stood on its exact middle, because "no width"
+plus five pixels of kindness is ten pixels of floor. The crumbling ledges of the fire escape had the same ghost in them.
+
+## Why it is called The Last Bowl
+
+Two drawn pictures now come before the first fight: one warm window on a cold street with a pot that has simmered for a hundred years,
+and the cook who scrapes the bottom, smiles and says "Last bowl." Four pairs of chopsticks come in from four corners, one after the
+other, each in its hero's sleeve. That picture explains the crew better than any text did.
+
+From the sniff on, everything happens in the shop. The Stink lifts the bowl off the table and tips it over in front of its own face. The
+cook comes up from under the table with a pot lid on her head. One tap or key at any point goes straight to the fight, and nobody has
+to sit through dinner twice after losing.
+
+Small things that came with it: an ember under the lives that gets dimmer after every scene, a trail of noodles, the shop's sign
+shrinking behind the crew, and a star shaped fort with a lighthouse across the water. The first noodles looked like wrapped candy, so
+everybody would have tried to pick them up. Now they are a wet strand on the floor.
+
+## A scene that knows it is over
+
+The owner often could not tell that a scene had ended. Now the last hit runs at a third of the speed with a loud sting. Then it is
+quiet, the crew poses, somebody says one line and somebody farts. Everybody walks out through a green door by himself, and the
+picture closes to a round hole. The next scene opens with its name in big letters.
+
+Three chapters end on a results screen. The numbers come from a listener that never touches the game, and a test counts the same
+fight a second way. The first run was 38 percent off: breaking pots counted as damage, and so did lanterns that belong to nobody.
+Everybody gets one silly prize, matched greedily, so no two are the same.
+
+Sock Storm is forty five seconds in which nothing can hurt you. Every hit pays a fish cake, and the counter grows until it covers the
+moon.
+
+How to Play is twelve little fights that play themselves, with four words each at most. They are the real game, so they can never
+show something untrue, and a test checks that each one shows what its words say.
+
+## A robot with ten fingers
+
+Real play means real keys and real touches, so a robot decides and a browser presses. COACH on a phone lost seventy five lives at the
+bottom of the fire escape. That was the test tool: it could not lift one finger out of two, so Jump never came up. But watching it
+fail showed something true. Whoever climbs badly lost three lives in six seconds, because the landing he came back on was barely above
+the Stink. Now a lost life buys real air.
+
+## Two seconds, ten pictures
+
+A second model that had never seen the game got ten screenshots. It read the lives right in ten of ten and most of the jobs. What it
+got wrong was more useful. It took the green cloud over the far fort for the enemy from the climb, so the cloud is violet now. It could
+not tell the dotted fork lines from decoration, so they are fat and red. It read "Smash its plates back" while forks were flying, so
+the job line now says what the Dishwasher is doing at that moment. It did not know what a machine was, so a small gold arrow hops over
+everything the job line means. And "HEALTH" at low health looked like a warning. A plus sign fixed that.
+
+## What the reviewer broke
+
+The review of Part B found no blockers and three majors. The best one: a Sock Storm teaches everybody to mash, and a mashing thumb
+closed the results after half a second. Now a press only counts after a short pause, and ten presses a second leave the numbers
+standing. NEW BEST showed up on runs that were no record. And Space on a button you had walked to with the keyboard was eaten by the
+game, because Space is also Jump. All three were invisible to robots, who never look at a menu.
+
+## Half a card
+
+COACH holds three cards, and for three gates the third one was half a card. His pose is copied from a smaller canvas into a bigger one,
+and the copy was eighteen columns too narrow. Nobody saw it until the owner did. So the art build now measures every drawing. The first
+run found more: JARL's giant axe lost its tip, his loose bricks fell out of the picture, a manhole lid was flat on one side, and INK's
+dash ran out through the floor of its canvas.
+
+## A hole you can see
+
+"Break the floor" worked and nobody could tell. The boards vanished and the floor behind them was still there, because it was still
+there: you flew up through it and stood on nothing. Now it is a hole. The floor in the sim has two new ends, so you fall through the
+middle, hang on the splinters and climb out. The moon falls in, the railing is gone, and three fish cakes float where you should go.
+
+## Two villains is one too many
+
+The owner could not follow the story: a green thing chased us up a house, and then we fought a cheese. So the Stink got a body, and the
+bowl glows in its belly in every scene. The first film strip showed two of them at once: one flying ahead of the crew between the scenes,
+and one already waiting in the next. Now a single curve starts where it was seen last and ends where it will be seen next.
+
+There is no curtain between scenes any more. The last picture is kept, the next one is set up beside it, and the crew runs along in front
+of both.
+
+## Nobody was on the truck
+
+For two gates socks were thrown at the noodle truck, and none of them ever arrived. A robot counted: 24 thrown, 0 aboard. Alone nobody
+noticed, because a quiet truck still moves. Now a throw starts from where it ends: the landing spot is picked next to the crew, and the
+speed follows from that. The test rides the whole convoy and fails when fewer than nine in ten land.
+
+The first version of that test failed for a good reason. Bean Cans explode when somebody throws them, and the catapult counted as
+somebody. Three socks were flattened by a girder in the air, which is funny once. The waves now leave room for the concrete.
+
+The truck itself used to be four flat boxes. Now there are a bus, a flatbed and a truck with a neon bowl on its side, drawn in code like
+everything else, and three places behind them. One brick gate hides the change: left of it is the city, right of it the tunnel.
+
+## A wrestler with one weakness
+
+The block had three identical boxes to break and then simply stopped. Now the boxes are a pump that stamps, a lung that breathes and a
+boiler in red shoes that runs away. When the third one breaks, the lights go out, the shutter at the end of the street goes up, and there is
+a gym behind it with the whole neighborhood in the seats.
+
+The Champ was too easy first, and the reason was funny: his dizzy bar was full, but he was in the air, and by the time he landed it had
+leaked a little and did not count. Robots needed two minutes. With the bar fixed they needed 19 seconds, because one dizzy spell was enough
+to beat him, and nobody ever saw him wink. Now a spell costs him a quarter at most, and he cannot lose before the wink. Matches take 43 to
+70 seconds, and the robots get up close to do it.
+
+## One cheese, five shapes
+
+The finale used to be three fights in a row with a cheese in each. Now it is one creature that keeps having worse ideas: it pours itself
+into an old wheel, breaks in two, falls into a pot, and then takes the moon. Between the fights nobody can be hurt, because those are the
+moments to look at.
+
+The robots found a trap nobody would have forgiven. A smash with enough lift "threw" the wheel, and the wheel had no rule for being
+thrown. It stood there with its mouth open, forever, while JARL looked at it. Two runs out of three ended like that. Now it gets up again,
+and 32 of 32 runs reach the end.
+
+The first photos of the changes had an empty street in them. The hero was there, but whoever cannot be hurt blinks, and the camera caught
+the wrong moments. A hero who flickers in his own ending is not in it, so during changes nobody blinks.
+
+## A pigeon who only wanted to sleep
+
+The rooftops had three bells and a door that nobody remembered. Now there are four, as tall as a hero, and the last one is so loud that the
+neon sign at the edge of the roof falls over and turns into the bridge. On the other side lives a pigeon the size of a car, in a night cap.
+Ringing the bell next to her head makes her dizzy. She does not explode at the end. She walks to the bell, sits down on it like on an egg and
+is asleep before anybody can apologize.
+
+The first robots walked through without losing a life, which is another word for boring. Bigger gangs, a faster bird, and a mean trick when
+she is angry: she comes back at the other height. Now it costs about one life alone. The robots also stood in front of a closed shutter and
+stared at a rat on the other side, who stared back. Enemies now wait until the door between you is open.
+
+## Four people and one immortal wrestler
+
+A robot crew of four used to lose almost no lives. Bigger groups helped a little, more of them attacking at once helped more, and in the end the
+biggest change was the clock: a friend on the floor now has five seconds, not ten. Now the crew loses 6 to 12 lives in a run, 8.3 on average over six.
+
+On the way one robot crew fought the Champ for five minutes. He cannot be finished before he winks, and four people made him dizzy so often that
+he never got round to winking. He was immortal because he was losing too fast. Now he may always finish the joke.
+
+COACH was the other surprise. Less damage, shorter cards, shorter flight: nothing made them lose more. The enemies simply had no answer to somebody
+who shoots from afar and floats. A sock would only pounce at its own height. Now it jumps.
+
+## Forty five seconds without a single punch
+
+Clear the Air is the first room where the fart is the whole game. Crates and tanks of fresh air hang from balloons in thick Stink, and only gas opens
+them. Every pop gives the next boost back, so a good player never lands. The first version of a bursting tank threw green puffs, which looked exactly like
+more Stink. Fresh air is made of bubbles now.
+
+## The theft nobody saw
+
+At the very end a model that had never seen the game looked at one picture per scene. It found the villain at once. "What was stolen?" got a guess.
+So we watched the opening without touching anything, ten pictures in a row, and there it was: dinner is a move that ends after six seconds, and the
+bowl is taken in second eight. The hero stood up, the table vanished, and the bowl flew out of an empty floor. We had looked at that scene many times,
+but always with a finger on a button. Now they sit at the table until it goes over, a very big mouth closes around the bowl, and it leaves through
+the roof with it.
+
+## The biggest moment was a black screen
+
+A reviewer who had never seen the build found five real problems. The best one: when Blue Moon burst, everything was gone on the next step, and for
+half a second there was nothing but black and the words THE BIG ONE. We had looked at that change as a strip, but one frame too late. Now the moon
+cracks, it rains cheese, and four friends fall past the roof they stood on, all the way home, with the bowl coming down after them.
+
+The second best: JARL and SPIDER could miss a moon that fills the whole sky, because the thing to hit was a small spot on the right of it.

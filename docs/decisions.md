@@ -58,6 +58,57 @@
 - 2026-12-29, Gate 2.5: approved, merged as 0.3.0. Today's camera stays for three and four players.
 - 2026-12-29, Gate 2.5: uneven pairs (JARL with COACH too easy, SPIDER with INK too hard) are fixed in Gate 2.6, with its new enemies.
 
+- 2026-12-29, Gate 2.6: the new brief replaces the old Gate 2.6 completely. The game is a journey made of short scenes. The street of waves
+  stays only as Late Night, later.
+- 2026-12-29, Gate 2.6: rough first, fun first. Flat shapes for anything new, no new backgrounds, polish or shaders. The owner rates every
+  scene from 1 to 5. Scenes with 4 or 5 get real art in Gate 2.7, the rest are changed or thrown away.
+- 2026-12-29, Gate 2.6: COACH flies instead of standing on a card. JARL gets a real shotgun and becomes a thunder god. SPIDER has one ball.
+  INK's taps get weaker.
+- 2026-12-29, Gate 2.6: ramen bowls are shared lives, and swirls make new ones.
+- 2026-12-29: the roadmap is 2.6 The journey, 2.7 Last Call, 3 Online, 4 Spring and then 5, 4.5 Arcade, 6 Release.
+
+- 2026-12-30, Gate 2.6 second pass: the brief is `prompts/gate-2.6-refine.md` and wins over anything older. Part A first, then stop so
+  the owner can play. In short:
+  - The first rough was too easy and too safe, and every fight was the same two enemies. Danger comes from combinations, never from thicker enemies.
+  - Liked and kept: the ramen table, the sock, throwing things at the plates, the fire escape, splitting up, dodging on the truck, the fondue, the
+    old street, the training room.
+  - Health bars stay, with the same health per hero. No single hit takes a healthy hero down, and none takes more than half of COACH.
+  - Support moves no longer make anybody untouchable. A shield stops one hit. Food is rare.
+  - Bowls are lives: three, plus one for each friend. At zero there is a real game over, with Try again from the last checkpoint.
+  - Only a fall and the rising Stink cost a bowl at once.
+  - Forty swirls fill a bowl you can watch, in five steps.
+  - Red glow means do not touch. Gold stars and a panting tongue mean hit me now. Everywhere.
+  - Spice level: Mild, Spicy, Ring of Fire. Spicy is the default.
+  - The rating card belongs only to `?scenes`. In the real game scenes flow into each other.
+  - Six new enemies with real art, JARL's Sky Hammer, and exactly one ball for SPIDER at every moment.
+  - Nothing important is a flat rectangle any more.
+- 2026-12-30, Gate 2.6 last pass: the brief is `prompts/gate-2.6-finish.md` and wins over anything older. Part B makes the game easy to
+  understand, then the owner plays. Part C is the rest of the stage and the big ending. In short:
+  - The test for everything: somebody who has never seen the game gets it in two seconds, without reading a sentence. Change the drawing
+    before adding words.
+  - Lives are one big ramen bowl and a number. The white and pink slices are called fish cakes everywhere, forty make a life.
+  - Every pickup says what it gave you in one or two big words. One drawing, one meaning.
+  - New screens: How to Play, and Meet the Stink with a page for every enemy and boss.
+  - The Back Room sends the enemies you picked for as long as you like, from both sides, one to three at a time.
+  - COACH floats without holding Jump. Flames on a body mean only one thing: that body is burning.
+  - Helicopters drop old sneakers and garbage bags, not trees.
+  - Things to break are one family of drawings, things to press are another. One line at the top says the job.
+  - The Dishwasher leaves nobody safe in one place for more than three seconds.
+  - The last bowl is always shared. That is the rule of this world. The pot has simmered for a hundred years and must never go cold.
+  - Every scene ends on purpose. Three chapters: Dinner Time, The Getaway, The Big Cheese. Each ends with a results screen.
+  - Sock Storm is a bonus round after a chapter. Late Night keeps best waves overall, for each hero alone and for crews of two, three and four.
+
+- 2026-12-30, Gate 2.6 last pass: he played Part B and approves it. Part C is `prompts/gate-2.6-part-c.md` and wins over anything older. In short:
+  - The merge comes after Part C, and only after his yes. The fire escape stays as it is on Spicy, with a gentler Mild.
+  - A full crew gets a harder game: bigger groups from more sides, bosses with an extra attack, moments that need two places at once. Never more health.
+  - COACH's jump is three presses for three jumps, and floating is a long press on any of them.
+  - There is one villain, the Stink with the face, and one prize, the last bowl. Both are on screen all the way. The Old Cheese is the Stink, poured into an old wheel of cheese.
+  - The bowl is saved at the end, with one spoon of the old broth in it. Then a tease of the four toppings and TO BE CONTINUED. Never hint at the ending in STORY.md.
+  - No cuts. A last hit, a stop, something visibly changes, the camera travels, the next thing arrives.
+  - The truck and Blue Moon are the two centerpieces.
+  - Aim Help for the whole game, on or off in Settings.
+  - Tests prove that the thing a scene is about really happens, not only that the scene can end.
+
 ## Defaults the owner can still change
 
 - Handles: JARL, SPIDER, INK, COACH
@@ -148,3 +199,114 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-29: SPIDER, INK and COACH are drawn in Route B, with a small breathing loop so they do not look frozen.
 - 2026-12-29: far layers carry a light violet tint in the renderer, so the lane keeps the strongest color.
 - 2026-12-29: `?look` ships in the live build, because the gate asks for it on a phone. Remove it when Gate 2 has a game.
+- 2026-12-29: a second jump press held in the air starts COACH's flight. Shoot keeps him up too, so one thumb can do both.
+- 2026-12-29: "goes through two enemies" means a shot hurts two and stops. True for INK's full charge and COACH's cards.
+- 2026-12-29: friends' hits are a small spark, and their shots, clouds and signs are faint. You always see yourself.
+- 2026-12-29: `tools/shares.mjs` measures damage shares, with the fights spread over several processes. Same seeds, same numbers.
+- 2026-12-29, Gate 2.6: the screen shows your own hero first. Friends further away leave their number at the edge, as in the old street.
+- 2026-12-29, Gate 2.6: on the fire escape a fallen friend costs a bowl after three seconds, not ten. Nobody can climb back down into the Stink.
+- 2026-12-29, Gate 2.6: the Old Cheese has his own armor. Hits on the hill count less until he cracks on the wall, and in the pot the strings
+  do the work. Only a Special or a link finishes him, and one that misses fills up again.
+- 2026-12-29, Gate 2.6: the half and half fight needs two cracks alone, three as a pair and four with more. Alone the first half stays
+  hurt for 12 seconds, with friends for 5 and a half.
+- 2026-12-29, Gate 2.6: more friends mean more socks in total and tougher vents, but never more than eight enemies at once.
+- 2026-12-29, Gate 2.6: with three or four players a trapdoor opens at the far end of the truck, so the crew has two places to be.
+- 2026-12-29, Gate 2.6: the truck, the block, the stoop and the cheese all stand in front of the old street picture. The brief wants no new
+  backgrounds yet. Gate 2.7 has to give each its own.
+- 2026-12-29, Gate 2.6: a robot friend counts as half a person when the health of vents and the cheese is worked out. Robots may cut cheese strings.
+- 2026-12-29, Gate 2.6: with no bowls left and only robots standing, the scene starts again instead of leaving you on the ground.
+- 2026-12-29, Gate 2.6: a bowl on the fire escape puts you on the first landing well above the Stink.
+- 2026-12-30, Gate 2.6 second pass: no single hit takes more than 50 health points, whatever multiplies it. A test holds that for every number in the tuning.
+- 2026-12-30, Gate 2.6 second pass: robot friends never cost a bowl. Nobody should lose a life because a computer fell off a ladder.
+- 2026-12-30, Gate 2.6 second pass: when the Stink catches somebody it burps and sinks back a little, so one mistake costs one bowl and not three.
+- 2026-12-30, Gate 2.6 second pass: helping and riding along no longer protect you, but hits do not interrupt them either.
+- 2026-12-30, Gate 2.6 second pass: spice changes how hard and how fast they are and how much food there is. It never changes their health.
+- 2026-12-30, Gate 2.6 second pass: when SPIDER starts Kickstart while his ball is away, it is under his foot at once. Two balls would be worse than a small lie.
+- 2026-12-30, Gate 2.6 second pass: a Lid Rat whose shove hits nobody stands wide open for a moment. That is a fifth way to beat him, and it teaches the gold stars.
+- 2026-12-30, Gate 2.6 second pass: a Bean Can has no health. Any hit sends it flying with the fuse burning.
+- 2026-12-30, Gate 2.6 second pass: shots pop eggs, bottles and bombs in the air. Only swings, the dive and the Sky Hammer send them back.
+- 2026-12-30, Gate 2.6 second pass: Late Night runs on twelve titled waves and then loops meaner. Wave 3 is the Crop Duster, wave 9 the Dishwasher, 6 and 12 the Old Cheese. Toppings come after two waves out of three.
+- 2026-12-30, Gate 2.6 second pass: the two small bosses are ordinary enemies with their own brains, so the street, the training room and the scenes share them.
+- 2026-12-30, Gate 2.6 second pass: every door on the street rattles for half a second before somebody comes out.
+- 2026-12-30, Gate 2.6 second pass: the fridge door you pushed against the plates is gone. Plates that can be hit back do the same job and are more fun.
+- 2026-12-30, Gate 2.6 second pass: the flipped table is cover for you only. Their shots break on it, yours fly over it.
+- 2026-12-30, Gate 2.6 second pass: only what is in Part A has new drawings. The truck, the block, the stoop and the last fight keep flat shapes until Part B rebuilds them.
+- 2026-12-30, Gate 2.6 second pass: the Stink on the fire escape speeds up when you get far ahead, so it stays in the picture, and slows a little when it is right under you.
+- 2026-12-30, Gate 2.6 second pass: brick floors are solid. Ducking on the roof no longer drops you through it.
+- 2026-12-30, Gate 2.6 second pass: your own swing or dive cannot carry you off the roof. Walking off, or being knocked off, still can.
+- 2026-12-30, Gate 2.6 second pass: fruit flies only bite during their dart. Drifting into them is free, because nothing may hurt without a warning.
+- 2026-12-30, Gate 2.6 second pass, asked for by the owner: the punching bag stays in the Back Room, whoever you call in and after Clear.
+- 2026-12-30, Gate 2.6 second pass: on the street every enemy drops a swirl worth two, so bowls can fill in Late Night too.
+- 2026-12-30, Gate 2.6 second pass: two people at one screen can climb about three floors apart. Then the lower one gets the bubble, for free.
+- 2026-12-30, Gate 2.6 second pass: Jump pulls COACH out of a dive, and on the fire escape a dive ends by itself after about two floors. Before, one Smash in the climb was a bowl.
+- 2026-12-30, Gate 2.6 last pass: any button during the opening goes straight to the first fight, and losing scene 1 starts at the fight too. Nobody sits through dinner twice.
+- 2026-12-30, Gate 2.6 last pass: the opening starts before every scene 1, also from the scene list.
+- 2026-12-30, Gate 2.6 last pass: shelves in the Dishwasher's room glow and drop in turns, and forks go to whoever stays in one place. Shots do six percent while its door is shut.
+- 2026-12-30, Gate 2.6 last pass: scenes run into each other through a door and a round black hole that closes and opens. While a scene ends the crew walks by itself, and any button skips ahead.
+- 2026-12-30, Gate 2.6 last pass: the last hit runs at a third of the speed for a bit over a second. It is always the real last hit, not the moment the scene counts as done.
+- 2026-12-30, Gate 2.6 last pass: damage in the results is health that was really taken. Pots, lanterns and the punching bag do not count, and a hit counts for no more than what was left.
+- 2026-12-30, Gate 2.6 last pass: prizes in the results are matched by who stands out most. Nobody gets the same one twice, and none of them is an insult.
+- 2026-12-30, Gate 2.6 last pass: Play again on a results screen starts the chapter over with fresh lives. Next keeps lives, fish cakes and toppings.
+- 2026-12-30, Gate 2.6 last pass: Sock Storm carries lives and fish cakes over, so it is a real reward: a good one fills the lives. Nine is still the most.
+- 2026-12-30, Gate 2.6 last pass: NEW BEST shows once in a run, at the first wave that beats the old record, and only when there was a record to beat.
+- 2026-12-30, Gate 2.6 last pass: a crew record counts everybody on the street, robots too. One person with three robots plays for the record of four.
+- 2026-12-30, Gate 2.6 last pass: How to Play is one page of twelve moving pictures made with the real game, so they can never show something that is not true.
+- 2026-12-30, Gate 2.6 last pass: the main screen has two big buttons to play and a small row for everything to look at.
+- 2026-12-30, Gate 2.6 last pass: results stay up for somebody who is still smashing. A press only counts after a short pause, and the ending can be skipped once the line and the fart are over.
+- 2026-12-30, Gate 2.6 last pass: the job line says what the Dishwasher does at that moment, and a small gold arrow hops over everything the job line means.
+- 2026-12-30, Gate 2.6 last pass: game over in Late Night shows your best and, if it is another one, the best ever on this device.
+- 2026-12-30, Gate 2.6 last pass: a lost life on the fire escape puts a good stretch of air between you and the Stink.
+- 2026-12-30, Part C: broken floors on the fire escape are real holes. You can fall back through the middle, and grab the splintered edge.
+- 2026-12-30, Part C: the floors that are nailed shut have their own look, dark riveted steel, so the wooden boards stand out.
+- 2026-12-30, Part C: on Mild the Stink rises at 0.7 of its speed, sinks back further after a catch, and its arm rests longer. Spicy is untouched.
+- 2026-12-30, Part C: with no jumps left, holding Jump lifts COACH a little while he floats, up to the height of his jump.
+- 2026-12-30, Part C: the art build stops when a drawing touches the edge of its canvas or ends in a bare straight line. Tiles, light and
+  swing arcs are on a short list of exceptions in `tools/sprites/edges.py`.
+- 2026-12-30, Part C: the commit hook runs types and tests at the same time. The same checks, less waiting.
+- 2026-12-30, Part C: scenes are joined by a passage of 2.2 seconds. The old picture slides off, the next slides in, a piece of town lies between,
+  and the crew runs in front of both. The world waits meanwhile, so robots, replays and tests do not know about it. The curtain is only for menus.
+- 2026-12-30, Part C: the Stink is one drawing with the bowl in its belly. `src/sim/scenes/chase.ts` says where it is in every scene.
+- 2026-12-30, Part C: Aim Help looks 40 degrees to each side of where you aim, 300 pixels far, 135 for JARL's bricks. It is off while crouching, because low shots are low on purpose. Robots always have it.
+- 2026-12-30, Part C: the convoy is a bus, then a flatbed, then the noodle truck. The bus burns, the flatbed smokes, and each falls behind five and a half seconds after it starts to give up. City, tunnel and bridge go with them, joined by a brick gate that drives past.
+- 2026-12-30, Part C: roofs of vehicles are solid from above and have edges to hang on to. A hit never carries anybody over an edge. The road costs a life.
+- 2026-12-30, Part C: the Stink rides on the roof of the cab instead of behind the wheel, because the bowl in its belly has to be seen.
+- 2026-12-30, Part C: the Road Hog rides beside the truck, so every hero can always hit him, and only his attacks hurt. Lance high: duck. Lance low: jump. If the lance finds nobody it gets stuck and he is open. Three of his own things thrown back open him too.
+- 2026-12-30, Part C: enemies on scooters are out. A catapult car, a van, the sides and footbridges bring them now, and where they land is worked out before they are thrown.
+- 2026-12-30, Part C: the block starts at its left end, not in the middle. The Lung used to pull at the crew before they had looked around.
+- 2026-12-30, Part C: the Pump stands behind two Lid Rats with a Stink Bug one floor down, the Lung can only be hurt while it breathes in, the Runner gets tired when it is cornered. Every broken machine sends the next groups sooner.
+- 2026-12-30, Part C: the Champ can lose at most a quarter of his health in one dizzy spell, and nothing can finish him before he has turned round and winked. The best joke of the scene is not skipped by a good player.
+- 2026-12-30, Part C: shots do almost nothing to the Champ until he is dizzy. Smashes, tackles and dives fill the bar under his health. A hug that finds nobody, because everybody ducked, fills half of it.
+- 2026-12-30, Part C: with three and four players he claps twice and claps again after a charge. The bar grows by a third for each extra player.
+- 2026-12-30, Part C: the finale is one scene with fourteen steps in `src/sim/scenes/finale.ts`. Six are fights and checkpoints, the others are changes to look at. They can be tapped through once the ending has been seen.
+- 2026-12-30, Part C: the finale has its own street, with the Dandelion on the left, dark, and a wall at each end. The street of Gate 1 stays for waves.
+- 2026-12-30, Part C: Blue Moon does not move on before the cook, the Champ and the dog have all been there. A quick crew waits for its friends.
+- 2026-12-30, Part C: on the climb the floor is gone and the Stink is what takes a life. Only a Special ends the last step, and everybody has a full one.
+- 2026-12-30, Part C: the bar of the last boss sits at the bottom of the picture, because its face is at the top.
+- 2026-12-30, Part C: after the last bowl come four drawn pictures (spoon, window, table, fort) in the same frame as the opening. One tap ends them.
+- 2026-12-30, Part C: the rooftops have four bells in a row, high, low, high, low. Each one opens the way to the next. The two foot plates and the rolling door are gone.
+- 2026-12-30, Part C: the billboard is a neon sign as tall as a house, seen from the side. It stands in the way, falls over and is the bridge.
+- 2026-12-30, Part C: Big Coo wears a night cap. A bell rung close to her makes her dizzy, she is never beaten, only tired, and she falls asleep on the bell. Her bar is at the bottom too.
+- 2026-12-30, Part C: with three or more, the fourth bell sits in a cage that somebody has to hold open from the high road. A robot friend holds it, so the person rings.
+- 2026-12-30, Part C: a full crew gets bigger groups (two more for three people, three more for four, on top of before), up to twice as many attackers, and hits that hurt more. No enemy has more health.
+- 2026-12-30, Part C: with three or four people a friend has five seconds to help you up before it costs a bowl, not ten. Alone and in pairs nothing changes.
+- 2026-12-30, Part C: Spicy is a little hotter in the journey than on the old street. The old street keeps all its numbers.
+- 2026-12-30, Part C: in the journey socks hurry at whoever shoots from far away and jump up at whoever floats. The Big Cheese and the moon drop a crumb on fliers. COACH was almost never touched before.
+- 2026-12-30, Part C: hero health is not a balance knob for anybody, as the owner said. I had tried other numbers for SPIDER, INK and COACH and put them all back before anything was committed.
+- 2026-12-30, Part C: the Champ always gets to tear down the ropes and to wink, even if his bar is full. Four people hit so fast that he never did, and then nothing could finish him.
+- 2026-12-30, Part C: Clear the Air is on every results screen next to Sock Storm. Attack buttons do nothing in there. Every pop gives the next fart back, touching the ground ends the chain, and with friends the chain lives while anybody is in the air.
+- 2026-12-30, Part C: bronze is a chain of 5, silver 10, gold 16. A robot manages gold on a good run, so a person can too.
+- 2026-12-30, Part C: COACH's camp heals friends as before and COACH only a fifth of it. Alone it gave a third of the health back every time. SPIDER's chai comes every 9 seconds and heals 18.
+- 2026-12-30, Part C: the booth and the kitchen end with raccoons and rats, because nothing in there could reach somebody who stays far away. The first two scenes are a little longer now.
+- 2026-12-30, Part C: during the fight in the booth the Stink looks in through the ceiling every eight seconds, with the bowl glowing in its belly. Before, the bowl glowed behind a door that was often off screen.
+- 2026-12-30, Part C: nobody gets up from dinner before the table goes over. The shared ramen used to end by itself after six seconds, so the table was gone before the bowl was taken.
+- 2026-12-30, Part C: the big face leaves through the roof with the bowl in its mouth, and the Stink comes down through the same hole with the bowl in its belly.
+- 2026-12-30, Part C: a count at the top only counts what is really done. Alone, the stoop has no count. The truck scene says DO NOT FALL OFF, because the first thing you stand on is a bus.
+- 2026-12-30, Part C: Big Coo has a little less health and the Dishwasher hits a little softer. With real keys those two took more lives than most.
+- 2026-12-30, Part C: only the three machines have a gold edge, and an arrow that has no room above a thing comes from its side. The stoop says three small jobs in a row: pick a topping, sit down, go on.
+- 2026-12-30, Part C, after the review: a won boss fight stands everybody up and nobody can be hurt after it (`peace.ts`), so winning never ends in OUT OF RAMEN.
+- 2026-12-30, Part C, after the review: the last Special hits the moon wherever you look. It fills the whole sky, so there is no wrong way to turn.
+- 2026-12-30, Part C, after the review: the finale has no cuts. The pot drops in from the sky and floats away again, the bell comes down on its post, the roofs hold until the moon breaks them, and after the last fart everybody falls home next to the roof.
+- 2026-12-30, Part C, after the review: only somebody who has seen the ending may skip its changes. Getting to the last scene is not enough.
+- 2026-12-30, Part C: Meet the Stink still has eleven pages. The six new ones (Porta Potty, Wet Dog, Road Hog, Champ, Big Coo, Blue Moon) are for Gate 2.7, with the real Stink Report.
+- 2026-12-30, Part C: crumbs fall a little more often on whoever floats over a cheese, and socks run a little faster at far shooters. With that all four heroes lose 7 to 10 lives on average with robots, over 16 runs each.
+- 2026-12-30, Gate 2.6: approved by the owner, PR 5 merges as 0.4.0. Known and left open: SPIDER's full run took 17.5 minutes with real keys, over the 16 we wanted, and three small things from the review (Settings scrolls on phones, six enemies missing from Meet the Stink, attack buttons look active in Clear the Air).

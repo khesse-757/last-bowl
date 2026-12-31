@@ -1,8 +1,7 @@
 import { freeMove } from './air';
-import { groundBelow } from './body';
+import { floorAt, groundBelow, solidUnder } from './body';
 import { hitFoe } from './combat';
 import { BTN, dirX } from './input';
-import { FLOOR } from './rooms';
 import { statsOf } from './stats';
 import { AIR, MODE, type Hero } from './state';
 import { pps, steps, type HeroStats } from './tuning';
@@ -19,7 +18,7 @@ export function tryJump(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
   if (!h.jumpBuf) return false;
   const s = statsOf(w.tune, h.kind);
-  if (h.grounded && bits & BTN.down && h.y < FLOOR - 1) {
+  if (h.grounded && bits & BTN.down && h.y < floorAt(w, h.x) - 1 && !solidUnder(w, h)) {
     h.drop = 10;
     h.grabT = 40;
     h.jumpBuf = h.grounded = h.ledge = h.crouch = 0;
@@ -36,7 +35,8 @@ export function tryJump(w: World, i: number, bits: number): boolean {
   // a press just above the ground means "jump again", not "waste it in the air"
   const room = groundBelow(w, h.x, h.y) - h.y;
   if (h.vy > 0 && room < h.vy * Math.min(h.jumpBuf, 4) + 3) return false;
-  if (freeMove(w, i, bits)) return true;
+  // off the cards and into the next jump. With none left he just stays on them
+  if (freeMove(w, i, bits)) return !(h.fly = 0);
   h.jumpBuf = 0;
   if (h.airUsed & AIR.boost) return false;
   if (h.gas < w.tune.gas.boostCost) {
@@ -55,6 +55,7 @@ export function boost(w: World, i: number, dir: number): void {
   h.gas -= g.boostCost;
   h.airUsed |= AIR.boost;
   h.airT = 255;
+  h.fly = 0;
   h.vy = -Math.sqrt(2 * gravityOf(s) * s.boostHeight);
   if (dir) h.vx = dir * Math.max(Math.abs(h.vx), pps(s.boostPush));
   h.canCut = h.drop = 0;

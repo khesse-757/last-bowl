@@ -1,3 +1,4 @@
+import { ablaze, LEAVES } from './ball';
 import { blazing, HUSH, SIGN, signOf } from '../sim/signatures';
 import { FLOOR } from '../sim/rooms';
 import { ACT, HERO, type Hero } from '../sim/state';
@@ -6,7 +7,7 @@ import type { ClipOf, Put } from './cast';
 import { frameAt, frameOver } from './clips';
 
 /** Friends' shows are fainter than your own, so you never lose yourself. */
-const FRIEND = 0.62;
+const FRIEND = 0.4;
 /** Pixels between the pieces that cross the lane. */
 const GAP = 44;
 
@@ -43,9 +44,8 @@ export function behindSigns(w: World, put: Put, clip: ClipOf): void {
       }
     }
     if (h.kind === HERO.jarl) {
-      if (t >= 48 && t < 72 && t % 8 < 6) put('bolt', frameAt(clip('bolt', 'loop'), t), x - face * 10, h.y - 84, { alpha });
-      for (let k = 0; 56 + k * GAP < reach; k++) {
-        const age = t - hit - k * 3.2;
+      for (let k = 0; 56 + k * GAP < w.tune.sign.line; k++) {
+        const age = t - hit - k * 1.4;
         if (age >= 0 && age < 34)
           put('split', frameOver(clip('split', 'split'), age, 34), x + face * (56 + k * GAP), FLOOR + 3, { alpha, face: k % 2 ? -1 : 1 });
       }
@@ -60,10 +60,10 @@ export function inFrontSigns(w: World, put: Put, clip: ClipOf): void {
     const { t, x, face } = h;
     if (h.kind === HERO.coach) cards(h, put, clip, alpha, true);
     const flown = t - SIGN[1].hit;
-    if (h.kind === HERO.spider && flown > 5) {
+    if (h.kind === HERO.spider && ablaze(w, h)) {
       const ball = blazing(w, h);
       // leaves his boot high up, and is at chest height by the time it reaches anybody
-      const drop = Math.min(1, (flown - 5) / 6);
+      const drop = Math.min(1, (flown - LEAVES) / 6);
       put('fireball', frameAt(clip('fireball', 'loop'), t * 2), x + face * ball.ahead * drop, h.y - 137 + drop * 111, {
         face: ball.back ? -face : face,
         alpha,

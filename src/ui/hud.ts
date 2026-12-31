@@ -1,17 +1,28 @@
+import { ROOFS_PART } from '../sim/scenes/rooftops';
 import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
+import { PART } from '../sim/scenes/block';
+import { bossLeft, showsBar } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
-import { ACT, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
+import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { waveOf } from '../sim/waves';
+import { BowlShow, LIVES_WIDE } from './bowls';
+import { FOE_NAMES } from './foes';
 import { Dice } from './dice';
+import { JobLine } from './jobLine';
 import { COLORS, Painter } from './painter';
 import { cardAt, playerCard } from './playerCard';
+import { heroMarks } from './heroMarks';
 import { Teacher } from './teacher';
-import { drawText } from './text';
+import { FIRSTS, LINES } from './lines';
+import { drawText, textWidth } from './text';
+import { Words } from './words';
+import { BigShow } from './bigShow';
+import { Wipe } from './wipe';
 
 export const TOPPING_NAMES = ['Chili Oil', 'Soft Egg', 'Garlic'] as const;
-const TOPPING_NOTES = ['hits burn', 'blocks a hit', 'bigger clouds'] as const;
 
 /** Meters and messages, drawn over the finished picture on the same pixel grid. */
 export class Hud {
@@ -19,8 +30,15 @@ export class Hud {
   private readonly g: CanvasRenderingContext2D;
   private readonly paint: Painter;
   private readonly dice = new Dice();
+  private readonly words = new Words();
+  private readonly job = new JobLine();
   private readonly teacher: Teacher;
-  private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false };
+  private readonly bowls: BowlShow;
+  private banner = { text: '', small: '', t: 0, color: '#ffd34d', solid: false, scale: 2 };
+  readonly wipe = new Wipe();
+  /** The crew came here on foot, so there is no curtain to open. */
+  walked = false;
+  readonly big = new BigShow();
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
   /** Room for the pause button, which does not shrink with the picture. */
@@ -34,6 +52,7 @@ export class Hud {
     this.canvas.className = 'hud';
     this.g = this.canvas.getContext('2d') as CanvasRenderingContext2D;
     this.paint = new Painter(this.g, view);
+    this.bowls = new BowlShow(this.paint, view);
   }
 
   resize(): void {
@@ -54,17 +73,24 @@ export class Hud {
 
   clear(): void {
     this.dice.clear();
+    this.words.clear();
+    this.job.clear();
     this.teacher.clear();
+    this.bowls.clear();
+    this.big.clear();
     this.banner.t = 0;
     this.g.clearRect(0, 0, this.canvas.width, this.canvas.height);
   }
 
-  say(text: string, small = '', seconds = 1.5, color = '#ffd34d', solid = false): void {
-    this.banner = { text, small, t: Math.round(seconds * 60), color, solid };
+  say(text: string, small = '', seconds = 1.5, color = '#ffd34d', solid = false, scale = 2): void {
+    this.banner = { text, small, t: Math.round(seconds * 60), color, solid, scale };
   }
 
   on(e: SimEvent, w: World): void {
     this.teacher.on(e, w);
+    this.bowls.on(e);
+    this.words.on(e);
+    this.big.on(e);
     switch (e.type) {
       case 'roll':
         return this.dice.add(e);
@@ -73,19 +99,35 @@ export class Hud {
       case 'bigone':
         return this.say('THE BIG ONE', '', 1.8, '#ffd34d', true);
       case 'wave':
-        return this.say(e.n % 5 === 0 ? 'THE OLD CHEESE' : `WAVE ${e.n}`, e.n % 5 === 0 ? 'Do not breathe in' : '', 1.6);
+        return this.say(waveOf(e.n).title, waveOf(e.n).small, 1.8);
       case 'pick':
         return this.say('JUMP INTO A BOWL', '', 2.4);
       case 'cleared':
         return this.say('CLEARED!', 'It gets worse from here', 2.4, '#8affb0');
-      case 'topping':
-        return this.say(TOPPING_NAMES[e.n]?.toUpperCase() ?? '', TOPPING_NOTES[e.n], 1.6);
+      case 'scene':
+        this.banner.t = 0;
+        if (!this.view.travels && !this.walked) this.wipe.begin();
+        this.walked = false;
+        return this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.9, '#ffd34d', true, 4);
+      case 'line':
+        // in a Sock Storm the counter does the talking
+        if (w.room.safe && e.n < 36) return;
+        // what friends say to each other at the end is bigger than what somebody mumbles in a fight
+        return e.n >= 36 ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true) : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
+      case 'first':
+        return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
+      case 'checkpoint':
+        return this.say('', 'Checkpoint. Nobody can take that away.', 1.8, '#8affb0', true);
     }
   }
 
-  step(): void {
+  step(w: World): void {
+    this.bowls.step();
+    this.job.step(w);
+    this.words.step();
     this.dice.step();
     this.teacher.step();
+    this.big.step();
     if (this.banner.t > 0) this.banner.t--;
   }
 
@@ -101,29 +143,55 @@ export class Hud {
       if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
-    this.world(w);
-    this.boss(w);
-    this.warnings(w);
+    if (!this.view.travels) {
+      this.world(w);
+      this.boss(w);
+      this.warnings(w);
+    }
     const mid = this.canvas.width / 2;
-    if (!w.room.practice && w.run.wave)
-      drawText(g, `Wave ${w.run.wave}`, this.canvas.width - this.inset.right - this.corner, 8, '#fff6d8', 1, 'right');
-    if (w.run.phase === PHASE.over) {
-      g.fillStyle = 'rgba(12,6,24,0.6)';
-      g.fillRect(0, 60, this.canvas.width, 76);
-      drawText(g, 'OUT OF GAS', mid, 74, '#ff7a2f', 3, 'center');
-      drawText(g, `You reached wave ${w.run.wave}. Jump to go again.`, mid, 110, '#fff6d8', 1, 'center');
-    } else if (this.banner.t > 0) {
-      const { text, small, color, solid } = this.banner;
+    if (!w.room.practice) {
+      const right = this.canvas.width - this.inset.right - this.corner;
+      // a full crew's cards need the whole first row
+      const row = this.inset.top + (w.crew > 2 && cards + LIVES_WIDE > right ? 34 : 0);
+      this.bowls.draw(w, right, row, mid);
+      // between the cards and the bowl if it fits there, or under them
+      const free = [cards, right - LIVES_WIDE] as const;
+      const fits = free[1] - free[0] > 170;
+      this.job.draw(
+        g,
+        w,
+        fits ? (free[0] + free[1]) / 2 : mid,
+        this.inset.top + (fits ? 8 : w.crew > 2 ? 50 : 38),
+        this.view.camera.x,
+        this.view.camera.lift,
+      );
+      if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 62, '#fff6d8', 1, 'right');
+    }
+    if (w.run.phase !== PHASE.over && this.banner.t > 0 && !this.bowls.busy && !this.big.busy) {
+      const { text, small, color, solid, scale } = this.banner;
       // step aside for anyone flying through the words
       const { x, lift } = this.view.camera;
       const flying = w.heroes.some((h) => h.on && h.y - lift < 112 && Math.abs(h.x - x - mid) < 120);
       g.globalAlpha = flying && !solid ? 0.3 : 1;
       // a boss keeps his name, the words go below it
-      const y = w.foes.some(isBoss) ? 70 : w.crew > 2 ? 46 : 30;
-      drawText(g, text, mid, y, color, 2, 'center');
-      if (small) drawText(g, small, mid, y + 19, '#fff6d8', 1, 'center');
+      const wide = textWidth(text, scale) > g.canvas.width - 2 * (LIVES_WIDE + 60);
+      // the lives sit one row lower with a full crew
+      const y = wide && w.crew > 2 ? 108 : w.foes.some(isBoss) || w.crew > 2 || wide ? 74 : 54;
+      drawText(g, text, mid, y, color, scale, 'center');
+      if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
     }
+    this.big.draw(g, w);
+    this.wipe.draw(g);
+  }
+
+  /** Runs even while the world stands still. */
+  curtain(w: World): void {
+    const at = w.heroes.filter((h) => h.on);
+    const n = Math.max(1, at.length);
+    const mean = (key: 'x' | 'y') => at.reduce((a, h) => a + h[key], 0) / n;
+    this.wipe.look(mean('x') - this.view.camera.x, mean('y') - this.view.camera.lift - 24);
+    this.wipe.step();
   }
 
   /** Labels that live in the world: dice, topping names, revive rings, player numbers. */
@@ -138,6 +206,7 @@ export class Hud {
     w.heroes.forEach((h, i) => {
       if (!h.on) return;
       const y = h.y - cy;
+      if (((w.run.people || 1) >> i) & 1) heroMarks(g, w, h, h.x - cx, y);
       // friends off screen leave their number at the edge
       const x = Math.max(16, Math.min(this.canvas.width - 16, h.x - cx));
       if (h.act === ACT.down && w.crew > 1) {
@@ -146,6 +215,7 @@ export class Hud {
       } else if (w.crew > 1) drawText(g, String(i + 1), x, y - (h.kind === 0 ? 68 : 62), COLORS[h.kind] ?? '#fff', 1, 'center');
     });
     this.teacher.draw(g, w, cx, cy, this.canvas.width - this.inset.right - 6);
+    this.words.draw(g, w, cx, cy);
     this.dice.draw(g, this.paint, this.view.sheets.fx, cx, cy);
   }
 
@@ -168,16 +238,39 @@ export class Hud {
 
   private boss(w: World): void {
     const parts = w.foes.filter(isBoss);
-    if (!parts.length) return;
-    const share = parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
+    // nobody counts the hits of somebody in the shower
+    if (
+      !parts.length ||
+      (w.room.scene === 6 && w.run.part === PART.friend) ||
+      (w.room.scene === 8 && !showsBar(w)) ||
+      (w.room.scene === 4 && w.run.part !== ROOFS_PART.fight)
+    )
+      return;
+    const share =
+      w.room.scene === 8 ? bossLeft(w) : parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
     const width = 180;
     const x = Math.round((this.canvas.width - width) / 2);
     // under the cards of a full crew, not on top of them
-    const y = w.crew > 2 ? 46 : 28;
+    // and never across the face of the moon, or of somebody who flies up there
+    const y = w.room.scene === 8 || w.room.scene === 4 ? this.canvas.height - 24 : w.crew > 2 ? 56 : 50;
     this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
+    const [first] = parts;
+    if (first?.kind === FOE.champ) {
+      // how dizzy he is. Full means go
+      const full = first.mode === MODE.dazed;
+      this.paint.bar(
+        x + 24,
+        y + 19,
+        width - 48,
+        4,
+        full ? 1 : w.run.c / 100,
+        full && w.run.tick % 12 < 6 ? '#ffffff' : '#ffe27a',
+        '#b07ae0',
+      );
+    }
     drawText(
       this.g,
-      parts.length > 1 || parts[0]?.kind === 4 ? 'Slightly Less Old Cheese' : 'The Old Cheese',
+      w.room.scene === 8 && first?.kind !== FOE.moon ? 'The Big Cheese' : (FOE_NAMES[first?.kind ?? 0] ?? 'The Old Cheese'),
       this.canvas.width / 2,
       y,
       '#fff6d8',

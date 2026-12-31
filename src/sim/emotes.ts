@@ -1,7 +1,7 @@
 import { toward } from './body';
 import { BTN } from './input';
 import { FLOOR } from './rooms';
-import { ACT, HERO, ZONE, type Hero } from './state';
+import { ACT, HERO, PHASE, ZONE, type Hero } from './state';
 import { steps } from './tuning';
 import type { World } from './world';
 
@@ -21,6 +21,8 @@ export const emoteSteps = (w: World, h: Hero): number => steps(h.kind === HERO.j
 export function stepEmote(w: World, i: number, bits: number): boolean {
   const h = w.heroes[i] as Hero;
   const last = h.act === ACT.feast ? steps(w.tune.emote.feastMs) : emoteSteps(w, h);
+  // a table that was laid by the story keeps everybody in their seats until the story takes it away
+  if (h.act === ACT.feast && w.zones.some((z) => z.kind === ZONE.table && z.life > last + 1)) return true;
   if (bits & ~BTN.emote || h.t >= last || !h.grounded) {
     h.act = ACT.free;
     return false;
@@ -45,7 +47,8 @@ export function stepFeast(w: World): void {
     });
     return;
   }
-  if (crew.length < 2 || crew.some((h) => h.act !== ACT.emote)) return;
+  // at the end of a scene everybody poses, and dinner is still out there
+  if (w.run.phase === PHASE.done || crew.length < 2 || crew.some((h) => h.act !== ACT.emote)) return;
   const middle = crew.reduce((n, h) => n + h.x, 0) / crew.length;
   const y = crew[0]?.y ?? FLOOR;
   if (crew.some((h) => Math.abs(h.x - middle) > t.feastRange || Math.abs(h.y - y) > 1)) return;

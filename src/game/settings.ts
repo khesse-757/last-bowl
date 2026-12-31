@@ -1,3 +1,5 @@
+import { readWaves, record, type Waves } from './waves';
+
 export interface Settings {
   buttonSize: number;
   leftHanded: boolean;
@@ -7,16 +9,34 @@ export interface Settings {
   farts: number;
   /** Which keyboard layout, see input/layouts.ts. */
   keys: number;
+  /** How hard it hits back, see SPICE. */
+  spice: number;
+  /** Shots bend to the nearest one in front of you. */
+  aimHelp: boolean;
 }
 
-export const DEFAULTS: Settings = { buttonSize: 1, leftHanded: false, shake: 1, reduceFlash: false, effects: 0.8, farts: 1, keys: 0 };
+export const DEFAULTS: Settings = {
+  buttonSize: 1,
+  leftHanded: false,
+  shake: 1,
+  reduceFlash: false,
+  effects: 0.8,
+  farts: 1,
+  keys: 0,
+  spice: 1,
+  aimHelp: true,
+};
 const KEY = 'lastbowl.save.v1';
 
 interface Save {
   settings?: Partial<Settings>;
+  /** From before there was a list. */
   bestWave?: number;
+  waves?: Partial<Waves>;
   /** The gas boost has been introduced. */
   knowsBoost?: boolean;
+  /** One bit for every scene somebody has walked to. */
+  ways?: number;
 }
 
 /** Private windows and full disks can refuse storage, so every touch of it is guarded. */
@@ -37,6 +57,12 @@ function store(change: Save): void {
   }
 }
 
+/** The first time, the way to a scene is part of the story. After that a press skips it. */
+/** Getting to the last scene is one thing, seeing how it ends is another. */
+export const ENDING = 20;
+export const knowsWay = (scene: number): boolean => !!((loadSave().ways ?? 0) & (1 << scene));
+export const learnWay = (scene: number): void => (knowsWay(scene) ? undefined : store({ ways: (loadSave().ways ?? 0) | (1 << scene) }));
+
 export function loadSettings(): Settings {
   const out = { ...DEFAULTS };
   const saved = loadSave().settings ?? {};
@@ -47,6 +73,14 @@ export function loadSettings(): Settings {
 
 export const saveSettings = (settings: Settings): void => store({ settings });
 export const saveKnowsBoost = (): void => store({ knowsBoost: true });
-export const saveBestWave = (bestWave: number): void => {
-  if (bestWave > (loadSave().bestWave ?? 0)) store({ bestWave });
-};
+export function loadWaves(): Waves {
+  const { waves, bestWave } = loadSave();
+  return readWaves(waves, bestWave);
+}
+/** Keeps a wave if it is a record. Says which one it broke. */
+export function saveWave(wave: number, heroes: readonly number[]): 'all' | 'hero' | 'crew' | null {
+  if (!wave) return null;
+  const { waves, broke } = record(loadWaves(), wave, heroes);
+  if (broke) store({ waves });
+  return broke;
+}

@@ -67,7 +67,7 @@ export const defaultTuning = () => ({
     smallHit: 0,
   },
   coach: {
-    health: 76,
+    health: 105,
     run: 158,
     runMax: 158,
     buildMs: 0,
@@ -96,52 +96,86 @@ export const defaultTuning = () => ({
     dashMs: 170,
     /** Share of the dash speed that is left afterwards. */
     dashKeep: 0.42,
-    cardMs: 2000,
-    cardWidth: 34,
     hangMs: 130,
     pullMs: 300,
   },
   melee: { chainMs: 420, moveWhileSwinging: 0.45 },
-  // a short, wide shove that makes room. The hammer does the hurting.
+  // a real shotgun: two shots, then he snaps in new bricks. A body length is about 40 pixels
   bricks: {
-    damage: 1.7,
-    count: 5,
-    spreadDeg: 34,
-    speed: 340,
-    drop: 420,
-    lifeMs: 270,
-    everyMs: 520,
-    freezeMs: 0,
-    push: 190,
-    stunMs: 340,
-    kick: 55,
+    damage: 40,
+    /** Full power up to here, `weak` of it at `weakAt`, nothing at `reach`. */
+    touch: 14,
+    weakAt: 80,
+    weak: 0.2,
+    reach: 120,
+    spreadDeg: 30,
+    shells: 2,
+    everyMs: 460,
+    reloadMs: 1200,
+    /** One brick left and nothing happening: he tops up after this long. */
+    idleMs: 2200,
+    freezeMs: 60,
+    push: 330,
+    lift: 230,
+    stunMs: 640,
+    kick: 165,
   },
+  // JARL after a Thunderclap. `softer` is the share of damage he still takes
+  god: { lastMs: 6000, size: 1.33, harder: 1.25, softer: 0.4, zap: 14, jump: 150 },
   cards: {
-    damage: 7.5,
+    damage: 6.4,
     speed: 500,
     homing: 0.17,
-    lifeMs: 900,
+    lifeMs: 1100,
     everyMs: 215,
-    freezeMs: 25,
+    freezeMs: 20,
     critTimes: 4,
     critFreezeMs: 100,
     critShake: 7,
     push: 25,
+    /** How many foes a card flies through. */
+    through: 2,
+    brightEvery: 5,
+    burst: 8,
+    burstReach: 46,
   },
-  // a curling ball that goes looking for the next one
-  ball: { damage: 10.8, speed: 370, everyMs: 370, lifeMs: 1700, bounces: 3, range: 190, curl: 1.5, push: 60, stunMs: 200, freezeMs: 30 },
+  // COACH on his cards. `holdMs` is how long a press has to be before it is a long one, `hopHeight` his second jump, `backMs` the flight a dive
+  // punch gives back, `towerMs` how long one lasts on the fire escape
+  fly: { lastMs: 2500, holdMs: 150, hopHeight: 60, speed: 190, grip: 0.16, diveX: 400, diveY: 330, bounce: 62, backMs: 1100, towerMs: 300 },
+  // one ball. `windowMs` is how long he can strike it again after it comes back
+  ball: {
+    damage: 9.8,
+    perStrike: 0.4,
+    speed: 400,
+    everyMs: 200,
+    bounces: 2,
+    range: 190,
+    curl: 1.5,
+    push: 60,
+    stunMs: 200,
+    freezeMs: 30,
+    outMs: 620,
+    backSpeed: 430,
+    windowMs: 380,
+    missMs: 900,
+    rollSpeed: 150,
+  },
+  // Aim Help: how wide it looks around the way he aims, how far, how far for bricks, and how hard a blast leans on the way
+  aim: { coneDeg: 40, reach: 300, brickReach: 135, leanReach: 130, lean: 0.09 },
   // INK's three sizes: a tap, half a charge and a full one
   blast: {
-    small: 6.5,
-    medium: 14,
+    small: 4.6,
+    medium: 12,
     full: 32,
     mediumMs: 380,
     fullMs: 850,
     everyMs: 230,
     speed: 430,
-    lifeMs: 1100,
+    lifeMs: 1000,
     /** How many foes a full one goes through. */
-    pierce: 4,
+    pierce: 2,
+    /** How well he turns with more than half a charge. Everybody else has at least 2. */
+    turn: 0.5,
     push: 70,
     fullPush: 210,
   },
@@ -159,15 +193,14 @@ export const defaultTuning = () => ({
     petalsReach: 50,
     range: 240,
   },
-  chai: { everyMs: 7000, heals: 21, below: 0.65 },
+  chai: { everyMs: 9000, heals: 18, below: 0.5 },
   gas: {
     start: 60,
     trickle: 2,
     /** Share of the trickle that is left inside thick fog. */
     foggy: 0.35,
     perHit: 3,
-    /** A full shotgun blast lands five of these. */
-    perBrick: 0.25,
+    perBrick: 1.6,
     perCard: 0.9,
     perKill: 4,
     boostCost: 20,
@@ -181,15 +214,18 @@ export const defaultTuning = () => ({
     push: 34,
   },
   laugh: { damage: 9, radius: 150, push: 260, lift: 170, lastMs: 950, shieldMs: 5000, shake: 4 },
-  camp: { radius: 74, lastMs: 7000, slow: 0.4, healPerSecond: 6 },
+  // `own` is the share that is left for whoever pitched it: a camp is for friends
+  camp: { own: 0.2, radius: 74, lastMs: 5000, slow: 0.4, healNow: 9, healPerSecond: 5, harder: 1.2 },
   // what fills the Special meter: per point of damage or health, or per kindness
-  special: { perDamage: 0.09, perHurt: 0.25, perHeal: 0.67, perWall: 0.4, revive: 40, shield: 9, ride: 14, card: 9, chai: 12, practice: 4 },
+  special: { perDamage: 0.09, perHurt: 0.25, perHeal: 0.8, perWall: 0.4, revive: 40, shield: 9, ride: 14, chai: 12, practice: 4 },
   // damage is JARL, SPIDER, INK, COACH. Every friend in the link adds a quarter
   sign: {
-    damage: [80, 110, 80, 65] as readonly [number, number, number, number],
+    damage: [160, 110, 80, 65] as readonly [number, number, number, number],
     perLink: 0.25,
     linkMs: 2000,
     reach: 380,
+    /** How far JARL's bolt goes, one way. */
+    line: 480,
     push: 230,
     lift: 260,
     freezeMs: 90,
@@ -200,21 +236,37 @@ export const defaultTuning = () => ({
   emote: { jarlMs: 3700, coachMs: 4300, feastMs: 6000, feastRange: 80, seatWidth: 36 },
   wall: { holdMs: 500, printMs: 700, lastMs: 9000, restMs: 12000, health: 40, bump: 4, cheeseHit: 26, width: 30, height: 20 },
   whistle: { everyMs: 5000, lastMs: 3500, times: 1.35, range: 260 },
-  hurt: { stunMs: 260, safeMs: 950, freezeMs: 80, push: 150, lift: 120, shake: 4 },
-  down: { reviveMs: 2000, reach: 30, getUpMs: 1700, healthBack: 0.5, lives: 3 },
-  toppings: { burnDamage: 3, burnMs: 1600, eggRestMs: 9000, garlicSize: 0.22, garlicBite: 0.4, pickMs: 14000 },
+  // `most` is the cap on any single hit, in health points. It is just under half of what COACH has
+  hurt: { stunMs: 260, safeMs: 750, freezeMs: 80, push: 150, lift: 120, shake: 5, most: 50 },
+  // JARL's Sky Hammer: `fullDrop` pixels of falling give the whole wave
+  sky: { fall: 640, fullDrop: 150, reach: 62, reachMore: 78, speed: 420, damage: 11, damageMore: 9, push: 120, lift: 190, stunMs: 620 },
+  // the three sizes of a hit: about a tenth, a fifth and a third of SPIDER
+  hits: { small: 13, strong: 25, boss: 42 },
+  // Mild, Spicy, Ring of Fire. Never their health, only how hard and how fast. `climb` is how fast the Stink rises on the fire escape
+  spice: [
+    { hits: 0.65, pace: 0.85, food: 2, climb: 0.7 },
+    { hits: 1, pace: 1, food: 1, climb: 1 },
+    { hits: 1.3, pace: 1.2, food: 0.3, climb: 1 },
+  ] as readonly { hits: number; pace: number; food: number; climb: number }[],
+  // the journey is a little hotter than the old street, on Spicy only
+  journeySpicy: { hits: 1.18, pace: 1.1, food: 0.8, climb: 1 },
+  down: { reviveMs: 2000, reach: 30, getUpMs: 1700, healthBack: 0.5 },
+  toppings: { burnDamage: 5, burnMs: 1600, eggRestMs: 12000, garlicSize: 0.65, garlicBite: 0.8, pickMs: 14000 },
+  bowls: { start: 3, cakes: 40, waitMs: 10000, crowdMs: 5000, climbMs: 3000, aloneMs: 1700, safeMs: 1900 },
+  // enemies in Last Call fall fast: a sock in one or two hits. `robot` is what a robot friend's hits are worth next to people
+  scenes: { sock: 15, cologne: 46, hazard: 20, shutter: 18, robot: 0.6 },
   ...foeTuning(),
   waves: {
     healthPerLoop: 0.35,
     speedPerLoop: 0.08,
     healthPerFriend: 0.6,
     bossPerFriend: 1.9,
-    hurtPerFriend: 0.42,
+    hurtPerFriend: 0.24,
     spawnMs: 450,
     // how many go for somebody at the same time
     attackers: 3,
     attackersPerFriend: 1,
-    foodChance: 0.16,
+    foodChance: 0.045,
     foodHeals: 26,
   },
 });

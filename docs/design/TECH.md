@@ -24,6 +24,20 @@ network all carry the full 16 bits.
 The sim takes four input states and steps forward 1/60 s. Same seed and inputs, same result on one machine. Clients do
 not need identical floats: the host's snapshot always wins.
 
+## Scenes
+
+- A scene is a room with a script: `src/sim/scenes/`. Each file builds its room, steps its own rules and says when it is done. Everything
+  it remembers lives in `run` (`part`, `partT`, `a` to `d`), so a snapshot can restore any moment of it.
+- `outro.ts` ends every scene the same way: quiet, pose, one line, a fart, and out through the door. `CHAPTERS` in `scenes/rooms.ts` says where a results
+  screen comes. `src/game/tally.ts` counts for it from the events and never changes the game. Best waves are in `src/game/waves.ts`.
+- Things people can hit (levers, vents, pots, strings) are foes with a kind of `FOE.lever` or higher, so every attack works on them.
+  Things people stand on, ride or get hurt by are zones. Both are plain numbers like everything else.
+- `spawnIn` is the only way a scene makes an enemy. It keeps the limit in view and needs a place to come from.
+- `floorAt` gives the height of the ground, so a street can be a hill.
+- New things are drawn as flat shapes in `src/render/blocks/` until Gate 2.7.
+- `?scenes` opens any scene. `ui/rating.ts` asks how fun it was and keeps the answers on the device.
+- `src/bot/pilot.ts` walks a robot through a scene from the hints the scene gives. It proves a scene can be finished, nothing more.
+
 ## Drawing
 
 - Render the world at 480 by 270 into a texture, then scale by whole numbers with nearest filtering. Extra width on tall

@@ -1,8 +1,8 @@
 import { FLOOR } from '../sim/rooms';
 import { Rng } from '../sim/rng';
-import { FOE, FREE, type SimEvent } from '../sim/state';
+import { FOE, FREE, GATE, type SimEvent } from '../sim/state';
 import { frameAt, frameOver } from './clips';
-import type { Sheet, Stage } from './sheet';
+import type { Easel, Sheet } from './sheet';
 
 interface Bit {
   sheet: string;
@@ -19,12 +19,19 @@ interface Bit {
   solid: boolean;
 }
 
+/** What each missile leaves behind, by kind. */
+const SPLATS = ['shoe', 'egg', 'glass', 'china', 'shoe', 'trash'] as const;
+
 /** Sparks, dust and stars. Looks only: started by sim events, never read by the sim. */
 export class Effects {
   private bits: Bit[] = [];
   private readonly rng = new Rng(4);
   /** Fewer bits on slow devices. */
   share = 1;
+  /** Players at this screen, one bit each. A friend's hits are only small sparks, so you never lose yourself. */
+  people = 1;
+  /** Who has Chili Oil, by player. */
+  hot: readonly boolean[] = [];
 
   constructor(private readonly sheets: Record<string, Sheet>) {}
 
@@ -73,7 +80,8 @@ export class Effects {
         }
         if (n === FREE.wallKick) return this.dust(x - dir * 12, y - 6, 5, 1.2);
         if (n === FREE.dash) return this.chips('petal', x, y - 20, 5, 1.5);
-        if (n === FREE.card) return this.add('burst', 'pop', x, y + 4);
+        if (n === FREE.fly) return this.chips('card', x, y, 6, 1.4);
+        if (n === FREE.hop) return this.chips('card', x, y, 2, 1);
         return this.dust(x, y, 3, 0.7);
       case 'grab':
         return this.dust(x, y, 2, 0.4);
@@ -83,9 +91,98 @@ export class Effects {
       case 'toot':
         return this.dust(x, y + 8, 2, 0.4);
       case 'hit':
+        // chili: every hit of his spits fire
+        if (this.hot[e.who])
+          for (const s of [-1, 0, 1])
+            this.add('marks', 'flame', x + s * 7, y + 4, {
+              vx: s * 0.9 + dir * 0.6,
+              vy: -1.1 - (s ? 0 : 0.6),
+              pull: 0.05,
+              life: 20,
+              loop: true,
+            });
+        if (e.who >= 0 && !((this.people >> e.who) & 1)) return this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
         if (n >= 20) this.add('burst', 'bang', x, y);
         else this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
         if (n >= 10) this.chips('dizzy', x, y, n >= 20 ? 5 : 2, 2.2, dir);
+        return;
+      case 'blast': {
+        const a = (n * Math.PI) / 180;
+        const mine = (this.people >> e.who) & 1;
+        if (mine) this.add('burst', 'bang', x + Math.cos(a) * 12, y + Math.sin(a) * 12);
+        for (let i = 0; i < (mine ? 11 : 4); i++) {
+          const b = a + (i / 10 - 0.5) * 1.05;
+          const v = 5 + this.rng.next() * 3.5;
+          this.add('fx', `brick${i % 4}`, x, y, { vx: Math.cos(b) * v, vy: Math.sin(b) * v - 0.5, pull: 0.16, life: 15, loop: true });
+        }
+        return;
+      }
+      case 'crash':
+        return this.chips('card', x, y, 5, 2.4);
+      case 'clang':
+        return this.add('burst', 'pop', x, y);
+      case 'gate':
+        this.dust(x, y + 36, 6, 2);
+        // crates fall over, a shutter runs up into the ceiling, anything else is gone in a puff
+        if (n === GATE.boxes)
+          for (let i = 0; i < 5; i++)
+            this.add('boxes', `box${i % 3}`, x, y + 40 - i * 33, {
+              vx: (i % 2 ? 1 : -1) * (1 + i * 0.5),
+              vy: -2 - i * 0.4,
+              pull: 0.3,
+              life: 46,
+            });
+        else if (n === GATE.slats) for (let i = 0; i < 5; i++) this.add('slats', 'mid', x, y + 6 - i * 33, { vy: -6.5, life: 34 });
+        else this.add('burst', 'poof', x, y);
+        return;
+      case 'soak':
+        return this.chips('petal', x, y, 10, 3);
+      case 'friend':
+        for (let i = 0; i < 4; i++) this.add('fx', 'plus', x + (i - 1.5) * 12, y - (i % 2) * 8, { vy: -0.7, life: 44, loop: true });
+        return;
+      case 'pump':
+        return this.dust(x, y + 20, n ? 9 : 2, n ? 3 : 0.8);
+      case 'lights':
+      case 'clap':
+        return this.add('burst', 'pop', x, y);
+      case 'open':
+        return this.chips('dizzy', x, y, 10, 3);
+      case 'ropes':
+        for (let i = -4; i < 5; i++) this.dust(x + i * 56, y, 2, 1.6);
+        return;
+      case 'burst':
+        for (let i = 0; i < 5; i++) this.add('boom', 'bang', x + (i - 2) * 46, y + (i % 2) * 40, { life: 24 + i * 6 });
+        return this.chips('dizzy', x, y, 24, 5);
+      case 'gust':
+        return this.dust(x + dir * 50, 230, 6, 3);
+      case 'bubble':
+        return this.add('burst', 'pop', x, y);
+      case 'cake':
+        return this.add('fx', 'spark', x, y - 5);
+      case 'splash':
+        return this.chips('petal', x, y, 9, 3.4);
+      case 'crack':
+        this.add('burst', 'bang', x, y);
+        return this.dust(x, y, 8, 3);
+      case 'snap':
+        return this.chips('brick', x, y, 1, 0.8);
+      case 'god':
+        this.add('burst', 'pop', x, y + 20);
+        return this.chips('dizzy', x, y, 12, 3.6);
+      case 'shrink':
+        this.add('burst', 'poof', x, y);
+        for (const s of [-1, 1]) this.add('ha', 'ha', x + s * 20, y - 14, { vx: s * 1.2, vy: -0.6, life: 26 });
+        return;
+      case 'divehit':
+        this.add('burst', 'bang', x, y);
+        return this.chips('card', x, y, 5, 2.6, dir);
+      case 'strike':
+        return this.chips('dizzy', x, y, n * 2, 1.4 + n * 0.5, dir);
+      case 'bright':
+        this.add('burst', 'pop', x, y + 10);
+        return this.chips('card', x, y, 6, 2.6);
+      case 'heal':
+        for (let i = 0; i < 3; i++) this.add('fx', 'plus', x + (i - 1) * 12, y - (i % 2) * 6, { vy: -0.6, life: 34, loop: true });
         return;
       case 'cardhit':
         this.add('fx', 'spark', x, y, { solid: true });
@@ -115,6 +212,59 @@ export class Effects {
       case 'slam':
         this.dust(x, y, 6 + n * 2, 1.4 + n * 0.5);
         return this.add('burst', 'bang', x, y - 6);
+      case 'splat':
+        return this.add('splat', SPLATS[n] ?? 'shoe', x, y + 4, { life: 18 });
+      case 'kaboom':
+        this.add('boom', 'bang', x, y, { life: 24 });
+        this.dust(x, y + 8, 10, 2.2);
+        return this.chips('brick', x, y, 6, 3);
+      case 'lidclang':
+      case 'batback':
+        return this.add('burst', 'pop', x, y);
+      case 'glass':
+        for (const s of [-1, 0, 1]) this.add('splat', 'glass', x + s * 12, y + s * 6, { life: 22 });
+        return this.chips('brick', x, y, 5, 3);
+      case 'lampfall':
+        this.add('burst', 'bang', x, y - 8);
+        for (const s of [-1, 0, 1]) this.add('marks', 'flame', x + s * 9, y - 2, { life: 50, loop: true });
+        return this.dust(x, y, 6, 1.6);
+      case 'flip':
+      case 'bossin':
+        return this.dust(x, y + 20, 10, 2);
+      case 'cratebreak':
+      case 'crumbled':
+        this.dust(x, y, 8, 1.8);
+        return this.chips('brick', x, y, 8, 3);
+      case 'shutter':
+      case 'pop':
+        return this.add('burst', 'pop', x, y);
+      case 'boil':
+        return this.dust(x, y, 6, 1);
+      case 'lidsplit':
+        for (const s of [-1, 1]) this.add('missiles', 'lidhalf', x, y, { vx: s * 2.4, vy: -3.4, pull: 0.2, life: 44 });
+        return this.add('burst', 'bang', x, y);
+      case 'lasthit':
+        for (let i = 0; i < 6; i++) this.add('burst', 'pop', x + Math.cos(i) * 24, y + Math.sin(i * 1.7) * 20);
+        return;
+      case 'freshair':
+        for (let i = 0; i < 10; i++) this.add('burst', i % 2 ? 'pop' : 'bubble', x + Math.cos(i * 0.63) * 34, y + Math.sin(i * 0.63) * 26);
+        return this.chips('dizzy', x, y, 10, 4);
+      case 'laundry':
+        for (let i = 0; i < 26; i++)
+          this.add('burst', i % 2 ? 'pop' : 'bang', x + Math.cos(i * 2.4) * (30 + i * 9), y + Math.sin(i * 2.4) * (16 + i * 3));
+        return;
+      case 'forks':
+        return this.add('burst', 'pop', x, y);
+      case 'shelf':
+        return n ? this.dust(x, y + 8, 8, 1.6) : undefined;
+      case 'rustle':
+        return this.dust(x, y, 5, 1);
+      case 'skyfall':
+        return this.dust(x, y - 20, 4, 0.8);
+      case 'skyhammer':
+        this.dust(x, y, 6 + n * 3, 1.6 + n * 0.5);
+        this.chips('brick', x, y - 4, 2 + n * 2, 1.8 + n * 0.4);
+        return this.add('burst', 'bang', x, y - 8);
       case 'poof':
         this.add('burst', 'poof', x, y);
         return n === FOE.cheese ? this.chips('dizzy', x, y, 10, 3) : undefined;
@@ -171,7 +321,7 @@ export class Effects {
     });
   }
 
-  draw(stage: Stage, camera: number, lift: number): void {
+  draw(stage: Easel, camera: number, lift: number): void {
     for (const b of this.bits) {
       const sheet = this.sheets[b.sheet];
       const clip = sheet?.info.clips[b.clip];

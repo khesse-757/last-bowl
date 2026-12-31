@@ -1,5 +1,5 @@
 import type { Puff } from './gas';
-import type { Foe, Hero, Pickup, Run, Shot, Zone } from './state';
+import type { Foe, Hero, Missile, Pickup, Run, Shot, Zone } from './state';
 import type { World } from './world';
 
 type Kind = 'f32' | 'u8' | 'i8' | 'u16' | 'u32';
@@ -11,16 +11,28 @@ const HERO_SCHEMA: Schema<Hero> = {
   hp: 'f32', gas: 'f32', held: 'u16', ledge: 'u8', jumpBuf: 'u8', smashBuf: 'u8', shootBuf: 'u8', runT: 'u8', supportBuf: 'u8', special: 'f32', specialBuf: 'u8', canCut: 'u8', freeze: 'u8',
   safe: 'u8', combo: 'u8', comboT: 'u8', shootT: 'u8', charge: 'u8', beat: 'u8', ride: 'u16', aimX: 'i8', aimY: 'i8', boostT: 'u8', landT: 'u8', coughT: 'u8', crouch: 'u8', riseT: 'u8',
   airUsed: 'u8', airT: 'u8', airMove: 'u8', dashX: 'i8', dashY: 'i8', grabT: 'u8', ledgeY: 'f32', turnT: 'u8', stopT: 'u8',
-  passiveT: 'u16', shieldT: 'u16', revive: 'u16', usedUp: 'u8', chili: 'u8', egg: 'u8', eggReady: 'u8', eggT: 'f32', garlic: 'u8', hurtT: 'u8',
+  passiveT: 'u16', shieldT: 'u16', revive: 'u16', homeX: 'f32', homeY: 'f32', hitBy: 'u8', chili: 'u8', egg: 'u8', eggReady: 'u8', eggT: 'f32', garlic: 'u8', hurtT: 'u8',
+  ammo: 'u8', reloadT: 'u8', heat: 'u8', fly: 'u8', fuel: 'u8', jumpT: 'u8', tapT: 'u8', godT: 'u16',
 }; // prettier-ignore
 const FOE_SCHEMA: Schema<Foe> = {
   id: 'u16', kind: 'u8', mode: 'u8', t: 'u16', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', face: 'i8', grounded: 'u8', hp: 'f32', max: 'f32',
   freeze: 'u8', flash: 'u8', stun: 'u16', hits: 'u8', signs: 'u8', burn: 'u16', burnBy: 'u8', mark: 'u16', cling: 'u8', gasT: 'u8', rest: 'u16', speed: 'f32',
-  bounces: 'u8',
+  bounces: 'u8', tag: 'u8',
 }; // prettier-ignore
 const SHOT_SCHEMA: Schema<Shot> = {
-  id: 'u16', kind: 'u8', owner: 'u8', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', t: 'u8', roll: 'u8', look: 'u8', low: 'u8', last: 'u16',
+  id: 'u16', kind: 'u8', owner: 'u8', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', t: 'u8', roll: 'u8', look: 'u8', low: 'u8', last: 'u16', left: 'u8',
 }; // prettier-ignore
+const MISSILE_SCHEMA: Schema<Missile> = {
+  id: 'u16',
+  kind: 'u8',
+  from: 'u16',
+  x: 'f32',
+  y: 'f32',
+  vx: 'f32',
+  vy: 'f32',
+  t: 'u8',
+  back: 'u8',
+};
 const ZONE_SCHEMA: Schema<Zone> = {
   id: 'u16', kind: 'u8', owner: 'u8', x: 'f32', y: 'f32', w: 'f32', h: 'f32', t: 'u16', life: 'f32', hp: 'f32',
 }; // prettier-ignore
@@ -29,13 +41,15 @@ const PUFF_SCHEMA: Schema<Puff> = {
   id: 'u16', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', radius: 'f32', age: 'u16', life: 'u16', color: 'u8', owner: 'u8', bite: 'f32',
 }; // prettier-ignore
 const RUN_SCHEMA: Schema<Run> = {
-  tick: 'u32', room: 'u8', phase: 'u8', t: 'u32', wave: 'u16', spawned: 'u8', spawnT: 'f32', lives: 'u8', picked: 'u8', kills: 'u16',
-  made: 'u16', bestWave: 'u16', linkMask: 'u8', people: 'u8', linkT: 'u8', bigT: 'u8',
+  tick: 'u32', room: 'u8', phase: 'u8', t: 'u32', wave: 'u16', spawned: 'u8', spawnT: 'f32', picked: 'u8', kills: 'u16',
+  made: 'u16', bestWave: 'u16', linkMask: 'u8', people: 'u8', linkT: 'u8', bigT: 'u8', robots: 'u8', aim: 'u8', bowls: 'u8', cakes: 'u16', spice: 'u8', mark: 'u8', last: 'u8', firsts: 'u32',
+  part: 'u8', partT: 'u32', a: 'f32', b: 'f32', c: 'f32', d: 'f32',
 }; // prettier-ignore
 
 const LISTS = [
   ['foes', FOE_SCHEMA],
   ['shots', SHOT_SCHEMA],
+  ['missiles', MISSILE_SCHEMA],
   ['zones', ZONE_SCHEMA],
   ['pickups', PICKUP_SCHEMA],
 ] as const;
@@ -60,6 +74,8 @@ const sizeOf = (schema: object): number => Object.values(schema as Record<string
 
 /** Rounds every fraction to what a snapshot can hold, so a restored run carries on exactly like the original. */
 export function settle(w: World): void {
+  // the run's own fractions as well
+  for (const k of FLOATS.run) (w.run as unknown as Row)[k] = Math.fround((w.run as unknown as Row)[k] as number);
   const round = (rows: readonly object[], fields: readonly string[]) => {
     for (const row of rows as Row[]) for (const k of fields) row[k] = Math.fround(row[k] as number);
   };
@@ -68,7 +84,7 @@ export function settle(w: World): void {
   round(w.gas.puffs, FLOATS.puff);
 }
 const floats = (schema: object) => Object.entries(schema).flatMap(([k, kind]) => (kind === 'f32' ? [k] : []));
-const FLOATS = { hero: floats(HERO_SCHEMA), lists: LISTS.map(([, s]) => floats(s)), puff: floats(PUFF_SCHEMA) };
+const FLOATS = { run: floats(RUN_SCHEMA), hero: floats(HERO_SCHEMA), lists: LISTS.map(([, s]) => floats(s)), puff: floats(PUFF_SCHEMA) };
 
 /** Packs the run into bytes. The small form for the network leaves out clouds and fog, which devices can regrow from events. */
 export function pack(w: World, full = true): Uint8Array {

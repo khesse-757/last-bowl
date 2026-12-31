@@ -2,7 +2,8 @@ import { moveOf } from '../sim/attack';
 import { signOf } from '../sim/signatures';
 import { shotEvery } from '../sim/shots';
 import { emoteSteps } from '../sim/emotes';
-import { ACT, FREE, type Hero } from '../sim/state';
+import { ACT, FREE, HERO, type Hero } from '../sim/state';
+import { isSky, skyPart } from '../sim/skyhammer';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { campAt } from '../sim/zones';
@@ -14,8 +15,8 @@ const LANDING = [15, 7, 10, 6] as const;
 const TURNING = [12, 9, 13, 6] as const;
 const STOPPING = [13, 14, 11, 7] as const;
 /** How long the drawing of each free air move lasts. */
-const FREE_STEPS = [24, 18, 22, 11, 16] as const;
-const FREE_CLIPS = ['free', 'wallkick', 'free', 'free', 'free'] as const;
+const FREE_STEPS = [24, 18, 22, 11, 8, 18] as const;
+const FREE_CLIPS = ['free', 'wallkick', 'free', 'free', 'free', 'free'] as const;
 
 /** Pixels a hero covers per running drawing, so feet never slide. */
 const STRIDE = [9.5, 10.5, 10.5, 10.5] as const;
@@ -26,6 +27,7 @@ export const CHARGE_SHOWS = 9;
 const COMBOS = [
   ['hammer1', 'hammer2', 'hammer3', 'hammerair', 'crouchhit'],
   ['jab1', 'jab2', 'jab3', 'jabair', 'crouchhit'],
+  ['jab1', 'jab2', 'jab3', 'dive', 'crouchhit'],
 ] as const;
 
 /** Picks the drawing for a hero from his state alone. No memory, so it works from a network snapshot too. */
@@ -41,9 +43,11 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
       break;
     }
     case ACT.melee: {
+      const sky = h.kind === 0 && isSky(h) ? skyFrame(h, info) : null;
+      if (sky !== null) return sky;
       const m = moveOf(w, h);
-      const c = clip(COMBOS[h.kind === 0 ? 0 : 1][h.combo - 1] ?? '');
-      if (c) return attackFrame(c, h.t, steps(m.startMs), steps(m.hitMs) + steps(m.endMs));
+      const c = clip(COMBOS[h.kind === 0 ? 0 : h.kind === 3 ? 2 : 1][h.combo - 1] ?? '');
+      if (c) return attackFrame(c, h.t, steps(m.startMs), Math.min(40, steps(m.hitMs) + steps(m.endMs)));
       break;
     }
     case ACT.signature: {
@@ -84,6 +88,10 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
     }
   }
   const boost = clip('boost');
+  // the cards flicker before they give out
+  const giving = h.fuel < 40 && h.fuel % 8 < 3;
+  const disc = h.fly && !giving ? clip(h.shootT > 6 ? 'flyshoot' : 'fly') : undefined;
+  if (disc) return h.shootT > 6 ? shootFrame(w, h, info, 'flyshoot') : frameAt(disc, time);
   const free = freeFrame(h, info);
   if (free !== null) return free;
   // INK with a shot in his hands
@@ -126,13 +134,23 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   const rise = clip('rise');
   if (h.riseT < 10 && rise) return frameOver(rise, h.riseT, 10);
   if (h.coughT > 60 && clip('cough')) return frameAt(clip('cough') ?? idle, 100 - h.coughT);
+  // his ball is out there somewhere, and he is waiting for it
+  if (h.kind === HERO.spider && !h.ammo && info.clips.waiting) return frameAt(info.clips.waiting, time);
   return frameAt(idle, time);
+}
+
+/** Hammer high, hammer first, hammer stuck. */
+function skyFrame(h: Hero, info: SheetInfo): number | null {
+  const { hammerair, skystuck } = info.clips;
+  const part = skyPart(h);
+  if (part === 2) return skystuck ? frameOver(skystuck, h.t, 16) : null;
+  return hammerair?.frames[part ? 2 + (h.t % 6 < 3 ? 0 : 1) : h.t < 5 ? 0 : 1] ?? null;
 }
 
 /** The free move of the last few steps. INK has a drawing per direction. */
 function freeFrame(h: Hero, info: SheetInfo): number | null {
   const last = FREE_STEPS[h.airMove] ?? 20;
-  if (h.airT >= last || h.shootT || (h.grounded && h.airMove !== FREE.card)) return null;
+  if (h.airT >= last || h.shootT || h.grounded || h.airMove === FREE.fly) return null;
   const dash = h.dashX ? (h.dashY < 0 ? 'dashrise' : h.dashY > 0 ? 'dashdive' : 'dash') : h.dashY > 0 ? 'dashdown' : 'dashup';
   const c = info.clips[h.airMove === FREE.dash ? dash : (FREE_CLIPS[h.airMove] ?? 'free')];
   return c ? frameOver(c, h.airT, last) : null;

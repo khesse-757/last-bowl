@@ -1,21 +1,22 @@
 # Progress
 
-**Now:** Gate 2.5, the full crew, is approved and released as 0.3.0. Next is `prompts/gate-2.6.md`.
+**Now:** Gate 2.6 is approved and released as 0.4.0 (PR 5). Next is Gate 2.7 on `gate-2.7/blue-moon`. It waits for the owner's brief.
 
 ## Roadmap
 
-| Gate                  | What it adds                                                                  | Status   |
-| --------------------- | ----------------------------------------------------------------------------- | -------- |
-| 1 The look            | One street, the crew, gas and fog                                             | Approved |
-| 2 The feel            | Moving, hitting, shooting, Meet the Crew                                      | Approved |
-| 2.5 The full crew     | SPIDER and INK, unique movement, signature moves, links, crowds               | Approved |
-| 2.6 A reason to fight | Enemies that suit each hero, items, lives, secrets, the story page, the climb | Next     |
-| 3 Online              | Room codes and four devices. Nothing else                                     |          |
-| 4 Spring              | The first complete stage                                                      |          |
-| 4.5 Arcade            | Two bonus games                                                               |          |
-| 5 and 6               | The other stages, the finale, Late Night, release                             |          |
+| Gate              | What it adds                                                                                                        | Status   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- | -------- |
+| 1 The look        | One street, the crew, gas and fog                                                                                   | Approved |
+| 2 The feel        | Moving, hitting, shooting, Meet the Crew                                                                            | Approved |
+| 2.5 The full crew | SPIDER and INK, unique movement, signature moves, links, crowds                                                     | Approved |
+| 2.6 The journey   | Refined heroes and the first stage: eight scenes from the booth to Blue Moon, and Clear the Air                     | Approved |
+| 2.7 Last Call     | The scenes that were fun, with real art, music, sound and story. Also the Stink Report page and recipe card secrets |          |
+| 3 Online          | Room codes and four devices                                                                                         |          |
+| 4 Spring, then 5  | The four season stages, built with the same rough first method                                                      |          |
+| 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                        |          |
+| 6 Release         | Finale, Late Night, polish                                                                                          |          |
 
-The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design files are updated to match when each gate starts.
+The briefs replace anything older that disagrees. Design files are updated to match when each gate starts.
 
 ## What exists
 
@@ -24,7 +25,16 @@ The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design fi
 - Separate Smash and Shoot, two keyboard layouts, 16 bit input
 - The Special meter, four signatures, links and The Big One: `special.ts`, `signatures.ts` and `links.ts` in `src/sim/`
 - Who is playing: four seats, each a person, a robot or empty. Keyboard or touch plus gamepads on one screen
-- `tests/review.test.ts` holds everything the Gate 2.5 reviewer found
+- Last Call: eight rough scenes in `src/sim/scenes/`, one file each, with `kit.ts` for what they share. Flat shapes in `src/render/blocks/`
+- Health and bowls: three hits hurt, no hit takes a healthy hero down, forty fish cakes make a life, no lives is game over (`src/sim/bowls.ts`)
+- Eight enemies and two small bosses, one file each in `src/sim/enemies/`. Things in the air that can be hit back: `missiles.ts`
+- Scenes 1 to 3 with drawn sprites: the booth goes wrong, the kitchen with the Dishwasher, and a 66 floor fire escape with the Crop Duster.
+  The climb is a list in `src/sim/scenes/escapeMap.ts`. The helpers are `escapeParts.ts` and `doors.ts`
+- Late Night: waves with an idea each (`waves.ts`), roofs, doors that rattle, both small bosses
+- The training room has a button for every enemy. Keys 1 and up do the same, 0 clears
+- `?scenes` plays any scene with any hero and any mix of robots. A card after each scene asks how fun it was, and one button copies the scores
+- `node tools/journey.mjs 1-8 8` has robots play it all, `node tools/shares.mjs` shows who does the damage
+- `tests/review.test.ts` and `tests/review26.test.ts` hold what the reviewers found
 - `?crowd` opens the fullest street there is, `?wide` shows it one step smaller
 - Meet the Crew: every move as a looping card. It turns pages with arrows, a swipe or the arrow keys. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code
@@ -32,16 +42,27 @@ The briefs for 2.5, 2.6 and 4.5 replace anything older that disagrees. Design fi
 - `?debug` adds a Tune drawer: change any number live, then copy the changes
 - `npm run playtest` runs robots through the waves room and prints a table
 - `npm run art` rebuilds every sprite and layer. Only Python is needed.
-- Screenshots in `docs/art/gate-1/`, `gate-2/` and `gate-2.5/`
+- Screenshots in `docs/art/gate-1/`, `gate-2/`, `gate-2.5/` and `gate-2.6/`
+
+- The opening story (`src/ui/story.ts`), then dinner goes wrong in the shop. Any button skips to the fight
+- Every scene ends on purpose (`outro.ts`), three chapters with results (`src/game/tally.ts`, `src/ui/results.ts`), and Sock Storm (`storm.ts`)
+- Best waves overall, for each hero alone and for crews of two to four (`src/game/waves.ts`)
+- How to Play (`src/ui/howPages.ts`) and Meet the Stink (`src/ui/stinkPages.ts`): little fights that play themselves, in the real game
+
+- The finale: `finale.ts` (steps), `wheel.ts`, `halves.ts`, `fondue.ts`, `moon.ts`, `friends.ts`, `ascent.ts`, `changes.ts` in `src/sim/scenes/`, drawn by `src/render/finaleSet.ts`,
+  with the payoff pictures in `src/ui/story.ts`. `tests/finale.test.ts` plays it with every hero
+
+- The rooftops: four bells and the falling sign in `rooftops.ts`, Big Coo in `bigCoo.ts`, drawn by `src/render/roofSet.ts`. `tests/roofs.test.ts`
+- A full crew: bigger groups (`doors.ts`, `guards.ts`, `limitOf`), more attackers (`turns.ts`), socks that chase and jump (`sock.ts`), crumbs on fliers (`crumbs.ts`). Only in the journey. `tests/crowd.test.ts`
+- Clear the Air, the second bonus room: `fresh.ts`, `src/render/freshSet.ts`, `tools/sprites/fresh.py`, from every results screen. `tests/fresh.test.ts`
 
 ## Not there yet
 
-- No music. No code entry screen. No online play.
+- No real music, only a short loop for each scene. No code entry screen. No online play.
 - One touch passes for SPIDER. They wait for a later gate.
 
 ## Next actions
 
-1. Start Gate 2.6 on its own branch, and update the design files to match it first
-2. In Gate 2.6, bring the pairs closer together: JARL with COACH clears the boss first try 79 percent, SPIDER with INK 19
-3. Still open: should the gas boost get a bigger cloud and more damage, now that the free move does the climbing? Ask the owner
-4. Try 0.3.0 on real phones and with real gamepads
+1. The owner plays all eight scenes from the main screen to TO BE CONTINUED, and sends notes
+2. Part C, `prompts/gate-2.6-part-c.md`: C0, C1, C2, C3 (convoy, Aim Help, Road Hog) and C4 (three machines, the Champ) are done. The Big Cheese, Blue Moon, the rooftops and the full crew are in too. The bonus room is in, and full runs with real keys are done. Next: the owner plays it and answers the DECISION NEEDED message. Then merge, and bump the version after a yes
+3. Gate 2.7: real backgrounds first for scenes 5 to 8, which still borrow the old street

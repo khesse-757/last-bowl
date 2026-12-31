@@ -6,7 +6,19 @@ import tseslint from 'typescript-eslint';
 const seeded = { object: 'Math', property: 'random', message: 'Use the seeded RNG in src/sim/rng.ts.' };
 
 export default tseslint.config(
-  { ignores: ['dist/', 'artifacts/', 'node_modules/', '.claude/', '.private/', 'public/', 'test-results/', 'playwright-report/'] },
+  {
+    ignores: [
+      '.playwright-mcp',
+      'dist/',
+      'artifacts/',
+      'node_modules/',
+      '.claude/',
+      '.private/',
+      'public/',
+      'test-results/',
+      'playwright-report/',
+    ],
+  },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   {

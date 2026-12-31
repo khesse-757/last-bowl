@@ -15,7 +15,7 @@ def rows(p, y, end, ramps, joint, r=0, h=4, leaning=11):
     while y < end:
         bw = leaning + 14 + r * 5
         tones = ramps[min(r // 2, len(ramps) - 1)]
-        for x in range(-((r * 37) % bw), W, bw):
+        for x in range(-((r * 37) % bw), p.w, bw):
             base, top = tones[p.r.randrange(len(tones))]
             p.rect(x, y, bw, h, joint)
             p.rect(x, y, bw - 1, h - 1, base)
@@ -214,7 +214,8 @@ def platform(p, x, y, w, i):
         p.rect(sx, y + 8, 10, 2, shade)
 
 
-def rooftop_lane():
+def rooftop_lane(W=W, PLATFORMS=PLATFORMS):
+    """Also one long piece, for the scene with the bells: what is painted there is solid there."""
     p = Paint(W, 270, 52)
     # posts first, so walkways sit on them
     for i, f in enumerate(PLATFORMS):
@@ -233,24 +234,30 @@ def rooftop_lane():
     rows(p, 212, 270, SLAB, "2e1c40")
     for i, f in enumerate(PLATFORMS):
         platform(p, f["x"], f["y"], f["w"], i)
-    for x in (60, 400, 706, 900):  # short lamps on the parapet
+    for x in [x + by for by in range(0, W, 960) for x in (60, 400, 706, 900)]:  # short lamps on the parapet
         p.rect(x - 1, 172, 3, 22, "1c1a34")
         p.blob(x + 0.5, 167, 6, 6, "ffc145")
         p.blob(x + 0.5, 167, 4, 4, "fff0b0")
         p.rect(x - 5, 159, 12, 2, "1c1a34")
     # a water tank and a rusty vent
-    p.rect(850, 150, 4, 44, "2c1a3c")
-    p.rect(878, 150, 4, 44, "2c1a3c")
-    p.rect(842, 108, 48, 44, "5a3040")
-    for i, c in enumerate(("7d4450", "9a5a5a", "8a4e54", "6b3a4a")):
-        p.rect(844 + i * 11, 109, 10, 42, c)
-    p.poly([(838, 109), (866, 88), (894, 109)], "3a2350")
-    p.rect(842, 122, 48, 2, "3a2040")
-    p.rect(842, 140, 48, 2, "3a2040")
-    p.rect(24, 176, 20, 18, "4f5a7c")
-    p.rect(24, 176, 20, 2, "8f9cc0")
-    p.rect(20, 170, 28, 6, "3a4262")
+    for by in range(0, W, 960):
+        p.rect(by + 850, 150, 4, 44, "2c1a3c")
+        p.rect(by + 878, 150, 4, 44, "2c1a3c")
+        p.rect(by + 842, 108, 48, 44, "5a3040")
+        for i, c in enumerate(("7d4450", "9a5a5a", "8a4e54", "6b3a4a")):
+            p.rect(by + 844 + i * 11, 109, 10, 42, c)
+        p.poly([(by + 838, 109), (by + 866, 88), (by + 894, 109)], "3a2350")
+        p.rect(by + 842, 122, 48, 2, "3a2040")
+        p.rect(by + 842, 140, 48, 2, "3a2040")
+        p.rect(by + 24, 176, 20, 18, "4f5a7c")
+        p.rect(by + 24, 176, 20, 2, "8f9cc0")
+        p.rect(by + 20, 170, 28, 6, "3a4262")
     return p
+
+
+def roofs_lane():
+    long = [{**f, "x": f["x"] + by} for by in (0, 960) for f in PLATFORMS]
+    return rooftop_lane(2400, [f for f in long if f["x"] < 1500 and f["x"] != 1392])
 
 
 def rooftop_ground():
@@ -261,5 +268,5 @@ def rooftop_ground():
 
 out = Path(sys.argv[1])
 for name, draw in {"kitchen-wall": kitchen_wall, "kitchen-lane": kitchen_lane, "kitchen-ground": kitchen_ground, "rooftop-town": town,
-                   "rooftop-lane": rooftop_lane, "rooftop-ground": rooftop_ground}.items():
+                   "rooftop-lane": rooftop_lane, "roofs-lane": roofs_lane, "rooftop-ground": rooftop_ground}.items():
     draw().save(out / f"{name}.png")

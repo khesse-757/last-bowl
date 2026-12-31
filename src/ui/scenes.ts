@@ -1,4 +1,5 @@
-import { frameAt, type Clip } from '../render/clips';
+import { ballFrame, ballIn } from '../render/ball';
+import { frameAt, type Clip, type SheetInfo } from '../render/clips';
 import type { Sheet } from '../render/sheet';
 
 /** One sprite in a move card. Clips play one after the other, then it disappears unless it stays. */
@@ -14,6 +15,8 @@ export interface Layer {
   stay?: boolean;
   /** Pixels to the right per step. */
   vx?: number;
+  /** SPIDER's ball: this many pixels out, a curl, and back to his boot. */
+  far?: number;
   /** Height of a hop that lasts as long as its clips. */
   hop?: number;
 }
@@ -45,7 +48,17 @@ export const blasting = (size: number, from: number, y = -20): Layer => ({
 export const flying = (clip: string, vx: number, y = -24): Layer[] =>
   [4, 34].map((from) => ({ sheet: 'fx', clips: [clip, clip, clip, clip], x: 24, y, from, vx, stay: true }));
 
-type Sheets = Readonly<Record<string, Sheet>>;
+/** His one ball leaves at `from`, turns around and comes home. It is on him again from then on. */
+export const strike = (from: number, far: number, y = -8): Layer => ({
+  sheet: 'fx',
+  clips: ['ball', 'ball'],
+  x: 16,
+  y,
+  from,
+  far,
+});
+
+type Sheets = Readonly<Record<string, { readonly info: SheetInfo }>>;
 const clipOf = (sheets: Sheets, l: Layer, name: string): Clip => sheets[l.sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
 /** Signatures are drawn in steps of two, everything else in twelfths of a second. */
 const rate = (l: Layer): number => (l.sheet.endsWith('sign') && l.clips[0] === 'sign' ? 2 : 5);
@@ -64,10 +77,25 @@ function panAt(s: Scene, t: number): number {
   return a[1] + ((b[1] - a[1]) * (t - a[0])) / (b[0] - a[0]);
 }
 
-/** Draws one moment of a card. `x` and `y` are where the feet go. */
-export function drawScene(g: CanvasRenderingContext2D, sheets: Sheets, s: Scene, time: number, x: number, y: number): void {
-  g.imageSmoothingEnabled = false;
-  g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+export interface Piece {
+  sheet: string;
+  frame: number;
+  x: number;
+  y: number;
+  face: number;
+}
+
+/** True while SPIDER's ball is somewhere else in the card. */
+const ballAway = (sheets: Sheets, s: Scene, t: number): boolean =>
+  s.layers.some((l) => {
+    const local = t - (l.from ?? 0);
+    const ball = l.sheet === 'fireball' || (l.sheet === 'fx' && l.clips[0] === 'ball');
+    return ball && local >= 0 && local < layerLength(sheets, l);
+  });
+
+/** Everything to draw at one moment of a card, back to front, around the point where the feet go. */
+export function piecesOf(sheets: Sheets, s: Scene, time: number): Piece[] {
+  const out: Piece[] = [];
   const t = time % sceneLength(sheets, s);
   const pan = panAt(s, t);
   for (const l of s.layers) {
@@ -85,14 +113,44 @@ export function drawScene(g: CanvasRenderingContext2D, sheets: Sheets, s: Scene,
     const frame = frameAt(clipOf(sheets, l, l.clips[n] ?? ''), (left * 5) / rate(l));
     const u = Math.min(1, local / total);
     const up = l.hop ? Math.sin(Math.PI * Math.max(0, Math.min(1, (u - 0.15) / 0.65))) * l.hop : 0;
-    const texture = sheet.color[frame];
+    const out0 = l.far ? Math.sin(Math.PI * u) * l.far : (l.vx ?? 0) * local;
+    const face = l.face ?? 1;
+    const at = { x: Math.round((l.x ?? 0) + out0), y: Math.round((l.y ?? 0) - up + pan - (l.far ? Math.sin(Math.PI * 2 * u) * 10 : 0)) };
+    out.push({ sheet: l.sheet, frame, ...at, face });
+    const ball = ballAway(sheets, s, t) ? null : ballIn(sheet.info, frame);
+    if (ball)
+      out.push({
+        sheet: 'fx',
+        frame: ballFrame(sheets.fx?.info.clips.ball?.frames ?? [0], ball.turn),
+        x: at.x + ball.x * face,
+        y: at.y + ball.y,
+        face: 1,
+      });
+  }
+  return out;
+}
+
+/** Draws one moment of a card. `x` and `y` are where the feet go. */
+export function drawScene(
+  g: CanvasRenderingContext2D,
+  sheets: Readonly<Record<string, Sheet>>,
+  s: Scene,
+  time: number,
+  x: number,
+  y: number,
+): void {
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+  for (const p of piecesOf(sheets, s, time)) {
+    const sheet = sheets[p.sheet];
+    const texture = sheet?.color[p.frame];
     const image = texture?.source.resource as CanvasImageSource | undefined;
-    if (!texture || !image) continue;
+    if (!sheet || !texture || !image) continue;
     const { w, h, footX, footY } = sheet.info;
     const f = texture.frame;
     g.save();
-    g.translate(Math.round(x + (l.x ?? 0) + (l.vx ?? 0) * local), Math.round(y + (l.y ?? 0) - up + pan));
-    if (l.face === -1) g.scale(-1, 1);
+    g.translate(Math.round(x + p.x), Math.round(y + p.y));
+    if (p.face === -1) g.scale(-1, 1);
     g.drawImage(image, f.x, f.y, w, h, -footX, -footY, w, h);
     g.restore();
   }

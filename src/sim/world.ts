@@ -1,3 +1,6 @@
+import { outroInputs } from './scenes/outro';
+import { fullBowls } from './bowls';
+import { stepMissiles } from './missiles';
 import { stepDirector, startRoom } from './director';
 import { stepFeast } from './emotes';
 import { stepFoe } from './enemies';
@@ -5,14 +8,27 @@ import { FogHoles } from './fog';
 import { GasField } from './gas';
 import { gasBites } from './gasRules';
 import { newHero, stepHero } from './hero';
-import type { Inputs } from './input';
+import { onlyFeet, type Inputs } from './input';
 import { stepLinks } from './links';
 import { stepPickups } from './pickups';
 import { Rng } from './rng';
 import { FLOOR, ROOMS, type Room } from './rooms';
 import { stepShots } from './shots';
 import { settle } from './snapshot';
-import { ACT, type EventType, type Foe, type Hero, type Pickup, type Run, type Shot, type SimEvent, type Zone } from './state';
+import {
+  ACT,
+  PHASE,
+  SPICE,
+  type EventType,
+  type Foe,
+  type Hero,
+  type Missile,
+  type Pickup,
+  type Run,
+  type Shot,
+  type SimEvent,
+  type Zone,
+} from './state';
 import type { Tuning } from './tuning';
 import { stepZones } from './zones';
 
@@ -25,6 +41,7 @@ export class World {
   readonly fog = new FogHoles(FOG_SPAN, 270);
   readonly heroes: Hero[];
   foes: Foe[] = [];
+  missiles: Missile[] = [];
   shots: Shot[] = [];
   zones: Zone[] = [];
   pickups: Pickup[] = [];
@@ -52,7 +69,6 @@ export class World {
       wave: 0,
       spawned: 0,
       spawnT: 0,
-      lives: 0,
       picked: 0,
       kills: 0,
       made: 1,
@@ -61,7 +77,22 @@ export class World {
       people: 0,
       linkT: 0,
       bigT: 0,
+      robots: 0,
+      aim: 15,
+      bowls: tune.bowls.start,
+      cakes: 0,
+      spice: SPICE.spicy,
+      mark: 0,
+      last: 0,
+      firsts: 0,
+      part: 0,
+      partT: 0,
+      a: 0,
+      b: 0,
+      c: 0,
+      d: 0,
     };
+    this.run.bowls = fullBowls(this);
     startRoom(this);
   }
 
@@ -83,15 +114,22 @@ export class World {
     this.events.push({ type, x, y, who, n, dir });
   }
 
-  step(inputs: Inputs): void {
+  step(given: Inputs): void {
+    const inputs = this.room.scene && this.run.phase === PHASE.done ? outroInputs(this) : this.room.onlyGas ? onlyFeet(given) : given;
     this.events = [];
     this.run.tick++;
     const pressed = inputs.map((bits, i) => bits & ~(this.heroes[i]?.held ?? 0));
+    // out of bowls: the picture holds still until somebody wants to go again
+    if (this.run.phase === PHASE.over) {
+      this.heroes.forEach((h, i) => (h.held = inputs[i] ?? 0));
+      return stepDirector(this, pressed);
+    }
     this.heroes.forEach((h, i) => h.on && stepHero(this, i, inputs[i] ?? 0));
     stepLinks(this);
     stepFeast(this);
     for (const f of [...this.foes]) stepFoe(this, f);
     stepShots(this);
+    stepMissiles(this);
     stepZones(this);
     stepPickups(this);
     this.gas.step(FLOOR);

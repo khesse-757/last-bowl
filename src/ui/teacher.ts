@@ -31,7 +31,7 @@ export class Teacher {
       this.knowsBoost = true;
       saveKnowsBoost();
       this.t = 0;
-      this.say('GAS BOOST!', 'The third jump. It costs a little gas.', 2.6, '#ff9a4a');
+      this.say('', 'GAS BOOST! The third jump costs gas.', 2.2, '#ff9a4a');
     }
     if (w.room.name !== 'kitchen') return;
     const name = e.type === 'feast' ? 'Ramen for Everyone' : moveName(e, me.kind, me.crouch ? 'low' : me.aimY < 0 ? 'up' : '');
@@ -58,6 +58,8 @@ export class Teacher {
       const high = me.kind === HERO.jarl ? 84 : 76;
       drawText(g, this.name, x, Math.max(62, me.y - camY - high - Math.max(0, this.t - 64)), '#ffd34d', 2, 'center');
     }
+    // somebody is here to fight, so the list steps aside
+    if (w.run.c) return;
     const list = checklist(me.kind);
     const wide = Math.max(...list.map((m) => textWidth(m.name) + textWidth(keyText(this.guide, m.keys)))) + 30;
     const left = right - wide;

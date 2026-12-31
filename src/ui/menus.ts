@@ -1,4 +1,5 @@
 import type { Settings } from '../game/settings';
+import { bestFor, type Waves } from '../game/waves';
 import { onPads, readPads } from '../input/gamepad';
 import type { Sheet } from '../render/sheet';
 import { ROOMS } from '../sim/rooms';
@@ -9,9 +10,34 @@ import { button, choice, el } from './dom';
 import { seatRow, seatsReady } from './seats';
 import type { Choices } from './choices';
 
-export function titleScreen(play: () => void, crew: () => void, settings: () => void, best: number): HTMLElement {
-  const row = el('div', 'row', '', button('Play', play, 'main'), button('Meet the Crew', crew), button('Settings', settings));
-  if (best) row.append(el('span', '', `Best wave ${best}`));
+export interface TitleWays {
+  play: () => void;
+  night: () => void;
+  how: () => void;
+  crew: () => void;
+  stink: () => void;
+  settings: () => void;
+}
+export function titleScreen({ play, night, how, crew, stink, settings }: TitleWays, waves: Waves): HTMLElement {
+  const late = button('Late Night', night);
+  // the best wave there ever was, right where you can go and beat it
+  late.append(waves.all ? el('small', 'best', `Best wave ${waves.all}`) : el('small', 'early', 'early'));
+  // two ways to play, big. Everything to look at, small, below
+  const row = el(
+    'div',
+    'ways',
+    '',
+    el('div', 'row', '', button('Play', play, 'main'), late),
+    el(
+      'div',
+      'row small',
+      '',
+      button('How to Play', how),
+      button('Meet the Crew', crew),
+      button('Meet the Stink', stink),
+      button('Settings', settings),
+    ),
+  );
   return el('section', 'screen title', '', logo(), row);
 }
 
@@ -21,15 +47,35 @@ const BLURBS = [
   'Waves that get worse, then the Old Cheese.',
 ] as const;
 
-export function roomScreen(now: Choices, sheets: Readonly<Record<string, Sheet>>, go: () => void, back: () => void): HTMLElement {
-  const blurb = el('p', '', BLURBS[now.room]);
-  const seats = seatRow(now.seats, sheets, () => readPads().length);
+export function roomScreen(
+  now: Choices,
+  sheets: Readonly<Record<string, Sheet>>,
+  go: () => void,
+  back: () => void,
+  spice: HTMLElement,
+  rooms = true,
+  waves?: Waves,
+): HTMLElement {
+  const blurb = el('p', '', rooms ? BLURBS[now.room] : 'Last Call: eight small scenes and one large cheese.');
+  const seats = seatRow(now.seats, sheets, () => readPads().length, waves && ((hero) => waves.hero[hero] ?? 0));
+  const crew = waves && el('small', 'crew-best');
+  const heading = el('h2', '', 'Who is playing?');
+  const tell = () => {
+    const heroes = now.seats.filter((s) => s.who !== 'off').map((s) => s.hero);
+    const best = waves && heroes.length > 1 ? bestFor(waves, heroes) : 0;
+    if (crew) crew.textContent = best ? `Best wave as a crew of ${heroes.length}: ${best}` : '';
+  };
+  tell();
+  seats.root.addEventListener('click', tell);
   const quiet = onPads(() => seats.refresh());
   const start = () => {
     if (seatsReady(now.seats, readPads().length)) {
       quiet();
       go();
-    } else blurb.textContent = 'Press a button on the gamepad, or give that seat to a robot.';
+    } else {
+      blurb.classList.add('news');
+      blurb.textContent = 'Press a button on the gamepad, or give that seat to a robot.';
+    }
   };
   // both ways out sit beside the title, so four seats fit on the smallest phone
   const top = el(
@@ -37,7 +83,7 @@ export function roomScreen(now: Choices, sheets: Readonly<Record<string, Sheet>>
     'rooms-top',
     '',
     button('Back', () => (quiet(), back())),
-    el('h2', '', 'Who is playing?'),
+    heading,
     button('Go', start, 'main'),
   );
   const panel = el('div', 'panel rooms', '', top);
@@ -45,7 +91,7 @@ export function roomScreen(now: Choices, sheets: Readonly<Record<string, Sheet>>
     seats.root,
     choice(
       'Room',
-      ROOMS.map((r, i) => [i, r.title] as const),
+      ROOMS.filter((r) => !r.scene).map((r, i) => [i, r.title] as const),
       now.room,
       (v) => {
         now.room = v;
@@ -54,14 +100,23 @@ export function roomScreen(now: Choices, sheets: Readonly<Record<string, Sheet>>
     ),
     blurb,
   );
+  if (!rooms) panel.children[2]?.remove();
+  if (crew) heading.append(crew);
+  panel.classList.toggle('late', !!waves);
+  blurb.before(spice);
   return el('section', 'screen shade', '', panel);
 }
+
+/** How hard the game hits back. The same row wherever somebody starts to play. */
+export const spiceRow = (now: number, pick: (v: number) => void): HTMLElement =>
+  el('div', 'spice', 'Spice level', choice('Spice level', [[0, 'Mild'], [1, 'Spicy'], [2, 'Ring of Fire']] as const, now, pick)); // prettier-ignore
 
 /** `news` says when somebody's gamepad is gone. */
 export function pauseScreen(
   guide: Guide,
   news: () => string,
   resume: () => void,
+  how: () => void,
   crew: () => void,
   settings: () => void,
   leave: () => void,
@@ -73,6 +128,7 @@ export function pauseScreen(
       'row',
       '',
       button('Resume', resume, 'main'),
+      button('How to Play', how),
       button('Meet the Crew', crew),
       button('Settings', settings),
       button('Leave', leave),
@@ -115,6 +171,7 @@ export function settingsScreen(s: Settings, changed: (key: keyof Settings) => vo
     slider('Button size', s.buttonSize, [0.8, 1.25, 0.05], (v) => set('buttonSize', v)),
     el('div', 'field', 'Stick side', choice('Stick side', [[false, 'Left'], [true, 'Right']] as const, s.leftHanded, (v) => set('leftHanded', v))), // prettier-ignore
     el('div', 'field', 'Flashes', choice('Flashes', [[false, 'Full'], [true, 'Less']] as const, s.reduceFlash, (v) => set('reduceFlash', v))), // prettier-ignore
+    el('div', 'field', 'Aim Help', choice('Aim Help', [[true, 'On'], [false, 'Off']] as const, s.aimHelp, (v) => set('aimHelp', v))), // prettier-ignore
   );
   const keys = LAYOUTS.map((l, i) => [i, l.name] as const);
   const last = el(

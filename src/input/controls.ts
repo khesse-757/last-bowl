@@ -38,6 +38,8 @@ export class Controls {
   }
 
   enable(on: boolean): void {
+    // from one scene straight into the next: a thumb that holds right keeps holding right
+    if (on && this.keyboard.enabled) return;
     this.keyboard.enabled = this.touch.enabled = on;
     this.keyboard.clear();
     this.touch.clear();

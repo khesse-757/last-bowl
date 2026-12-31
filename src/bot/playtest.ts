@@ -2,6 +2,7 @@ import type { Inputs } from '../sim/input';
 import { FOE, HERO, PHASE, type EventType } from '../sim/state';
 import { defaultTuning, type Tuning } from '../sim/tuning';
 import { World } from '../sim/world';
+import { FOE_KEYS } from '../sim/combat';
 import { Bot } from './bot';
 
 export interface Result {
@@ -45,19 +46,19 @@ export function playWaves(seed: number, heroes: readonly number[], tune: Tuning 
       if (e.type === 'hit' || e.type === 'hurt' || e.type === 'gasbite' || e.type === 'cling' || e.type === 'kill') action = true;
       if (e.type === 'revived') out.revives++;
       if (e.type === 'wave' && e.n > out.waves.length) out.waves.push(w.run.tick);
-      if (e.type === 'cleared') out.cleared = true;
+      if (e.type === 'cleared' && e.n === 6) out.cleared = true;
       if (e.type === 'down') {
         const near = w.foes.reduce((a, b) => (Math.abs(b.x - e.x) < Math.abs((a?.x ?? 1e9) - e.x) ? b : a), w.foes[0]);
-        const cause = ['dummy', 'sock', 'cologne', 'cheese', 'halfCheese'][near?.kind ?? 1] ?? 'other';
+        const cause = FOE_KEYS[near?.kind ?? 1] ?? 'other';
         out.downs[cause] = (out.downs[cause] ?? 0) + 1;
-        if (w.run.wave === 5) bossDown = true;
+        if (w.run.wave === 6) bossDown = true;
       }
     }
     before.forEach((g, i) => (out.gasUsed += Math.max(0, g - (w.heroes[i]?.gas ?? 0))));
     before = w.heroes.map((h) => h.gas);
     quiet = action || !w.foes.length ? 0 : quiet + 1;
     out.quietest = Math.max(out.quietest, quiet / 60);
-    if (w.run.wave === 5 && w.foes.some((f) => f.kind === FOE.cheese)) out.reachedBoss = true;
+    if (w.run.wave === 6 && w.foes.some((f) => f.kind === FOE.cheese)) out.reachedBoss = true;
     if (out.cleared || w.run.phase === PHASE.over) break;
   }
   out.minutes = w.run.tick / 3600;
