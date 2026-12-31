@@ -2022,8 +2022,9 @@
       "dazed": { "frames": [48, 49, 50, 49], "holds": [8, 8, 8, 8] },
       "down": { "frames": [51, 52], "holds": [12, 12] },
       "shake": { "frames": [53, 54], "holds": [6, 6] },
-      "wash": { "frames": [55, 56, 57, 58], "holds": [5, 5, 5, 5] },
-      "clean": { "frames": [59, 60], "holds": [8, 8] },
+      "sorry": { "frames": [55, 56], "holds": [16, 16] },
+      "wash": { "frames": [57, 58, 59, 60], "holds": [5, 5, 5, 5] },
+      "clean": { "frames": [61, 62], "holds": [8, 8] },
       "hurt": { "frames": [48, 49, 50, 49], "holds": [8, 8, 8, 8] }
     }
   },
@@ -2249,20 +2250,20 @@
     "clips": { "on": { "frames": [0], "holds": [1] }, "torn": { "frames": [1], "holds": [1] } }
   },
   "tin": {
-    "w": 22,
-    "h": 23,
+    "w": 20,
+    "h": 30,
     "room": 5,
     "cols": 3,
-    "footX": 11,
-    "footY": 22,
+    "footX": 10,
+    "footY": 29,
     "clips": { "loop": { "frames": [0, 1, 2], "holds": [5, 5, 5] } }
   },
   "badpot": {
-    "w": 75,
+    "w": 76,
     "h": 51,
-    "room": 3,
+    "room": 2,
     "cols": 4,
-    "footX": 37,
+    "footX": 36,
     "footY": 48,
     "clips": { "loop": { "frames": [0, 1, 2], "holds": [7, 7, 7] }, "spill": { "frames": [3], "holds": [1] } }
   },

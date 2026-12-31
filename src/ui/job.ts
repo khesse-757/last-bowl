@@ -1,3 +1,4 @@
+import { taleOf } from '../sim/scenes/tales';
 import { riding, theHorn } from '../sim/scenes/bikers';
 import { RING } from '../sim/scenes/champ';
 import { OUT, sitting, STEPS } from '../sim/scenes/stoop';
@@ -127,7 +128,7 @@ function siege(w: World): Job {
 function stand(w: World): Job | null {
   if (boyzOf(w)) return null;
   const z = nowOf(w);
-  if (z) return { text: isGoldNow(z) ? 'SPECIAL! NOW!' : 'WAIT FOR THE GOLD' };
+  if (z) return { text: isGoldNow(z) ? 'SPECIAL! NOW!' : 'SPECIAL WHEN THE RING IS GOLD' };
   const sky = skyOf(w);
   if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT' };
   if (redFloor(w).length) return { text: 'OFF THE RED FLOOR!' };
@@ -169,6 +170,8 @@ function truck(w: World): Job | null {
 /** The one line at the top. Null when there is nothing to do but look. */
 export function jobOf(w: World): Job | null {
   if (w.run.phase === PHASE.done || w.run.phase === PHASE.over) return null;
+  // somebody is telling us why. The job can wait
+  if (taleOf(w)) return null;
   const by = [null, booth, kitchen, escape, rooftops, truck, block, stoop, cheese][w.room.scene ?? 0];
   return by?.(w) ?? null;
 }

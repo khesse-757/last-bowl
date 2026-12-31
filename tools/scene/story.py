@@ -9,6 +9,7 @@ from paint import BAYER, Paint, rgb
 from PIL import Image
 
 W, H = 640, 270
+FONT = json.loads((Path(__file__).resolve().parents[2] / "src/ui/font.json").read_text())
 FLOOR = 214
 
 
@@ -467,11 +468,18 @@ def far_sign(k):
     p.rect(cx - w / 2 - 1, cy - h / 2 - 1, w + 2, h + 2, "2a1326")
     p.rect(cx - w / 2, cy - h / 2, w, h, "e5384f")
     p.rect(cx - w / 2, cy - h / 2, w, max(1, 3 * k), "ff9a86")
-    if k > 0.4:
-        dandelion(p, cx - w / 2 + 13 * k, cy - 1, 0.75 * k)
-        for i in range(5):
-            p.rect(cx - w / 2 + (27 + i * 9) * k, cy - 5 * k, 6 * k, 10 * k, "fff3b8")
-            p.rect(cx - w / 2 + (29 + i * 9) * k, cy - 2 * k, 2 * k, 3 * k + i % 2, "e5384f")
+    if w > 50:
+        # close enough to read. The next one only has room for the name
+        near = w > 70
+        if near:
+            dandelion(p, cx - w / 2 + 13 * k, cy - 1, 0.75 * k)
+        x = round(cx + w / 2 - 47 if near else cx - 20)
+        for c in "TANPOPO":
+            for i, bits in enumerate(FONT[c]):
+                for row in range(8):
+                    if bits >> row & 1:
+                        p.rect(x + i, round(cy) - 3 + row, 1, 1, "fff3b8")
+            x += len(FONT[c]) + 1
     else:
         p.rect(cx - w / 4, cy - 1, w / 2, 2, "fff3b8")
     return p

@@ -39,6 +39,9 @@ import { fitView, WORLD, type View } from './view';
 export class NoWebGL2 extends Error {}
 
 /** Owns the canvas. Reads a world, never changes it. */
+/** From its rise to its fall. */
+const overStreet = (w: World): boolean => w.room.scene === 8 && w.run.part >= STEP.rises && w.run.part < STEP.dinner;
+
 export class GameView {
   readonly camera = new Camera();
   readonly auto = new AutoQuality();
@@ -196,7 +199,8 @@ export class GameView {
   step(w: World): void {
     this.time += 1 / 60;
     const { width } = this.view;
-    this.camera.follow(w, width, this.raise);
+    // the moon needs the top of the picture for its eye, so there the street sits a little lower
+    this.camera.follow(w, width, this.raise * (overStreet(w) ? 0.55 : 1));
     this.effects.share = this.quality === 0 ? 0.5 : 1;
     this.effects.people = w.run.people || 1;
     this.effects.hot = w.heroes.map((h) => h.chili > 0);

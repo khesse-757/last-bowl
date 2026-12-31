@@ -414,3 +414,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8: the old pot shows for two seconds after scenes 1 to 7, and a press skips it. It has seven levels, the last is one spark.
 - 2026-12-31, Gate 2.8: the opening may take 14 seconds instead of 12, because of the sniff. Any button still skips it.
 - 2026-12-31, Gate 2.8: two lanterns left the noodle truck, so its name can be read.
+- 2026-12-31, Gate 2.8, owner's note: on a phone the boss health sits at the top with the other words, never under the buttons. In Blue Moon the guns or strings that are left and the lives are the top row. Only the job line stays between the stick and the buttons, because at the top it would cover the eye.
+- 2026-12-31, Gate 2.8: on a phone the picture is raised less in Blue Moon, or half of the eye is cut off.
+- 2026-12-31, Gate 2.8: a life won or lost in Blue Moon is said next to the counter. The big bowl in the middle hid the eye.
+- 2026-12-31, Gate 2.8: a small moon stands beside everything the moon says, and it stops talking when the floor turns red.

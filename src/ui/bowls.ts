@@ -99,9 +99,25 @@ export class BowlShow {
     if (small) this.line(w, right, y + 6);
     else this.corner(w, right, y);
     g.globalAlpha = 1;
+    // the moon has an eye in the middle of the screen, and nothing may ever hide it
+    if (small && w.room.scene === 8) return this.news(right, y + 6);
     if (this.lost) this.loss(middle, this.shown(w).lives);
     // in a Sock Storm the counter is the loudest thing there is
     if (this.won && !w.room.safe) this.win(middle);
+  }
+
+  /** A life more or less, said right beside the number. */
+  private news(right: number, y: number): void {
+    const t = this.won || this.lost;
+    if (!t || t % 12 < 3) return;
+    drawText(
+      this.paint.g,
+      this.won ? 'A LIFE!' : 'LOST ONE',
+      this.view.raise > 0 ? right - 46 : right + 8,
+      this.view.raise > 0 ? y + 12 : y,
+      this.won ? '#ffd34d' : '#ff5f6b',
+      1,
+    );
   }
 
   private corner(w: World, right: number, y: number): void {

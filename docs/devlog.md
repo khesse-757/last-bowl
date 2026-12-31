@@ -687,3 +687,12 @@ it grabs the bowl.
 
 The first film of the Champ had him standing on his own pot, so nobody could see what he had tasted. He now stays beside it until he has understood it. The old pot between the scenes was a black
 screen in two of three tries, because its picture was only fetched when it was needed. It is fetched while you play now.
+
+### Step 6: strangers and thumbs
+
+Two models that had never seen the game looked at pictures of it. They knew where to stand in a slam, that gas clears mold, how a beam goes back, what each regular did and why they changed sides. They
+also saw a first aid kit where we saw a tin with the last ember, a pie where we saw a nest, and a bottle where we saw a sock. All of those are drawn again. The Champ now folds his hands and looks at the
+floor.
+
+Then the owner played on a phone: the boss health was under the buttons. That was true, and it was worse than that. All our pictures of Blue Moon were taken with a keyboard layout. With thumbs on the
+glass the job, the guns and the lives were behind Support, and the top half of the eye was not in the picture at all. Every boss is now filmed with touch controls, on a big and a small phone.

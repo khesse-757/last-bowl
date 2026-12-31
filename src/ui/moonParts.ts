@@ -4,12 +4,11 @@ import { clampsOf, isOpen } from '../sim/scenes/blue/inside';
 import type { World } from '../sim/world';
 
 /** Four guns, then four strings. They break, and that is all there is to know about how it is doing. */
-export function moonParts(g: CanvasRenderingContext2D, w: World, y: number): void {
+export function moonParts(g: CanvasRenderingContext2D, w: World, y: number, mid = Math.round(g.canvas.width / 2)): void {
   const { part, tick } = w.run;
   const guns = part === STEP.siege;
   if (!guns && part !== STEP.inside && part !== STEP.deeper) return;
   const all = guns ? gunsOf(w) : clampsOf(w);
-  const mid = Math.round(g.canvas.width / 2);
   for (let n = 0; n < 4; n++) {
     const f = all.find((o) => o.tag === (guns ? n + 1 : n));
     const x = mid - 46 + n * 24;

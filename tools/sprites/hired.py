@@ -148,10 +148,15 @@ def pictures(bubble, lay, coo, hog, champ, tired):
         p = bubble(t, ("ffd9b0", "fff0dc"))
         for dx, dy, r in ((0, 0, 42), (0, -2, 36)):
             p.ellipse(72 + dx, 62 + dy, r, 11, ["7a4a24", "b87838", "e0a860"], edge=DARK if r == 42 else None)
-        for i in range(12):
-            a = i * 1.9
-            p.limb((72 + math.cos(a) * 36, 62 + math.sin(a) * 7), (72 + math.cos(a + 0.5) * 38, 60 + math.sin(a + 0.4) * 8), 0.8, 0.8, ["e0a860"])
+        for i in range(26):  # twigs, every which way
+            a = i / 26 * math.tau
+            ex, ey = 72 + math.cos(a) * 40, 62 + math.sin(a) * 9
+            b = a + (0.7 if i % 2 else -0.7)
+            p.limb((ex, ey), (ex + math.cos(b) * 9, ey + math.sin(b) * 6 - 2), 0.9, 0.7, [("5a3218", "c98a4a", "8a5428")[i % 3]])
         lay(p, coo("sleep"), 72, 62)
+        for i in range(9):  # and the front of it
+            x0 = 40 + i * 7.5
+            p.limb((x0, 68 + (i % 3) * 2), (x0 + 11, 63 + (i * 2) % 5), 1.1, 0.9, [("c98a4a", "8a5428", "e0a860")[i % 3]])
         for i in range(3):  # warm, and for ever
             p.limb((34 + i * 6, 40 - t), (32 + i * 6, 30 - t), 1.1, 1.1, ["ff7a4a"])
             p.limb((100 + i * 6, 40 - t), (102 + i * 6, 30 - t), 1.1, 1.1, ["ff7a4a"])
@@ -159,7 +164,7 @@ def pictures(bubble, lay, coo, hog, champ, tired):
 
     def cold(t):  # the fire in the shop was her fire
         p = bubble(t, ("c8e4ff", "e8f6ff"))
-        chimney(p, 94, 44, 20)
+        chimney(p, 94, 42, 24)
         p.ellipse(94, 60, 18, 13, ["3a3458", "5a5484", "8a84b0"], edge=DARK)
         p.ellipse(94, 50, 15, 3.4, ["2a2440"], edge=DARK)
         tucked(p, lay, coo("idle"), 52, 62 + t)
@@ -201,11 +206,15 @@ def pictures(bubble, lay, coo, hog, champ, tired):
     def champ_wants(t):
         p = bubble(t, ("ffe9a0", "fff8dc"))
         lay(p, champ("clean"), 38, 66)
-        for i in range(3):
-            for k in range((5, 8, 6)[i]):
-                y = 64 - k * 4
-                p.poly([(68 + i * 15, y - 5), (81 + i * 15, y - 5), (78 + i * 15, y), (71 + i * 15, y)], RED, (0, -0.3, 0.9), edge=DARK)
-        x, y = 122, 44 - t
+        for bx, n in ((72, 2), (95, 4)):
+            for k in range(n):
+                y = 65 - k * 9
+                p.poly([(bx - 11, y - 9), (bx + 11, y - 9), (bx + 6, y), (bx - 6, y)], RED, (0, -0.3, 0.9), edge=DARK, round_x=0.5)
+            y = 65 - n * 9
+            p.ellipse(bx, y, 10, 2.6, ["ffd36e", "fff0c2"], edge=DARK)
+            for d in (-4, 3):
+                p.limb((bx + d, y - 4), (bx + d + 1, y - 8 - t), 0.8, 0.8, ["ff9a4a"])
+        x, y = 119, 46 - t
         for s in (-1, 1):
             p.limb((x + s * 9, y - 6), (x + s * 13, y), 1.4, 1.4, GOLD)
         p.poly([(x - 10, y - 11), (x + 10, y - 11), (x + 5, y + 5), (x - 5, y + 5)], GOLD, edge=DARK, round_x=0.6)
@@ -219,13 +228,11 @@ def pictures(bubble, lay, coo, hog, champ, tired):
         p.limb((128, 24), (102, 46), 2.6, 2.6, ["6a6490", "a8a0c8"], edge=DARK)
         p.poly([(76, 46), (106, 46), (101, 60), (81, 60)], ["6a6490", "a8a0c8"], edge=DARK, round_x=0.5)
         p.ellipse(91, 46, 14, 3.4, ["8fa032", "d9e85c"], edge=DARK)
-        # it is a sock
-        p.limb((90, 31 + t), (90, 41 + t), 4, 4, ["d8d0e8", "ffffff"], edge=DARK)
-        p.limb((90, 41 + t), (97, 43 + t), 3.6, 3.2, ["d8d0e8", "ffffff"], edge=DARK)
-        box(p, 86, 31 + t, 94, 33 + t, ["e5384f"])
+        sock(p, 88, 24 + t, 1.25)
+        p.ellipse(91, 47, 14, 2.6, ["8fa032", "d9e85c"])
         for i in range(3):
-            x = 78 + i * 13
-            p.dots([(x + round(math.sin(k * 0.9 + t * 2) * 1.6), 27 - k) for k in range(9)], "5f7426")
+            x = 74 + i * 19
+            p.dots([(x + round(math.sin(k * 0.9 + t * 2) * 1.6), 24 - k) for k in range(9)], "5f7426")
         return p.finish(DARK)
 
     return {
@@ -235,18 +242,29 @@ def pictures(bubble, lay, coo, hog, champ, tired):
 
 
 def tin(t):
-    """An old tin with a dent. In it is all that is left of the fire."""
-    p = Px(48, 44)
-    x, y = 24, 38
-    p.ellipse(x, y - 14, 10, 4, ["6a6490", "a8a0c8"], edge=DARK)
-    p.ellipse(x, y - 15, 7.5, 2.6, ["2a1626"])
-    p.ellipse(x, y - 17, 5, 3.6, ["c2203a", "ff7a2f"])
-    p.ellipse(x + t - 1, y - 18, 2.6, 2, ["ffe27a", "fff3b8"])
-    box(p, x - 10, y - 14, x + 10, y, ["5a5484", "8a84b0", "c0b8e0"], edge=DARK)
-    box(p, x - 9, y - 10, x + 9, y - 5, ["c9283f", "e5384f"])
-    p.ellipse(x, y - 7, 2, 1.6, ["ffe9a0"])
-    p.dots([(x + (-4, 5, 1)[t], y - (25, 27, 30)[t]), (x + (3, -2, 6)[t], y - (30, 32, 24)[t])], "ffb84a")
+    """An old can with a dent and a wire handle. In it burns all that is left of the fire."""
+    p = Px(48, 56)
+    x, y = 24, 50
+    p.poly([(x - 9, y - 13), (x + 9, y - 13), (x + 7, y), (x - 7, y)], ["4a3a34", "7a6258", "a88a78"], edge=DARK, round_x=0.6)
+    for yy in (y - 9, y - 4):
+        p.dots([(x + i, yy) for i in range(-7, 8)], "3a2a2a")
+    p.dots([(x + 3, y - 7), (x + 4, y - 7), (x + 4, y - 6), (x + 3, y - 6)], "2a1a20")
+    p.ellipse(x, y - 13, 9, 3, ["5a1f2a", "c2203a"], edge=DARK)
+    tall = (13, 16, 14)[t]
+    lean = (-2, 0, 2)[t]
+    for k, col in ((1, "e5384f"), (0.74, "ff8a2a"), (0.44, "ffe27a")):
+        p.poly([(x - 7 * k, y - 13), (x - 5 * k, y - 13 - tall * 0.5 * k), (x + lean * k, y - 13 - tall * k), (x + 5 * k, y - 13 - tall * 0.45 * k), (x + 7 * k, y - 13)], [col])
+    p.dots([(x + (-9, 8, -7)[t], y - (24, 28, 32)[t]), (x + (9, -8, 6)[t], y - (30, 22, 35)[t])], "ffc83a")
     return p.finish(DARK)
+
+
+def sock(p, x, y, k=1.0, col="ffffff"):
+    """`x`, `y` is the top of it. A foot, a heel and two red stripes, or it is a bottle."""
+    p.limb((x, y + 2 * k), (x, y + 11 * k), 4.6 * k, 4.6 * k, ["c8c0e0", col], edge=DARK)
+    p.limb((x, y + 12 * k), (x + 10 * k, y + 14 * k), 4.6 * k, 4 * k, ["c8c0e0", col], edge=DARK)
+    p.limb((x, y + 5 * k), (x, y + 11 * k), 4 * k, 4 * k, [col])
+    for yy in (2, 6):
+        p.dots([(round(x + i), round(y + yy * k + d)) for i in range(round(-4 * k), round(4 * k) + 1) for d in range(2 if k > 0.9 else 1)], "e5384f")
 
 
 def badpot(t, spilled=False):
@@ -254,12 +272,16 @@ def badpot(t, spilled=False):
     p = Px(84, 60)
     x, y = 42, 54
     if spilled:
-        p.ellipse(x, y - 1, 36, 3.4, ["8fa032", "b7c94a"], edge=DARK)
-        p.ellipse(x - 6, y - 12, 13, 12, ["3a3458", "5a5484", "8a84b0"], edge=DARK)
-        p.ellipse(x + 6, y - 12, 5, 11, ["5f7426", "8fa032"], edge=DARK)
-        for dx, c in ((22, "ffffff"), (30, "e8b0c8")):  # socks
-            p.limb((x + dx, y - 9), (x + dx, y - 3), 2.6, 2.6, ["b8b0d0", c], edge=DARK)
-            p.limb((x + dx, y - 3), (x + dx + 5, y - 2), 2.4, 2, ["b8b0d0", c], edge=DARK)
+        p.ellipse(x + 2, y - 1, 37, 3.4, ["8fa032", "d9e85c"], edge=DARK)
+        steel = ["4a5078", "7a86ac", "b4c0dc"]
+        # on its side: the bottom, the belly, and a wide dark mouth with everything running out
+        p.poly([(x - 30, y - 24), (x - 6, y - 27), (x - 6, y - 1), (x - 30, y - 4)], steel, (0, -0.5, 0.8), edge=DARK, round_x=0.3)
+        p.ellipse(x - 6, y - 14, 6, 14, steel[1:], edge=DARK)
+        p.ellipse(x - 5, y - 14, 4, 11, ["1a1026"])
+        p.poly([(x - 6, y - 8), (x + 12, y - 2), (x - 6, y - 1)], ["8fa032", "d9e85c"])
+        p.limb((x - 22, y - 26), (x - 14, y - 27), 1.6, 1.6, steel, edge=DARK)
+        for dx, c in ((16, "ffffff"), (27, "f0a0c0")):  # socks
+            sock(p, x + dx, y - 13, 0.8, c)
         return p.finish(DARK)
     for i in range(3):
         p.ellipse(x - 8 + i * 8, y - 31 - (t * 3 + i * 4) % 9, 3 - i % 2, 3 - i % 2, ["8fa032", "d9e85c"])
@@ -289,7 +311,7 @@ def cookbook():
 
 
 SHEETS = {
-    "tin": ({"loop": [(tin(t), 5) for t in range(3)]}, (24, 38)),
+    "tin": ({"loop": [(tin(t), 5) for t in range(3)]}, (24, 50)),
     "badpot": ({"loop": [(badpot(t), 7) for t in range(3)], "spill": [(badpot(0, True), 1)]}, (42, 54)),
     "cookbook": ({"on": [(cookbook(), 1)]}, (24, 42)),
     "flyer": ({"on": [(scrap(), 1)], "torn": [(scrap(True), 1)]}, (18, 22)),
