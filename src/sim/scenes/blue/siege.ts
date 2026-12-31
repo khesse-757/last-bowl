@@ -6,7 +6,7 @@ import type { World } from '../../world';
 import { arc, cakes, zonesOf } from '../kit';
 import { fire, putWok, stepBeams } from './beam';
 import { cheered, flying, gunsOf, holeOf, putGuns, stepSlabs, tear } from './guns';
-import { GUNS, HALF_WAY, MIDDLE, OWN, rindAt, SLAB_FALLS, TOLL, WOKS } from './plan';
+import { GUNS, MIDDLE, OWN, rindAt, SLAB_FALLS, TOLL, WOKS } from './plan';
 import { chat, OUCH, talk, TALK, warns } from './voice';
 import { curds, lowAt, pods, puff, skyOf, slam, stepMold, stepSky } from './weapons';
 
@@ -20,14 +20,17 @@ const VERSES = [
 ] as const;
 const PAUSE = [150, 136, 122, 104] as const;
 
+/** Four bits in `firsts`, one for each gun: the two that are gone when somebody loses. */
+const GONE = 26;
 export const broken = (w: World): number => GUNS.length - gunsOf(w).length;
 
 /** `a` counts the verses, `b` is how low the moon hangs, `c` is when it may talk, `d` is the pause. */
 export function siegeStart(w: World): void {
   putGuns(w);
-  if ((w.run.firsts >> HALF_WAY) & 1) {
-    // the two outer ones, and what fell off with them
-    w.foes = w.foes.filter((f) => f.kind !== FOE.gun || (f.tag > 1 && f.tag < GUNS.length));
+  const lost = (w.run.firsts >> GONE) & 15;
+  if (lost) {
+    // these bits remember which two are gone for good, and what fell off with them
+    w.foes = w.foes.filter((f) => f.kind !== FOE.gun || !((lost >> (f.tag - 1)) & 1));
     for (const n of [1, 2]) tear(w, n);
     for (const z of w.zones) if (z.owner > OWN.slab && z.owner <= OWN.slab + 2) z.t = SLAB_FALLS;
   }
@@ -51,7 +54,7 @@ export function siege(w: World, done: () => void): void {
   const { run } = w;
   const n = broken(w);
   if (n === GUNS.length) {
-    run.firsts &= ~(1 << HALF_WAY);
+    run.firsts &= ~(15 << GONE);
     return done();
   }
   stepMold(w);
@@ -112,7 +115,10 @@ export function gunGone(w: World, f: Foe): void {
   tear(w, n);
   cheered(w);
   if (n === 2) {
-    w.run.firsts |= 1 << HALF_WAY;
+    const left = gunsOf(w)
+      .filter((o) => o !== f)
+      .map((o) => o.tag);
+    for (let tag = 1; tag <= GUNS.length; tag++) if (!left.includes(tag)) w.run.firsts |= 1 << (GONE + tag - 1);
     w.emit('checkpoint', 0, 0, -1, w.run.part);
   }
   talk(w, OUCH.guns[n - 1] ?? 6);

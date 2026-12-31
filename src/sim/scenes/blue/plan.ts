@@ -21,8 +21,6 @@ export const SLABS = [
   [600, 176, 128],
   [380, 234, 60],
 ] as const;
-/** The bit in `firsts` that says two guns are gone for good. Losing after that starts with the other two. */
-export const HALF_WAY = 29;
 export const SLAB_FALLS = 74;
 
 /** Owners of the floating things of this fight. */

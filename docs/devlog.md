@@ -593,3 +593,14 @@ On the climb you could lose two bowls in one second. The Stink waits now until y
 
 And rebuilding every drawing at once, which nobody had done for a week, showed that two drawings had the same name. The hole in the moon had replaced
 the splinters of the broken roof boards.
+
+### Gate 2.7: the review
+
+A reviewer who had not built any of it found no blocker and six majors. The best one: the run across the moon was harder on Mild than on Spicy.
+Mild makes everything slower, but the craters came by the clock, so slow meant close together. JARL fell 19 times on Mild and never on Spicy. They
+come by the way you have run now, and Mild costs the robots nothing.
+
+The saddest one: whoever was still hammering the buttons when the bowl came down skipped the whole ending in 130 milliseconds. A tap counts now after
+a moment of quiet.
+
+And a robot friend could let go of the last fart of the chapter before you did. Not any more.

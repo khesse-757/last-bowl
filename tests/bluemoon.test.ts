@@ -321,7 +321,7 @@ describe('losing', () => {
     }
     expect(gunsOf(w)).toHaveLength(2);
     tryAgain(w);
-    expect(gunsOf(w).map((f) => f.tag)).toEqual([2, 3]);
+    expect(gunsOf(w).map((f) => f.tag)).toEqual([2, 4]);
     expect(w.zones.filter((z) => z.kind === ZONE.plat && z.owner > OWN.slab && z.owner < OWN.hole)).toHaveLength(2);
     wait(w, 30);
     expect(w.heroes[0]!.act).toBe(ACT.free);

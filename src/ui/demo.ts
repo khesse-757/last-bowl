@@ -6,6 +6,7 @@ import { CLOUDS } from '../render/gasView';
 import type { Sheet } from '../render/sheet';
 import { spawnFoe } from '../sim/enemies';
 import { FLOOR } from '../sim/rooms';
+import { pack, unpack } from '../sim/snapshot';
 import { startScene } from '../sim/scenes';
 import { FIRST_SCENE } from '../sim/scenes/rooms';
 import { ACT, type Foe, type Hero } from '../sim/state';
@@ -74,7 +75,14 @@ export class DemoFight {
     this.world = w;
     startScene(w, at.part);
     this.bot = new Bot(0, at.seed);
-    for (let n = 0; n < at.skip; n++) w.step([this.bot.think(w), 0, 0, 0]);
+    // getting there takes a slow phone half a second, so it only does that once
+    const key = `${at.scene} ${at.part} ${at.seed} ${at.skip} ${this.demo.hero}`;
+    const known = SEEN.get(key);
+    if (known) unpack(w, known);
+    else {
+      for (let n = 0; n < at.skip; n++) w.step([this.bot.think(w), 0, 0, 0]);
+      SEEN.set(key, pack(w));
+    }
     this.foe = w.foes.find((f) => f.kind === this.demo.foe);
   }
 
@@ -93,6 +101,9 @@ export class DemoFight {
     return true;
   }
 }
+
+/** Boss fights that were wound forward before. */
+const SEEN = new Map<string, Uint8Array>();
 
 /** The same fight on a canvas in a menu. */
 export class DemoShow implements Show {

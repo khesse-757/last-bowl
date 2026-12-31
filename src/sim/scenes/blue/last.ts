@@ -1,3 +1,4 @@
+import { isRobot } from '../../bowls';
 import { BTN } from '../../input';
 import { FLOOR } from '../../rooms';
 import { ACT } from '../../state';
@@ -30,7 +31,11 @@ export function lastStep(w: World, gone: () => void): void {
   });
   const there = run.partT > 70;
   if (!run.a) {
-    const lets = crew.some((h) => h.held & (BTN.special | BTN.smash | BTN.jump) || h.specialBuf || h.act === ACT.signature);
+    // a robot does not take this one away from you
+    const people = w.heroes.filter((h, i) => h.on && !isRobot(w, i));
+    const lets = (people.length ? people : crew).some(
+      (h) => h.held & (BTN.special | BTN.smash | BTN.jump) || h.specialBuf || h.act === ACT.signature,
+    );
     // whoever stands and looks for twenty seconds gets it anyway
     if (there && (lets || run.partT > 1200)) {
       run.a = 1;

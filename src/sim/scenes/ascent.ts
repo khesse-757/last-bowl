@@ -152,6 +152,8 @@ export function lifted(w: World, h: Hero): void {
   const dry = piecesOf(w).filter((z) => z.y < w.run.a - 70).sort((a, b) => b.y - a.y)[0]; // prettier-ignore
   const z = friend ? piecesOf(w).reduce((a, b) => (Math.abs(b.y - friend.y) < Math.abs(a.y - friend.y) ? b : a)) : dry;
   if (!z) return;
+  // she would never put anybody on a plank that is about to turn, so this one starts over
+  if (z.hp % 4 === 3) Object.assign(z, { h: 8, w: Math.abs(z.w) });
   Object.assign(h, { x: z.x, y: z.y, homeX: z.x, homeY: z.y, vx: 0, vy: 0, grounded: 1 });
   w.run.a = Math.max(w.run.a, z.y + AIR);
 }

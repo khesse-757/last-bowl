@@ -265,7 +265,7 @@ export class Hud {
   private boss(w: World): void {
     if (w.room.scene === 8) {
       moonParts(this.g, w, this.canvas.height - 16);
-      this.moon.draw(this.g, w, this.canvas.height - 32);
+      this.moon.draw(this.g, w, this.canvas.height - 32, this.guide?.device === 'touch');
     }
     const parts = w.foes.filter(isBoss);
     // nobody counts the hits of somebody in the shower

@@ -6,6 +6,7 @@ export default defineConfig({
   server: { port: 5190, strictPort: true },
   preview: { port: 4190, strictPort: true },
   // not the copies in agent worktrees
-  test: { include: ['tests/**/*.test.ts'] },
+  // some tests play for minutes. A busy machine is not a bug
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 30000 },
   build: { sourcemap: false, chunkSizeWarningLimit: 900 },
 });

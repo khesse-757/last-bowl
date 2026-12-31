@@ -351,3 +351,9 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: Everything a hero spends gas on clears mold: a cloud, JARL's laugh, SPIDER's car, COACH's camp. One press is enough for the big one.
 - 2026-12-30, Gate 2.7: The Stink on the climb rests while the lowest hero is still blinking after losing a bowl.
 - 2026-12-30, Gate 2.7: The Stink moves into a small moon over the shops before the big one rises. Two fresh viewers could not tell where Blue Moon came from.
+- 2026-12-30, Gate 2.7: A tap only skips the pictures after 0.7 seconds of quiet, so nobody hammers himself past the ending.
+- 2026-12-30, Gate 2.7: The craters on the moon come by the way you have run, not by the clock.
+- 2026-12-30, Gate 2.7: The ground guns on the moon roll along until they have fired.
+- 2026-12-30, Gate 2.7: With people in the crew only a person can start the last fart. After twenty seconds it goes by itself.
+- 2026-12-30, Gate 2.7: On phones the moon speaks between the thumbs, in two lines if it has to.
+- 2026-12-30, Gate 2.7: There are two bikes, one for SPIDER and one for INK. A second SPIDER in the crew gets no third one.

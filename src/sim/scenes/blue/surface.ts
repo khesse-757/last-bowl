@@ -46,9 +46,10 @@ const TRACK = [
   HOLE,
 ];
 
-/** `a` is how far we have come, `b` counts what was put in the way, `c` is when it talks. */
+/** `a` is how far we have come, `b` where the next thing stands, `c` is when it talks, `d` counts the things. */
 export function surfaceStart(w: World): void {
-  w.heroes.filter((h) => h.on).forEach((h, n) => Object.assign(h, { x: 250 + n * 40, y: -20 - n * 30, vx: 0, vy: 0, grounded: 0, act: ACT.free, safe: 120, homeX: 330, homeY: curve(330) })); // prettier-ignore
+  Object.assign(w.run, { a: 0, b: 190, d: 0 });
+  w.heroes.filter((h) => h.on).forEach((h, n) => Object.assign(h, { x: 250 + n * 40, y: -20 - n * 30, vx: 0, vy: 0, grounded: 0, act: ACT.free, hp: Math.max(h.hp, 60), revive: 0, safe: 120, homeX: 330, homeY: curve(330) })); // prettier-ignore
 }
 
 export function surface(w: World, inside: () => void): void {
@@ -59,10 +60,11 @@ export function surface(w: World, inside: () => void): void {
   stepMold(w);
   stepBeams(w, () => undefined);
   for (const z of w.zones) if (z.kind === ZONE.pit || z.kind === ZONE.mold) z.x -= v;
-  for (const z of zonesOf(w, ZONE.beam)) Object.assign(z, { x: z.x - v, w: z.w - v });
   for (const p of w.pickups) p.x -= v;
   for (const f of things(w, FOE.gun)) {
-    Object.assign(f, { x: f.x - v, y: curve(f.x - v), vx: 0 });
+    // it rolls along with you until it has fired, and then it stays behind
+    const x = zonesOf(w, ZONE.beam, f.tag).length ? f.x : f.x - v;
+    Object.assign(f, { x, y: curve(x), vx: 0 });
     // it looks along the ground: low, so jump. It has to be in the picture first
     if (f.x < 640 && !f.rest) {
       f.rest = 1;
@@ -73,8 +75,12 @@ export function surface(w: World, inside: () => void): void {
   w.zones = w.zones.filter((z) => (z.kind !== ZONE.pit && z.kind !== ZONE.mold) || z.x > -z.w);
   w.foes = w.foes.filter((f) => f.x > -60 && f.y < FLOOR + 160);
   w.pickups = w.pickups.filter((p) => p.x > -30);
-  const gap = Math.max(58, 104 - t * 0.026);
-  if (t > 60 && t < RUN.long - 160 && t >= run.b * 1 + 0 && t % Math.round(gap) === 0) put(w, TRACK[Math.floor(t / gap) % TRACK.length]!);
+  // by the way we have come and not by the clock, or slow would mean narrow
+  if (run.a >= run.b && t < RUN.long - 160) {
+    put(w, TRACK[run.d % TRACK.length]!);
+    run.d++;
+    run.b = run.a + Math.max(58, 104 - t * 0.026) * speedAt(t);
+  }
   if (t === RUN.long) w.emit('eyeopen', 700, FLOOR);
   if (t === RUN.eye) zone(w, ZONE.pit, 1160, FLOOR, 900, 0, { owner: PIT.eye });
   const eye = pits(w).find((z) => z.owner === PIT.eye);

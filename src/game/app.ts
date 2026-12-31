@@ -167,6 +167,9 @@ export class App {
     if (this.training) this.root.append(this.training.root);
   }
 
+  /** The boss somebody came for from his page: losing starts with him again. */
+  private meet: { w: World; scene: number; go: () => void } | null = null;
+
   private showStart(): void {
     const go = () => {
       this.started = true;
@@ -344,6 +347,8 @@ export class App {
     if (!s) return;
     const again = () => {
       tryAgain(s.world);
+      // from a page about a boss it is always him
+      if (this.meet?.w === s.world && this.meet.scene === s.world.room.scene) this.meet.go();
       s.opened();
       this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
       this.toldBest = false;
@@ -395,10 +400,14 @@ export class App {
         await this.playScene(scene);
         const w = this.session?.world;
         if (!w) return;
-        startScene(w, part);
-        // the Road Hog takes his time on the way to the truck. Not today
-        if (kind === FOE.hog) w.run.partT = HOG_AT - 90;
-        return;
+        const go = () => {
+          startScene(w, part);
+          // the Road Hog takes his time on the way to the truck. Not today
+          if (kind === FOE.hog) w.run.partT = HOG_AT - 90;
+        };
+        // Blue Moon keeps its own checkpoints
+        if (scene < SCENE_ROOMS.length) this.meet = { w, scene, go };
+        return go();
       }
       this.choices.room = 0;
       await this.play();

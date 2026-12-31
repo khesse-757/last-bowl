@@ -61,6 +61,8 @@ export function shotAt(t: number, shots = SHOTS): { n: number; t: number } | nul
 }
 
 /** The opening. `cue` makes the sounds: the number of the picture and what happens in it. One tap or key ends all of it. */
+const QUIET = 700;
+
 export function storyScreen(
   cue: (shot: number, beat: number) => void,
   done: (skipped: boolean) => void,
@@ -78,36 +80,47 @@ export function storyScreen(
     removeEventListener('keydown', key);
     done(skipped);
   };
-  const skip = () => end(true);
+  // whoever is still hammering the buttons from the fight has not seen a thing yet: a tap counts after a moment of quiet
+  let tapped = performance.now();
+  const skip = () => {
+    const now = performance.now();
+    const quiet = now - tapped > QUIET;
+    tapped = now;
+    if (quiet) end(true);
+  };
   const key = (e: KeyboardEvent) => !e.repeat && skip();
   void Promise.all(
     [...new Set(shots.map((s) => s.art))].map(async (name) => {
       const t = await loadNearest(files[`../assets/scene/story-${name}.png`] as string);
       art.set(name, t.source.resource as CanvasImageSource);
     }),
-  ).then(() => {
-    root.addEventListener('pointerdown', skip);
-    addEventListener('keydown', key);
-    let start = 0;
-    let was = -1;
-    const tick = (now: number) => {
-      if (over) return;
-      start ||= now;
-      const t = Math.floor((now - start) / (1000 / 60));
-      const at = shotAt(t, shots);
-      if (!at) return end(false);
-      const shot = shots[at.n]!;
-      const frame = shot.frame(at.t);
-      const beat =
-        at.n * 100 +
-        (['table', 'last', 'nights', 'payoff-spoon', 'payoff-shared', 'payoff-fifth', 'payoff-fort'].includes(shot.art) ? frame : 0);
-      if (beat !== was) cue(at.n, frame);
-      was = beat;
-      draw(g, art.get(shot.art), shot, frame, at.t);
+  ).then(
+    () => {
+      tapped = performance.now();
+      root.addEventListener('pointerdown', skip);
+      addEventListener('keydown', key);
+      let start = 0;
+      let was = -1;
+      const tick = (now: number) => {
+        if (over) return;
+        start ||= now;
+        const t = Math.floor((now - start) / (1000 / 60));
+        const at = shotAt(t, shots);
+        if (!at) return end(false);
+        const shot = shots[at.n]!;
+        const frame = shot.frame(at.t);
+        const beat =
+          at.n * 100 +
+          (['table', 'last', 'nights', 'payoff-spoon', 'payoff-shared', 'payoff-fifth', 'payoff-fort'].includes(shot.art) ? frame : 0);
+        if (beat !== was) cue(at.n, frame);
+        was = beat;
+        draw(g, art.get(shot.art), shot, frame, at.t);
+        requestAnimationFrame(tick);
+      };
       requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }, skip);
+    },
+    () => end(true),
+  );
   return { root, skip };
 }
 

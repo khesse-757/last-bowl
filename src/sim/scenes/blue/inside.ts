@@ -35,7 +35,7 @@ export function insideStart(w: World, gone: number): void {
   zone(w, ZONE.plat, CLAMPS[1].x, CLAMPS[1].y, 116, 10, { owner: OWN.ledge });
   zone(w, ZONE.plat, 130, 168, 92, 10, { owner: OWN.ledge });
   zone(w, ZONE.plat, 374, 176, 84, 10, { owner: OWN.shelf });
-  w.heroes.filter((h) => h.on).forEach((h, n) => Object.assign(h, { x: 180 + n * 34, y: gone ? FLOOR : 20 - n * 24, vx: 0, vy: 0, grounded: 0, act: ACT.free, safe: 110, homeX: 180, homeY: FLOOR })); // prettier-ignore
+  w.heroes.filter((h) => h.on).forEach((h, n) => Object.assign(h, { x: 180 + n * 34, y: gone ? FLOOR : 20 - n * 24, vx: 0, vy: 0, grounded: 0, act: ACT.free, hp: Math.max(h.hp, 60), revive: 0, safe: 110, homeX: 180, homeY: FLOOR })); // prettier-ignore
   if (gone) putWok(w, WOK_AT, FLOOR, 0);
   w.run.d = 130;
   prepare(w);
@@ -43,6 +43,9 @@ export function insideStart(w: World, gone: number): void {
 
 /** Everything the next string needs, and whoever brings it. */
 function prepare(w: World, gone?: Foe): void {
+  // with friends two are open at once: nothing new while the other one still holds
+  const left = clampsOf(w).filter((f) => f !== gone).map((f) => f.tag); // prettier-ignore
+  if (gone && w.crew > 1 && left.includes(gone.tag ^ 1)) return;
   for (const n of open(w)) {
     if (n === gone?.tag) continue;
     invite(w, [WHO.coo, WHO.hog, WHO.cook, WHO.champ][n] ?? 0);
