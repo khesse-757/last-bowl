@@ -66,7 +66,7 @@ export function inside(w: World, done: () => void): void {
   if (run.d > 0 || warns(w) || flying(w) > 2) return;
   attack(w, n);
   run.a++;
-  run.d = [150, 134, 162, 152][n] ?? 150;
+  run.d = [150, 134, 184, 176][n] ?? 170;
 }
 
 function attack(w: World, n: number): void {

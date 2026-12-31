@@ -51,7 +51,9 @@ export function floats(w: World, f: Foe): boolean {
 }
 
 /** Stand on one of these for too long and it turns over. `h` counts, `w` is what is left to stand on. */
-const TURNS = { shakes: 60, over: 104, back: 170 } as const;
+export const TURNS = { shakes: 60, over: 104, back: 60, friend: 32 } as const;
+/** With friends it holds longer, or the last one always jumps at its belly. */
+export const turnsAt = (w: World): number => TURNS.over + (w.crew - 1) * TURNS.friend;
 export const turnOf = (z: Zone): number => (z.hp % 4 === 3 && z.h > 8 ? z.h - 8 : 0);
 function tips(w: World, z: Zone): void {
   if (z.hp % 4 !== 3) return;
@@ -59,9 +61,9 @@ function tips(w: World, z: Zone): void {
   const t = turnOf(z);
   if (!t && !on) return;
   z.h++;
-  if (t === TURNS.shakes) w.emit('grunt', z.x, z.y);
-  if (t === TURNS.over) z.w = -Math.abs(z.w);
-  if (t > TURNS.back) Object.assign(z, { h: 8, w: Math.abs(z.w) });
+  if (t === turnsAt(w) - TURNS.over + TURNS.shakes) w.emit('grunt', z.x, z.y);
+  if (t === turnsAt(w)) z.w = -Math.abs(z.w);
+  if (t > turnsAt(w) + TURNS.back) Object.assign(z, { h: 8, w: Math.abs(z.w) });
 }
 
 /** It looks down at whoever is highest and cuts whatever he stands on in half. */
@@ -109,7 +111,9 @@ export function ascent(w: World, there: () => void): void {
   run.a -=
     t < 80
       ? 0
-      : (PACE * (gap < 60 ? 0.6 : 1) + Math.max(0, (gap - 150) * 0.012)) * spiceOf(w).climb * (w.crew > 2 ? 0.5 : w.crew > 1 ? 0.85 : 1);
+      : (PACE * (gap < 110 ? (w.crew > 1 ? 0.3 : 0.6) : 1) + Math.max(0, (gap - 150) * 0.012)) *
+        spiceOf(w).climb *
+        (w.crew > 2 ? 0.5 : w.crew > 1 ? 0.85 : 1);
   run.a = Math.max(run.a, TOP.y + 74);
   if (gap < 90 && t % 30 === 0) w.emit('gurgle', 380, run.a, -1, Math.round(Math.max(1, gap)));
   // crumbs, because it eats with its mouth open. First the shadow, then the crumb
@@ -155,6 +159,8 @@ export function ascentGuide(w: World, i: number, h: Hero, stood = h.homeY): Goal
   const from = h.grounded || h.y > stood + 6 ? h.y : stood;
   const goal = all.find((z) => z.y < from - 12);
   if (!goal) return { x: TOP.x - 80 + i * 30, y: TOP.y };
+  // upside down there is nothing to stand on: wait for it
+  if (goal.w < 0 && h.grounded) return { x: h.x, y: h.y };
   const edge = Math.min(goal.w / 2, 12 + (i % 4) * 6);
   return { x: Math.max(goal.x - goal.w / 2 + edge, Math.min(goal.x + goal.w / 2 - edge, h.x)), y: goal.y, hurry: true };
 }

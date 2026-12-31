@@ -1,9 +1,9 @@
 import { FLOOR } from '../sim/rooms';
-import { LOOKS, PIECES, piecesOf, TOP } from '../sim/scenes/ascent';
-import { BECOMES, bowlAt, CATCH, MELTS, OLD, OVER, SPLITS, halfAt, potUp } from '../sim/scenes/changes';
+import { PIECES, piecesOf, TOP, turnOf, TURNS, turnsAt } from '../sim/scenes/ascent';
+import { BECOMES, CATCH, LITTLE, MELTS, OLD, OVER, SPLITS, bowlAt, halfAt, potUp } from '../sim/scenes/changes';
 import { DOWN, LONG, POT, STEP, SUMMIT } from '../sim/scenes/finale';
 import { things } from '../sim/scenes/kit';
-import { FOE } from '../sim/state';
+import { FOE, type Zone } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
 import { frameAt } from './clips';
@@ -42,12 +42,25 @@ export function finaleSet(w: World, put: Put, clip: ClipOf, left: number, width:
     breathing(tick, put, clip);
     for (const z of piecesOf(w)) {
       if (z.hp >= PIECES.length) put('summit', 0, z.x, z.y);
-      else put('floaters', still('floaters', `p${PIECES[z.hp]?.[3] ?? LOOKS.van}`), z.x, z.y);
+      else plank(w, z, put, still);
     }
   }
   if (part === STEP.dinner) {
     const y = bowlAt(t) + (t > CATCH ? Math.sin(t * 0.1) * 2 : 0);
     if (t >= DOWN.lands) put('soup', frameAt(clip('soup', 'loop'), tick), POT, y);
+    if (t >= DOWN.lands) {
+      const pose =
+        t < LITTLE.opens
+          ? t > LITTLE.opens - 40
+            ? 'stirs'
+            : 'crumb'
+          : t < LITTLE.looks
+            ? 'wakes'
+            : t < LITTLE.braces
+              ? 'looks'
+              : 'braces';
+      put('little', frameAt(clip('little', pose), t), LITTLE.x, FLOOR);
+    }
     for (let i = 0; i < 26; i++) {
       // it rains fondue, and then it stops
       const u = t * (2.4 + (i % 5) * 0.4) + i * 71;
@@ -55,6 +68,18 @@ export function finaleSet(w: World, put: Put, clip: ClipOf, left: number, width:
         if (t < 390) put('cheesedrop', frameAt(clip('cheesedrop', 'loop'), t + i), POT - 300 + ((i * 97) % 600), (u % 300) - 30);
     }
   }
+}
+
+/** A piece of the street the way it is right now: whole, cut by a beam, shaking, on its edge or upside down. */
+function plank(w: World, z: Zone, put: Put, still: Still): void {
+  const [, , width, look] = PIECES[z.hp] ?? PIECES[0];
+  const over = turnOf(z) - turnsAt(w);
+  const left = Math.abs(z.w) / width;
+  const turns = over < 6 || over > TURNS.back - 6 ? 'edge' : 'over';
+  const whole = turnOf(z) && over > -10 ? 'tilt' : 'p';
+  const pose = z.w < 0 ? turns : left > 0.8 ? whole : left > 0.4 ? 'half' : 'rest';
+  const shakes = z.w > 0 && over > TURNS.shakes - TURNS.over;
+  put('floaters', still('floaters', `${pose}${look}`), z.x + (shakes ? (w.run.tick % 4 < 2 ? 2 : -2) : 0), z.y);
 }
 
 type Still = (sheet: string, name: string, n?: number) => number;

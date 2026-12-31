@@ -8,7 +8,8 @@ import { GameView } from '../render/gameView';
 import { clearOut, PARTNERS, toggle } from '../sim/training';
 import { tryAgain } from '../sim/bowls';
 import { BTN } from '../sim/input';
-import { HERO, PHASE } from '../sim/state';
+import { HOG_AT } from '../sim/scenes/truck';
+import { FOE, HERO, PHASE } from '../sim/state';
 import { defaultTuning, type Tuning } from '../sim/tuning';
 import { ROOMS } from '../sim/rooms';
 import type { World } from '../sim/world';
@@ -31,11 +32,13 @@ import { payoffCue, storyCue } from '../audio/stings';
 import { toFight } from '../sim/scenes/booth';
 import { howToScreen } from '../ui/howTo';
 import { stinkScreen } from '../ui/stink';
+import { facing, metAs } from '../ui/bossPages';
+import type { StinkPage } from '../ui/stinkPages';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
 import { KNOWS } from '../sim/scenes/finale';
-import { enterRoom } from '../sim/scenes';
+import { enterRoom, startScene } from '../sim/scenes';
 import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen } from '../ui/results';
 import { Tally } from './tally';
@@ -387,13 +390,22 @@ export class App {
   /** Everybody who wants your dinner. Try it opens the Back Room with that one already on his way. */
   private showStink(first = 0): void {
     const back = () => void this.showTitle();
-    const tryIt = async (kind: number) => {
+    const tryIt = async ({ kind, scene, part }: StinkPage) => {
+      if (scene) {
+        await this.playScene(scene);
+        const w = this.session?.world;
+        if (!w) return;
+        startScene(w, part);
+        // the Road Hog takes his time on the way to the truck. Not today
+        if (kind === FOE.hog) w.run.partT = HOG_AT - 90;
+        return;
+      }
       this.choices.room = 0;
       await this.play();
       if (this.session) toggle(this.session.world, kind);
       this.training?.refresh();
     };
-    this.show(stinkScreen({ sheets: this.view.sheets, tryIt: (kind) => void tryIt(kind), back, first }));
+    this.show(stinkScreen({ sheets: this.view.sheets, tryIt: (page) => void tryIt(page), back, first }));
   }
 
   private showHow(back: () => void): void {
@@ -532,6 +544,8 @@ export class App {
     this.session.step(people);
     if (this.link.has('crowd')) keepCrowd(this.session.world);
     const { world } = this.session;
+    const boss = world.run.tick % 30 ? -1 : facing(world);
+    if (boss >= 0) learnWay(metAs(boss));
     const [me] = world.heroes;
     this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : ~0);
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);

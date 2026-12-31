@@ -18,26 +18,42 @@ import { hold, world } from './helpers';
 const enter = (scene: number, crew: number[]) => world(FIRST_SCENE + scene - 1, crew);
 
 describe('the end of a scene', () => {
-  it.each(SCENE_ROOMS.map((r) => r.scene!))('scene %i: a pose, one line, a fart, and everybody leaves through a door', (scene) => {
-    const w = enter(scene, [0, 1, 2, 3]);
-    hold(w, 0, 5);
-    const d = doorOf(w);
-    // the way is free by the time a scene ends
-    w.zones = w.zones.filter((z) => z.kind !== ZONE.solid);
-    if (d) w.heroes.forEach((h, i) => Object.assign(h, { x: d.x - 40 - i * 22, y: d.y, act: ACT.free, grounded: 1 }));
+  it.each(SCENE_ROOMS.map((r) => r.scene!).filter((n) => n < 8))(
+    'scene %i: a pose, one line, a fart, and everybody leaves through a door',
+    (scene) => {
+      const w = enter(scene, [0, 1, 2, 3]);
+      hold(w, 0, 5);
+      const d = doorOf(w);
+      // the way is free by the time a scene ends
+      w.zones = w.zones.filter((z) => z.kind !== ZONE.solid);
+      if (d) w.heroes.forEach((h, i) => Object.assign(h, { x: d.x - 40 - i * 22, y: d.y, act: ACT.free, grounded: 1 }));
+      finish(w);
+      const seen: string[] = [];
+      let posed = 0;
+      for (let n = 0; n < 400 && !outroOver(w); n++) {
+        w.step([0, 0, 0, 0]);
+        seen.push(...w.events.map((e) => e.type));
+        posed = Math.max(posed, w.heroes.filter((h) => h.act === ACT.emote).length);
+      }
+      expect(posed).toBe(4);
+      expect(seen.filter((e) => e === 'line')).toHaveLength(1);
+      expect(seen.filter((e) => e === 'smell')).toHaveLength(1);
+      expect(outroOver(w)).toBe(true);
+      expect(w.run.t).toBeLessThan(leaveAt(w) + 180);
+    },
+  );
+
+  it('after the last scene nobody says anything, and the pictures come at once', () => {
+    const w = enter(8, [0, 1, 2, 3]);
     finish(w);
     const seen: string[] = [];
-    let posed = 0;
-    for (let n = 0; n < 400 && !outroOver(w); n++) {
+    for (let n = 0; n < 60 && !outroOver(w); n++) {
       w.step([0, 0, 0, 0]);
       seen.push(...w.events.map((e) => e.type));
-      posed = Math.max(posed, w.heroes.filter((h) => h.act === ACT.emote).length);
     }
-    expect(posed).toBe(4);
-    expect(seen.filter((e) => e === 'line')).toHaveLength(1);
-    expect(seen.filter((e) => e === 'smell')).toHaveLength(1);
     expect(outroOver(w)).toBe(true);
-    expect(w.run.t).toBeLessThan(leaveAt(w) + 180);
+    expect(seen).not.toContain('line');
+    expect(seen).not.toContain('smell');
   });
 
   it('game over knows how far it went, also with everybody on the ground', () => {

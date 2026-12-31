@@ -17,6 +17,8 @@ export const PARTNERS = [
   FOE.washer,
   FOE.crop,
   FOE.cheese,
+  FOE.porta,
+  FOE.dog,
 ] as const;
 /** One, two or three at a time. */
 export const AT_ONCE = [1, 2, 3] as const;

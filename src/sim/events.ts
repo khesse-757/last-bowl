@@ -184,6 +184,7 @@ export type EventType =
   | 'moldpuff'
   | 'moldhiss'
   | 'moldclear'
+  | 'littleone'
   | 'munch'
   | 'slamwarn'
   | 'skydown'

@@ -118,6 +118,8 @@ export function over(w: World): void {
 export const CATCH = 380;
 export const bowlAt = (t: number): number =>
   Math.min(FLOOR - 58, -60 + (FLOOR + 2) * Math.max(0, Math.min(1, (t - DOWN.lands) / (CATCH - DOWN.lands))) ** 1.15);
+/** What was inside all that cheese. First it is only a crumb, then it has eyes, and then it waits for somebody to yell. */
+export const LITTLE = { x: POT + 92, opens: CATCH + 104, looks: CATCH + 126, braces: CATCH + 220 } as const;
 export function dinner(w: World): void {
   const { run } = w;
   const crew = w.heroes.filter((h) => h.on);
@@ -142,14 +144,17 @@ export function dinner(w: World): void {
   // they look up, and get under it
   for (const h of crew) {
     const half = HERO_SIZE[h.kind]?.half ?? 9;
-    if (Math.abs(h.x - POT) > half + 4) h.face = Math.sign(POT - h.x);
+    const at = run.partT > LITTLE.looks ? LITTLE.x : POT;
+    if (Math.abs(h.x - at) > half + 4) h.face = Math.sign(at - h.x);
   }
   if (run.partT === CATCH) {
     w.emit('friend', POT, FLOOR - 70);
     w.emit('feast', POT, FLOOR - 60, -1, 1);
-    for (const h of crew) Object.assign(h, { act: ACT.emote, t: 0, vx: 0 });
+    for (const h of crew) Object.assign(h, { act: ACT.free, t: 0, vx: 0 });
   }
   if (run.partT === CATCH + 60) say(w, 61);
+  if (run.partT === LITTLE.opens) w.emit('moldclear', LITTLE.x, FLOOR - 14);
+  if (run.partT === LITTLE.braces) w.emit('littleone', LITTLE.x, FLOOR - 20);
 }
 
 export const LENGTHS: Readonly<Record<number, number>> = {

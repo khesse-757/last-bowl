@@ -45,6 +45,8 @@ export function isOut(w: World, h: Hero): boolean {
 
 /** True once there is nobody left to look at. */
 export function outroOver(w: World): boolean {
+  // nobody says anything this time
+  if (w.room.scene === 8) return w.run.t > 20;
   const at = leaveAt(w);
   if (w.room.scene === 4 && theCoo(w)) return w.run.t > at + LIFT.board + LIFT.high;
   if (w.run.t > at + OUTRO.most - OUTRO.leave) return true;
@@ -68,6 +70,7 @@ export function outroInputs(w: World): Inputs {
 }
 
 export function stepOutro(w: World): void {
+  if (w.room.scene === 8) return;
   const { t } = w.run;
   const crew = w.heroes.filter((h) => h.on);
   for (const h of crew) {

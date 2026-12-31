@@ -962,6 +962,20 @@ button .early {
 .stink .crew-tabs {
   gap: 2px;
 }
+/* seventeen of them and a way back, on one line */
+.stink .crew-tabs .face {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 48px;
+  margin: 2px 0;
+}
+.stink .unmet canvas {
+  filter: brightness(0);
+  opacity: 0.55;
+}
+.stink .about .huge {
+  max-height: 118px;
+}
 .stink .face {
   margin: 2px;
   padding: 2px;
@@ -971,8 +985,9 @@ button .early {
   place-items: center;
 }
 .stink .face canvas {
-  width: 40px;
-  height: 40px;
+  width: 100%;
+  max-width: 40px;
+  height: auto;
 }
 .stink .crew-body {
   grid-template-columns: 220px 1fr;

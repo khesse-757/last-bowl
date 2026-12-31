@@ -12,6 +12,7 @@ import type { World } from '../sim/world';
 import { waveOf } from '../sim/waves';
 import { BowlShow, LIVES_WIDE } from './bowls';
 import { FOE_NAMES } from './foes';
+import { STEP } from '../sim/scenes/finale';
 import { covers, lineAt, livesAt, VEIL, type Screen } from './clear';
 import { Dice } from './dice';
 import { JobLine } from './jobLine';
@@ -156,8 +157,10 @@ export class Hud {
     const screen: Screen = { width: this.canvas.width, x: camX, y: camY };
     const flown = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === 0) && h.y - camY < 100 && h.x - camX < cards + 16);
     g.globalAlpha = covers(w, screen, { x: 0, y: 0, w: cards, h: 40 + this.inset.top }) ? VEIL : flown ? 0.35 : 1;
+    // it is over, and nobody counts anything
+    const quiet = w.room.scene === 8 && w.run.part === STEP.dinner;
     w.heroes.forEach((h, i) => {
-      if (h.on) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
+      if (h.on && !quiet) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
     if (!this.view.travels) {
@@ -166,7 +169,7 @@ export class Hud {
       this.warnings(w);
     }
     const mid = this.canvas.width / 2;
-    if (!w.room.practice) {
+    if (!w.room.practice && !quiet) {
       const right = this.canvas.width - this.inset.right - this.corner;
       // a full crew's cards need the whole first row
       const row = this.inset.top + (w.crew > 2 && cards + LIVES_WIDE > right ? 34 : 0);

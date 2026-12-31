@@ -10,7 +10,7 @@ import { clampsOf, isOpen, open } from '../src/sim/scenes/blue/inside';
 import { BEAM, CLAMPS, KIND, OWN, SLAM, TOLL, WOK } from '../src/sim/scenes/blue/plan';
 import { guestsOf } from '../src/sim/scenes/blue/regulars';
 import { hatch, puff, slam, stuck } from '../src/sim/scenes/blue/weapons';
-import { PIECES, piecesOf } from '../src/sim/scenes/ascent';
+import { PIECES, piecesOf, TURNS } from '../src/sim/scenes/ascent';
 import { STEP } from '../src/sim/scenes/finale';
 import { cakes, fighters } from '../src/sim/scenes/kit';
 import { FIRST_SCENE } from '../src/sim/scenes/rooms';
@@ -40,6 +40,30 @@ function wait(w: World, steps: number, x?: number): Set<string> {
   }
   return seen;
 }
+
+describe('a plank that turns over', () => {
+  /** How long the fourth piece carries somebody, and how long it is gone. */
+  const turn = (crew: number[]) => {
+    const w = at(STEP.climb, crew);
+    const z = piecesOf(w).find((o) => o.hp === 3)!;
+    let [held, gone] = [0, 0];
+    for (let n = 0; n < 420; n++) {
+      w.run.a = 3000;
+      if (z.w > 0) w.heroes.filter((h) => h.on).forEach((h) => Object.assign(h, { x: z.x, y: z.y, vx: 0, vy: 0, grounded: 1 }));
+      w.step([0, 0, 0, 0]);
+      if (z.w > 0 && !gone) held++;
+      if (z.w < 0) gone++;
+      else if (gone) break;
+    }
+    return { held, gone, back: z.w > 0 };
+  };
+  it('comes back, and holds longer for four than for one', () => {
+    const [alone, crew] = [turn([3]), turn([0, 1, 2, 3])];
+    expect(alone.back && crew.back).toBe(true);
+    expect(crew.held - alone.held).toBe(3 * TURNS.friend);
+    expect(crew.gone).toBeLessThan(75);
+  });
+});
 
 describe('the Blue Beam', () => {
   const shoot = (wok: boolean) => {
@@ -272,6 +296,24 @@ describe('losing', () => {
     tryAgain(w);
     expect(w.run.part).toBe(part);
     expect(w.run.bowls).toBe(3);
+  });
+  it('two guns are gone for good, until the siege is over', () => {
+    const w = at(STEP.siege);
+    for (const n of [0, 1]) {
+      blow(w, gunsOf(w)[n]!);
+      wait(w, 60);
+    }
+    expect(gunsOf(w)).toHaveLength(2);
+    tryAgain(w);
+    expect(gunsOf(w).map((f) => f.tag)).toEqual([2, 3]);
+    expect(w.zones.filter((z) => z.kind === ZONE.plat && z.owner > OWN.slab && z.owner < OWN.hole)).toHaveLength(2);
+    wait(w, 30);
+    expect(w.heroes[0]!.act).toBe(ACT.free);
+    for (const f of gunsOf(w)) blow(w, f);
+    wait(w, 60);
+    expect(w.run.part).toBe(STEP.breath);
+    startScene(w, STEP.siege);
+    expect(gunsOf(w)).toHaveLength(4);
   });
   it('two strings are gone for good', () => {
     const w = at(STEP.inside);

@@ -539,3 +539,42 @@ the first part in twelve. That is the rule of the whole fight in one number.
 
 Two bugs were worth the trip. In the last room the floor tips, and it tipped everybody off the platform that the Champ was about to lift, so nobody
 could ever have reached the top string alone. And the entrance looked wrong until the moon came up behind the roofs and just did not stop.
+
+### Gate 2.7, step 5: what a player could never have seen
+
+The moon got its real skin, a face as tall as a room, and a wok that glows after it caught a laser, so the next beam belongs to the bell. Then the
+numbers said that a crew of four loses most of its lives on the climb, and the first two guesses (the Stink is too fast, too many crumbs) were wrong.
+
+Printing the second before each fall showed it: every fourth plank turns over after a while, and the fourth hero always arrives when it has just
+turned. The rule was right and tested. But nobody had ever drawn it. A plank that had turned over looked exactly like one that had not, and a plank
+cut in half by the beam still looked whole. Now they shake, tilt and hang on their end, and they hold longer with friends on them.
+
+The same afternoon: the last fart, four colors, forty eight clouds, was invisible. The gas is only drawn over things that are not people, and a face
+as tall as the room counted as people.
+
+Six seeds of a robot run turned out to be the same run six times. They start at different moments now, and the averages mean something.
+
+Lines the moon does not get to say: "I contain multitudes. Mostly cheese." "You call that a laser? Yes. It is mine." "I am waxing. Give me a
+moment." "The dog likes me." "One small step for you. One big OW for me." "I have a dark side. It is the back." "Can I at least smell it?"
+"I practiced this speech all month." "No refunds." "I was full once. I miss it." "Tides are hard work, you know." "Put me down. Wait." "This is why
+nobody visits." With the twenty seven that stayed that makes forty.
+
+### Gate 2.7, step 6: a fifth chair
+
+In the opening something small and green sits outside on the sill and looks in. The ending is the same shop from the inside, and the smallest movement
+of the whole game: COACH turns round and there is a chair. Then the regulars squeeze in, the little one takes a bite, is very happy, and farts.
+Everybody looks at COACH. No line there, only a lamp.
+
+The hardest part was leaving things out. The usual joke at the end of a scene ("We won. I am still hungry.") came up while the little one still held
+its hands over its head and waited to be yelled at. It had to go.
+
+### Gate 2.7, step 7: the pages do not lie
+
+The pages about the bosses do not show a drawing of a fight. They run the real fight, with the real robot, wound forward to a good moment. So they
+can never show something that is not true, and a test tells us when a change to a boss makes one of them a lie.
+
+### Gate 2.7: four players with real keys
+
+Robots won the siege every time. Then four heroes played it with real key presses, by a player who is slower and makes mistakes, and after seven
+minutes three of the four were still in the siege. They had understood the wok and turned six of ten beams around. But every GAME OVER put all four
+guns back. Now two broken guns stay broken, and a gun takes three beams instead of four.

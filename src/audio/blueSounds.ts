@@ -54,6 +54,8 @@ export const BLUE_SOUNDS: Partial<Record<EventType, Player>> = {
     s.hiss({ from: 700, to: 4200, seconds: 0.35, gain: 0.2 });
     run(s, [659, 880], 0.08, 0.14, 0.12);
   },
+  // very small, and a little scared
+  littleone: (s) => run(s, [330, 294, 247], 0.13, 0.16, 0.1),
   munch: (s) => [0, 0.09, 0.18].forEach((delay) => s.hiss({ from: 900, to: 300, seconds: 0.05, gain: 0.2, delay, type: 'lowpass' })),
   // the whole sky takes a breath, going down
   slamwarn: (s) => {

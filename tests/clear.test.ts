@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { Bot } from '../src/bot/bot';
 import type { Inputs } from '../src/sim/input';
 import { startScene } from '../src/sim/scenes';
+import { STEP } from '../src/sim/scenes/finale';
 import { ROOMS } from '../src/sim/rooms';
 import { ACT, PHASE } from '../src/sim/state';
 import { covers, important, lineAt, livesAt, VEIL, type Screen } from '../src/ui/clear';
@@ -14,6 +15,11 @@ it.each([
   [5, 2],
   [6, 2],
   [8, 1],
+  [8, STEP.siege],
+  [8, STEP.climb],
+  [8, STEP.surface],
+  [8, STEP.inside],
+  [8, STEP.deeper],
 ])('scene %i: no boss, no warning and no attack is ever hidden by the lives or by words', (scene, part) => {
   const crew = [0, 1, 2, 3];
   const w = world(
@@ -32,7 +38,7 @@ it.each([
     seen += all.length;
     for (const width of [480, 584]) {
       const x = Math.max(0, Math.min(w.room.width - width, w.heroes[0]!.x - width / 2));
-      const s: Screen = { width, x, y: 0 };
+      const s: Screen = { width, x, y: part === STEP.climb ? Math.min(0, w.heroes[0]!.y - 170) : 0 };
       const lives = livesAt(w, s, width - 54, 0);
       if (lives.alpha < 1 || lives.small) moved++;
       if (covers(w, s, lives, all)) {

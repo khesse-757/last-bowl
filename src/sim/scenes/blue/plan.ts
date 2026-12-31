@@ -14,13 +14,15 @@ export const WOKS = [222, 548] as const;
 export const SLAM = { warn: 112, down: 124, sits: 142, up: 340, gone: 380, gap: 128, damage: 30, low: 92 } as const;
 export const MOLD = { warn: 48, life: 640, damage: 4, burns: 170 } as const;
 /** What a gun can take, and how much of it each answer costs. Fists are only fists. */
-export const TOLL = { hp: 150, beam: 0.26, curd: 0.12, fist: 0.05, stuck: 0.26, big: 0.16, cheer: 45 } as const;
+export const TOLL = { hp: 150, beam: 0.34, curd: 0.14, fist: 0.05, stuck: 0.26, big: 0.16, cheer: 45 } as const;
 /** What comes off with the first, the second and the third gun: middle, height and width. The last one is a hole. */
 export const SLABS = [
   [104, 188, 104],
   [600, 176, 128],
   [380, 234, 60],
 ] as const;
+/** The bit in `firsts` that says two guns are gone for good. Losing after that starts with the other two. */
+export const HALF_WAY = 29;
 export const SLAB_FALLS = 74;
 
 /** Owners of the floating things of this fight. */

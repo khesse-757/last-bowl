@@ -29,6 +29,13 @@ export function important(w: World): Box[] {
   }
   for (const m of w.missiles) if (m.back === 0) list.push({ x: m.x - 9, y: m.y - 9, w: 18, h: 18 });
   for (const z of w.zones) if (z.kind === ZONE.hazard) list.push({ x: z.x - z.w / 2, y: z.y - z.h, w: z.w, h: z.h });
+  // Blue Moon: what it aims with, where it will burn, what turns it round, and what has to break
+  for (const f of w.foes) {
+    if (f.mode === MODE.dying || (f.kind !== FOE.gun && f.kind !== FOE.clamp && f.kind !== FOE.wok)) continue;
+    const high = f.kind === FOE.wok ? 34 : 24;
+    list.push({ x: f.x - 18, y: f.y - high, w: 36, h: high });
+  }
+  for (const z of w.zones) if (z.kind === ZONE.beam) list.push({ x: z.w - 14, y: z.h - 28, w: 28, h: 28 });
   const tale = taleOf(w);
   if (tale) list.push({ x: tale.x - (tale.face > 0 ? 34 : 106), y: tale.y - 84, w: 140, h: 78 });
   const stink = theStink(w);

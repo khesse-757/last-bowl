@@ -24,6 +24,17 @@ export function storyCue(s: Synth, shot: number, beat: number): void {
     [0, 0.05].forEach((delay) => s.tone({ wave: 'triangle', from: 900 + beat * 160, to: 700, seconds: 0.05, gain: 0.25, delay }));
 }
 
+/** A chair over a wooden floor, a full house, one bite, and what comes of it. */
+function fifthCue(s: Synth, beat: number): void {
+  if (beat === 1) s.hiss({ from: 520, to: 340, seconds: 0.4, gain: 0.24, q: 5 });
+  else if (beat === 2) notes(s, [330, 392], 0.16, 0.6, 0.12);
+  else if (beat === 5) s.hiss({ from: 700, to: 2600, seconds: 0.35, gain: 0.16, q: 4 });
+  else if (beat === 6) notes(s, [523, 659, 784, 1047], 0.09, 0.6, 0.13);
+  else if (beat === 7) s.fart(1, 0.9, 0.8);
+  // and then nothing at all, which is the joke
+  else if (beat === 9) s.tone({ wave: 'sine', from: 98, seconds: 0.5, gain: 0.2, delay: 0.3 });
+}
+
 /** The same for the pictures after the last fight. */
 export function payoffCue(s: Synth, shot: number, beat: number): void {
   if (shot === 0 && beat === 2) s.tone({ wave: 'sine', from: 900, to: 380, seconds: 0.16, gain: 0.25 });
@@ -32,5 +43,12 @@ export function payoffCue(s: Synth, shot: number, beat: number): void {
   else if (shot === 1) notes(s, [392, 494, 587, 784], 0.4, 1.4, 0.12);
   else if (shot === 2 && beat)
     [0, 0.05].forEach((delay) => s.tone({ wave: 'triangle', from: 900 + beat * 160, to: 700, seconds: 0.05, gain: 0.25, delay }));
-  else if (shot === 3) notes(s, [196, 233, 294, 349], 0.7, 2, 0.12);
+  else if (shot === 3) fifthCue(s, beat);
+  else if (shot === 4 && beat === 1) s.tone({ wave: 'square', from: 1200, to: 900, seconds: 0.03, gain: 0.12 });
+  else if (shot === 4 && beat === 2) notes(s, [196, 233, 294, 349], 0.7, 2, 0.12);
+  else if (shot === 4 && beat === 3) {
+    // a very long sniff
+    s.hiss({ from: 180, to: 900, seconds: 1.3, gain: 0.26 });
+    s.tone({ wave: 'sine', from: 46, to: 62, seconds: 1.6, gain: 0.3 });
+  }
 }

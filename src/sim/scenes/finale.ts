@@ -22,7 +22,7 @@ export const STEP = {
   dinner: 15,
 } as const;
 /** How long each change takes. */
-export const LONG = { becomes: 330, splits: 290, melts: 270, over: 356, rises: 640, breath: 170, dinner: 540 } as const;
+export const LONG = { becomes: 330, splits: 290, melts: 270, over: 356, rises: 640, breath: 170, dinner: 720 } as const;
 /** Whoever gets to the end of one of these starts there again after losing. */
 export const FIGHTS: readonly number[] = [
   STEP.wheel,

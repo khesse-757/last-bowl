@@ -2,8 +2,10 @@
 import math
 
 import cheese
+import numpy as np
+from PIL import Image
 from convoy import BRICK, CREAM, GOLD, IRON, RED, STEEL, WOOD, box, flat, stripes, wheel
-from px import Px
+from px import Px, rgb
 from villain import dinner
 
 DARK = "120b2b"
@@ -186,9 +188,9 @@ def pour(t):
 
 
 # ---- pieces of the street. The middle of the top edge is where you stand
-def piece(n):
-    p = Px(196, 104)
-    x, y = 98, 14
+def piece(n, crumbs=True):
+    p = Px(196, 152)
+    x, y = 98, 64
     if n == 0:  # a van, upside nothing at all
         box(p, x - 60, y, 120, 34, ["2f4a8a", "4a7ad0", "9cc4ff"])
         box(p, x + 20, y + 6, 32, 14, ["1c2a6a", "2a3a88", "7fd0ff"])
@@ -234,8 +236,79 @@ def piece(n):
             p.ellipse(x - 33 + k * 22, y + 13, 7, 6, [c], edge=DARK)
     else:  # a whole roof
         box(p, x - 2, y, 4, 4, WOOD)
-    for k in range(4):  # crumbs of street come along
+    for k in range(4 if crumbs else 0):  # crumbs of street come along
         p.poly([(x - 30 + k * 21, y + 56 + (k * 7) % 12), (x - 25 + k * 21, y + 54 + (k * 7) % 12), (x - 26 + k * 21, y + 60 + (k * 7) % 12)], BRICK[1:], edge=DARK)
+    return p.finish(DARK)
+
+
+WIDTHS = [120, 92, 72, 92, 72, 124, 72, 92, 92]
+
+
+def turned(n, angle):
+    """It swings round and hangs on its end, so nobody thinks it is still a floor."""
+    out = []
+    for a in piece(n, crumbs=False):
+        rows, cols = np.where(a[..., 3].any(1))[0], np.where(a[..., 3].any(0))[0]
+        cut = Image.fromarray(a[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1])
+        cut = cut.transpose(Image.Transpose.ROTATE_270) if angle == 90 else cut.rotate(-angle, Image.Resampling.NEAREST, expand=True)
+        sheet = Image.new("RGBA", (a.shape[1], a.shape[0]))
+        sheet.paste(cut, (98 - cut.width // 2, 74 - cut.height // 2))
+        out.append(np.array(sheet))
+    return tuple(out)
+
+
+def halved(n, keep):
+    """What the beam left of it. The cuts still burn blue."""
+    rgba, normal = (a.copy() for a in piece(n, crumbs=False))
+    half = WIDTHS[n] * keep / 2
+    for y in range(rgba.shape[0]):
+        jag = (y * 7 % 5) - 2 if y > 67 else 0
+        left, right = round(98 - half + jag), round(98 + half - jag)
+        solid = rgba[y, :, 3] > 0
+        for a in (rgba, normal):
+            a[y, :left] = 0
+            a[y, right:] = 0
+        for x, c in ((left, "f0faff"), (left + 1, "79b0f2"), (left + 2, "4a78d2"), (right - 1, "f0faff"), (right - 2, "79b0f2"), (right - 3, "4a78d2")):
+            if solid[x]:
+                rgba[y, x, :3] = rgb(c)
+    return rgba, normal
+
+
+def little(mood, t=0):
+    """All that is left of the biggest thing in the sky. It has the same eyes, and it knows what it did."""
+    p = Px(56, 48)
+    x, y = 28, 42
+    if mood in ("crumb", "stirs"):
+        dx = (0, 2, 0, -2)[t % 4] if mood == "stirs" else 0
+        for u, v, r in ((-8, -7, 8), (8, -7, 8), (0, -13, 10)):
+            p.ellipse(x + u + dx, y + v, r, r * 0.86, BLUE[:3], edge=DARK)
+        p.ellipse(x - 3 + dx, y - 14, 3, 2.4, PIT, edge=BLUE[0])
+        p.ellipse(x + 7 + dx, y - 7, 2.4, 2, PIT, edge=BLUE[0])
+        return p.finish(DARK)
+    low = 5 if mood == "braces" else t % 2
+    for u, v, r in ((-10, -7, 8), (10, -7, 8), (0, -12 + low, 13), (2, -25 + low * 1.6, 6)):
+        p.ellipse(x + u, y + v, r, r * 0.88, SLIME[1:], edge=SLIME[0])
+    ey = y - 14 + low
+    for d in (-6, 6):
+        ex = x - 1 + d
+        if mood == "braces":  # eyes shut as hard as it can
+            s = 1 if d > 0 else -1
+            p.limb((ex - 4 * s, ey), (ex + 3 * s, ey - 3), 0.9, 0.9, [DARK])
+            p.limb((ex - 4 * s, ey), (ex + 3 * s, ey + 2), 0.9, 0.9, [DARK])
+            continue
+        p.ellipse(ex, ey, 5.4, 5.4, ["fff8a8", "fffde0"], edge=DARK)
+        gx, gy = (0, 0) if mood == "wakes" else (-2, -1.5)
+        p.ellipse(ex + gx, ey + gy, 2.4, 2.8, ["e5384f", "8f1c34"], edge=DARK)
+        # the brows go up in the middle now
+        s = 1 if d > 0 else -1
+        p.limb((ex - 4 * s, ey - 8), (ex + 5 * s, ey - 5), 1, 1, [SLIME[0]])
+    if mood == "braces":
+        for s in (-1, 1):  # and its hands over its head
+            p.limb((x + 13 * s, y - 9), (x + 11 * s, y - 24), 3, 2.6, SLIME[1:], edge=DARK)
+            p.limb((x + 11 * s, y - 24), (x + 3 * s, y - 27), 2.6, 2.6, SLIME[1:], edge=DARK)
+        p.limb((x - 4, y - 5), (x + 3, y - 5), 0.8, 0.8, [DARK])
+    else:
+        p.ellipse(x - 1, y - 5, 2, 1.4, [DARK])
     return p.finish(DARK)
 
 
@@ -281,7 +354,9 @@ SHEETS = {
     "cheesering": ({"loop": [(ring(t), 4) for t in range(3)]}, (24, 34)),
     "bigpot": ({"loop": [(pot(t), 8) for t in range(4)], "glow": [(pot(t, True), 6) for t in range(4)]}, (98, 118)),
     "pour": ({"go": [(pour(t), 1) for t in range(6)]}, (70, 140)),
-    "floaters": ({f"p{n}": [(piece(n), 1)] for n in range(9)}, (98, 14)),
+    "floaters": ({**{f"p{n}": [(piece(n), 1)] for n in range(9)}, **{f"tilt{n}": [(turned(n, 14), 1)] for n in range(9)}, **{f"edge{n}": [(turned(n, 50), 1)] for n in range(9)}, **{f"over{n}": [(turned(n, 90), 1)] for n in range(9)},
+                  **{f"half{n}": [(halved(n, 0.56), 1)] for n in range(9)}, **{f"rest{n}": [(halved(n, 0.32), 1)] for n in range(9)}}, (98, 64)),
+    "little": ({"crumb": [(little("crumb"), 1)], "stirs": [(little("stirs", t), 1) for t in range(4)], "wakes": [(little("wakes"), 4)], "looks": [(little("looks", t), 5) for t in range(2)], "braces": [(little("braces"), 9)]}, (28, 42)),
     "summit": ({"loop": [(summit(), 1)]}, (190, 14)),
     "soup": ({"loop": [(soup(t), 6) for t in range(4)]}, (48, 60)),
     "cheesedrop": ({"loop": [(drop(t), 4) for t in range(2)]}, (10, 14)),

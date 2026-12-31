@@ -338,3 +338,13 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: The moon talks on the empty strip under the street, so its words never cover a health bar or a warning.
 - 2026-12-30, Gate 2.7: The Champ holds his platform level while the room tips.
 - 2026-12-30, Gate 2.7: The song of the moon starts as a heartbeat and gains a voice with each of the eight blows.
+- 2026-12-30, Gate 2.7: A wok that caught a beam is red hot for four seconds. The next beam belongs to the bell, so the siege has somewhere to run to.
+- 2026-12-30, Gate 2.7: Every broken gun and string heals everybody a little: the street cheers.
+- 2026-12-30, Gate 2.7: Planks that turn over hold about half a second longer for each friend, and the Stink waits for the last one.
+- 2026-12-30, Gate 2.7: The moon has 27 lines, not 25. Forty were written, the other thirteen are in the devlog.
+- 2026-12-30, Gate 2.7: After the last scene there is no pose, no line and no fart. The pictures start at once.
+- 2026-12-30, Gate 2.7: No cards and no lives on the screen while the bowl comes down.
+- 2026-12-30, Gate 2.7: The ending has two lines before the title: one from the crew, and "Something bigger smells dinner." The line about the noodles is gone.
+- 2026-12-30, Gate 2.7: Boss pages are dark shadows until you have stood in front of the boss. Whoever has been further in an old save has met him.
+- 2026-12-30, Gate 2.7: Try it on a boss page starts the real scene at his fight. The Porta Potty and the Wet Dog come to the Back Room, on the keys [ and ].
+- 2026-12-30, Gate 2.7: Two broken guns are a checkpoint. The siege alone was longer than the minute and a half that losing may cost.

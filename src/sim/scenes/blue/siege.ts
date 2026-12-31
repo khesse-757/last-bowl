@@ -6,7 +6,7 @@ import type { World } from '../../world';
 import { arc, cakes, zonesOf } from '../kit';
 import { fire, putWok, stepBeams } from './beam';
 import { cheered, flying, gunsOf, holeOf, putGuns, stepSlabs, tear } from './guns';
-import { GUNS, MIDDLE, rindAt, TOLL, WOKS } from './plan';
+import { GUNS, HALF_WAY, MIDDLE, OWN, rindAt, SLAB_FALLS, TOLL, WOKS } from './plan';
 import { chat, OUCH, talk, TALK, warns } from './voice';
 import { curds, lowAt, pods, puff, skyOf, slam, stepMold, stepSky } from './weapons';
 
@@ -25,6 +25,12 @@ export const broken = (w: World): number => GUNS.length - gunsOf(w).length;
 /** `a` counts the verses, `b` is how low the moon hangs, `c` is when it may talk, `d` is the pause. */
 export function siegeStart(w: World): void {
   putGuns(w);
+  if ((w.run.firsts >> HALF_WAY) & 1) {
+    // the two outer ones, and what fell off with them
+    w.foes = w.foes.filter((f) => f.kind !== FOE.gun || (f.tag > 1 && f.tag < GUNS.length));
+    for (const n of [1, 2]) tear(w, n);
+    for (const z of w.zones) if (z.owner > OWN.slab && z.owner <= OWN.slab + 2) z.t = SLAB_FALLS;
+  }
   WOKS.forEach((x, n) => putWok(w, x, FLOOR, n));
   cakes(w, [...arc(320, 170, 5), ...arc(600, 170, 4)]);
   w.run.d = 90;
@@ -44,7 +50,10 @@ export const most = (w: World): number => (w.crew > 2 ? 3 : 2);
 export function siege(w: World, done: () => void): void {
   const { run } = w;
   const n = broken(w);
-  if (n === GUNS.length) return done();
+  if (n === GUNS.length) {
+    run.firsts &= ~(1 << HALF_WAY);
+    return done();
+  }
   stepMold(w);
   stepBeams(w, (z, who) => sendBack(w, z, who));
   stepSlabs(w, (x, wide) => crush(w, x, wide));
@@ -102,6 +111,10 @@ export function gunGone(w: World, f: Foe): void {
   w.emit('shake', f.x, f.y, -1, 9, 0);
   tear(w, n);
   cheered(w);
+  if (n === 2) {
+    w.run.firsts |= 1 << HALF_WAY;
+    w.emit('checkpoint', 0, 0, -1, w.run.part);
+  }
   talk(w, OUCH.guns[n - 1] ?? 6);
   // a breath for everybody
   Object.assign(w.run, { a: 0, d: 170, c: w.run.partT + 500 });

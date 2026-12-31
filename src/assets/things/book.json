@@ -1450,12 +1450,12 @@
     "clips": { "go": { "frames": [0, 1, 2, 3, 4, 5], "holds": [1, 1, 1, 1, 1, 1] } }
   },
   "floaters": {
-    "w": 126,
-    "h": 74,
-    "room": 10,
+    "w": 131,
+    "h": 128,
+    "room": 9,
     "cols": 8,
-    "footX": 63,
-    "footY": 4,
+    "footX": 64,
+    "footY": 55,
     "clips": {
       "p0": { "frames": [0], "holds": [1] },
       "p1": { "frames": [1], "holds": [1] },
@@ -1465,7 +1465,52 @@
       "p5": { "frames": [5], "holds": [1] },
       "p6": { "frames": [6], "holds": [1] },
       "p7": { "frames": [7], "holds": [1] },
-      "p8": { "frames": [8], "holds": [1] }
+      "p8": { "frames": [8], "holds": [1] },
+      "tilt0": { "frames": [9], "holds": [1] },
+      "tilt1": { "frames": [10], "holds": [1] },
+      "tilt2": { "frames": [11], "holds": [1] },
+      "tilt3": { "frames": [12], "holds": [1] },
+      "tilt4": { "frames": [13], "holds": [1] },
+      "tilt5": { "frames": [14], "holds": [1] },
+      "tilt6": { "frames": [15], "holds": [1] },
+      "tilt7": { "frames": [16], "holds": [1] },
+      "tilt8": { "frames": [17], "holds": [1] },
+      "edge0": { "frames": [18], "holds": [1] },
+      "edge1": { "frames": [19], "holds": [1] },
+      "edge2": { "frames": [20], "holds": [1] },
+      "edge3": { "frames": [21], "holds": [1] },
+      "edge4": { "frames": [22], "holds": [1] },
+      "edge5": { "frames": [23], "holds": [1] },
+      "edge6": { "frames": [24], "holds": [1] },
+      "edge7": { "frames": [25], "holds": [1] },
+      "edge8": { "frames": [26], "holds": [1] },
+      "over0": { "frames": [27], "holds": [1] },
+      "over1": { "frames": [28], "holds": [1] },
+      "over2": { "frames": [29], "holds": [1] },
+      "over3": { "frames": [30], "holds": [1] },
+      "over4": { "frames": [31], "holds": [1] },
+      "over5": { "frames": [32], "holds": [1] },
+      "over6": { "frames": [33], "holds": [1] },
+      "over7": { "frames": [34], "holds": [1] },
+      "over8": { "frames": [35], "holds": [1] },
+      "half0": { "frames": [36], "holds": [1] },
+      "half1": { "frames": [37], "holds": [1] },
+      "half2": { "frames": [38], "holds": [1] },
+      "half3": { "frames": [39], "holds": [1] },
+      "half4": { "frames": [40], "holds": [1] },
+      "half5": { "frames": [41], "holds": [1] },
+      "half6": { "frames": [42], "holds": [1] },
+      "half7": { "frames": [43], "holds": [1] },
+      "half8": { "frames": [44], "holds": [1] },
+      "rest0": { "frames": [45], "holds": [1] },
+      "rest1": { "frames": [46], "holds": [1] },
+      "rest2": { "frames": [47], "holds": [1] },
+      "rest3": { "frames": [48], "holds": [1] },
+      "rest4": { "frames": [49], "holds": [1] },
+      "rest5": { "frames": [50], "holds": [1] },
+      "rest6": { "frames": [51], "holds": [1] },
+      "rest7": { "frames": [52], "holds": [1] },
+      "rest8": { "frames": [53], "holds": [1] }
     }
   },
   "summit": { "w": 334, "h": 76, "room": 13, "cols": 1, "footX": 167, "footY": 1, "clips": { "loop": { "frames": [0], "holds": [1] } } },
@@ -1760,11 +1805,12 @@
     "footX": 58,
     "footY": 42,
     "clips": {
-      "open": { "frames": [0, 1, 2, 3], "holds": [1, 1, 1, 1] },
-      "loop": { "frames": [3, 4, 0, 4], "holds": [22, 1, 1, 1] },
-      "mad": { "frames": [5, 6], "holds": [10, 2] },
-      "sad": { "frames": [7, 8], "holds": [15, 2] },
-      "hurt": { "frames": [9], "holds": [1] }
+      "idle": { "frames": [0, 1, 2], "holds": [15, 10, 12] },
+      "open": { "frames": [3, 4, 5, 6], "holds": [1, 1, 1, 1] },
+      "loop": { "frames": [6, 7, 3, 7], "holds": [22, 1, 1, 1] },
+      "mad": { "frames": [8, 9], "holds": [10, 2] },
+      "sad": { "frames": [10, 11], "holds": [15, 2] },
+      "hurt": { "frames": [12], "holds": [1] }
     }
   },
   "moonpupil": {
@@ -2028,6 +2074,21 @@
       "c1": { "frames": [4, 5, 6, 7], "holds": [1, 1, 1, 1] },
       "c2": { "frames": [8, 9, 10, 11], "holds": [1, 1, 1, 1] },
       "c3": { "frames": [12, 13, 14, 15], "holds": [1, 1, 1, 1] }
+    }
+  },
+  "little": {
+    "w": 38,
+    "h": 36,
+    "room": 1,
+    "cols": 7,
+    "footX": 19,
+    "footY": 31,
+    "clips": {
+      "crumb": { "frames": [0], "holds": [1] },
+      "stirs": { "frames": [0, 1, 0, 2], "holds": [1, 1, 1, 1] },
+      "wakes": { "frames": [3], "holds": [4] },
+      "looks": { "frames": [4, 5], "holds": [5, 5] },
+      "braces": { "frames": [6], "holds": [9] }
     }
   }
 }

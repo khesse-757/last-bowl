@@ -14,11 +14,14 @@ export interface StinkPage {
   great: readonly number[];
   watching: Demo;
   beating: Demo;
+  /** A boss lives here, and this is where his fight starts. */
+  scene?: number;
+  part?: number;
 }
 
 const { left, right, up, down, jump, smash, shoot } = BTN;
 const { jarl, spider, ink, coach } = HERO;
-type Play = Demo['play'];
+type Play = NonNullable<Demo['play']>;
 
 const warns = (f?: Foe): boolean => f?.mode === MODE.warn || f?.mode === MODE.warnSlam;
 const acts = (f?: Foe): boolean => f?.mode === MODE.act || f?.mode === MODE.slam;
@@ -220,5 +223,23 @@ export const STINK: readonly StinkPage[] = [
       begin: (_w, f, h) => (Object.assign(f ?? {}, { x: 60, mode: MODE.act, t: 0, vx: -3, face: -1 }), (h.face = -1)),
       play: (t, w, f, h) => (f?.mode === MODE.dazed ? brawl(44)(t, w, f, h) : 0),
     },
+  },
+  {
+    kind: FOE.porta,
+    line: 'Occupied. By something with a good arm.',
+    watch: 'The door opens, and out come the rolls.',
+    beat: 'Shut, it is a wall. Go in while the door is open.',
+    great: [jarl, spider],
+    watching: { hero: jarl, foe: FOE.porta, gap: 120, last: 230, play: (_t, w, _f, h) => (!h.grounded ? (h.vy < 0 ? jump : 0) : w.missiles.some((m) => m.x > h.x - 6 && m.x - h.x < 34) ? jump : 0) },
+    beating: { hero: spider, foe: FOE.porta, gap: 46, last: 200, begin: (_w, f) => Object.assign(f ?? {}, { mode: MODE.act, t: 60, rest: 0 }), play: (t) => tap(t, smash, 12) },
+  },
+  {
+    kind: FOE.dog,
+    line: 'Nobody has ever been this happy to see you.',
+    watch: 'He shakes. Everything near him gets wet.',
+    beat: 'Do not. Crouch next to him, and he is yours.',
+    great: [jarl, spider, ink, coach],
+    watching: { hero: jarl, foe: FOE.dog, gap: 60, last: 190, begin: (_w, f) => Object.assign(f ?? {}, { rest: 4 }), play: (_t, _w, f) => (warns(f) ? left : 0) },
+    beating: { hero: coach, foe: FOE.dog, gap: 30, last: 260, begin: (_w, f) => Object.assign(f ?? {}, { rest: 60 }), play: (t, _w, f) => (f?.tag ? (t % 200 < 60 ? right : 0) : down) },
   },
 ]; // prettier-ignore

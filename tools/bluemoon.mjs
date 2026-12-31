@@ -27,6 +27,8 @@ for (const [who, crew, robots] of [
     Object.assign(w.run, { robots, spice: Number(spice) });
     startScene(w, Number(from));
     const bots = crew.map((_, i) => new Bot(i, seed + i * 101));
+    // every robot starts a little later, or six seeds are one and the same run
+    for (let n = 0; n < seed * 23; n++) w.step([0, 0, 0, 0]);
     const times = {},
       lost = {},
       lostIn = {},

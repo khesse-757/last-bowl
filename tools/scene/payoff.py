@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from fifth import bigger, fifth
 from paint import Paint
 from PIL import Image
 from story import H, W, far_fort, glow, pot, street, table
@@ -58,12 +59,15 @@ def fort(t):
     for _ in range(110):
         p.dot(p.r.randrange(W), p.r.randrange(170), p.r.choice(["5a63b0", "8fa0e8", "e8ecff"]))
     lamp = (90 + 149 * 2, -2 + 33 * 2)
-    # the light goes round: left, at us, right, away
-    side = (-1, 0, 1, None)[t % 4]
+    # dark, on, at us, and then it goes round and shows who lives there
+    side = (None, None, 0, -1, 1, 0)[t]
     if side:
         p.poly([lamp, (lamp[0] + side * 420, 6), (lamp[0] + side * 420, 92)], "5a4a94")
         p.poly([lamp, (lamp[0] + side * 420, 26), (lamp[0] + side * 420, 74)], "8a78bc")
     big(p, far_fort(), 90, -2, 2)
+    if t == 0:
+        p.rect(lamp[0] - 9, lamp[1] - 8, 18, 18, "2a2040")
+    bigger(p, lamp, t)
     if side == 0:
         p.blob(*lamp, 26, 22, "ffe27a")
         p.blob(*lamp, 17, 14, "fffbe0")
@@ -98,7 +102,7 @@ def fort(t):
     return p
 
 
-PICTURES = {"payoff-spoon": (spoon, 7), "payoff-lights": (lights, 3), "payoff-shared": (shared, 5), "payoff-fort": (fort, 4)}
+PICTURES = {"payoff-spoon": (spoon, 7), "payoff-lights": (lights, 3), "payoff-shared": (shared, 5), "payoff-fifth": (fifth, 12), "payoff-fort": (fort, 6)}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])

@@ -129,6 +129,16 @@ def cave(crew, open_):
     return p.finish(DARK)
 
 
+def looking(dx):
+    """The eye with its pupil in it, for the page about it."""
+    c, n = (a.copy() for a in eye(1))
+    q, _ = pupil(0)
+    y0, x0 = 52 - q.shape[0] // 2, 66 + dx - q.shape[1] // 2
+    m = q[..., 3] > 0
+    c[y0 : y0 + q.shape[0], x0 : x0 + q.shape[1]][m] = q[m]
+    return c, n
+
+
 def eye(open_, mood="calm"):
     """The crater in the middle. It has lids of its own rind, and no pupil: that one moves by itself."""
     p = Px(132, 104)
@@ -324,7 +334,7 @@ SHEETS = quick({
     "moongun": ({f"{m}{w}": few(gun, n, h, m, w) for w in range(3) for m, n, h in (("idle", 4, 12), ("warn", 2, 4), ("fire", 2, 3), ("hurt", 1, 9))}, (46, 58)),
     "torn": ({"loop": few(torn, 4, 9)}, (60, 64)),
     "cave": ({f"c{c}": [(cave(c, o), 1) for o in (0.12, 0.4, 0.75, 1)] for c in range(4)}, (140, 150)),
-    "mooneye": ({"open": [(eye(o), 3) for o in (0, 0.25, 0.6, 1)], "loop": [(eye(1), 90), (eye(0.5), 4), (eye(0), 5), (eye(0.5), 4)], "mad": [(eye(1, "mad"), 40), (eye(0.9, "mad"), 8)], "sad": [(eye(0.95, "sad"), 60), (eye(0.2, "sad"), 7)], "hurt": [(eye(0.06), 1)]}, (66, 52)),
+    "mooneye": ({"idle": [(looking(d), h) for d, h in ((0, 60), (-14, 40), (14, 50))], "open": [(eye(o), 3) for o in (0, 0.25, 0.6, 1)], "loop": [(eye(1), 90), (eye(0.5), 4), (eye(0), 5), (eye(0.5), 4)], "mad": [(eye(1, "mad"), 40), (eye(0.9, "mad"), 8)], "sad": [(eye(0.95, "sad"), 60), (eye(0.2, "sad"), 7)], "hurt": [(eye(0.06), 1)]}, (66, 52)),
     "moonpupil": ({"loop": [(pupil(0), 1)], "small": [(pupil(0, 0.45), 1)]}, (22, 22)),
     "wok": ({"down": [(wok("down", t), 9) for t in range(2)], "flip": [(wok("flip", t), 2) for t in range(2)], "up": [(wok("up"), 1)], "hot": [(wok("hot", t), 3) for t in range(2)], "glow": [(wok("glow", t), 8) for t in range(2)]}, (42, 76)),
     "dinnerbell": ({"down": [(bell("down"), 9)], "flip": [(bell("flip", t), 2) for t in range(2)], "up": [(bell("up"), 1)], "hot": [(bell("hot"), 3)], "glow": [(bell("glow"), 9)]}, (42, 76)),
