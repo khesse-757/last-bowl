@@ -2,9 +2,11 @@ import type { Sheet } from '../render/sheet';
 import { button, el } from './dom';
 import { drawScene, type Scene } from './scenes';
 
-const hero = (sheet: string, x: number, y: number, face = 1) => ({ sheet, clips: ['idle'], x, y, face, stay: true });
-/** The crew as on a team photo. Only seen on an upright phone, where the street is too wide. */
-const POSTER: Scene = { layers: [hero('spider', -25, -34), hero('ink', 24, -34), hero('jarl', -22, 0), hero('coach', 32, 0, -1)] };
+const hero = (sheet: string, x: number) => ({ sheet, clips: ['idle'], x, y: 0, face: 1, stay: true });
+/** How wide the picture of the crew is, and where their feet are in it. */
+export const FRAME = { width: 192, height: 68, ground: 64 } as const;
+/** All four next to each other with both feet on the street, and nobody in front of anybody. Only seen on an upright phone, where the street is too wide. */
+export const POSTER: Scene = { layers: [hero('jarl', -57), hero('spider', -17), hero('ink', 21), hero('coach', 67)] };
 
 export function logo(): HTMLElement {
   const h1 = el('h1', '', 'Fart Boyz');
@@ -15,7 +17,7 @@ export function logo(): HTMLElement {
 /** The first thing anyone sees. One tap anywhere, or any key, starts the game. */
 export function startScreen(sheets: Readonly<Record<string, Sheet>>, words: string, go: () => void): HTMLElement {
   const crew = el('canvas');
-  Object.assign(crew, { width: 144, height: 104 });
+  Object.assign(crew, { width: FRAME.width, height: FRAME.height });
   const tap = button(words, () => begin(), 'anywhere');
   const root = el('section', 'screen title start', '', el('div', 'poster', '', crew), logo(), tap);
   let begun = false;
@@ -29,7 +31,7 @@ export function startScreen(sheets: Readonly<Record<string, Sheet>>, words: stri
   const g = crew.getContext('2d') as CanvasRenderingContext2D;
   const tick = (now: number) => {
     if (begun) return;
-    drawScene(g, sheets, POSTER, Math.floor(now / 50) * 3, 72, 100);
+    drawScene(g, sheets, POSTER, Math.floor(now / 50) * 3, FRAME.width / 2, FRAME.ground);
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
