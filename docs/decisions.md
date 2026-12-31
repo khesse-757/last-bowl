@@ -435,3 +435,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8, owner: a Level Select on the title. All levels are open from the start, and Blue Moon has four ways in: the street, the moon, inside, the last stand.
 - 2026-12-31, Gate 2.8, owner: SPIDER's ball comes home faster. It follows him now instead of flying to where he was. A Punt is back in 1.2 seconds, 2.7 before, and at worst in 1.7, 4.2 before.
 - 2026-12-31, Gate 2.8: approved by the owner, PR 7 merges as 0.6.0. Big Coo for SPIDER and the long part inside the moon stay as they are for now.
+- 2026-12-31, owner: on the first screen of an upright phone all four stand side by side on the street. Two of them used to hang in front of the house, behind the others. Merged without a gate, no new version.
