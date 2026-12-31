@@ -35,7 +35,7 @@ export function finaleSet(w: World, put: Put, clip: ClipOf, left: number, width:
   if (part === STEP.rises || part === STEP.siege || part === STEP.breath) moonNear(w, put, clip);
   flees(w, put, clip);
   if (part === STEP.surface) topGround(w, put, clip, left, width);
-  if (part === STEP.inside || part === STEP.deeper || part === STEP.last) room(w, put, clip, left, width);
+  if (part === STEP.inside || part === STEP.deeper || part === STEP.stand || part === STEP.last) room(w, put, clip, left, width);
   street(w, put, clip);
   if (part === STEP.breath)
     for (let n = 0; n < 5; n++) floater(put, still, n, PIECES[n]![1] + (1 - ease(share(t, 40 + n * 12, LONG.breath))) * 300);
@@ -211,7 +211,7 @@ export function finaleFocus(w: World): number | null {
     part === STEP.rises ||
     part === STEP.breath ||
     part === STEP.climb ||
-    part >= STEP.last
+    part >= STEP.stand
     ? POT
     : null;
 }

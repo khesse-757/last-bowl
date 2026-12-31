@@ -102,6 +102,70 @@ export const BLUE_SOUNDS: Partial<Record<EventType, Player>> = {
     if (e.n === BACK.bat) s.tone({ wave: 'square', from: 1900, to: 1500, seconds: 0.06, gain: 0.3 });
     if (e.n === BACK.card) [0.08, 0.16, 0.24].forEach((delay) => s.hiss({ from: 7000, to: 3000, seconds: 0.08, gain: 0.25, delay }));
   },
+  // the last stand: knuckles, a clap as wide as a street, and a blister full of gold
+  clapwarn: (s) => {
+    [0, 0.12, 0.24].forEach((delay) => s.tone({ wave: 'square', from: 180, to: 120, seconds: 0.05, gain: 0.2, delay }));
+    s.hiss({ from: 300, to: 1400, seconds: 1.1, gain: 0.14, delay: 0.3 });
+  },
+  clapped: (s) => {
+    s.hiss({ from: 5200, to: 500, seconds: 0.16, gain: 0.75 });
+    s.hiss({ from: 1400, to: 300, seconds: 0.5, gain: 0.25, delay: 0.05 });
+    s.tone({ wave: 'sine', from: 150, to: 45, seconds: 0.3, gain: 0.8 });
+  },
+  blisterpop: (s) => {
+    s.tone({ wave: 'sine', from: 260, to: 1250, seconds: 0.07, gain: 0.4 });
+    run(s, [784, 1047, 1319], 0.045, 0.18, 0.14);
+  },
+  // NOW: a long breath in, and four drums that climb
+  nowring: (s) => {
+    s.duck(1.9);
+    s.hiss({ from: 260, to: 3400, seconds: 1.75, gain: 0.2 });
+    s.tone({ wave: 'sine', from: 55, to: 110, seconds: 1.75, gain: 0.3 });
+  },
+  drum: (s, e) => {
+    const root = [82, 98, 117, 147][e.n] ?? 82;
+    s.tone({ wave: 'sine', from: root * 2, to: root * 0.6, seconds: 0.3, gain: 0.8 + e.n * 0.1 });
+    s.hiss({ from: 900 + e.n * 500, to: 200, seconds: 0.08, gain: 0.3 + e.n * 0.08 });
+    s.tone({ wave: 'triangle', from: root * 4, seconds: 0.16, gain: 0.12 + e.n * 0.03 });
+  },
+  gold: (s) => {
+    [294, 440, 587, 740, 880].forEach((from) => s.tone({ wave: 'triangle', from, seconds: 1.9, gain: 0.1 }));
+    run(s, [1175, 1480, 1760, 2349], 0.05, 0.5, 0.12, 'sine');
+    s.tone({ wave: 'sine', from: 147, to: 73, seconds: 0.5, gain: 0.8 });
+  },
+  // a quarter of a face, and every next one is higher and bigger
+  maskbreak: (s, e) => {
+    const up = 2 ** ((Math.min(4, Math.max(1, e.n)) - 1) * (4 / 12));
+    s.hiss({ from: 6200, to: 300, seconds: 0.3 + e.n * 0.12, gain: 0.4 + e.n * 0.1 });
+    s.tone({ wave: 'sine', from: 120, to: 28, seconds: 0.5 + e.n * 0.15, gain: 0.9 });
+    [1, 1.25, 1.5, 2].forEach((k) =>
+      s.tone({ wave: 'sawtooth', from: 196 * up * k, seconds: 0.35 + e.n * 0.12, gain: 0.07 + e.n * 0.015 }),
+    );
+    for (let i = 0; i < 6; i++)
+      s.tone({ wave: 'triangle', from: 2400 - i * 190, to: 1300 - i * 90, seconds: 0.05, gain: 0.09, delay: 0.12 + i * 0.05 });
+  },
+  missed: (s) => run(s, [311, 262, 208], 0.13, 0.22, 0.2),
+  blown: (s) => {
+    s.hiss({ from: 3200, to: 180, seconds: 0.9, gain: 0.5 });
+    s.tone({ wave: 'sawtooth', from: 160, to: 60, seconds: 0.8, gain: 0.2 });
+  },
+  // the clock stops. Then a door, and somebody you know
+  timestop: (s) => {
+    s.duck(4);
+    s.tone({ wave: 'sine', from: 900, to: 40, seconds: 0.45, gain: 0.5 });
+    s.tone({ wave: 'square', from: 1760, seconds: 0.03, gain: 0.1, delay: 0.42 });
+  },
+  cameo: (s, e) => {
+    s.hiss({ from: 1800, to: 300, seconds: 0.14, gain: 0.6 });
+    s.tone({
+      wave: 'square',
+      from: [196, 262, 330, 220][e.n] ?? 196,
+      to: [392, 523, 660, 440][e.n] ?? 392,
+      seconds: 0.4,
+      gain: 0.14,
+      delay: 0.08,
+    });
+  },
   clash: (s) => {
     s.tone({ wave: 'sawtooth', from: 98, to: 104, seconds: 2.6, gain: 0.22 });
     s.hiss({ from: 1200, to: 2400, seconds: 2.6, gain: 0.16 });

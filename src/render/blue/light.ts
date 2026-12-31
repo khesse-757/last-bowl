@@ -12,6 +12,7 @@ import type { Flat } from '../blocks/flat';
 import type { Light } from '../pipeline';
 import { drawBeam } from './beams';
 import { lowOf, share } from './moon';
+import { standLight } from './stand';
 
 const C = { ink: 0x120b2b, white: 0xffffff, gold: 0xffc145, pale: 0xfff0a8, red: 0xff2a3c } as const;
 
@@ -101,6 +102,7 @@ export function blueLight(to: Flat, w: World, left: number, width: number): void
   const { part, a } = w.run;
   shadow(to, w, left, width);
   for (const z of zonesOf(w, ZONE.beam)) drawBeam(to, w, z);
+  if (part === STEP.stand) standLight(to, w, left, width);
   if (part !== STEP.last || !a) return;
   // everything goes quiet and dark blue, and then it is only light
   if (a > END.out)

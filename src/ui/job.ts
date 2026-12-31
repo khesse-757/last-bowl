@@ -5,7 +5,10 @@ import { stuckIn, TRICK } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
 import { STEP } from '../sim/scenes/finale';
 import { isHot, isUp, woksOf } from '../sim/scenes/blue/beam';
+import { boyzOf } from '../sim/scenes/blue/boyz';
+import { redFloor } from '../sim/scenes/blue/claps';
 import { eyesOf, isGold } from '../sim/scenes/blue/eyes';
+import { isGoldNow, nowOf } from '../sim/scenes/blue/now';
 import { gunsOf } from '../sim/scenes/blue/guns';
 import { clampsOf, isOpen } from '../sim/scenes/blue/inside';
 import { BEAM, SLAM } from '../sim/scenes/blue/plan';
@@ -121,6 +124,15 @@ function siege(w: World): Job {
   if (beam) return { text: 'SMASH WOK OR BELL: BEAM GOES BACK', goals: woksOf(w).filter((f) => !isUp(f) && !isHot(f)).map((f) => ({ x: f.x, y: f.y - 30 })) }; // prettier-ignore
   return { text: 'BREAK ITS GUNS', done: 4 - gunsOf(w).length, all: 4 };
 }
+function stand(w: World): Job | null {
+  if (boyzOf(w)) return null;
+  const z = nowOf(w);
+  if (z) return { text: isGoldNow(z) ? 'SPECIAL! NOW!' : 'WAIT FOR THE GOLD' };
+  const sky = skyOf(w);
+  if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT' };
+  if (redFloor(w).length) return { text: 'OFF THE RED FLOOR!' };
+  return { text: 'FILL THE BOWL WITH YOUR SPECIAL', goals: things(w, FOE.blister).map((f) => ({ x: f.x, y: f.y - 26 })) };
+}
 function strings(w: World): Job {
   if (zonesOf(w, ZONE.clash).length) return { text: 'MASH SHOOT!' };
   const open = clampsOf(w).filter((f) => isOpen(w, f));
@@ -140,6 +152,7 @@ function cheese(w: World): Job | null {
   if (part === STEP.climb) return { text: 'CLIMB!' };
   if (part === STEP.surface) return { text: 'RUN! JUMP THE CRATERS' };
   if (part === STEP.last) return w.run.a ? null : { text: 'ALL TOGETHER NOW' };
+  if (part === STEP.stand) return stand(w);
   if (part === STEP.siege) return siege(w);
   if (part === STEP.inside || part === STEP.deeper) return strings(w);
   return null;

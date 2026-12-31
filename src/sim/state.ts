@@ -52,6 +52,8 @@ export const FOE = {
   /** Its eyes, and the soft side you see when it sits on the street. */
   eye: 31,
   belly: 32,
+  /** A golden blister on its face in the last stand. */
+  blister: 33,
 } as const;
 /** What hurt somebody last: a foe's kind, or one of these. */
 export const CAUSE = { stink: 50, fall: 51, plate: 52, foam: 53, sign: 54, crumb: 55, blast: 56, cloud: 57, shutter: 58, sneaker: 59, egg: 60, pellet: 61, bag: 62, fork: 63, road: 64, fondue: 65, junk: 66, roll: 67, gas: 68, wheel: 69, grater: 70, beam: 71, curd: 72, mold: 73, sky: 74 } as const; // prettier-ignore
@@ -112,6 +114,10 @@ export const ZONE = {
   guest: 22,
   /** Two beams push against each other. */
   clash: 23,
+  /** The last stand: two hands that clap, the ring that says NOW, and the moment the others come in. */
+  clap: 24,
+  now: 25,
+  boyz: 26,
 } as const;
 export const PICKUP = { food: 0, topping: 1, cake: 2 } as const;
 export const TOPPING = { chili: 0, egg: 1, garlic: 2 } as const;

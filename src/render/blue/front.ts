@@ -7,6 +7,7 @@ import { ZONE, type Zone } from '../../sim/state';
 import type { World } from '../../sim/world';
 import type { ClipOf, Put } from '../cast';
 import { frameAt } from '../clips';
+import { standFront } from './stand';
 
 /** Wide patches this close to the edge of the room go on up the wall. */
 const WALLS = [96, 664] as const;
@@ -43,6 +44,7 @@ function mold(w: World, z: Zone, put: Put, clip: ClipOf): void {
 /** In front of everybody's knees. */
 export function blueFront(w: World, put: Put, clip: ClipOf): void {
   for (const z of zonesOf(w, ZONE.mold)) mold(w, z, put, clip);
+  if (w.run.part === STEP.stand) standFront(w, put, clip);
   if (w.run.part === STEP.breath)
     for (let i = 0; i < 40; i++) {
       const u = ((w.run.partT * (3 + (i % 4)) + i * 43) % 300) / 300;

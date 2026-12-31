@@ -13,6 +13,7 @@ import { clampSoak, inside, insideStart, stringGone } from './blue/inside';
 import { lastStart, lastStep } from './blue/last';
 import { breath, rises } from './blue/rises';
 import { floorWithHole, gunGone, siege, siegeStart } from './blue/siege';
+import { stand, standKill, standStart } from './blue/stand';
 import { surface, surfaceFloor, surfaceStart } from './blue/surface';
 import { hatch } from './blue/weapons';
 import { becomes, dinner, LENGTHS, melts, OLD, over, splits } from './changes';
@@ -31,6 +32,7 @@ function begin(w: World, part: number): void {
   // half way through the strings the room stays as it is
   if (part === STEP.deeper && w.run.part === STEP.inside) return deeper(w);
   const keep = part === STEP.splits || part === STEP.melts;
+  const goesOn = part === STEP.stand && w.run.part === STEP.deeper;
   w.foes = w.foes.filter((f) => f.mode === MODE.dying || (keep && f.kind !== FOE.lever && f.kind !== FOE.string));
   w.zones = w.zones.filter((z) => z.kind < ZONE.solid && z.kind !== ZONE.plat);
   w.missiles = [];
@@ -45,6 +47,7 @@ function begin(w: World, part: number): void {
   else if (part === STEP.surface) surfaceStart(w);
   else if (part === STEP.inside) insideStart(w, 0);
   else if (part === STEP.deeper) insideStart(w, 2);
+  else if (part === STEP.stand) standStart(w, !goesOn);
   else if (part === STEP.last) lastStart(w);
 }
 
@@ -83,7 +86,8 @@ export const cheeseFight: Scene = {
     else if (run.part === STEP.siege) siege(w, () => begin(w, STEP.breath));
     else if (run.part === STEP.climb) ascent(w, () => begin(w, STEP.surface));
     else if (run.part === STEP.surface) surface(w, () => begin(w, STEP.inside));
-    else if (run.part === STEP.inside || run.part === STEP.deeper) inside(w, () => begin(w, STEP.last));
+    else if (run.part === STEP.inside || run.part === STEP.deeper) inside(w, () => begin(w, STEP.stand));
+    else if (run.part === STEP.stand) stand(w, () => begin(w, STEP.last));
     else if (run.part === STEP.last) lastStep(w, () => begin(w, STEP.dinner));
   },
   floor: (w, x) =>
@@ -99,7 +103,7 @@ export const cheeseFight: Scene = {
   brain(w, f) {
     if (f.kind === FOE.wok) return (stepWok(f), true);
     if (f.kind === FOE.eye) return (stepEye(w, f), true);
-    if (f.kind === FOE.gun || f.kind === FOE.clamp || f.kind === FOE.belly) return true;
+    if (f.kind === FOE.gun || f.kind === FOE.clamp || f.kind === FOE.belly || f.kind === FOE.blister) return true;
     if (f.kind === FOE.string) return (stretch(w, f), true);
     if (f.kind === FOE.halfCheese) return (w.run.part === STEP.halves && halve(w, f), true);
     if (f.kind === FOE.cheese) return (w.run.part === STEP.wheel && wheel(w, f), true);
@@ -121,6 +125,7 @@ export const cheeseFight: Scene = {
   },
   hatched: hatch,
   killed(w, f, who) {
+    if (w.run.part === STEP.stand) return standKill(w, f, who);
     if (f.kind === FOE.string) return snap(w, who);
     if (f.kind === FOE.gun) return w.run.part === STEP.siege ? gunGone(w, f) : w.emit('gunbreak', f.x, f.y - 14, who, 0);
     if (f.kind === FOE.clamp) return stringGone(w, f, () => begin(w, STEP.deeper));
@@ -136,7 +141,7 @@ export const cheeseFight: Scene = {
   rescue(w, h) {
     if (w.run.part === STEP.climb) return lifted(w, h);
   },
-  far: (w) => (w.run.part + 0.5) / 16,
+  far: (w) => (w.run.part + 0.5) / 17,
   guide(w, i, stood): Goal | null {
     const h = w.heroes[i] as Hero;
     const { part } = w.run;

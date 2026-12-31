@@ -11,6 +11,7 @@ export const TALK = {
   climb: [11, 12],
   surface: [14, 15, 16],
   inside: [18, 19, 20, 21],
+  stand: [24],
   last: [24],
 } as const;
 /** What it says when something of it breaks: guns, then strings. */
@@ -20,7 +21,7 @@ export const OUCH = { guns: [6, 7, 8, 9], strings: [17, 22, 23, 25], turned: 26 
 export const warns = (w: World): boolean =>
   zonesOf(w, ZONE.beam).some((z) => z.t < BEAM.fires) ||
   zonesOf(w, ZONE.sky).some((z) => z.t < SLAM.down) ||
-  zonesOf(w, ZONE.clash).length > 0;
+  zonesOf(w, ZONE.clash).length + zonesOf(w, ZONE.clap).length + zonesOf(w, ZONE.now).length > 0;
 
 export const talk = (w: World, line: number): void => w.emit('moontalk', 0, 0, -1, line);
 

@@ -1,5 +1,6 @@
 import { isFriend } from '../sim/scenes/kit';
-import { topOf } from '../sim/scenes/finale';
+import { STEP, topOf } from '../sim/scenes/finale';
+import { mayLand } from '../sim/scenes/blue/now';
 import { BTN } from '../sim/input';
 import { Rng } from '../sim/rng';
 import { ACT, FOE, HERO, MISSILE, MODE, PHASE, PICKUP, ZONE, type Hero } from '../sim/state';
@@ -135,7 +136,9 @@ export class Bot {
       (best, f) => (!best || Math.abs(f.x - me.x) < Math.abs(best.x - me.x) ? f : best),
       undefined,
     );
-    if (me.special >= 100 && w.run.tick % 8 < 4 && this.showtime(w, me, seen)) return BTN.special;
+    if (w.room.scene === 8 && w.run.part === STEP.stand) {
+      if (me.special >= 100 && mayLand(w, this.seat)) return BTN.special;
+    } else if (me.special >= 100 && w.run.tick % 8 < 4 && this.showtime(w, me, seen)) return BTN.special;
     this.dodge(me, seen);
     const quick = this.duckAndBat(me, seen);
     if (quick) return quick;

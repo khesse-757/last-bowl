@@ -1,6 +1,8 @@
 import { signOf } from '../sim/signatures';
 import { FLOOR } from '../sim/rooms';
-import { ACT, HERO, type SimEvent } from '../sim/state';
+import { missing, SPOTS } from '../sim/scenes/blue/boyz';
+import { BOYZ } from '../sim/scenes/blue/plan';
+import { ACT, HERO, ZONE, type SimEvent, type Zone } from '../sim/state';
 import type { World } from '../sim/world';
 import { CLOUDS } from './gasView';
 
@@ -61,6 +63,8 @@ export class ScreenShow {
         b: rgb(CLOUDS[pair[1]]),
       };
     }
+    const boyz = w.zones.find((z) => z.kind === ZONE.boyz);
+    if (boyz) return cameoShow(w, boyz, camera, lift, most);
     const acting = w.heroes.filter((h) => h.on && h.act === ACT.signature && h.t > 1);
     const own = w.heroes[0];
     const h = own && acting.includes(own) ? own : acting.sort((p, q) => p.t - q.t)[0];
@@ -88,4 +92,19 @@ export class ScreenShow {
       b: rgb(linked ? (CLOUDS[friend.kind] ?? CLOUDS[0]) : (SECOND[h.kind] ?? SECOND[0])),
     };
   }
+}
+
+/** Time stands still, everything steps back, and each of them gets his own light. */
+function cameoShow(w: World, z: Zone, camera: number, lift: number, most: number): Show {
+  const n = Math.floor((z.t - BOYZ.still - BOYZ.hits) / BOYZ.each);
+  const since = z.t - BOYZ.still - BOYZ.hits - n * BOYZ.each;
+  const kind = missing(w)[n];
+  const dim = Math.min(1, z.t / 12) * 0.8;
+  if (kind === undefined || n < 0) return { ...NONE, dim };
+  return {
+    dim: Math.max(0.35, dim - 0.4 * (1 - Math.min(1, since / 26))),
+    blast: [SPOTS[n % SPOTS.length]! - camera, FLOOR - 26 - lift, 20 + since * 15, most * Math.max(0, 1 - since / 40)],
+    a: rgb(CLOUDS[kind] ?? CLOUDS[0]),
+    b: rgb(SECOND[kind] ?? SECOND[0]),
+  };
 }

@@ -18,8 +18,9 @@ export const STEP = {
   surface: 11,
   inside: 12,
   deeper: 13,
-  last: 14,
-  dinner: 15,
+  stand: 14,
+  last: 15,
+  dinner: 16,
 } as const;
 /** How long each change takes. */
 export const LONG = { becomes: 330, splits: 290, melts: 270, over: 356, rises: 640, breath: 170, dinner: 720 } as const;
@@ -33,6 +34,7 @@ export const FIGHTS: readonly number[] = [
   STEP.surface,
   STEP.inside,
   STEP.deeper,
+  STEP.stand,
 ];
 /** The bit in `firsts` that says this player has seen it all before and may tap through it. */
 export const KNOWS = 30;

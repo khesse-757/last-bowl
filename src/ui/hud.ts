@@ -6,7 +6,7 @@ import { bossLeft, showsBar } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
 import { isFriend } from '../sim/scenes/kit';
 import { taleOf } from '../sim/scenes/tales';
-import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
+import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent, ZONE } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { waveOf } from '../sim/waves';
@@ -130,6 +130,19 @@ export class Hud {
           : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
       case 'first':
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
+      case 'gold':
+        return this.say('NOW!', `Special: ${keyFor(this.guide, 'special')}`, 1.9, '#ffd34d', true, 4);
+      case 'missed':
+        return this.say(
+          '',
+          w.zones.some((z) => z.kind === ZONE.now && z.t < 100) ? 'Too early! Wait for the gold ring.' : 'Wait for the gold ring.',
+          2,
+          '#ff9aa4',
+          true,
+        );
+      case 'sign':
+        if (w.run.part === STEP.stand) this.banner.t = 0;
+        return;
       case 'checkpoint':
         return this.say('', 'Checkpoint. Nobody can take that away.', 1.8, '#8affb0', true);
     }

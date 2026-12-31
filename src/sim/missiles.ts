@@ -125,7 +125,7 @@ function hitsFoe(w: World, m: Missile, rule: Rule): boolean {
     const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
     if (
       !alive(f) ||
-      (f.kind >= FOE.lever && ![FOE.gun, FOE.clamp, FOE.eye, FOE.belly].some((k) => k === f.kind)) ||
+      (f.kind >= FOE.lever && ![FOE.gun, FOE.clamp, FOE.eye, FOE.belly, FOE.blister].some((k) => k === f.kind)) ||
       Math.abs(f.x - m.x) > size.half + rule.size + 2 ||
       m.y < f.y - size.high - 8 ||
       m.y > f.y + 6
@@ -163,7 +163,7 @@ function burst(w: World, m: Missile): void {
 const nextTarget = (w: World, m: Missile): Foe | undefined =>
   m.kind === MISSILE.curd
     ? w.foes
-        .filter((f) => alive(f) && (f.kind === FOE.gun || f.kind === FOE.clamp) && f.y < m.y + 30)
+        .filter((f) => alive(f) && [FOE.gun, FOE.clamp, FOE.blister].some((k) => k === f.kind) && f.y < m.y + 30)
         .sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0]
     : undefined;
 

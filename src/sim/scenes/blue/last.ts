@@ -14,7 +14,7 @@ export const PLACES = [-54, 54, -92, 92] as const;
 export function lastStart(w: World): void {
   // nothing left to pick up, only dinner
   w.pickups = [];
-  for (const h of w.heroes) if (h.on) Object.assign(h, { special: 100, gas: 100, hp: Math.max(h.hp, 60), act: ACT.free, t: 0, revive: 0 });
+  for (const h of w.heroes) if (h.on) Object.assign(h, { gas: 100, hp: Math.max(h.hp, 60), act: ACT.free, t: 0, revive: 0 });
   talk(w, TALK.last[0]);
 }
 
@@ -29,7 +29,6 @@ export function lastStep(w: World, gone: () => void): void {
     h.x += Math.max(-2.4, Math.min(2.4, to - h.x));
     if (h.y > FLOOR) h.y = FLOOR;
     h.face = Math.sign(BOWL.x - h.x) || 1;
-    h.special = Math.max(h.special, 100);
   });
   const there = run.partT > 70;
   if (!run.a) {

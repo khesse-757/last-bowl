@@ -393,3 +393,10 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8: a hero turns toward a beam when he turns it, and the beam ends in front of his hands. Before, the light covered him in his best moment.
 - 2026-12-31, Gate 2.8: the third dive in a row does not bounce any more, it goes through to the ground. A robot COACH stayed over a gun for twelve minutes on half bounces.
 - 2026-12-31, Gate 2.8: the test that fists alone are slow now means only hitting the guns. The eye, the soft side and a hero's own way to turn a beam are answers, too.
+- 2026-12-31, Gate 2.8: the last stand is one fixed picture, as wide as the smallest screen. Nothing can hurt you from outside of it.
+- 2026-12-31, Gate 2.8: one language for "do not stand there": the floor turns red with teeth, for the clap and for the sweeping beam.
+- 2026-12-31, Gate 2.8: nobody brings more than a quarter of a Special into the last stand. A blister, a sock, a curd or a beam sent back fills it.
+- 2026-12-31, Gate 2.8: with two or three players everybody lands his own first, and then the missing boyz come in for the rest of the mask.
+- 2026-12-31, Gate 2.8: when a person lands his Special, robot friends are full at once, so they can follow. They never open the ring themselves.
+- 2026-12-31, Gate 2.8: under the blue mask is the Stink, green and crying. Every Special shows a quarter more of it.
+- 2026-12-31, Gate 2.8: pressing up to a sixth of a second before the gold counts as gold.

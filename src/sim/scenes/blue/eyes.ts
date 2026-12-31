@@ -71,7 +71,7 @@ export function stepEye(w: World, f: Foe): void {
   const lost = f.max - f.hp;
   f.hp = f.max;
   // over the street it aims every gun itself, inside each eye has its own beam
-  const aims = zonesOf(w, ZONE.beam).find((z) => z.t < BEAM.fires && !z.hp && (z.owner < 10 || z.owner - FROM === f.tag));
+  const aims = zonesOf(w, ZONE.beam).find((z) => z.t < BEAM.fires && !z.hp && (z.owner < 10 || (z.owner - FROM) % 10 === f.tag));
   const who = w.nearestHero(f.x, f.y);
   const y = f.y - LOWER;
   if (isGold(f)) {
@@ -92,6 +92,8 @@ export function stepEye(w: World, f: Foe): void {
   }
   if (isRed(f)) Object.assign(f, { mode: MODE.calm, t: 0 });
   if (!lost) return;
+  // in the last stand they are wide open, and every hit is right in the eye
+  if (w.run.part === STEP.stand) return w.emit('pupil', f.x, y, who, Math.round(lost));
   w.emit('lidhit', f.x, y, who, Math.round(lost));
   wound(w, (lost * LOOK.lid) / (TOLL.hp * thickness(w)), who);
   f.bounces = Math.min(255, f.bounces + Math.ceil(lost));

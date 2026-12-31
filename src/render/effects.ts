@@ -260,6 +260,38 @@ export class Effects {
       case 'moldclear':
         for (let i = 0; i < 5; i++) this.add('burst', 'poof', x + (i - 2) * n * 0.2, y - 6 - (i % 2) * 10, { vy: -0.5 });
         return this.dust(x, y, 12, 2.6);
+      case 'blisterpop':
+        this.add('burst', 'pop', x, y);
+        return this.chips('dizzy', x, y, 10, 3);
+      case 'clapwarn':
+        return this.dust(x, FLOOR, 6, 1.4);
+      case 'clapped':
+        this.add('boom', 'bang', x, y, { life: 18 });
+        return this.dust(x, FLOOR, 12, 3.2);
+      case 'maskbreak': {
+        // the piece that is off flies away in shards, from the middle of its quarter
+        const [mx, my] = [x + (n % 2 ? -70 : 70), n < 3 ? 70 : 170];
+        this.add('boom', 'bang', mx, my, { life: 20 });
+        for (let i = 0; i < 5; i++) this.add('burst', 'pop', mx + ((i * 41) % 90) - 45, my + ((i * 29) % 60) - 20);
+        for (let i = 0; i < 12; i++)
+          this.add('maskshard', 'loop', mx + ((i * 37) % 90) - 45, my + ((i * 23) % 60) - 30, {
+            vx: (this.rng.next() - 0.5) * 6,
+            vy: -2 - this.rng.next() * 4,
+            pull: 0.2,
+            life: 70,
+            loop: true,
+            t: i * 5,
+          });
+        return this.chips('dizzy', mx, my, 14, 5);
+      }
+      case 'blown':
+        for (let i = 0; i < 16; i++) this.dust(x + (i - 8) * 24, FLOOR - (i % 4) * 26, 2, 5);
+        return;
+      case 'cameo':
+        this.add('boom', 'bang', x - dir * 230, y - 40, { life: 16 });
+        return this.dust(x - dir * 60, y, 14, 3.4);
+      case 'cameohit':
+        return this.dust(x, y, 14, 3);
       case 'moldhint':
         // one at a time
         if (this.bits.some((b) => b.sheet === 'moldhint')) return;

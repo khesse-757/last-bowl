@@ -73,3 +73,39 @@ export const WORTH = {
 export const SOFT = { high: 42, worth: 0.42 } as const;
 /** What this crew has met before. Bits in `firsts`. */
 export const MET = { slam: 24, mold: 25 } as const;
+
+/**
+ * The last stand. `cap` is the most Special anybody brings along, the rest has to be earned. Three attacks, `pause` steps apart, then `rests`
+ * steps to breathe and to fill up. What fills it: a blister, for whoever bursts it and for his friends, a sock, a beam that goes back, a curd
+ * that goes back, and a little bit every step.
+ */
+export const STAND = {
+  from: 150,
+  to: 610,
+  cap: 25,
+  pause: 96,
+  rests: 190,
+  blister: 7,
+  friend: 3,
+  sock: 4,
+  turned: 14,
+  curd: 7,
+  drip: 0.01,
+} as const;
+/** The ring: four drum beats, then it is gold for about two seconds. Whoever lands one keeps it open for his friends. A miss costs half. */
+export const NOW = { beat: 26, gold: 104, early: 10, wide: 126, chain: 300, left: 50 } as const;
+/** Two hands: when they are there, when they meet, how long they stay, how far apart they start, and how high you have to be. */
+export const CLAP = { locks: 30, meets: 84, gone: 114, half: 72, high: 74, damage: 24 } as const;
+/** A beam that sweeps: how far it goes, and for how long it burns. */
+export const SWEEP = { tag: 40, wide: 190, burns: 58 } as const;
+/** The others come in, one second each. `hits` is where in that second it lands. */
+export const BOYZ = { still: 30, each: 60, hits: 34, ends: 40 } as const;
+/** Where golden blisters swell up. */
+export const BLISTERS = [
+  { x: 236, y: 138 },
+  { x: 524, y: 138 },
+  { x: 268, y: 196 },
+  { x: 492, y: 196 },
+  { x: 204, y: 112 },
+  { x: 556, y: 112 },
+] as const;

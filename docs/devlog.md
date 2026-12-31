@@ -649,3 +649,14 @@ The mold lost its body. It is a mat of fuzz with spores. Hit it and it shows you
 Putting the lives and the job line under the street solved three complaints at once: nothing covers the eye any more.
 
 A robot without a wok used to stand under the moon and wait for one, for twelve minutes. Now it uses its hands.
+
+### Step 3: the last stand
+
+The old end gave everybody a full Special and asked for one button. Now it is a real last fight. The Stink's own green arm holds the bowl by the rim, two blue hands come up through the floor, and the
+bowl has four staves that fill with the color of whoever is getting ready.
+
+The best part was an accident of good bookkeeping: a signature is only a clock and a few drawings, so somebody who is not in the crew can have one, too. Alone, you land yours, the world stops, and the
+other three walk in one after the other. One second each. A quarter of the mask flies off every time, and under it is somebody green who has been crying the whole time.
+
+First version: a clap needed 104 pixels of running in 40 steps. Nobody can do that. Now it is 72 in 54, and the floor shows it. The first version also took 24 seconds, because everybody came in with a
+nearly full bar. A robot now needs 38 to 67 seconds, and a person will need a little more.

@@ -269,7 +269,7 @@ describe('the four strings', () => {
   it('a regular comes for every one of them', () => {
     const w = at(STEP.inside);
     const came = new Set<number>();
-    for (let k = 0; k < 4 && w.run.part < STEP.last; k++) {
+    for (let k = 0; k < 4 && w.run.part < STEP.stand; k++) {
       for (const z of guestsOf(w)) came.add(z.owner);
       w.zones = w.zones.filter((z) => z.kind !== ZONE.mold);
       const f = clampsOf(w).find((o) => isOpen(w, o))!;
@@ -277,7 +277,7 @@ describe('the four strings', () => {
       wait(w, 5);
     }
     expect([...came].sort()).toEqual([0, 1, 2, 3]);
-    expect(w.run.part).toBe(STEP.last);
+    expect(w.run.part).toBe(STEP.stand);
   });
   function blowThird(w: World): void {
     w.zones = w.zones.filter((z) => z.kind !== ZONE.mold);

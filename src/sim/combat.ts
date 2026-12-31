@@ -71,7 +71,10 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
     damage *= t.scenes.robot;
     if (f.kind === FOE.lever) return;
     // cutting strings is fine: that only hurts the cheese, and the last bite is still yours
-    if (isBoss(f) || (f.kind >= FOE.lever && f.kind !== FOE.string && f.kind !== FOE.crate && f.kind !== FOE.scooter))
+    if (
+      isBoss(f) ||
+      (f.kind >= FOE.lever && f.kind !== FOE.string && f.kind !== FOE.crate && f.kind !== FOE.scooter && f.kind !== FOE.blister)
+    )
       damage = Math.min(damage, Math.max(0, f.hp - 1));
   }
   if (sceneOf(w)?.spared?.(w, f)) damage = Math.min(damage, Math.max(0, f.hp - 1));

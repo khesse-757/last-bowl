@@ -1,5 +1,4 @@
 import { FLOOR } from '../../sim/rooms';
-import { EYES } from '../../sim/scenes/blue/eyes';
 import { clampsOf, isOpen } from '../../sim/scenes/blue/inside';
 import { BEAM, BOWL, KIND, OWN, POOL, ROOM } from '../../sim/scenes/blue/plan';
 import { guestsOf, WHO } from '../../sim/scenes/blue/regulars';
@@ -12,6 +11,7 @@ import type { ClipOf, Put } from '../cast';
 import { frameAt } from '../clips';
 import { drawEyes } from './eyes';
 import { behind } from './moon';
+import { offBy, standBack, standBowl } from './stand';
 
 const BOARDS: Readonly<Record<number, string>> = { [OWN.chin]: 'bar', [OWN.ledge]: 'ledge', [OWN.shelf]: 'tongue' };
 
@@ -37,7 +37,8 @@ export function room(w: World, front: Put, clip: ClipOf, left: number, width: nu
       put('cheesebead', still('cheesebead', on ? 'on' : 'off'), x + (f.x - x) * u, y + (f.y - 26 - y) * u + sag);
     }
   }
-  front('soup', frameAt(clip('soup', 'loop'), tick), BOWL.x + swing, BOWL.y + 12 + (part === STEP.last ? Math.min(66, w.run.partT) : 0));
+  if (part >= STEP.stand) standBowl(w, front, clip, 0);
+  else front('soup', frameAt(clip('soup', 'loop'), tick), BOWL.x + swing, BOWL.y + 12);
   for (const z of zonesOf(w, ZONE.plat)) {
     const name = BOARDS[z.owner];
     if (name) put('cheeseboard', still('cheeseboard', name === 'ledge' && z.w < 100 ? 'small' : name), z.x, z.y);
@@ -50,7 +51,7 @@ export function room(w: World, front: Put, clip: ClipOf, left: number, width: nu
   const { frames } = clip('cheesefloor', 'strip');
   for (let x = Math.floor(left / 32) * 32; x < left + width + 32; x += 32)
     put('cheesefloor', frames[((x / 32) % frames.length + frames.length) % frames.length] ?? 0, x, FLOOR + 1); // prettier-ignore
-  if (n > 0 && part !== STEP.last) put('hotpool', frameAt(clip('hotpool', 'loop'), tick), (POOL.from + POOL.to) / 2, FLOOR + 3);
+  if (n > 0 && part < STEP.stand) put('hotpool', frameAt(clip('hotpool', 'loop'), tick), (POOL.from + POOL.to) / 2, FLOOR + 3);
   // the walls come closer after the second string
   const close = part === STEP.deeper ? Math.min(1, w.run.b === undefined ? 1 : w.run.partT / 90) : n > 1 ? 1 : 0;
   const at = (k: 0 | 1): number => ROOM.wide[k] + (ROOM.tight[k] - ROOM.wide[k]) * close;
@@ -64,7 +65,7 @@ function face(w: World, put: Put, clip: ClipOf, n: number, lean: number): void {
   const beams = zonesOf(w, ZONE.beam);
   const hurt = clampsOf(w).some((f) => f.flash > 0);
   const slams = skyOf(w);
-  const upset = part === STEP.last || n > 2;
+  const upset = part >= STEP.stand || n > 2;
   const attacks = beams.some((z) => z.t < BEAM.fires) || (slams && slams.t < 130);
   const mouth = hurt
     ? 'bite'
@@ -82,15 +83,9 @@ function face(w: World, put: Put, clip: ClipOf, n: number, lean: number): void {
   const shake = hurt ? Math.sin(tick * 1.4) * 3 : 0;
   const x = BOWL.x + lean * 5 + shake;
   put('wallface', frameAt(clip('wallface', mouth), tick), x, 122 + Math.sin(tick * 0.03) * 1.5);
-  if (part !== STEP.last) return drawEyes(w, put, clip, lean * 5 + shake);
-  const near = w.heroes.filter((h) => h.on).sort((a, b) => a.x - b.x)[0];
-  EYES.forEach((e) => {
-    const lids = frameAt(clip('mooneye', 'sad'), tick);
-    put('mooneye', lids, e.x + shake, e.y);
-    if (lids !== clip('mooneye', 'sad').frames[0]) return;
-    const look = Math.max(-15, Math.min(15, ((near?.x ?? e.x) - e.x) / 14));
-    put('moonpupil', clip('moonpupil', 'loop').frames[0] ?? 0, e.x + look + shake, e.y + 7);
-  });
+  standBack(w, put, clip, x, 122 + Math.sin(tick * 0.03) * 1.5);
+  if (part === STEP.stand) return drawEyes(w, put, clip, shake, offBy(w));
+  if (part !== STEP.last) drawEyes(w, put, clip, lean * 5 + shake);
 }
 
 /** The regulars. Dinner is late, and somebody is in the way of it. */
