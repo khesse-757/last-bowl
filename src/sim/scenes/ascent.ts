@@ -106,11 +106,14 @@ export function ascent(w: World, there: () => void): void {
   chat(w, TALK.climb);
   const low = Math.max(...up(w).map((h) => h.y), highest(w));
   const gap = run.a - low;
-  run.a -= t < 80 ? 0 : (PACE * (gap < 60 ? 0.6 : 1) + Math.max(0, (gap - 150) * 0.012)) * spiceOf(w).climb * (w.crew > 1 ? 0.9 : 1);
+  run.a -=
+    t < 80
+      ? 0
+      : (PACE * (gap < 60 ? 0.6 : 1) + Math.max(0, (gap - 150) * 0.012)) * spiceOf(w).climb * (w.crew > 2 ? 0.5 : w.crew > 1 ? 0.85 : 1);
   run.a = Math.max(run.a, TOP.y + 74);
   if (gap < 90 && t % 30 === 0) w.emit('gurgle', 380, run.a, -1, Math.round(Math.max(1, gap)));
   // crumbs, because it eats with its mouth open. First the shadow, then the crumb
-  if (t > 120 && t % (w.crew > 2 ? 62 : 96) === 0) {
+  if (t > 120 && t % (w.crew > 2 ? 80 : 96) === 0) {
     const crew = up(w);
     const h = crew[Math.floor(t / 96) % Math.max(1, crew.length)];
     if (h && h.y > TOP.y + 90) zone(w, ZONE.hazard, h.x, h.y - 200, 20, 16, { owner: 5, hp: 0, life: 110 });

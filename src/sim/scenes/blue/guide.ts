@@ -3,7 +3,7 @@ import { ACT, FOE, ZONE, type Hero, type Zone } from '../../state';
 import type { World } from '../../world';
 import { fighters, zonesOf, type Goal } from '../kit';
 import { STEP } from '../finale';
-import { nearBeam, woksOf, isUp } from './beam';
+import { nearBeam, isHot, isUp, woksOf } from './beam';
 import { gunsOf, holeOf } from './guns';
 import { clampsOf, isOpen } from './inside';
 import { BEAM, BOWL, KIND, OWN, POOL, SLAM } from './plan';
@@ -30,10 +30,10 @@ function beamGoal(w: World, i: number, h: Hero): Goal | null {
   const all = zonesOf(w, ZONE.beam);
   const z = all.reduce<Zone | undefined>((a, b) => (!a || Math.abs(b.w - h.x) < Math.abs(a.w - h.x) ? b : a), undefined);
   if (!z || z.t > BEAM.out - 4) return null;
-  const wok = woksOf(w).sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x))[0];
+  const wok = woksOf(w).filter((f) => !isHot(f)).sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x))[0]; // prettier-ignore
   // the one who is closest to it does it, everybody else keeps away
   const mine = wok && w.heroes.every((o, n) => n === i || !o.on || o.act === ACT.down || Math.abs(o.x - wok.x) >= Math.abs(h.x - wok.x));
-  if (wok && mine && Math.abs(wok.x - h.x) < 210) {
+  if (wok && mine && Math.abs(wok.x - h.x) < (w.run.part === STEP.siege ? 380 : 210)) {
     const side = Math.sign(z.x - wok.x) || 1;
     // behind it, seen from the gun
     const at = wok.x - side * 15;
@@ -62,7 +62,8 @@ function siegeGoal(w: World, i: number, h: Hero): Goal | null {
   if (fighters(w).some((f) => Math.hypot(f.x - h.x, f.y - h.y) < 130)) return null;
   const curd = w.missiles.find((m) => !m.back && Math.abs(m.x - h.x) < 90);
   if (curd) return over(w, h, { x: curd.x - h.face * 16, y: FLOOR, hit: true });
-  const wok = woksOf(w)[i % 2];
+  const cool = woksOf(w).filter((f) => !isHot(f));
+  const wok = cool[i % Math.max(1, cool.length)] ?? woksOf(w)[0];
   return over(w, h, { x: (wok?.x ?? 380) + (i > 1 ? 70 : 28), y: FLOOR });
 }
 

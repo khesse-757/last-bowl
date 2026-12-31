@@ -7,7 +7,7 @@ import { BOWL, END } from './plan';
 import { talk, TALK } from './voice';
 
 /** Where everybody stands for it. */
-const PLACES = [-54, 54, -92, 92] as const;
+export const PLACES = [-54, 54, -92, 92] as const;
 
 /** `a` counts from the moment somebody lets go, 0 while everybody waits for that. */
 export function lastStart(w: World): void {
@@ -44,8 +44,10 @@ export function lastStep(w: World, gone: () => void): void {
   if (run.a === END.in) {
     w.emit('lastfart', BOWL.x, FLOOR - 20, -1, 4);
     w.emit('shake', BOWL.x, FLOOR, -1, 14, 0);
-    [0, 1, 2, 3].forEach((kind) => {
-      const x = BOWL.x + (PLACES[kind] ?? 0);
+    // everybody in his own color, right where he stands, and those who are not here as well
+    const here = crew.map((h) => h.kind);
+    [...here, ...[0, 1, 2, 3].filter((k) => !here.includes(k))].slice(0, 4).forEach((kind, place) => {
+      const x = BOWL.x + (PLACES[place] ?? 0);
       for (let n = 0; n < 12; n++) w.gas.emit(x, FLOOR - 16, Math.cos(n) * 3.4, -2 - (n % 4), kind, 1.3, 0, 0);
     });
   }

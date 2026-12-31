@@ -1,4 +1,4 @@
-import { FOE, MISSILE, MODE, ZONE, type Foe } from '../../state';
+import { ACT, FOE, MISSILE, MODE, ZONE, type Foe } from '../../state';
 import type { World } from '../../world';
 import { might, thing, things, zone, zonesOf } from '../kit';
 import { GUNS, OWN, rindAt, SLAB_FALLS, SLABS, TOLL } from './plan';
@@ -6,7 +6,7 @@ import { stuck } from './weapons';
 
 export const gunsOf = (w: World): Foe[] => things(w, FOE.gun);
 /** More friends, more cheese. */
-export const thick = (w: World): number => TOLL.hp * (1 + (might(w) - 1) * 0.45);
+export const thick = (w: World): number => TOLL.hp * (1 + (might(w) - 1) * 0.85);
 
 export function putGuns(w: World): void {
   GUNS.forEach((x, n) => Object.assign(thing(w, FOE.gun, x, rindAt(x), thick(w), n + 1), { grounded: 0 }));
@@ -45,6 +45,15 @@ export function stepSlabs(w: World, crush: (x: number, wide: number) => void): v
     if (z.owner === OWN.hole) Object.assign(z, { hp: 1, h: -z.w, y: 900 });
     else Object.assign(z, { hp: 1, w: -z.w, h: 10 });
   }
+}
+
+/** Somebody in the street cheers, and that helps. */
+export function cheered(w: World): void {
+  w.heroes.forEach((h, i) => {
+    if (!h.on || h.act === ACT.down) return;
+    h.hp = Math.min(100, h.hp + TOLL.cheer);
+    w.emit('heal', h.x, h.y - 30, i, TOLL.cheer);
+  });
 }
 
 /** Curds that belong to a gun that is gone go to the next one. */

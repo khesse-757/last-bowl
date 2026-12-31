@@ -11,6 +11,7 @@ import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
 import { blockFront, blockSet } from './blockSet';
+import { moonFar } from './blue/moon';
 import { finaleFront, finaleSet } from './finaleSet';
 import { STEP } from '../sim/scenes/finale';
 import { roofFront, roofSet } from './roofSet';
@@ -73,10 +74,19 @@ export class Cast {
 
   constructor(private readonly sheets: Record<string, Sheet>) {}
 
-  draw(stage: Easel, w: World, camera: number, lift: number): void {
-    const put = (name: string, frame: number, x: number, y: number, more: Parameters<Put>[4] = {}) => {
+  /** Behind the houses, on a stage of its own. It moves with the backdrop, so it has no lift. */
+  far(stage: Easel, w: World, camera: number): void {
+    const put: Put = (name, frame, x, y, more = {}) => {
       const sheet = this.sheets[name];
-      if (sheet) stage.draw({ sheet, frame, x: x - camera, y: y - lift, ...more });
+      if (sheet) stage.draw({ sheet, frame, x: x - camera, y, ...more });
+    };
+    moonFar(w, put, (sheet, name) => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] });
+  }
+
+  draw(stage: Easel, w: World, camera: number, lift: number): void {
+    const put: Put = (name, frame, x, y, more = {}, back = false) => {
+      const sheet = this.sheets[name];
+      if (sheet) stage.draw({ sheet, frame, x: x - camera, y: y - lift, ...more }, !back);
     };
     const clip = (sheet: string, name: string): Clip => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     const time = w.run.tick;
@@ -89,7 +99,7 @@ export class Cast {
     if (w.room.scene === 5) convoySet(w, put, clip);
     if (w.room.scene === 6) blockSet(w, put, clip);
     if (w.room.scene === 7) stoopEmber(w, put, clip);
-    if (w.room.scene === 8) finaleSet(w, put, clip);
+    if (w.room.scene === 8) finaleSet(w, put, clip, camera, this.width);
     if (w.room.scene === FRESH) freshSet(w, put, clip);
     // on the climb it is in front, inside the big face
     if (!this.empty && (w.room.scene !== 3 || w.run.part > 2)) villain(w, put, clip);
@@ -317,5 +327,7 @@ export type Put = (
   x: number,
   y: number,
   more?: { face?: number; flash?: boolean; tint?: number; alpha?: number; rim?: number },
+  /** Part of the place: gas floats in front of it. */
+  back?: boolean,
 ) => void;
 export type ClipOf = (sheet: string, name: string) => Clip;

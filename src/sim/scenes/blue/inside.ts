@@ -4,7 +4,7 @@ import { ACT, CAUSE, FOE, MODE, ZONE, type Foe } from '../../state';
 import type { World } from '../../world';
 import { glide, thing, things, zone, zonesOf } from '../kit';
 import { fire, putWok, stepBeams } from './beam';
-import { flying, thick } from './guns';
+import { cheered, flying, thick } from './guns';
 import { BOWL, CLAMPS, KIND, OWN, POOL, ROOM, TOLL } from './plan';
 import { invite, regulars, WHO, WOK_AT } from './regulars';
 import { chat, OUCH, talk, TALK, warns } from './voice';
@@ -30,7 +30,7 @@ export const isOpen = (w: World, f: Foe): boolean => open(w).includes(f.tag);
 /** `a` counts attacks, `b` is how far the floor tips, `c` is when it talks, `d` is the pause. */
 export function insideStart(w: World, gone: number): void {
   CLAMPS.forEach((c, n) => {
-    if (n >= gone) Object.assign(thing(w, FOE.clamp, c.x, c.y, thick(w) * (n === KIND.smash ? 1.5 : 1), n), { grounded: 0 });
+    if (n >= gone) Object.assign(thing(w, FOE.clamp, c.x, c.y, thick(w) * (n === KIND.beam ? 1 : 2.6), n), { grounded: 0 });
   });
   zone(w, ZONE.plat, CLAMPS[1].x, CLAMPS[1].y, 116, 10, { owner: OWN.ledge });
   zone(w, ZONE.plat, 130, 168, 92, 10, { owner: OWN.ledge });
@@ -66,7 +66,7 @@ export function inside(w: World, done: () => void): void {
   if (run.d > 0 || warns(w) || flying(w) > 2) return;
   attack(w, n);
   run.a++;
-  run.d = [150, 128, 118, 96][n] ?? 110;
+  run.d = [150, 134, 162, 152][n] ?? 150;
 }
 
 function attack(w: World, n: number): void {
@@ -152,6 +152,7 @@ export function stringGone(w: World, f: Foe, half: () => void): void {
   w.zones = w.zones.filter((z) => z.kind !== ZONE.beam && (z.kind !== ZONE.mold || z.hp !== 9 || f.tag !== KIND.mold));
   Object.assign(w.run, { d: 200, c: w.run.partT + 560 });
   f.mode = MODE.dying;
+  cheered(w);
   if (n < 4) prepare(w, f);
   if (n === 2) half();
 }

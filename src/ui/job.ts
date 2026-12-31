@@ -4,7 +4,7 @@ import { OUT, sitting, STEPS } from '../sim/scenes/stoop';
 import { stuckIn, TRICK } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
 import { STEP } from '../sim/scenes/finale';
-import { isUp, woksOf } from '../sim/scenes/blue/beam';
+import { isHot, isUp, woksOf } from '../sim/scenes/blue/beam';
 import { gunsOf } from '../sim/scenes/blue/guns';
 import { clampsOf, isOpen } from '../sim/scenes/blue/inside';
 import { BEAM, SLAM } from '../sim/scenes/blue/plan';
@@ -115,13 +115,16 @@ function siege(w: World): Job {
   const sky = skyOf(w);
   if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT', goals: [{ x: sky.x, y: FLOOR - 24 }] };
   if (stuck(w)) return { text: 'IT IS STUCK! HIT THE GUNS', goals: gunsOf(w).map(at) };
-  if (beam) return { text: 'STAND BEHIND THE WOK. SMASH IT', goals: woksOf(w).filter((f) => !isUp(f)).map((f) => ({ x: f.x, y: f.y - 30 })) }; // prettier-ignore
+  if (beam) return { text: 'STAND BEHIND THE WOK. SMASH IT', goals: woksOf(w).filter((f) => !isUp(f) && !isHot(f)).map((f) => ({ x: f.x, y: f.y - 30 })) }; // prettier-ignore
   return { text: 'BREAK ITS GUNS', done: 4 - gunsOf(w).length, all: 4 };
 }
 function strings(w: World): Job {
   const open = clampsOf(w).filter((f) => isOpen(w, f));
+  const mold = zonesOf(w, ZONE.mold).some((z) => z.hp === 9);
   const text =
-    ['TURN ITS BEAM WITH THE WOK', 'SMASH THE CLAMP', 'CLEAR THE MOLD WITH GAS', 'RIDE THE CHAMP TO THE TOP'][open[0]?.tag ?? 0] ?? '';
+    ['TURN ITS BEAM WITH THE WOK', 'SMASH THE CLAMP', mold ? 'CLEAR THE MOLD WITH GAS' : 'SMASH THE CLAMP', 'RIDE THE CHAMP TO THE TOP'][
+      open[0]?.tag ?? 0
+    ] ?? '';
   return { text, goals: open.map((f) => ({ x: f.x, y: f.y - 26 })) };
 }
 
@@ -132,7 +135,7 @@ function cheese(w: World): Job | null {
   if (part === STEP.pot) return { text: 'CUT THE STRINGS', goals: left(w, FOE.string) };
   if (part === STEP.climb) return { text: 'CLIMB!' };
   if (part === STEP.surface) return { text: 'RUN! JUMP THE CRATERS' };
-  if (part === STEP.last) return { text: w.run.a ? '' : 'ALL TOGETHER NOW' };
+  if (part === STEP.last) return w.run.a ? null : { text: 'ALL TOGETHER NOW' };
   if (part === STEP.siege) return siege(w);
   if (part === STEP.inside || part === STEP.deeper) return strings(w);
   return null;

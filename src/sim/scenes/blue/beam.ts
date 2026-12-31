@@ -25,12 +25,16 @@ export function nearBeam(z: Zone, x: number, y: number): { off: number; at: numb
 export const woksOf = (w: World): Foe[] => things(w, FOE.wok);
 export const isUp = (f: Foe): boolean => f.mode === MODE.act;
 export const putWok = (w: World, x: number, y: number, tag: number): Foe => thing(w, FOE.wok, x, y, 9999, tag);
+/** It just caught a laser. Nobody touches it until it has cooled down, so the next one belongs to the other wok. */
+export const isHot = (f: Foe): boolean => !isUp(f) && f.rest > 0;
 /** One hit and it stands up. */
 export function flip(w: World, f: Foe): void {
+  if (isHot(f)) return w.emit('moldhiss', f.x, f.y - 20, -1, 1);
   if (!isUp(f)) w.emit('wokup', f.x, f.y - WOK.high, -1, f.tag);
   Object.assign(f, { mode: MODE.act, t: 0 });
 }
 export function stepWok(f: Foe): void {
+  if (f.rest && !isUp(f)) f.rest--;
   if (isUp(f) && f.t > WOK.up) Object.assign(f, { mode: MODE.calm, t: 0 });
   if (f.y < FLOOR) f.y = Math.min(FLOOR, f.y + 5);
 }
@@ -67,7 +71,9 @@ export function stepBeams(w: World, back: (z: Zone, who: number) => void): void 
       const crew = up(w);
       const who = crew.length ? w.heroes.indexOf(crew.reduce((a, b) => (Math.abs(a.x - wok.x) < Math.abs(b.x - wok.x) ? a : b))) : -1;
       w.emit('beamback', wok.x, wok.y - WOK.high, who, z.owner);
-      wok.t = 0;
+      // long enough for this one beam, and then it lies down and glows
+      wok.t = WOK.up - 36;
+      wok.rest = zonesOf(w, ZONE.sky).length || woksOf(w).length < 2 ? WOK.hotInside : WOK.hot;
       back(z, who);
     }
     burn(w, z, wok);

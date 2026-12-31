@@ -7,13 +7,19 @@ import { FOE } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
 import { frameAt } from './clips';
+import { blueFront } from './blue/front';
+import { blueLights } from './blue/light';
+import { PLACES } from '../sim/scenes/blue/last';
+import { isBlue, moonNear, street } from './blue/moon';
+import { room } from './blue/room';
+import { topGround } from './blue/top';
 import type { Light } from './pipeline';
 
 const share = (t: number, from: number, to: number): number => Math.max(0, Math.min(1, (t - from) / (to - from)));
 const ease = (u: number): number => u * u * (3 - 2 * u);
 
 /** Behind everybody. Every change is a handful of drawings and a number that says how far it is. */
-export function finaleSet(w: World, put: Put, clip: ClipOf): void {
+export function finaleSet(w: World, put: Put, clip: ClipOf, left: number, width: number): void {
   const { part, partT: t, tick } = w.run;
   const still = (sheet: string, name: string, n = 0): number => clip(sheet, name).frames[n] ?? 0;
   if (part === STEP.becomes) return becoming(w, put, clip, still);
@@ -25,11 +31,14 @@ export function finaleSet(w: World, put: Put, clip: ClipOf): void {
     });
   }
   if (part === STEP.splits) splitting(w, put, clip, still);
+  if (part === STEP.rises || part === STEP.siege || part === STEP.breath) moonNear(w, put, clip);
+  if (part === STEP.surface) topGround(w, put, clip, left, width);
+  if (part === STEP.inside || part === STEP.deeper || part === STEP.last) room(w, put, clip, left, width);
+  street(w, put, clip);
   if (part === STEP.breath)
     for (let n = 0; n < 5; n++) floater(put, still, n, PIECES[n]![1] + (1 - ease(share(t, 40 + n * 12, LONG.breath))) * 300);
   if (part === STEP.climb) {
-    const cracked = false;
-    put('giantmoon', frameAt(clip('giantmoon', cracked ? 'cracked' : 'loop'), tick), TOP.x, SUMMIT + 26 + Math.sin(tick * 0.03) * 3);
+    moonNear(w, put, clip);
     breathing(tick, put, clip);
     for (const z of piecesOf(w)) {
       if (z.hp >= PIECES.length) put('summit', 0, z.x, z.y);
@@ -115,6 +124,7 @@ export function finaleFront(w: World, put: Put, clip: ClipOf, left: number, widt
         POT + (i - 4) * (6 + (t - MELTS.crash)) * 0.9,
         FLOOR - 80 - Math.sin(((t - MELTS.crash) / 40) * Math.PI) * (30 + (i % 3) * 16),
       );
+  if (isBlue(w)) blueFront(w, put, clip);
   if (part === STEP.last && w.crew < 4) others(w, put, clip);
   if (part !== STEP.climb) return;
   const { a } = w.run;
@@ -128,18 +138,20 @@ export function finaleFront(w: World, put: Put, clip: ClipOf, left: number, widt
   }
 }
 
-/** Nobody does this alone, not even alone: the other three, faint, right beside you. */
+/** Nobody does this alone, not even alone: the other three stand there as light, all around the bowl. */
 function others(w: World, put: Put, clip: ClipOf): void {
-  const me = w.heroes.find((h) => h.on);
-  if (!me) return;
-  const names = ['jarl', 'spider', 'ink', 'coach'].filter((_, n) => n !== me.kind);
-  names.forEach((name, n) =>
-    put(name, frameAt(clip(name, 'idle'), w.run.tick + n * 9), me.x + [-34, 34, -68][n]!, me.y, {
-      face: 1,
-      alpha: 0.42 + Math.sin(w.run.tick * 0.06 + n) * 0.08,
-      rim: [0xff7a2f, 0xff3b4e, 0xa066ff, 0x3bd671][['jarl', 'spider', 'ink', 'coach'].indexOf(name)],
-    }),
-  );
+  const here = w.heroes.filter((h) => h.on);
+  const names = ['jarl', 'spider', 'ink', 'coach'] as const;
+  const missing = names.map((name, kind) => ({ name, kind })).filter(({ kind }) => !here.some((h) => h.kind === kind));
+  const comes = share(w.run.partT, 20, 80);
+  missing.forEach(({ name, kind }, n) => {
+    const x = POT + (PLACES[here.length + n] ?? 0);
+    put(name, frameAt(clip(name, 'idle'), w.run.tick + kind * 9), x, (here[0]?.y ?? FLOOR) - Math.sin(w.run.tick * 0.05 + n) * 2, {
+      face: x > POT ? -1 : 1,
+      alpha: comes * (0.6 + Math.sin(w.run.tick * 0.06 + n) * 0.1),
+      rim: comes === 1 ? [0xff7a2f, 0xff3b4e, 0xa066ff, 0x3bd671][kind] : undefined,
+    });
+  });
 }
 
 type Box = (x: number, y: number, wide: number, high: number, color: number, alpha: number) => void;
@@ -179,7 +191,7 @@ export function finaleFocus(w: World): number | null {
 
 export function finaleDark(w: World): number {
   const { part, partT: t } = w.run;
-  if (part === STEP.rises) return 0.12 + 0.3 * share(t, 40, 200) - 0.22 * share(t, 420, 560);
+  if (part === STEP.rises) return 0.12 + 0.26 * share(t, 40, 180) - 0.3 * share(t, 200, 330);
   if (part === STEP.becomes) return 0.2;
   return part === STEP.siege ? 0.06 : 0;
 }
@@ -195,6 +207,7 @@ export function finaleLights(w: World, left: number, top: number): Light[] {
     power,
     color,
   });
+  if (isBlue(w) && part !== STEP.climb && part !== STEP.breath) return blueLights(w, left, top);
   if (part === STEP.dinner) return [at(POT, bowlAt(t), 190, 0.95, GOLD), at(210, 190, 110, 0.4 * share(t, CATCH, CATCH + 60), GOLD)];
   if (part === STEP.climb) return [at(TOP.x, SUMMIT - 100, 230, 0.7, COLD)];
   if (part === STEP.splits) return [at(POT, FLOOR - 76, 100, 0.6 * share(t, SPLITS.lands, LONG.splits), GOLD)];

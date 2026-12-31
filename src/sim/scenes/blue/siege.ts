@@ -5,7 +5,7 @@ import { ACT, CAUSE, FOE, MODE, ZONE, type Foe, type Zone } from '../../state';
 import type { World } from '../../world';
 import { arc, cakes, zonesOf } from '../kit';
 import { fire, putWok, stepBeams } from './beam';
-import { flying, gunsOf, holeOf, putGuns, stepSlabs, tear } from './guns';
+import { cheered, flying, gunsOf, holeOf, putGuns, stepSlabs, tear } from './guns';
 import { GUNS, MIDDLE, rindAt, TOLL, WOKS } from './plan';
 import { chat, OUCH, talk, TALK, warns } from './voice';
 import { curds, lowAt, pods, puff, skyOf, slam, stepMold, stepSky } from './weapons';
@@ -29,6 +29,9 @@ export function siegeStart(w: World): void {
   cakes(w, [...arc(320, 170, 5), ...arc(600, 170, 4)]);
   w.run.d = 90;
 }
+
+/** Where a crater is deep enough to stand in: not where its eye is. */
+const DEEP = [196, 570, 150, 610] as const;
 
 /** Never more than two things at once for one player, three for a full crew. */
 export const busy = (w: World): number =>
@@ -75,7 +78,7 @@ function attack(w: World, what: number): void {
   } else if (what === CURDS) curds(w, gun, 2 + (w.crew > 2 ? 2 : 0) + (broken(w) > 1 ? 1 : 0));
   else if (what === PODS) pods(w, gun, run.a, w.crew > 2 ? 2 : 1);
   else if (what === BREATH) puff(w, Math.max(110, Math.min(650, gun.x)));
-  else if (!warns(w)) slam(w, 150 + ((run.a * 173 + Math.round(h?.x ?? 0)) % 460));
+  else if (!warns(w)) slam(w, DEEP[(run.a + Math.floor((h?.x ?? 0) / 90)) % DEEP.length]!);
 }
 
 /** Back up where it came from. */
@@ -98,6 +101,7 @@ export function gunGone(w: World, f: Foe): void {
   w.emit('gunbreak', f.x, f.y - 14, -1, n);
   w.emit('shake', f.x, f.y, -1, 9, 0);
   tear(w, n);
+  cheered(w);
   talk(w, OUCH.guns[n - 1] ?? 6);
   // a breath for everybody
   Object.assign(w.run, { a: 0, d: 170, c: w.run.partT + 500 });

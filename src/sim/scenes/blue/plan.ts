@@ -7,19 +7,19 @@ export const rindAt = (x: number, low = 0): number => 104 - 46 * ((x - MIDDLE) /
 export const GUNS = [104, 286, 474, 656] as const;
 
 /** Steps. The red line follows for a while, stops, blinks, and then it burns. */
-export const BEAM = { follows: 66, fires: 108, out: 146, reach: 12, damage: 24, gap: 27 } as const;
+export const BEAM = { follows: 66, fires: 108, out: 146, reach: 12, damage: 20, gap: 27 } as const;
 /** How long a wok stays up after somebody hit it. */
-export const WOK = { up: 170, high: 24, half: 24 } as const;
+export const WOK = { up: 170, high: 24, half: 24, hot: 240, hotInside: 70 } as const;
 export const WOKS = [222, 548] as const;
 export const SLAM = { warn: 112, down: 124, sits: 142, up: 340, gone: 380, gap: 128, damage: 30, low: 92 } as const;
-export const MOLD = { warn: 48, life: 640, damage: 5, burns: 170 } as const;
+export const MOLD = { warn: 48, life: 640, damage: 4, burns: 170 } as const;
 /** What a gun can take, and how much of it each answer costs. Fists are only fists. */
-export const TOLL = { hp: 150, beam: 0.36, curd: 0.17, fist: 0.07, stuck: 0.3, big: 0.2 } as const;
+export const TOLL = { hp: 150, beam: 0.26, curd: 0.12, fist: 0.05, stuck: 0.26, big: 0.16, cheer: 45 } as const;
 /** What comes off with the first, the second and the third gun: middle, height and width. The last one is a hole. */
 export const SLABS = [
   [104, 188, 104],
   [600, 176, 128],
-  [380, 234, 74],
+  [380, 234, 60],
 ] as const;
 export const SLAB_FALLS = 74;
 

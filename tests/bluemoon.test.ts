@@ -7,7 +7,7 @@ import { startScene } from '../src/sim/scenes';
 import { fire, flip, woksOf } from '../src/sim/scenes/blue/beam';
 import { gunsOf, holeOf, toll } from '../src/sim/scenes/blue/guns';
 import { clampsOf, isOpen, open } from '../src/sim/scenes/blue/inside';
-import { BEAM, CLAMPS, KIND, OWN, SLAM } from '../src/sim/scenes/blue/plan';
+import { BEAM, CLAMPS, KIND, OWN, SLAM, TOLL, WOK } from '../src/sim/scenes/blue/plan';
 import { guestsOf } from '../src/sim/scenes/blue/regulars';
 import { hatch, puff, slam, stuck } from '../src/sim/scenes/blue/weapons';
 import { PIECES, piecesOf } from '../src/sim/scenes/ascent';
@@ -59,7 +59,7 @@ describe('the Blue Beam', () => {
   it('goes back up into its gun when somebody turns the wok, and he is safe behind it', () => {
     const { lost, hero, events, gun } = shoot(true);
     expect(events.has('beamback')).toBe(true);
-    expect(lost).toBeGreaterThan(gun.max * 0.3);
+    expect(lost).toBeGreaterThan(gun.max * TOLL.beam * 0.9);
     expect(hero).toBe(100);
   });
   it('burns whoever stands there with the wok down', () => {
@@ -77,6 +77,23 @@ describe('the Blue Beam', () => {
       calm(w);
       w.step([n % 12 < 3 ? BTN.smash : 0, 0, 0, 0]);
     }
+    expect(pan!.mode).toBe(MODE.act);
+  });
+  it('makes the wok red hot, so the next one belongs to the bell', () => {
+    const w = at(STEP.siege);
+    const [pan, bell] = woksOf(w);
+    put(w, pan!.x - 14);
+    fire(w, gunsOf(w)[1]!, 2);
+    for (let n = 0; n < BEAM.out + 40; n++) {
+      if (n === BEAM.fires - 30) flip(w, pan!);
+      wait(w, 1, pan!.x - 14);
+    }
+    flip(w, pan!);
+    flip(w, bell!);
+    expect(pan!.mode).toBe(MODE.calm);
+    expect(bell!.mode).toBe(MODE.act);
+    wait(w, WOK.hot + 10, 60);
+    flip(w, pan!);
     expect(pan!.mode).toBe(MODE.act);
   });
   it('stops following at least 700 ms before it burns', () => expect(BEAM.fires - BEAM.follows).toBeGreaterThanOrEqual(42));
@@ -198,7 +215,7 @@ describe('the four strings', () => {
       if (n === BEAM.follows) flip(w, wok!);
       wait(w, 1, wok!.x - 12);
     }
-    expect(f.hp).toBeLessThan(before - f.max * 0.3);
+    expect(f.hp).toBeLessThan(before - f.max * TOLL.beam * 0.9);
   });
   it('the third cannot be touched until gas has cleared the mold', () => {
     const w = at(STEP.deeper);

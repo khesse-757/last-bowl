@@ -14,7 +14,10 @@ import { Cast } from './cast';
 import { Drift } from './drift';
 import { Effects } from './effects';
 import { Flat } from './blocks/flat';
-import { blueOver, blueUnder, isBlue } from './blocks/blue';
+import { blueLight, lampPosts } from './blue/light';
+import { isBlue } from './blue/moon';
+import { topSky } from './blue/top';
+import { STEP } from '../sim/scenes/finale';
 import { gadgets, props } from './blocks/props';
 import { SETS } from './blocks/sets';
 import { blueAt, stoopLights } from './storyBits';
@@ -61,6 +64,8 @@ export class GameView {
   private drift: Drift | null = null;
   private readonly screenShow = new ScreenShow();
   private readonly thunder = new Thunder();
+  /** What comes up behind the roofs. */
+  private readonly far = new Stage();
   /** Flat shapes in front of everybody. */
   private readonly over = new Flat();
   /** Flat shapes behind them: the sets and the furniture of a scene. */
@@ -123,6 +128,7 @@ export class GameView {
     scene.removeChildren();
     this.backdrop = next;
     this.drift = new Drift(this.bits, new Rng(31), next.leaves);
+    next.behind.addChild(this.far.color);
     scene.addChild(next.back, this.under.view, this.stage.color, this.over.view, this.drift.view, next.front);
     normals.addChild(this.stage.normal);
     gas.addChild(this.gas.view);
@@ -222,12 +228,16 @@ export class GameView {
       SETS[w.room.scene]?.(this.under, w, w.run.tick);
       if (w.room.scene === 8) finaleSky(w, (...b) => this.under.box(...b), x, lift, this.view.width);
       if (w.room.scene === 6) blockGloom(w, (...b) => this.under.box(...b), lift);
-      if (isBlue(w)) blueUnder(this.under, w, x, this.view.width);
+      if (isBlue(w)) lampPosts(this.under, w);
+      if (isBlue(w) && w.run.part === STEP.surface) topSky(this.under, w, x, this.view.width);
       props(this.under, w);
       gadgets(this.under, w);
     }
     const travels = this.passage.on;
     this.cast.empty ||= travels;
+    this.far.begin();
+    if (isBlue(w)) this.cast.far(this.far, w, x);
+    this.far.end();
     this.stage.begin();
     this.cast.width = this.view.width;
     this.cast.draw(this.stage, w, x, lift);
@@ -240,7 +250,7 @@ export class GameView {
     this.thunder.draw(this.over, w);
     if (!travels) aimMarks(this.over, w);
     melted(this.over, w);
-    if (isBlue(w)) blueOver(this.over, w, x, this.view.width);
+    if (isBlue(w)) blueLight(this.over, w, x, this.view.width);
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     if (w.room.scene === 8) lights.unshift(...finaleLights(w, x, lift));
