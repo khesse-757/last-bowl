@@ -1,3 +1,4 @@
+import { flees } from './blue/moves';
 import { FLOOR } from '../sim/rooms';
 import { PIECES, piecesOf, TOP, turnOf, TURNS, turnsAt } from '../sim/scenes/ascent';
 import { BECOMES, CATCH, LITTLE, MELTS, OLD, OVER, SPLITS, bowlAt, halfAt, potUp } from '../sim/scenes/changes';
@@ -32,6 +33,7 @@ export function finaleSet(w: World, put: Put, clip: ClipOf, left: number, width:
   }
   if (part === STEP.splits) splitting(w, put, clip, still);
   if (part === STEP.rises || part === STEP.siege || part === STEP.breath) moonNear(w, put, clip);
+  flees(w, put, clip);
   if (part === STEP.surface) topGround(w, put, clip, left, width);
   if (part === STEP.inside || part === STEP.deeper || part === STEP.last) room(w, put, clip, left, width);
   street(w, put, clip);

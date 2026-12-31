@@ -230,6 +230,8 @@ CLIPS = {
     "warn3": [(body(t, "happy", arms=((-50 - t * 2, -20 + t % 2 * 3), (50 + t * 2, -20 + t % 2 * 3)), open_=True), 5) for t in range(4)],
     "act3": [(body(t, "happy", arms=((-54, -12 + t % 2 * 4), (56, -12 - t % 2 * 4)), open_=True, legs=((-24, 12), (-17, 17), (-12, 24), (-17, 17))[t], foot=((0, 5), (0, 0), (5, 0), (0, 0))[t]), 5) for t in range(4)],
     "hug": [(body(t, "happy", arms=((14, 10), (-14, 4)), elbows=((-34, 14), (36, 14)), squat=2 + t), 7) for t in range(2)],
+    # a floor with four people on it, and he likes them
+    "lift": [(body(t, "happy", arms=((-26, -44 - t), (26, -44 - t)), elbows=((-46, -12), (46, -12)), squat=2 - t), 9) for t in range(2)],
     "warn4": [(turned(0, 0), 12), (turned(1, 0, True), 26), (turned(2, 0.5, True), 6), (turned(3, 1), 34)],
     "act4": [(turned(t, 1, blow=1), 4) for t in range(2)],
     "act5": [(body(t, "yell", arms=((-60 + t % 2 * 8, -14), (60 - t % 2 * 8, -14)), squat=6), 5) for t in range(2)],

@@ -1,7 +1,7 @@
 import { FLOOR } from '../../rooms';
 import { ACT } from '../../state';
 import type { World } from '../../world';
-import { MIDDLE, RISES } from './plan';
+import { MIDDLE, MOVES, RISES } from './plan';
 import { talk, TALK } from './voice';
 
 /** The street lamps, from left to right. They go out one by one. */
@@ -13,6 +13,8 @@ export function rises(w: World): void {
   LAMPS.forEach((x, n) => {
     if (t === RISES.lamps + n * RISES.each) w.emit('lampout', x, 150, -1, n);
   });
+  if (t === MOVES.goes) w.emit('snap', MOVES.x, MOVES.y + 90);
+  if (t === MOVES.hits) w.emit('gurgle', MOVES.x, MOVES.y, -1, 40);
   if (t === RISES.curve) w.emit('rumble', MIDDLE, 60);
   for (const n of [250, 330, 400]) if (t === n) w.emit('rattle', MIDDLE, 120, -1, Math.round((n - 170) / 80));
   if (t === RISES.opens) w.emit('eyeopen', MIDDLE, 80);

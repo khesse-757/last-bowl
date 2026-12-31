@@ -332,7 +332,7 @@ SHEETS = quick({
     "rind": ({"strip": rind()}, (0, LINE)),
     "rindtop": ({"strip": rind(True)}, (0, HIGH - 1 - LINE - 104)),
     "moongun": ({f"{m}{w}": few(gun, n, h, m, w) for w in range(3) for m, n, h in (("idle", 4, 12), ("warn", 2, 4), ("fire", 2, 3), ("hurt", 1, 9))}, (46, 58)),
-    "torn": ({"loop": few(torn, 4, 9)}, (60, 64)),
+    "tornrind": ({"loop": few(torn, 4, 9)}, (60, 64)),
     "cave": ({f"c{c}": [(cave(c, o), 1) for o in (0.12, 0.4, 0.75, 1)] for c in range(4)}, (140, 150)),
     "mooneye": ({"idle": [(looking(d), h) for d, h in ((0, 60), (-14, 40), (14, 50))], "open": [(eye(o), 3) for o in (0, 0.25, 0.6, 1)], "loop": [(eye(1), 90), (eye(0.5), 4), (eye(0), 5), (eye(0.5), 4)], "mad": [(eye(1, "mad"), 40), (eye(0.9, "mad"), 8)], "sad": [(eye(0.95, "sad"), 60), (eye(0.2, "sad"), 7)], "hurt": [(eye(0.06), 1)]}, (66, 52)),
     "moonpupil": ({"loop": [(pupil(0), 1)], "small": [(pupil(0, 0.45), 1)]}, (22, 22)),

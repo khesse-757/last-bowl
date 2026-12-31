@@ -348,3 +348,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: Boss pages are dark shadows until you have stood in front of the boss. Whoever has been further in an old save has met him.
 - 2026-12-30, Gate 2.7: Try it on a boss page starts the real scene at his fight. The Porta Potty and the Wet Dog come to the Back Room, on the keys [ and ].
 - 2026-12-30, Gate 2.7: Two broken guns are a checkpoint. The siege alone was longer than the minute and a half that losing may cost.
+- 2026-12-30, Gate 2.7: Everything a hero spends gas on clears mold: a cloud, JARL's laugh, SPIDER's car, COACH's camp. One press is enough for the big one.
+- 2026-12-30, Gate 2.7: The Stink on the climb rests while the lowest hero is still blinking after losing a bowl.
+- 2026-12-30, Gate 2.7: The Stink moves into a small moon over the shops before the big one rises. Two fresh viewers could not tell where Blue Moon came from.

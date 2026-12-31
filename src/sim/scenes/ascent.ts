@@ -108,8 +108,10 @@ export function ascent(w: World, there: () => void): void {
   chat(w, TALK.climb);
   const low = Math.max(...up(w).map((h) => h.y), highest(w));
   const gap = run.a - low;
+  // whoever has just been put back gets a moment to find his feet
+  const rests = up(w).some((h) => h.safe > 0 && h.y > low - 4);
   run.a -=
-    t < 80
+    t < 80 || rests
       ? 0
       : (PACE * (gap < 110 ? (w.crew > 1 ? 0.3 : 0.6) : 1) + Math.max(0, (gap - 150) * 0.012)) *
         spiceOf(w).climb *

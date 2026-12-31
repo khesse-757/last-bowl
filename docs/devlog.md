@@ -578,3 +578,18 @@ can never show something that is not true, and a test tells us when a change to 
 Robots won the siege every time. Then four heroes played it with real key presses, by a player who is slower and makes mistakes, and after seven
 minutes three of the four were still in the siege. They had understood the wok and turned six of ten beams around. But every GAME OVER put all four
 guns back. Now two broken guns stay broken, and a gun takes three beams instead of four.
+
+### Gate 2.7: four things a green check did not know
+
+Two people who had never seen the game looked at pictures of it. They knew who took the bowl and why. They did not know where the moon came from:
+"arrives from nowhere". They were right, we had only written it down. Now the Stink shoots out of the pot with the bowl, into the small friendly moon
+over the shops. It turns green, opens its eyes, turns blue and sinks behind the roofs. Two other people were asked, and told us exactly that.
+
+Then real keys. The game says "clear the mold with gas". JARL, SPIDER and COACH pressed the gas button beside it, spent the whole tank, and nothing
+happened, because theirs is a laugh, a car and a camp and not a cloud. Only INK could do it. Robots never noticed: they jump three times, and that
+leaves a cloud. Now every one of the four works, and one is enough.
+
+On the climb you could lose two bowls in one second. The Stink waits now until you are back on your feet.
+
+And rebuilding every drawing at once, which nobody had done for a week, showed that two drawings had the same name. The hole in the moon had replaced
+the splinters of the broken roof boards.

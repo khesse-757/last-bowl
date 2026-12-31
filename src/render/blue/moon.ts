@@ -73,7 +73,7 @@ export function moonNear(w: World, front: Put, clip: ClipOf): void {
     if (wide > 0) put('cave', clip('cave', name).frames[Math.min(3, Math.floor(wide * 3.99))] ?? 0, sky.x, rindAt(sky.x, low) + 3);
   }
   const gone = GUNS.filter((_, n) => !guns.some((f) => f.tag === n + 1));
-  if (part !== STEP.rises) for (const x of gone) put('torn', frameAt(clip('torn', 'loop'), tick + x), x, rindAt(x, low) - 16);
+  if (part !== STEP.rises) for (const x of gone) put('tornrind', frameAt(clip('tornrind', 'loop'), tick + x), x, rindAt(x, low) - 16);
   if (part === STEP.rises)
     GUNS.forEach((x, n) => t > RISES.finds + n * 9 && put('moongun', frameAt(clip('moongun', 'idle0'), tick + n * 20), x, rindAt(x, low)));
   if (part !== STEP.rises || t >= RISES.there - 58) eye(w, put, clip, low);

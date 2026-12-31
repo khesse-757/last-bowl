@@ -1,7 +1,7 @@
 import { hurtHero } from '../../combat';
 import { lob } from '../../missiles';
 import { FLOOR } from '../../rooms';
-import { ACT, CAUSE, FOE, MISSILE, PICKUP, ZONE, type Foe, type Zone } from '../../state';
+import { ACT, CAUSE, FOE, HERO, MISSILE, PICKUP, ZONE, type Foe, type Zone } from '../../state';
 import type { World } from '../../world';
 import { spawnIn, up, zone, zonesOf } from '../kit';
 import { MIDDLE, MOLD, SLAM } from './plan';
@@ -46,15 +46,28 @@ export const puff = (w: World, x: number): Zone => {
   return zone(w, ZONE.mold, x, FLOOR, 92, 34, { life: MOLD.life, hp: 0 });
 };
 
+/** How far a laugh or a lantern reaches. One of them has to be enough: it is half a tank. */
+const FRESH = 116;
+/** Whatever a hero spends his gas on is bad for mold: a cloud, a belly laugh, a red car or a warm lantern. */
+function airs(w: World, z: Zone): { x: number; owner: number; big?: number } | undefined {
+  const cloud = w.gas.puffs.find(
+    (p) => p.age > 3 && Math.abs(p.x - z.x) < z.w / 2 + p.radius * 0.5 && p.y + p.radius > z.y - z.h && p.y < z.y + 12,
+  );
+  if (cloud) return cloud;
+  const near = (x: number, reach: number): boolean => Math.abs(x - z.x) < z.w / 2 + reach;
+  const i = w.heroes.findIndex((h) => h.on && h.kind === HERO.jarl && h.act === ACT.support && h.t > 12 && near(h.x, FRESH)); // prettier-ignore
+  if (i >= 0) return { x: w.heroes[i]!.x, owner: i, big: 1 };
+  const thing = w.zones.find((o) => (o.kind === ZONE.car && near(o.x, 30)) || (o.kind === ZONE.camp && o.t < 90 && near(o.x, FRESH)));
+  return thing && { x: thing.x, owner: Math.max(0, thing.owner), big: 1 };
+}
+
 export function stepMold(w: World): void {
   for (const z of zonesOf(w, ZONE.mold)) {
     if (z.t < (z.owner ? 4 : MOLD.warn)) continue;
     // fight stink with stink
-    const hit = w.gas.puffs.find(
-      (p) => p.age > 3 && Math.abs(p.x - z.x) < z.w / 2 + p.radius * 0.5 && p.y + p.radius > z.y - z.h && p.y < z.y + 12,
-    );
+    const hit = airs(w, z);
     if (hit) {
-      z.w -= z.owner ? 3 : 2.4;
+      z.w -= hit.big ? 8 : z.owner ? 3 : 2.4;
       if (w.run.t % 8 === 0) w.emit('moldhiss', hit.x, z.y - 16, hit.owner);
       if (z.w < 22) {
         z.life = 0;

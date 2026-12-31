@@ -2,7 +2,7 @@ import { FLOOR } from '../../sim/rooms';
 import { isUp, wokIn } from '../../sim/scenes/blue/beam';
 import { gunsOf } from '../../sim/scenes/blue/guns';
 import { clampsOf } from '../../sim/scenes/blue/inside';
-import { BEAM, BOWL, END, GUNS, POOL, RISES, rindAt, SLAM, WOK } from '../../sim/scenes/blue/plan';
+import { BEAM, BOWL, END, GUNS, MOVES, POOL, RISES, rindAt, SLAM, WOK } from '../../sim/scenes/blue/plan';
 import { LAMPS } from '../../sim/scenes/blue/rises';
 import { skyOf } from '../../sim/scenes/blue/weapons';
 import { STEP } from '../../sim/scenes/finale';
@@ -128,6 +128,8 @@ export function blueLight(to: Flat, w: World, left: number, width: number): void
   }
 }
 
+const PALE = [1, 0.95, 0.8] as const;
+const SLIME = [0.75, 1, 0.3] as const;
 const COLD = [0.5, 0.72, 1] as const;
 const GOLD = [1, 0.74, 0.3] as const;
 const RED = [1, 0.25, 0.25] as const;
@@ -143,6 +145,9 @@ export function blueLights(w: World, left: number, top: number): Light[] {
   }
   if (part === STEP.rises) {
     LAMPS.forEach((x, n) => t < RISES.lamps + n * RISES.each && add(x, 150, 92, 0.6, GOLD));
+    // the small moon over the shops: pale, then green, then cold
+    const glow = t < MOVES.green ? PALE : t < MOVES.blue ? SLIME : COLD;
+    if (t < MOVES.gone) add(MOVES.x, MOVES.y, 78, 0.95 * (1 - share(t, MOVES.sinks, MOVES.gone)), glow);
     if (t > RISES.curve) add(380, 90, 260, 0.75 * share(t, RISES.curve, RISES.there), COLD);
   } else if (part === STEP.siege) {
     const low = lowOf(w);

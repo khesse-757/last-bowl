@@ -340,6 +340,44 @@ def drop(t):
     return p.finish("a8641a")
 
 
+PALE = ["6a5a8a", "b8a8c8", "efe2d0", "fffbea"]
+GREEN = ["5f7426", "8fa032", "b7c94a", "e8f27a"]
+
+
+def flees(size, t):
+    """The Stink on its way out of the pot, with the bowl in its belly. The further away, the smaller."""
+    k = (1.0, 0.68, 0.42)[size]
+    p = Px(72, 104)
+    x, y = 36, 32
+    for n in range(4, 0, -1):  # what it leaves behind
+        p.ellipse(x + math.sin(t * 1.57 + n * 1.7) * 4 * k, y + n * 16 * k, (17 - n * 2.8) * k, (13 - n * 2) * k, GREEN[: 4 if n < 3 else 3], edge=GREEN[0])
+    for u, v, r in ((-13, 4, 12), (13, 4, 12), (0, -3, 18), (-6, -15, 9), (8, -14, 8)):
+        p.ellipse(x + u * k, y + v * k, r * k, r * 0.9 * k, GREEN[1:], edge=GREEN[0])
+    eyes(p, x, y - 7 * k, "mad", 0.42 * k + 0.06)
+    p.ellipse(x, y + 9 * k, 9 * k, 6 * k, ["ffcf6a", "fff3b0"], edge="a8641a")
+    p.poly([(x - 6 * k, y + 8 * k), (x + 6 * k, y + 8 * k), (x + 3 * k, y + 13 * k), (x - 3 * k, y + 13 * k)], ["c22a3c", "ff5a5a"], edge=DARK)
+    return p.finish(DARK)
+
+
+def night(n, t=0):
+    """A small, friendly moon over the shops. Then something moves in: 0 as always, 1 hit, 2 to 4 green, 5 awake, 6 blue."""
+    p = Px(72, 64)
+    x, y = 36, 32
+    rx, ry = (25, 19) if n == 1 else (22, 22)
+    skin = PALE if n < 4 else GREEN if n < 6 else BLUE
+    p.ellipse(x, y, rx, ry, skin, edge=DARK)
+    for u, v, r in ((-0.55, -0.45, 4), (0.5, 0.55, 4.6), (-0.4, 0.6, 3), (0.66, -0.4, 2.6)):
+        p.ellipse(x + u * rx, y + v * ry, r, r * 0.86, [skin[0], skin[1]], edge=skin[1])
+    if n in (2, 3):  # it soaks in from where it was hit
+        for u, v, r in ((0, 14, 9), (-8, 10, 6), (9, 9, 7)) if n == 2 else ((0, 8, 14), (-12, 4, 8), (12, 3, 9), (0, -4, 9)):
+            p.ellipse(x + u, y + v, r, r * 0.82, GREEN[1:], edge=GREEN[0])
+    if n >= 4:
+        p.ellipse(x, y + 12, 6, 3.6, ["ffcf6a", "fff3b0"], edge="a8641a")
+    if n >= 5:
+        eyes(p, x, y - 1, "mad", 0.5, look=(-1, 1)[t % 2])
+    return p.finish(DARK)
+
+
 def moods(n):
     return {f"warn{n}": [(moon(t, "mad", 1.02, 0.98, (6, 22, 5, 5, 20, 5)[n], look=(0, 0, 0, 0, 0, 0)[n], guests=(0, 0, 7, 0, 0, 0)[n]) if n not in (1, 3) else moon(t, "down", 1.08 + t % 2 * 0.03, 0.9 - t % 2 * 0.03, 6), 5) for t in range(2)],
             f"act{n}": [(moon(t, "mad", 1.0, 1.0, (24, 8, 14, 8, 24, 10)[n] + t % 2 * 3, guests=(0, 0, 7, 0, 0, 0)[n]), 5) for t in range(2)]}
@@ -357,6 +395,8 @@ SHEETS = {
     "floaters": ({**{f"p{n}": [(piece(n), 1)] for n in range(9)}, **{f"tilt{n}": [(turned(n, 14), 1)] for n in range(9)}, **{f"edge{n}": [(turned(n, 50), 1)] for n in range(9)}, **{f"over{n}": [(turned(n, 90), 1)] for n in range(9)},
                   **{f"half{n}": [(halved(n, 0.56), 1)] for n in range(9)}, **{f"rest{n}": [(halved(n, 0.32), 1)] for n in range(9)}}, (98, 64)),
     "little": ({"crumb": [(little("crumb"), 1)], "stirs": [(little("stirs", t), 1) for t in range(4)], "wakes": [(little("wakes"), 4)], "looks": [(little("looks", t), 5) for t in range(2)], "braces": [(little("braces"), 9)]}, (28, 42)),
+    "flees": ({f"s{k}": [(flees(k, t), 4) for t in range(4)] for k in range(3)}, (36, 32)),
+    "nightmoon": ({**{f"n{n}": [(night(n), 1)] for n in range(5)}, "awake": [(night(5, t), 14) for t in range(2)], "blue": [(night(6, t), 14) for t in range(2)]}, (36, 32)),
     "summit": ({"loop": [(summit(), 1)]}, (190, 14)),
     "soup": ({"loop": [(soup(t), 6) for t in range(4)]}, (48, 60)),
     "cheesedrop": ({"loop": [(drop(t), 4) for t in range(2)]}, (10, 14)),

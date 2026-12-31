@@ -12,6 +12,7 @@ import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
 import { blockFront, blockSet } from './blockSet';
 import { moonFar } from './blue/moon';
+import { movesIn } from './blue/moves';
 import { finaleFront, finaleSet } from './finaleSet';
 import { STEP } from '../sim/scenes/finale';
 import { roofFront, roofSet } from './roofSet';
@@ -80,7 +81,9 @@ export class Cast {
       const sheet = this.sheets[name];
       if (sheet) stage.draw({ sheet, frame, x: x - camera, y, ...more });
     };
-    moonFar(w, put, (sheet, name) => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] });
+    const clip: ClipOf = (sheet, name) => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
+    movesIn(w, put, clip);
+    moonFar(w, put, clip);
   }
 
   draw(stage: Easel, w: World, camera: number, lift: number): void {

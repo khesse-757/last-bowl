@@ -29,6 +29,8 @@ export const SLAB_FALLS = 74;
 export const OWN = { slab: 60, hole: 63, chin: 64, ledge: 65, shelf: 66 } as const;
 
 export const RISES = { lamps: 40, each: 26, curve: 190, there: 470, opens: 470, looks: 486, finds: 548, name: 560, long: 640 } as const;
+/** Before that: it takes the bowl out of the pot and moves into the small moon over the shops. */
+export const MOVES = { goes: 40, hits: 92, green: 100, awake: 126, blue: 158, sinks: 176, gone: 216, x: 284, y: 78, from: 380 } as const;
 /** Half a minute across it, and then it opens its eye. */
 export const RUN = { long: 1740, eye: 1760, falls: 1900, slow: 3, fast: 4.6 } as const;
 

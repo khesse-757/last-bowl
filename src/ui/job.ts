@@ -115,7 +115,7 @@ function siege(w: World): Job {
   const sky = skyOf(w);
   if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT', goals: [{ x: sky.x, y: FLOOR - 24 }] };
   if (stuck(w)) return { text: 'IT IS STUCK! HIT THE GUNS', goals: gunsOf(w).map(at) };
-  if (beam) return { text: 'STAND BEHIND THE WOK. SMASH IT', goals: woksOf(w).filter((f) => !isUp(f) && !isHot(f)).map((f) => ({ x: f.x, y: f.y - 30 })) }; // prettier-ignore
+  if (beam) return { text: 'WOK OR BELL: SMASH IT, SEND IT BACK', goals: woksOf(w).filter((f) => !isUp(f) && !isHot(f)).map((f) => ({ x: f.x, y: f.y - 30 })) }; // prettier-ignore
   return { text: 'BREAK ITS GUNS', done: 4 - gunsOf(w).length, all: 4 };
 }
 function strings(w: World): Job {

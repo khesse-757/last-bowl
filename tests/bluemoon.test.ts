@@ -289,6 +289,22 @@ describe('the four strings', () => {
   }
 });
 
+describe('mold', () => {
+  it.each([0, 1, 2, 3])('hero %i clears the big one with the gas button, from either side of where he looks', (kind) => {
+    for (const face of [1, -1]) {
+      const w = at(STEP.deeper, [kind]);
+      const h = w.heroes[0]!;
+      wait(w, 60);
+      Object.assign(h, { x: 455, y: 234, face, gas: 50, safe: 9999 });
+      const big = (): boolean => w.zones.some((z) => z.kind === ZONE.mold && z.hp === 9);
+      expect(big()).toBe(true);
+      hold(w, BTN.support, 2);
+      for (let t = 0; t < 240 && big(); t++) w.step([0, 0, 0, 0]);
+      expect(big()).toBe(false);
+    }
+  });
+});
+
 describe('losing', () => {
   it.each([STEP.siege, STEP.climb, STEP.surface, STEP.inside, STEP.deeper])('in part %i starts that part again', (part) => {
     const w = at(part);
