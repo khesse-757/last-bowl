@@ -439,3 +439,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, owner: the menu gets a better street. No houses on the road and no van. The crew eats and shows off much more often, on phones and computers.
 - 2026-12-31: the menu has a street of its own (`tools/scene/menu.py`), with Dandelion on it. The porches, the van and the pole stay on the street of Late Night, where they are platforms.
 - 2026-12-31: on a sideways phone and on a computer everything to press is on the left and the crew is on the right. They are at the table about half of the time. The Stink comes up behind the roof for the smell, and four farts send it away.
+- 2026-12-31: How to Play has two rows of eight. The third row pushed Back off the top of a sideways phone.

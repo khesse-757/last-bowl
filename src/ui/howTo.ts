@@ -86,12 +86,14 @@ export function howToScreen(sheets: Readonly<Record<string, Sheet>>, guide: Guid
     grid,
   );
   root.setAttribute('aria-label', 'How to Play');
-  // whole pixels on every screen, as large as fourteen of them fit
+  // whole pixels on every screen, as large as two rows of eight fit, next to a notch as well
   const fit = () => {
     if (!root.isConnected) return;
     const dots = Math.max(1, Math.round(devicePixelRatio));
     const head = (root.firstElementChild as HTMLElement).offsetHeight;
-    const wide = Math.min(210, Math.floor((root.clientWidth - 32 - 6 * 8) / 7));
+    const pad = getComputedStyle(root);
+    const sides = parseFloat(pad.paddingLeft) + parseFloat(pad.paddingRight);
+    const wide = Math.min(210, Math.floor((root.clientWidth - sides - 7 * 8) / 8));
     const high = Math.min(Math.round(wide * 0.86), Math.floor((root.clientHeight - head - 40) / 2 - 26));
     const zoom = Math.max(1, Math.floor(Math.min(wide / LEAST.w, high / LEAST.h) * dots) / dots);
     shows = pictures.map((c, i) => {

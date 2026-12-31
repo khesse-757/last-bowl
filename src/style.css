@@ -1461,7 +1461,8 @@ small.best {
 }
 .how-grid {
   display: grid;
-  grid-template-columns: repeat(7, auto);
+  /* fifteen pictures in two rows: a third row pushes Back off a phone */
+  grid-template-columns: repeat(8, auto);
   gap: 8px;
   justify-content: center;
 }
