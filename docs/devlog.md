@@ -522,3 +522,9 @@ The opening has one window and four seasons in it. COACH leans to one side in sp
 
 A bug worth remembering: the truck ride never ended, because two scene files read a number from each other while both were still loading. The number
 was undefined, and nothing is ever greater than undefined. Timings live in a file without imports now.
+
+### Gate 2.7, step 3: the bikers
+
+A golden horn drops beside the cab, and whoever hits it gets two motorbikes and their own song. SPIDER and INK do not press a button to call a helper, they sit down and steer. That one change made it the best twenty seconds of the stage: jump off the truck, wheelie past the cab, kick a sock on a moped over the railing, ramp back up. INK drags a purple ribbon and has to think backwards, because what is behind him burns. If nobody plays them they come anyway, wave, and ride off.
+
+The robots found four old bugs on the way, all of them real lives that a player would have lost for nothing. SPIDER's red car drove off the end of the truck and put him on the road (8 lives a run, now 1.7). INK's Special danced off the back of the roof. A Special out of the saddle ended on the asphalt. And after the Road Hog the game took the noodle truck for the vehicle before it and drove it backwards out of the picture with everybody on board. Nobody had seen that, because the goodbye used to be shorter than the drive.

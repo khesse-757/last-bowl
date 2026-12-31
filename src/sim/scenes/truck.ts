@@ -1,12 +1,11 @@
 import { toward } from '../body';
-import { hitFoe } from '../combat';
-import { dirX } from '../input';
-import { ACT, FOE, HERO, MODE, ZONE, type Foe, type Hero } from '../state';
+import { ACT, FOE, MODE, ZONE, type Hero } from '../state';
 import type { World } from '../world';
 import { peace } from './peace';
-import { arc, cakes, checkpoint, fighters, finish, first, FIRST, glide, lastHit, say, zone, zonesOf, type Goal, type Scene } from './kit';
+import { arc, cakes, checkpoint, fighters, finish, lastHit, say, zone, zonesOf, type Goal, type Scene } from './kit';
+import { bikers, blow, flung, HORN, moped, theHorn } from './bikers';
 import { board, escorts, WAVES } from './boarding';
-import { add, ahead, asphalt, deckOf, drive, givesUp, HOME, left, ORDER, rails, RIDE, rideOf, right, ROAD, traffic } from './convoy';
+import { add, ahead, asphalt, deckOf, givesUp, HOME, left, ORDER, rails, right, ROAD, traffic } from './convoy';
 import { hog, hogComing, hogSoak, sorryHog } from './hog';
 import { HOG_SEES, HOG_TALE } from './beats';
 import { tell } from './tales';
@@ -14,7 +13,7 @@ import { dropped, gone, lands } from './lift';
 import { isLow, roadblocks } from './roadblocks';
 
 /** When the Road Hog catches up with the truck. */
-export const HOG_AT = 700;
+export const HOG_AT = 1900;
 /** The gate between two places: the owner of a board nobody stands on, and when it shows up in a ride. */
 export const GATE = 30;
 const GATE_AT = 60;
@@ -50,18 +49,17 @@ export const truck: Scene = {
     if (!braking) {
       board(w, run.part, run.partT);
       if (run.part === 2 && run.partT === HOG_AT) hogComing(w);
-      if (run.part === 1 && run.partT === 420) zone(w, ZONE.plat, 40, 218, 34, 6, { owner: RIDE.bike });
     }
     if (run.part && run.part < 3 && run.partT === GATE_AT) zone(w, ZONE.plat, 1360, ROAD, -1, 1, { owner: GATE });
     for (const z of zonesOf(w, ZONE.plat, GATE)) z.x -= run.b;
     w.zones = w.zones.filter((z) => z.owner !== GATE || z.kind !== ZONE.plat || z.x > -200);
     escorts(w, run.part, run.partT);
     roadblocks(w);
-    bike(w);
+    bikers(w);
     rails(w);
     asphalt(w);
     // whoever falls off a truck at this speed is not coming back
-    w.foes = w.foes.filter((f) => f.kind === FOE.hog || f.kind === FOE.coo || f.y < ROAD - 6 || !f.grounded);
+    w.foes = w.foes.filter((f) => f.kind === FOE.hog || f.kind === FOE.coo || f.kind === FOE.scooter || f.y < ROAD - 6 || !f.grounded);
     if (braking) {
       peace(w);
       sorryHog(w);
@@ -73,9 +71,12 @@ export const truck: Scene = {
     if (braking && run.partT > STOPS) finish(w);
   },
   floor: () => ROAD,
-  brain: (w, f) => (f.kind === FOE.hog ? (hog(w, f), true) : f.kind === FOE.coo && (lands(f), true)),
+  brain: (w, f) =>
+    f.kind === FOE.scooter ? (moped(w, f), true) : f.kind === FOE.hog ? (hog(w, f), true) : f.kind === FOE.coo && (lands(f), true),
   soak: (w, f, from) => (f.kind === FOE.hog ? hogSoak(w, f, from) : 1),
   killed(w, f) {
+    if (f.kind === FOE.lever && f.tag === HORN) return blow(w);
+    if (f.kind === FOE.scooter) return flung(w, f);
     if (f.kind !== FOE.hog) return;
     lastHit(w, f.x, f.y - 50);
     Object.assign(w.run, { part: 3, partT: 0 });
@@ -98,6 +99,15 @@ function guide(w: World, i: number): Goal | null {
     if (!isLow(o.owner)) return { x: h.x, y: h.y, duck: true };
     if (gap < 62) return over;
   }
+  // in the saddle: at whoever is closest. On the deck: ring that thing
+  if (h.act === ACT.ride) {
+    const prey = fighters(w)
+      .filter((o) => o.y > z.y + 20 || o.kind === FOE.hog)
+      .sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x))[0];
+    return prey ? { x: prey.x, y: h.y, hit: true, hurry: true } : { x: z.x + 40, y: h.y, hurry: true };
+  }
+  const horn = theHorn(w);
+  if (horn && horn.y > z.y - 40 && !((w.run.robots >> i) & 1)) return { x: horn.x - 14, y: z.y, hit: true, hurry: true };
   const f = w.foes.find((o) => o.kind === FOE.hog && o.mode === MODE.act && o.bounces < 2);
   if (f) {
     const gap = (h.x - f.x) * f.face;
@@ -117,41 +127,6 @@ function guide(w: World, i: number): Goal | null {
   const near = fighters(w).filter((o) => o.x > left(on) - 10 && o.x < right(on) + 10);
   return near.length ? null : { x: on.x - 60 + i * 40, y: on.y };
 }
-
-/** A motorbike with nobody on it. SPIDER knows what to do. It rams whoever else is on the road. */
-function bike(w: World): void {
-  const z = rideOf(w, RIDE.bike);
-  if (!z) return;
-  const i = w.heroes.findIndex((h) => h.on && h.grounded && Math.abs(h.y - z.y) < 2 && Math.abs(h.x - z.x) < 24);
-  const h = w.heroes[i];
-  const deck = deckOf(w);
-  z.hp = h?.kind === HERO.spider ? 1 : 0;
-  if (h) first(w, FIRST.bike, i);
-  if (!h || h.kind !== HERO.spider) {
-    // it waits right behind, where he can see it
-    drive(w, z, left(deck) - 36 + Math.sin(w.run.t * 0.02) * 8, 1.4);
-    return;
-  }
-  // the stick steers the bike, and he just sits on it
-  const dx = h.act === ACT.free ? dirX(h.held) * 4.4 : 0;
-  h.vx = 0;
-  h.x = z.x;
-  glide(w, z, Math.max(150, Math.min(right(deck) + 60, z.x + dx)) - z.x, 0);
-  for (const f of fighters(w).filter((o) => o.y > deck.y + 6)) {
-    if (Math.abs(f.x - z.x) > 46 || !dx || f.freeze) continue;
-    ram(w, f, i, dx);
-  }
-  const car = rideOf(w, RIDE.catapult);
-  if (car && dx && Math.abs(car.x - z.x) < 44) {
-    w.zones = w.zones.filter((o) => o !== car);
-    w.emit('crash', car.x, ROAD - 20);
-    w.emit('slam', car.x, ROAD - 20, i, 2);
-  }
-  if (w.run.t % 7 === 0) w.gas.emit(z.x - 18, z.y + 8, -2.4, -0.2, HERO.spider, 0.3, i, 0);
-}
-
-const ram = (w: World, f: Foe, who: number, dx: number): void =>
-  hitFoe(w, f, { damage: 12, dir: Math.sign(dx), push: 260, lift: 120, stunMs: 500, freezeMs: 90, shake: 3, who, from: 'support' });
 
 /** City, tunnel, bridge: which one is left of the gate, which one is right of it, and where the gate is. */
 export function places(w: World): { now: number; next: number; x: number } {

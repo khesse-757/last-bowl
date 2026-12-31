@@ -29,10 +29,13 @@ const SONGS: readonly (Song | undefined)[] = [
   // the match: a marching band that learned to box
   { bpm: 132, gain: 1, kick: 'x...x..xx...x...', snare: '..x...x...x.x.xx', hat: 'x.x.x.x.x.x.x.x.', bass: '0..00..7a..a5.7.', lead: '0.7.c...a.7.5.7.', root: 87 },
   { bpm: 158, gain: 1, kick: 'x...x.x.x...x.x.', snare: '....x.......x..x', hat: 'xxxxxxxxxxxxxxxx', bass: '0.0.0.3.5.5.8.7.', lead: 'c...a.8.7...8.a.', root: 65 },
+  // the bikers: three chords and no brakes
+  { bpm: 184, gain: 1, kick: 'x.x.x.x.x.x.x.x.', snare: '..x...x...x...x.', hat: 'xxxxxxxxxxxxxxxx', bass: '0.0.0.0.5.5.7.7.', lead: 'c.c.a.c.7.a.5.7.', root: 82 },
 ]; // prettier-ignore
 
 /** The song of this moment. Bosses at the end of a scene bring their own. */
-export const songOf = (scene: number, part: number): number => {
+export const songOf = (scene: number, part: number, bikes = false): number => {
+  if (bikes) return BIKERS;
   // she gets the song of the Champ, because they are about the same size
   if (scene === 4) return part === 4 ? MATCH : part === 3 || part === 5 ? 7 : 4;
   // Clear the Air borrows the rooftops, where the air is better
@@ -44,6 +47,7 @@ export const songOf = (scene: number, part: number): number => {
 };
 const MATCH = 10;
 const MOON = 11;
+const BIKERS = 12;
 
 const digit = (c: string | undefined): number => (!c || c === '.' ? -1 : parseInt(c, 16));
 

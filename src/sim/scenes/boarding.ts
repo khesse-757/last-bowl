@@ -22,7 +22,9 @@ export const WAVES: readonly (readonly Wave[])[] = [
     [900, 'cat', sock, sock], [1020, 'front', can, can], [1130, 'van', bug], [1180, 'drop', sock, sock, sock], [1300, 'air', duster], [1400, 'cat', sock, sock, sock],
     [1530, 'front', rat, can], [1620, 'side', cologne, sock, sock], [1720, 'van', bug], [1760, 'front', can, can], [1840, 'cat', sock, sock, sock], [2090, 'side', sock, sock], [2220, 'cat', sock, sock],
   ],
-  [[60, 'air', duster, duster], [170, 'side', sock, sock, cologne], [300, 'front', rat, can], [435, 'cat', sock, sock, sock], [520, 'drop', sock, sock]],
+  [[60, 'air', duster, duster], [170, 'side', sock, sock, cologne], [300, 'front', rat, can], [435, 'cat', sock, sock, sock], [520, 'drop', sock, sock],
+    // while two of us are out on the road, the truck does not get lonely
+    [700, 'side', sock, sock], [880, 'cat', sock, sock, sock], [1030, 'drop', cologne, sock], [1170, 'air', duster], [1300, 'side', sock, sock, sock], [1470, 'cat', sock, sock, sock], [1640, 'drop', sock, cologne]],
 ]; // prettier-ignore
 
 /** Off he goes, and he comes down exactly there. Nobody is thrown at a truck to miss it. */

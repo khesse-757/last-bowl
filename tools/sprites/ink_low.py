@@ -72,6 +72,17 @@ def emote():
     ]
 
 
+def ride():
+    """On the bike: low over the tank, one leg out for whoever is in the way, and a wave for the others."""
+    seat = dict(dy=8, lean=7, near=(17, -17), far=(20, -18), nod=(2, 1))
+    legs = ((9, -2, -8), (3, 0))
+    return {
+        "bike": [(pose(feet=legs, face="cool", hair=h, **seat), 3) for h in (1, 2)],
+        "bikekick": [(pose(feet=((25, -9, -20), (3, 0)), face="shout", hair=2, kick="near", **seat), 3)],
+        "bikewave": [(pose(feet=legs, dy=7, lean=2, near=(-13, -33 - b), far=(19, -17), face="cool", hair=1), 6) for b in (0, 4)],
+    }
+
+
 def eat():
     seat = dict(feet=((12, 0), (-6, 0)), near=(-6, -7))
     steps = ((10, (14, -15), 0, "cool", (1, 3), 2), (10, (14, -20), 6, "cool", (1, 3), 1), (9, (12, -25), 8, "shout", (2, 4), 1), (9, (12, -26), 5, "shout", (2, 4), 1),
@@ -80,4 +91,4 @@ def eat():
 
 
 def clips():
-    return {"crouch": crouch(), "crouched": hold(), "rise": rise(), "crouchhit": sweep(), "crouchshoot": blast(low=True), "hang": hang(), "pull": pull(), "sit": sit(), "emote": emote(), "eat": eat()}
+    return {"crouch": crouch(), "crouched": hold(), "rise": rise(), "crouchhit": sweep(), "crouchshoot": blast(low=True), "hang": hang(), "pull": pull(), "sit": sit(), "emote": emote(), "eat": eat(), **ride()}

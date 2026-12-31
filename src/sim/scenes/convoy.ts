@@ -14,7 +14,7 @@ export const HOME = 500;
 export const CRACK = 42;
 
 /** Vehicles are floating boards, told apart by their owner. */
-export const RIDE = { bus: 20, flatbed: 21, truck: 22, catapult: 23, van: 24, bike: 9 } as const;
+export const RIDE = { bus: 20, flatbed: 21, truck: 22, catapult: 23, van: 24, bike: 9, inkBike: 10, flung: 11 } as const;
 export const SHAPE: Readonly<Record<number, { w: number; y: number }>> = {
   [RIDE.bus]: { w: 360, y: 180 },
   [RIDE.flatbed]: { w: 350, y: 196 },
@@ -64,6 +64,11 @@ export function asphalt(w: World): void {
   w.heroes.forEach((h: Hero, i) => {
     if (!h.on) return;
     Object.assign(h, { homeX: Math.max(left(z) + 30, Math.min(right(z) - 30, z.x - 60 + i * 30)), homeY: z.y });
+    // nobody's own Special carries him off the roof, and out of the saddle it takes him up there
+    if (h.act === ACT.signature) {
+      h.x = Math.max(left(z) + 14, Math.min(right(z) - 14, h.x));
+      if (h.y > z.y) Object.assign(h, { y: z.y, vy: 0 });
+    }
     if (!h.grounded || h.y < ROAD - 3 || h.act === ACT.ledge) return;
     w.emit('splash', h.x, h.y, i);
     lose(w, i, CAUSE.road);
@@ -82,7 +87,8 @@ export const goal = (w: World): Zone => (givesUp(w) ? (ahead(w) ?? deckOf(w)) : 
 export function traffic(w: World): boolean {
   const { run } = w;
   const deck = deckOf(w);
-  const old = run.part ? rideOf(w, ORDER[run.part - 1]!) : undefined;
+  // the truck is the last one: while it brakes nobody leaves it behind
+  const old = run.part && run.part < 3 ? rideOf(w, ORDER[run.part - 1]!) : undefined;
   if (old) {
     old.hp = toward(old.hp, 5, 0.05);
     drive(w, old, -400, old.hp);

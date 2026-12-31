@@ -170,6 +170,11 @@ export type EventType =
   | 'skid'
   /** A picture over somebody's head: 0 what he loves, 1 a lie, 2 the truth. */
   | 'thought'
+  /** The golden horn, an engine, and somebody who lands in the sea. */
+  | 'goldhorn'
+  | 'vroom'
+  | 'kickup'
+  | 'sea'
   /** The light in the sky goes blue. */
   | 'bluelight';
 

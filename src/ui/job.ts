@@ -1,3 +1,4 @@
+import { riding, theHorn } from '../sim/scenes/bikers';
 import { RING } from '../sim/scenes/champ';
 import { OUT, sitting, STEPS } from '../sim/scenes/stoop';
 import { stuckIn, TRICK } from '../sim/enemies/washer';
@@ -116,9 +117,16 @@ function cheese(w: World): Job | null {
   return null;
 }
 
+function truck(w: World): Job {
+  const horn = theHorn(w);
+  if (horn) return { text: 'HIT THE HORN', goals: [at(horn)] };
+  if (!riding(w)) return { text: 'DO NOT FALL OFF' };
+  return { text: w.foes.some((f) => f.kind === FOE.hog) ? 'BIKERS! RAM HIM' : 'BIKERS! KICK THEM INTO THE SEA' };
+}
+
 /** The one line at the top. Null when there is nothing to do but look. */
 export function jobOf(w: World): Job | null {
   if (w.run.phase === PHASE.done || w.run.phase === PHASE.over) return null;
-  const by = [null, booth, kitchen, escape, rooftops, () => ({ text: 'DO NOT FALL OFF' }), block, stoop, cheese][w.room.scene ?? 0];
+  const by = [null, booth, kitchen, escape, rooftops, truck, block, stoop, cheese][w.room.scene ?? 0];
   return by?.(w) ?? null;
 }

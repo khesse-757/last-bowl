@@ -79,7 +79,7 @@ export const FIRSTS: readonly string[] = [
   'The fridge door is a shield. Lean on it.',
   'Pots fly the way you hit them.',
   'Duck, jump, or hide.',
-  'SPIDER, that one is yours.',
+  'Your bike. Jump over the truck if you like.',
   'The lid slides downhill.',
   'Cut the strings.',
   'Friends pull you up.',

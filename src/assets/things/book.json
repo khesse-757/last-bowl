@@ -1652,5 +1652,60 @@
       "mine": { "frames": [6, 7], "holds": [14, 14] },
       "hungry": { "frames": [8, 9], "holds": [14, 14] }
     }
+  },
+  "bikered": {
+    "w": 111,
+    "h": 68,
+    "room": 7,
+    "cols": 8,
+    "footX": 73,
+    "footY": 58,
+    "clips": {
+      "go": { "frames": [0, 1], "holds": [3, 3] },
+      "up": { "frames": [2, 3], "holds": [3, 3] },
+      "air": { "frames": [4, 5], "holds": [3, 3] },
+      "down": { "frames": [6, 7], "holds": [3, 3] }
+    }
+  },
+  "bikeink": {
+    "w": 113,
+    "h": 66,
+    "room": 7,
+    "cols": 8,
+    "footX": 73,
+    "footY": 56,
+    "clips": {
+      "go": { "frames": [0, 1], "holds": [3, 3] },
+      "up": { "frames": [2, 3], "holds": [3, 3] },
+      "air": { "frames": [4, 5], "holds": [3, 3] },
+      "down": { "frames": [6, 7], "holds": [3, 3] }
+    }
+  },
+  "moped": {
+    "w": 62,
+    "h": 58,
+    "room": 5,
+    "cols": 8,
+    "footX": 31,
+    "footY": 49,
+    "clips": { "go": { "frames": [0], "holds": [4] }, "fly": { "frames": [1, 2, 3, 4, 5, 6, 7, 8], "holds": [3, 3, 3, 3, 3, 3, 3, 3] } }
+  },
+  "inktrail": {
+    "w": 24,
+    "h": 34,
+    "room": 0,
+    "cols": 4,
+    "footX": 12,
+    "footY": 30,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [3, 3, 3, 3] } }
+  },
+  "goldhorn": {
+    "w": 75,
+    "h": 56,
+    "room": 2,
+    "cols": 6,
+    "footX": 40,
+    "footY": 58,
+    "clips": { "loop": { "frames": [0, 1, 2, 3], "holds": [5, 5, 5, 5] }, "blow": { "frames": [4, 5], "holds": [3, 3] } }
   }
 }

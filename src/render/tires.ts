@@ -37,6 +37,13 @@ export function tires(w: World, box: Box): void {
     const long = Math.min(w.run.partT * 9, 700);
     for (const s of WHEELS[RIDE.truck]!.at) skid(box, z.x + s - long, z.x + s, 250);
   }
+  for (const z of w.zones) {
+    if (z.kind !== ZONE.plat || (z.owner !== RIDE.bike && z.owner !== RIDE.inkBike)) continue;
+    // the shadow stays on the road and gets smaller while he flies
+    const r = Math.max(4, 11 - (NEAR - z.y) * 0.08);
+    for (const s of [-23, 25]) spot(box, z.x + s, NEAR, r);
+  }
+  for (const f of w.foes) if (f.kind === FOE.scooter) for (const s of [-14, 14]) spot(box, f.x + s, NEAR, 6);
   for (const f of w.foes) if (f.kind === FOE.hog) under(box, f, speed);
 }
 

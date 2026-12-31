@@ -98,6 +98,27 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     if (e.n === 1)
       for (let i = 0; i < 7; i++) s.hiss({ from: 1800 + (i % 3) * 500, to: 1200, seconds: 0.06, gain: 0.09, q: 4, delay: 0.25 + i * 0.09 });
   },
+  // three notes that everybody on the bridge can hear, a little out of tune
+  goldhorn: (s) => {
+    [
+      [196, 0, 0.18],
+      [262, 0.2, 0.18],
+      [392, 0.4, 0.9],
+    ].forEach(([from = 0, delay, seconds = 0]) => {
+      for (const detune of [1, 1.006, 1.5])
+        s.tone({ wave: 'sawtooth', from: from * detune, to: from * detune, seconds, gain: 0.13, delay });
+    });
+    s.tone({ wave: 'sawtooth', from: 48, to: 120, seconds: 1.3, gain: 0.2, delay: 0.7 });
+  },
+  vroom: (s, e) => {
+    const low = e.n === 10 ? 52 : 78;
+    s.tone({ wave: 'sawtooth', from: low, to: low * 2.6, seconds: 0.4, gain: 0.16 });
+    s.tone({ wave: 'square', from: low * 1.5, to: low * 3.4, seconds: 0.3, gain: 0.06, delay: 0.05 });
+  },
+  sea: (s) => {
+    s.hiss({ from: 900, to: 300, seconds: 0.4, gain: 0.18, type: 'lowpass' });
+    s.tone({ wave: 'sine', from: 500, to: 900, seconds: 0.09, gain: 0.1, delay: 0.1 });
+  },
   bluelight: (s) => {
     s.tone({ wave: 'sine', from: 70, to: 46, seconds: 3, gain: 0.4 });
     [220, 262, 311, 370].forEach((from, i) => s.tone({ wave: 'triangle', from, seconds: 2.4, gain: 0.1, delay: 0.25 + i * 0.4 }));

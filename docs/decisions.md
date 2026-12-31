@@ -330,3 +330,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: boss stories are pictures in bubbles. All three regulars hear the same lie in the same picture.
 - 2026-12-30, Gate 2.7: a fifth photo frame on the wall of the shop is empty. Nobody ever took a picture of the Stink.
 - 2026-12-30, Gate 2.7: Big Coo flies the crew off her roof herself and drops them on the bus, so two scenes became one trip.
+- 2026-12-30, Gate 2.7: The Road Hog comes at 1900 steps instead of 700, so the bikers have the bridge for themselves for twenty seconds.
+- 2026-12-30, Gate 2.7: Nobody has to hit the horn: after six seconds a girder does it. The best toy of the stage should not be something you can miss.
+- 2026-12-30, Gate 2.7: On a bike nothing hurts you. It is a reward, not a test.
+- 2026-12-30, Gate 2.7: On the truck nobody's own Special or car carries him over the edge any more.
