@@ -709,7 +709,8 @@ kbd {
 }
 .pad-special.ready {
   border-color: #fff;
-  background: #ff7a2f;
+  /* bright, and the street still shows through */
+  background: rgba(255, 122, 47, 0.62);
   color: #fff;
   animation: glow 0.7s steps(4) infinite alternate;
 }

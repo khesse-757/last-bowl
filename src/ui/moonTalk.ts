@@ -2,6 +2,7 @@ import type { SimEvent } from '../sim/state';
 import { warns } from '../sim/scenes/blue/voice';
 import type { World } from '../sim/world';
 import { BLUE_LINES } from './blueLines';
+import { moldy } from './job';
 import { drawText, textWidth } from './text';
 
 /** The voice of the moon: blue letters that wobble, one after the other, high up where it lives. */
@@ -49,7 +50,7 @@ export class MoonTalk {
   draw(g: CanvasRenderingContext2D, w: World, y: number, touch = false): void {
     if (!this.text) return;
     // it had its say, and now there is something red on the floor
-    if (this.t > 30 && warns(w)) return this.clear();
+    if (this.t > 30 && (warns(w) || moldy(w, false))) return this.clear();
     const { width } = g.canvas;
     const lines = touch ? folded(this.text, strip(width).room - 14) : [this.text];
     const wide = Math.max(...lines.map((l) => textWidth(l, 1))) + 14;
@@ -82,7 +83,7 @@ const LINE = 12;
 /** The free strip between the stick and the buttons. They are as large on a small phone as on a big one, so it is the strip that shrinks. */
 export const strip = (width: number): { middle: number; room: number } => ({
   middle: Math.round(167 + (width - 480) * 0.56),
-  room: Math.max(120, Math.min(250, width - 352)),
+  room: Math.max(120, Math.min(250, width - 366)),
 });
 
 /** Two lines of about the same length, or one if it fits. */

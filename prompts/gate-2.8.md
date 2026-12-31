@@ -14,6 +14,7 @@ the craters, the flight with the bird, the Champ's shower, the photos on the wal
 
 That keeps everything we have. It still wants to be invited. Now it also has a plan, and everybody has a job in it.
 
+- **Changed by the owner on 2026-12-31: the shop is called Dandelion, not Tanpopo. Read Dandelion wherever this brief says Tanpopo.**
 - **The shop is called Tanpopo.** This is the owner's own decision and replaces the old rule in `CLAUDE.md` and `docs/decisions.md` that calls it the Dandelion. Change the rule first, then the name everywhere: the sign in the opening, the shop in the old street (today its sign is six blank squares), the noodle truck, the results, STORY.md. Tanpopo means dandelion, so the flower stays. Our own lettering:
   do not copy the sign or logo of any real place.
 - **Help wanted.** The Stink put up flyers: a bowl, a big smile, **ENDLESS RAMEN. ONE SMALL JOB.** We see them on walls, on the truck, in the Champ's locker room. Each regular took a job and was promised something:

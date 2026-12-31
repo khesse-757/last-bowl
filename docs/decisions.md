@@ -125,7 +125,7 @@
 
 - 2026-12-31, Gate 2.8: the brief is `prompts/gate-2.8.md` and wins over anything older. This is the polish gate. In short:
   - The shop is called **Tanpopo**. This replaces the Dandelion everywhere. The flower stays, the lettering is our own.
-  - The word "Dandelion" may stay where it already is, as a small keepsake: Tanpopo means dandelion. Decided later the same day.
+  - Changed again by the owner on 2026-12-31, and this is the last word: the shop is just **Dandelion**, on every sign. Tanpopo is gone from the game.
   - In the final scene the bowl never covers the boyz' faces. The picture of everybody is a polaroid with **Noodle Boyz** written on the bottom.
   - The Stink wants the secret recipe: if it smelled like that broth, somebody would let it in. The regulars took jobs from its flyers
     and were each promised something. This replaces the lie that the boyz ate the last bowl.
@@ -427,3 +427,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8, review: the last stand could wait forever, in two ways. A robot who was down when the people landed theirs never got a ring, and The Big One cut the fourth Special short, so its piece never came off. Both are tested, and 240 games end.
 - 2026-12-31, Gate 2.8, review: while a regular tells a story, the picture on a phone comes down to its normal height and the cards go away, so the whole bubble is seen. A line with no room up there stands between the thumbs.
 - 2026-12-31, Gate 2.8, review: your own health never fades below three quarters. Only the cards of friends do.
+- 2026-12-31, Gate 2.8, owner: the shop is just Dandelion, on every sign, the truck and the results. The signs grew, the letters did not shrink.
+- 2026-12-31, Gate 2.8: with friends on a phone, the lives and the guns that are left stand in a column at the left edge. In the top row they covered an eye or a gun.
+- 2026-12-31, Gate 2.8: the moon stops talking when somebody stands in mold, so the job line can say what to do.
+- 2026-12-31, Gate 2.8: `npm run art` packs the heroes before it draws the ending. Both at once could stop the build.

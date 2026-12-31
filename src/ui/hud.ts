@@ -163,7 +163,7 @@ export class Hud {
     this.teacher.step();
     this.big.step();
     // the whole picture is the eye here
-    if (w.room.scene === 8 && w.run.part === STEP.leap) this.banner.t = 0;
+    if (w.room.scene === 8 && (w.run.part === STEP.leap || (w.run.part === STEP.stand && w.run.partT < 240))) this.banner.t = 0;
     if (this.banner.t > 0) this.banner.t--;
   }
 
@@ -306,15 +306,15 @@ export class Hud {
     const left = this.inset.left + cardAt(w, w.crew);
     const right = this.canvas.width - this.inset.right - this.corner;
     const row = { job: strip(this.canvas.width).middle, jobY: this.canvas.height - 32, lives: right - 4 };
-    // a full crew's cards leave less room
-    if (right - left < 170) return { ...row, parts: right - 46, partsY: top + 4, livesY: top + 17 };
+    // with friends the cards reach as far as its eye, so this goes below them, on the left
+    if (w.crew > 1) return { ...row, lives: this.inset.left + 52, livesY: top + 44, parts: this.inset.left + 6, partsY: top + 63 };
     return { ...row, parts: left + 56, partsY: top + 4, livesY: top };
   }
 
   private boss(w: World): void {
     if (w.room.scene === 8) {
       const row = this.moonRow(w);
-      moonParts(this.g, w, row?.partsY ?? this.canvas.height - 16, row?.parts);
+      moonParts(this.g, w, row?.partsY ?? this.canvas.height - 16, row?.parts, !!row && w.crew > 1);
       this.moon.draw(this.g, w, this.canvas.height - 32, this.view.raise > 0);
     }
     const parts = w.foes.filter(isBoss);

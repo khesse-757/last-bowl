@@ -115,7 +115,7 @@ function stoop(w: World): Job {
 }
 
 /** Somebody stands in mold that has not turned to dust yet. */
-const moldy = (w: World, all: boolean): boolean =>
+export const moldy = (w: World, all: boolean): boolean =>
   zonesOf(w, ZONE.mold).some(
     (z) =>
       (all || !z.owner) && z.hp !== 9 && !crumbles(z) && w.heroes.some((h) => h.on && Math.abs(h.x - z.x) < z.w / 2 + 2 && h.y > z.y - z.h),

@@ -16,13 +16,13 @@ last bowl.
 
 ## The shop
 
-It is called **Tanpopo**. That means dandelion, so the flower is on the sign, in our own lettering.
+It is called **Dandelion**. The flower is on the sign, in our own lettering.
 
 ## Why the bowl was stolen
 
 **The Stink wants the secret recipe.**
 
-The broth at Tanpopo has been going for a hundred years. It is the best smelling thing in the world. The Stink is the smelliest. It is made of years of noodle night
+The broth at Dandelion has been going for a hundred years. It is the best smelling thing in the world. The Stink is the smelliest. It is made of years of noodle night
 farts, mostly COACH's, that drifted out of the window and sat on the sill in the cold until they had eyes. It has watched four friends laugh over a bowl for years, and it has
 worked it out: **if it smelled like that, somebody would let it in.** So it steals the last bowl, to copy the recipe.
 
@@ -37,7 +37,7 @@ the table.
 
 Few words, big pictures.
 
-1. Night. Tanpopo, one warm window on a cold street. One pot has been simmering there for a hundred years. It has never gone cold.
+1. Night. Dandelion, one warm window on a cold street. One pot has been simmering there for a hundred years. It has never gone cold.
 2. **Noodle nights through the seasons,** the same window, about five seconds. COACH leans to one side, a small green puff floats out. More
    puffs. Then two eyes outside the glass, looking in.
 3. Closing time. The cook scrapes the bottom and smiles. **"Last bowl."** She sets it in the middle of the table. Four friends, four pairs of
@@ -71,7 +71,7 @@ So the Old Cheese and Blue Moon **are** the Stink, with its eyes, its teeth and 
 
 ## The bosses are regulars
 
-Every one of them eats at Tanpopo. Their photos hang on the wall in the first scene. Each answered the flyer and was promised something. Three small pictures before each fight: the
+Every one of them eats at Dandelion. Their photos hang on the wall in the first scene. Each answered the flyer and was promised something. Three small pictures before each fight: the
 flyer, the job, the promise. After it a real moment: the lie falls apart, they look at the ember in our tin, and they are ashamed. One line each. Nobody only shrugs and joins in.
 
 | Who | The job | The promise | What makes them turn |

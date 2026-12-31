@@ -160,9 +160,7 @@ function draw(g: CanvasRenderingContext2D, image: CanvasImageSource | undefined,
   g.imageSmoothingEnabled = false;
   g.drawImage(image, 0, frame * H, W, H, 0, 0, W, H);
   if (shot.art === 'street' || shot.art === 'payoff-lights') {
-    drawText(g, 'TANPOPO', 288, 82, '#ffe9a0', 2);
-    // what it means, for whoever asks
-    drawText(g, 'Dandelion', 320, 109, '#e8b0a0', 1, 'center');
+    drawText(g, 'DANDELION', 279, 82, '#ffe9a0', 2);
     snow(g, t);
   }
   if (shot.words && t >= (shot.at ?? 0) && t < (shot.until ?? 1e9)) {

@@ -42,7 +42,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Meet the Crew: every move as a looping card. It turns pages with arrows, a swipe or the arrow keys. The Back Room names moves and has a checklist.
 - Touch, keyboard and gamepad, a settings panel, sound made in code
 - Tap to Start with full screen, a turned picture on upright phones, menus for short screens, and a home screen app
-- Gate 2.8 so far: steps 1 to 4 are done (heroes; eyes, beams, slam and mold; the last stand; no cuts). Next: story, regulars, Tanpopo, photos, ending. Then polish and the end of the gate
+- Gate 2.8: all six steps are built, and it waits for the owner to play it. The recipe story, the eyes, the last stand, no cuts, the Punt, INK's Open Road (`openRoad.ts`), the shop is called Dandelion
 - Nothing cuts in Blue Moon: `blue/flights.ts` (sim), `blue/ways.ts` (picture). `node tools/seams.mjs 0123` prints how far anybody moves in one step, `tests/seams.test.ts` holds it
 - `?debug` adds a Tune drawer: change any number live, then copy the changes
 - `npm run playtest` runs robots through the waves room and prints a table
@@ -68,13 +68,13 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-The order of work in `prompts/gate-2.8.md`:
+1. The owner plays `gate-2.8/bow` and says yes or sends notes. Then merge and bump `VERSION`, not before.
+2. Gate 3, online.
 
-1. COACH's dive, INK's sound, SPIDER's Punt
-2. The eyes, the beams, the slam, the mold
-3. The last stand
-4. The changes without cuts
-5. The story, the regulars, Tanpopo, the photos, the ending
-6. Polish, playtests, fresh eyes, the review, then DECISION NEEDED
+Known and left alone:
 
-Known and left alone: robots need about four minutes for Blue Moon, people more. A few files are longer than 200 lines.
+- Blue Moon takes robots three to five minutes, people more.
+- The second half of the fight inside the moon ("deeper") is the longest part. SPIDER once needed 105 seconds.
+- Big Coo is hard for SPIDER when a slow hand plays him: eight lives and seven minutes in one run. The others needed about a minute.
+- On Spicy a robot alone loses 1 to 5 lives in Blue Moon, not always the 2 the brief asks for.
+- A few files are longer than 200 lines.

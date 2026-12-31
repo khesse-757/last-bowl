@@ -155,8 +155,8 @@ def truck(t, stop=0):
     flat(p, left + 21, top + 14 + b, 108, 1, DARK)
     box(p, left + 20, top + 33 + b, 106, 4, WOOD)
     # the sign: a bowl of noodles in light, always on
-    sx, sy = left + 192, top + 21 + b
-    p.ellipse(sx, sy, 49, 18, ["1c1038"], edge="ffc145")
+    sx, sy = left + 185, top + 21 + b
+    p.ellipse(sx, sy, 42, 18, ["1c1038"], edge="ffc145")
     glow = ("ff4f9a", "ff7ab8", "ff4f9a", "ffb3d4")[t]
     for k in range(9):
         flat(p, sx - 20 + k, sy + k, 40 - k * 2, 1, glow)
@@ -169,8 +169,8 @@ def truck(t, stop=0):
     p.limb((sx + 18, sy - 3), (sx + 37, sy - 11), 1.3, 1.3, ["ffc145"])
     # its name, in our own letters
     for d, col in ((1, "7a1c38"), (0, "ffe27a")):
-        x = left + 247
-        for c in "TANPOPO":
+        x = left + 231
+        for c in "DANDELION":
             for i, bits in enumerate(LETTERS[c]):
                 for row in range(8):
                     if bits >> row & 1:

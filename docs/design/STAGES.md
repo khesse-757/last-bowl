@@ -211,7 +211,7 @@ It smells of hot plastic and it is not finished yet.
 
 ## Finale: The Booth
 
-Back at Tanpopo. A two minute fight with the Stink itself, a fog with a face, thickest under the crew's booth.
+Back at Dandelion. A two minute fight with the Stink itself, a fog with a face, thickest under the crew's booth.
 No health bar. It ends with The Big One. Then the soccer bag. See STORY.md.
 
 ## On the bench

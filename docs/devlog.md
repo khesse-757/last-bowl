@@ -705,3 +705,6 @@ already there from the bridge, so most of the work was timing: a beat in the air
 
 The reviewer found that the last stand could lock. Its cause was a robot on the floor at the wrong moment. We fixed that, ran thirty games to be sure, and one still locked. That one was The Big One: four
 Specials in a row end in a bang that stops all four, and the fourth had not counted yet. Four real friends would have hit it. The measurement found what the test did not.
+
+The shop changed its name for the last time. For a few days it was the Japanese word for the flower, now it is Dandelion again, in plain letters. Nine letters instead of seven, so three signs had to grow.
+Drawing them again also showed that the art build only worked by luck: the ending cut its heroes out of a picture that was still being written.

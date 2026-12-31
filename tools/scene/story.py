@@ -82,10 +82,10 @@ def street(t, lit=True):
     steam(p, 403, 42, t, 6, "565a9c")
     steam(p, 401, 42, t, 5, "7c80bc", 4)
     # the sign
-    p.rect(258, 78, 124, 24, "2a1326")
-    p.rect(260, 80, 120, 20, "8f1c34")
-    p.rect(260, 80, 120, 2, "c9283f")
-    dandelion(p, 274, 89, 0.62)
+    p.rect(248, 78, 144, 24, "2a1326")
+    p.rect(250, 80, 140, 20, "8f1c34")
+    p.rect(250, 80, 140, 2, "c9283f")
+    dandelion(p, 260, 89, 0.62)
     # letters come from the game's own font, drawn by the game
     # the window
     p.rect(226, 122, 112, 62, "2a1326")
@@ -456,7 +456,7 @@ def far_fort():
 
 def far_sign(k):
     """The sign of the shop, still on. It is a little further away every time."""
-    w, h = round(74 * k), round(30 * k)
+    w, h = round(84 * k), round(30 * k)
     p = Paint(w + 30, h + 34, 2)
     cx, cy = p.w / 2, h / 2 + 10
     for r, col in ((1.0, "6a3a78"), (0.8, "a84a6e")):
@@ -468,13 +468,13 @@ def far_sign(k):
     p.rect(cx - w / 2 - 1, cy - h / 2 - 1, w + 2, h + 2, "2a1326")
     p.rect(cx - w / 2, cy - h / 2, w, h, "e5384f")
     p.rect(cx - w / 2, cy - h / 2, w, max(1, 3 * k), "ff9a86")
-    if w > 50:
+    if w > 54:
         # close enough to read. The next one only has room for the name
-        near = w > 70
+        near = w > 75
         if near:
-            dandelion(p, cx - w / 2 + 13 * k, cy - 1, 0.75 * k)
-        x = round(cx + w / 2 - 47 if near else cx - 20)
-        for c in "TANPOPO":
+            dandelion(p, cx - w / 2 + 11 * k, cy - 1, 0.75 * k)
+        x = round(cx + w / 2 - 56 if near else cx - 25)
+        for c in "DANDELION":
             for i, bits in enumerate(FONT[c]):
                 for row in range(8):
                     if bits >> row & 1:
