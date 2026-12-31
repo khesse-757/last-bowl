@@ -11,6 +11,8 @@ const FEET = 1 | 2 | 4 | 8 | 32;
 /** Walking, jumping and what comes out when you jump again. */
 export const onlyFeet = (inputs: Inputs): Inputs => inputs.map((bits) => bits & FEET) as unknown as Inputs;
 
+export const onlySpecial = (inputs: Inputs): Inputs => inputs.map((bits) => bits & BTN.special) as unknown as Inputs;
+
 /** Held buttons for four players, two bytes each. */
 export type Inputs = readonly [number, number, number, number];
 

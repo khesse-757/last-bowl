@@ -22,6 +22,7 @@ import { cardAt, playerCard } from './playerCard';
 import { heroMarks } from './heroMarks';
 import { Teacher } from './teacher';
 import { FIRSTS, LINES } from './lines';
+import { lastLine } from './lastLine';
 import { moonParts } from './moonParts';
 import { MoonTalk, strip } from './moonTalk';
 import { drawText, textWidth } from './text';
@@ -244,6 +245,7 @@ export class Hud {
       else if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
     }
+    lastLine(g, w, this.guide, Math.round(this.view.camera.x), Math.round(this.view.camera.lift));
     this.big.draw(g, w);
     this.wipe.draw(g);
   }

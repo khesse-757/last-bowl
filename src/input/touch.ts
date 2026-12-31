@@ -12,6 +12,9 @@ const BUTTONS = [
 /** The one button above the row, in the dip between Smash and Shoot. */
 const SPECIAL = { name: 'special', bit: BTN.special, label: 'Special', size: 62 } as const;
 
+/** How much Special grows when it is the only thing left to press. */
+const CALL = 1.6;
+
 interface Inset {
   left: number;
   right: number;
@@ -19,7 +22,7 @@ interface Inset {
 }
 
 /** One row of buttons along the bottom, and Special above it. The stick gets its half of the screen, or what the buttons leave of it. */
-export function arrange(width: number, height: number, inset: Inset, s: Settings): Omit<TouchLayout, 'spots'> {
+export function arrange(width: number, height: number, inset: Inset, s: Settings, call = false): Omit<TouchLayout, 'spots'> {
   const gap = 10;
   let edge = (s.leftHanded ? inset.left : inset.right) + 12;
   const pads: Pad[] = BUTTONS.map((b) => {
@@ -28,10 +31,11 @@ export function arrange(width: number, height: number, inset: Inset, s: Settings
     edge += size + gap;
     return { bit: b.bit, x, y: height - Math.max(8, inset.bottom * 0.6) - size / 2, r: size / 2 };
   });
-  const [, smash, shoot] = pads as [Pad, Pad, Pad];
+  const [jump, smash, shoot] = pads as [Pad, Pad, Pad];
   // on a short screen it would sit on the lane, so it shrinks a little
-  const r = (SPECIAL.size * s.buttonSize * Math.max(0.84, Math.min(1, height / 375))) / 2;
-  const x = (smash.x + shoot.x) / 2;
+  const r = (SPECIAL.size * s.buttonSize * Math.max(0.84, Math.min(1, height / 375)) * (call ? CALL : 1)) / 2;
+  // the big one moves a step to the edge, or it would sit on whoever stands at the end of the bowl
+  const x = (smash.x + (call ? jump : shoot).x) / 2;
   // as low as it goes without touching its neighbors
   pads.push({ bit: SPECIAL.bit, x, y: smash.y - Math.sqrt((smash.r + r + 7) ** 2 - (smash.x - x) ** 2), r });
   const half = width / 2;
@@ -51,6 +55,8 @@ export class TouchControls {
   private readonly knob = document.createElement('div');
   private readonly buttons = new Map<number, HTMLElement>();
   private tapped = 0;
+  private calls = false;
+  private placed: Parameters<TouchControls['place']> | null = null;
   private last = 0;
   enabled = false;
 
@@ -99,7 +105,8 @@ export class TouchControls {
 
   /** Buttons in one row along the bottom, below the lane. Tapping your own portrait emotes. */
   place(width: number, height: number, inset: Inset, s: Settings, portrait: { x: number; y: number }): void {
-    const { pads, stickFrom, stickTo } = arrange(width, height, inset, s);
+    this.placed = [width, height, inset, s, portrait];
+    const { pads, stickFrom, stickTo } = arrange(width, height, inset, s, this.calls);
     for (const p of pads) {
       const el = this.buttons.get(p.bit);
       if (el) el.style.cssText = `width:${p.r * 2}px;height:${p.r * 2}px;left:${p.x - p.r}px;top:${p.y - p.r}px`;
@@ -120,6 +127,19 @@ export class TouchControls {
     pad?.classList.toggle('full', gas >= 99.5);
     pad?.style.setProperty('--fill', String(Math.min(1, gas / support)));
     this.buttons.get(BTN.jump)?.classList.toggle('ready', gas >= boost);
+  }
+
+  /** Special is the only thing left to press: it grows, and the thumb that rests there has to press again. */
+  call(on: boolean): void {
+    if (on === this.calls) return;
+    this.calls = on;
+    this.root.classList.toggle('call', on);
+    if (this.placed) this.place(...this.placed);
+    if (on) {
+      this.reader.rest();
+      this.tapped = this.last = 0;
+      this.show();
+    }
   }
 
   /** In some rooms only a few buttons do anything. The others look switched off. */

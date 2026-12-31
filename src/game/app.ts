@@ -41,7 +41,8 @@ import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
 import { speakerButton } from '../ui/speaker';
-import { canSkip as canSkipChange, KNOWS } from '../sim/scenes/finale';
+import { atLastBowl, canSkip as canSkipChange, KNOWS } from '../sim/scenes/finale';
+import { lastCall } from '../sim/scenes/blue/last';
 import { enterRoom, startScene } from '../sim/scenes';
 import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen } from '../ui/results';
@@ -637,7 +638,9 @@ export class App {
     const boss = world.run.tick % 30 ? -1 : facing(world);
     if (boss >= 0) learnWay(metAs(boss));
     const [me] = world.heroes;
-    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : ~0);
+    const last = atLastBowl(world);
+    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : last ? (world.run.a ? 0 : BTN.special) : ~0);
+    this.controls.touch.call(lastCall(world));
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     if (world.run.phase === PHASE.done) {
       // once everybody posed and said his line, anybody in a hurry may skip the way out

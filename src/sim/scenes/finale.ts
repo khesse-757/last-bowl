@@ -56,6 +56,9 @@ export const canSkip = (w: World, from = w.run.part === STEP.dinner ? DOWN.lands
   !!((w.run.firsts >> KNOWS) & 1) &&
   w.run.partT > from;
 
+/** Around the last bowl. Only Special means anything here, and it is not the usual one. */
+export const atLastBowl = (w: World): boolean => w.room.scene === 8 && w.run.part === STEP.last;
+
 /** Everybody stops and looks. Nobody can be hurt, and nobody stays on the ground. */
 export function watch(w: World, long: number, from = 24): boolean {
   const { run } = w;

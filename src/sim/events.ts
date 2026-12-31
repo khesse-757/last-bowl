@@ -241,6 +241,8 @@ export type EventType =
   | 'grunt'
   | 'coocatch'
   | 'cut'
+  /** Every Special bar fills at once. */
+  | 'gulp'
   | 'breathein'
   | 'lastfart'
   | 'moonlight'

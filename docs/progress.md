@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 2.9 is approved, version 0.7.0. Next is Gate 3, online, on `gate-3/online`.
+**Now:** version 0.7.1, the last fart waits for a real press of Special. Next is Gate 3, online, on `gate-3/online`.
 
 ## Roadmap
 

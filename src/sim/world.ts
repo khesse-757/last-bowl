@@ -1,3 +1,4 @@
+import { atLastBowl } from './scenes/finale';
 import { outroInputs } from './scenes/outro';
 import { fullBowls } from './bowls';
 import { stepMissiles } from './missiles';
@@ -8,7 +9,7 @@ import { FogHoles } from './fog';
 import { GasField } from './gas';
 import { gasBites } from './gasRules';
 import { newHero, stepHero } from './hero';
-import { onlyFeet, type Inputs } from './input';
+import { onlyFeet, onlySpecial, type Inputs } from './input';
 import { stepLinks } from './links';
 import { stepPickups } from './pickups';
 import { Rng } from './rng';
@@ -115,7 +116,14 @@ export class World {
   }
 
   step(given: Inputs): void {
-    const inputs = this.room.scene && this.run.phase === PHASE.done ? outroInputs(this) : this.room.onlyGas ? onlyFeet(given) : given;
+    const inputs =
+      this.room.scene && this.run.phase === PHASE.done
+        ? outroInputs(this)
+        : this.room.onlyGas
+          ? onlyFeet(given)
+          : atLastBowl(this)
+            ? onlySpecial(given)
+            : given;
     this.events = [];
     this.run.tick++;
     const pressed = inputs.map((bits, i) => bits & ~(this.heroes[i]?.held ?? 0));

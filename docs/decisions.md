@@ -458,3 +458,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.9, owner: the first little loops are back as a choice. Settings, Music, New or Original. This replaces "the old loops made of beeps are gone".
 - 2026-12-31, Gate 2.9: the title, the Back Room and Late Night never had a loop. With Original they borrow the ones from dinner, the rooftops and the match.
 - 2026-12-31, Gate 2.9: approved by the owner, PR 10 merges as 0.7.0. Claude's picks stay until the owner says otherwise: New is the default, and the moon and the last dinner keep their music.
+- 2026-12-31, 0.7.1, owner: the last fart fills every Special bar in one gulp, and only a fresh press of Special lets go. After twenty seconds it goes by itself. This replaces "nobody gets a free Special" for this one moment.
+- 2026-12-31, 0.7.1: one person is enough, as before. Around the last bowl nothing else does anything, also not walking, so everybody stands where he should.
+- 2026-12-31, 0.7.1: the big button on phones moves one step to the edge, or it would sit on COACH. A thumb that already rests there has to press again.
+- 2026-12-31, 0.7.1: alone the key stands between the eyes of the moon. With several people each key hangs over the head of its hero.
