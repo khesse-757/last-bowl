@@ -98,7 +98,7 @@ function convoy(w: World): Sighting {
   const u = part > 2 ? 1 : part === 2 ? Math.min(1, partT / 200) : 0;
   const z = deckOf(w);
   const [x, y] = [HOME + 56 + bob(w, 14), 72 + bob(w, 6)];
-  return see(part > 2 ? 'hurt' : 'fly', x + (right(z) + 40 - x) * u, y + (z.y - 74 - y) * u);
+  return see(part > 2 ? 'hurt' : 'fly', x + (right(z) + 40 - x) * u, y + (z.y - 60 - y) * u);
 }
 
 /** Into the wheel, and from then on the bowl shines out of whatever it is at the moment. */

@@ -14,10 +14,10 @@ export const TALK = {
   fall: [28],
   inside: [18, 19, 20, 21],
   stand: [24],
-  last: [24],
+  last: [25],
 } as const;
 /** What it says when something of it breaks: guns, then strings. */
-export const OUCH = { guns: [6, 7, 8, 9], strings: [17, 22, 23, 25], turned: 26 } as const;
+export const OUCH = { guns: [6, 7, 8, 9], strings: [17, 29, 22, 23], turned: 26 } as const;
 
 /** True while something is on its way that a player has to read. Nobody talks over that. */
 export const warns = (w: World): boolean =>

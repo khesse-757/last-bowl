@@ -128,6 +128,8 @@ export class Hud {
         return e.n >= 36 || e.n < 3
           ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true)
           : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
+      case 'thief':
+        return this.say('THE STINK', 'Smelliest thing alive.', 1.7, '#d9e85c', true, 4);
       case 'first':
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
       case 'gold':
@@ -219,7 +221,9 @@ export class Hud {
       const long = Math.max(textWidth(text, scale), textWidth(small, 1)) + 8;
       // the lives sit one row lower with a full crew
       const first = wide && w.crew > 2 ? 108 : w.foes.some(isBoss) || w.crew > 2 || wide ? 74 : 54;
-      const { y, alpha } = lineAt(w, screen, long, 14 + scale * 8, [first, 54, 74, 108, 132, ...(this.moon.busy ? [] : [236])]);
+      // its name goes under its face, and over nobody else's
+      const places = text === 'THE STINK' ? [144] : [first, 54, 74, 108, 132, ...(this.moon.busy ? [] : [236])];
+      const { y, alpha } = lineAt(w, screen, long, 14 + scale * 8, places);
       g.globalAlpha = Math.min(g.globalAlpha, alpha);
       drawText(g, text, mid, y, color, scale, 'center');
       if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');

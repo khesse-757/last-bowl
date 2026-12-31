@@ -158,9 +158,10 @@ function cheese(w: World): Job | null {
   return null;
 }
 
-function truck(w: World): Job {
+function truck(w: World): Job | null {
   const horn = theHorn(w);
   if (horn) return { text: 'HIT THE HORN', goals: [at(horn)] };
+  if (w.run.part === 3 && w.foes.some((f) => f.kind === FOE.hog)) return null;
   if (!riding(w)) return { text: 'DO NOT FALL OFF' };
   return { text: w.foes.some((f) => f.kind === FOE.hog) ? 'BIKERS! RAM HIM' : 'BIKERS! KICK THEM INTO THE SEA' };
 }

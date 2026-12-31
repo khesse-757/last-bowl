@@ -3,7 +3,7 @@ import { freshSet } from './freshSet';
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { mustdo } from './mustdo';
-import { photos, sharedTable, stoopEmber, tales, trail } from './storyBits';
+import { flyers, photos, sharedTable, stoopEmber, tales, trail } from './storyBits';
 import { LAST_BOWL } from '../sim/scenes/booth';
 import { washerSigns } from './washRoom';
 import { villain } from './villain';
@@ -96,6 +96,7 @@ export class Cast {
     const time = w.run.tick;
     if (w.room.name === 'street') street(w, put, clip);
     if (w.room.scene === 1) photos(put, clip);
+    flyers(w, put, clip);
     if (w.room.scene === 1) boothSet(w, put, clip);
     if (w.room.scene === 2) kitchenSet(w, put, clip);
     if (w.room.scene === 3) climbSet(w, put, clip);

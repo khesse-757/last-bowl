@@ -181,6 +181,11 @@ export type EventType =
   | 'skid'
   /** A picture over somebody's head: 0 what he loves, 1 a lie, 2 the truth. */
   | 'thought'
+  /** A flyer, the ember in our tin, a very deep sniff, and the thief shows its face. */
+  | 'paper'
+  | 'tin'
+  | 'sniffs'
+  | 'thief'
   /** Blue Moon: what it says, its beam from the red line to the way back, its guns, its mold, its sky and its strings. */
   | 'moontalk'
   | 'beamwarn'

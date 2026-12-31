@@ -5,7 +5,7 @@ import { ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import { peace } from './peace';
 import { CHAMP_SEES, CHAMP_TALE } from './beats';
-import { tell } from './tales';
+import { ashamed, tell } from './tales';
 import { champ, champSoak, CHAMP, MIDDLE, RING, theChamp, WAVE } from './champ';
 import { guards, litter, lung, pump, VENT } from './guards';
 import {  arc, cakes, checkpoint, fighters, finish, first, FIRST, lastHit, might, next, say, SHOOK, spawnIn, thing, things, up, zonesOf, type Goal, type Scene } from './kit'; // prettier-ignore
@@ -15,7 +15,7 @@ export const PART = { hunt: 0, dark: 1, match: 2, friend: 3 } as const;
 /** He walks in, and everybody gets a look at him. */
 export const ENTRANCE = CHAMP_TALE.end + 14;
 /** After the last bell: down, up, a handshake, a shower, and off. */
-export const AFTER = { up: 50, shake: 120, shower: 260, done: 400 } as const;
+export const AFTER = { up: 50, shake: CHAMP_SEES.gone + 6, shower: CHAMP_SEES.gone + 146, done: CHAMP_SEES.gone + 286 } as const;
 
 export const block: Scene = {
   start(w, part) {
@@ -160,14 +160,21 @@ function friend(w: World): void {
   if (!f) return finish(w);
   f.hp = 1;
   const h = up(w).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0];
-  if (partT > AFTER.up && partT < AFTER.shake && h) {
+  // he stays with his pot until he has understood it. Then he comes over, slowly
+  if (partT > CHAMP_SEES.gone - 70 && partT < AFTER.shake && h) {
     f.face = Math.sign(h.x - f.x) || f.face;
     const gap = Math.abs(h.x - f.x);
     f.vx = gap > 52 ? f.face * 2.4 : gap < 44 ? -f.face * 1.6 : 0;
     f.x = Math.max(RING.from + 40, Math.min(RING.to - 40, f.x + f.vx));
   } else f.vx = 0;
-  if (partT === CHAMP_SEES.from) w.emit('thought', f.x, f.y - 90, -1, 2);
-  if (partT === CHAMP_SEES.from + 40) say(w, 47);
+  if (partT === CHAMP_SEES.breaks) {
+    // the last of his machines gives up, right next to him, and this is what was in it
+    w.run.c = Math.max(RING.from + 50, Math.min(RING.to - 50, f.x + (f.x > MIDDLE ? 1 : -1) * (Math.abs(f.x - MIDDLE) > 110 ? -76 : 76)));
+    w.emit('cratebreak', w.run.c, FLOOR - 20);
+    w.emit('splat', w.run.c, FLOOR - 10);
+  }
+  if (partT > CHAMP_SEES.breaks && partT < CHAMP_SEES.tin) f.face = Math.sign(w.run.c - f.x) || f.face;
+  ashamed(w, f, CHAMP_SEES, 47);
   if (partT === AFTER.shake) {
     if (h) w.emit('friend', f.x, f.y - 60, w.heroes.indexOf(h), FOE.champ);
   }

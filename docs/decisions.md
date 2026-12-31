@@ -408,3 +408,9 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 2.8: the fall through the cheese has no danger in it, only fish cakes and a wall to steer away from. It is a reward for the run.
 - 2026-12-31, Gate 2.8: whoever flies on his cards on the moon or inside it gets a curd of his own, half as often with friends. COACH lost 0.3 lives there before, the others 2 to 3.
 - 2026-12-31, Gate 2.8: a crater takes along whoever is in it. Its far wall used to lift him 56 px in one step.
+- 2026-12-31, Gate 2.8: the flyer fills the whole thought and can be read. The job and the promise are pictures only. The promise comes from the Stink itself.
+- 2026-12-31, Gate 2.8: after a fight every regular sees what the promise was worth, then the ember in our tin, and says one line. About five seconds.
+- 2026-12-31, Gate 2.8: the machines keep their boxes. A pot with a ladle and an upside down cookbook next to them make it a kitchen. A broken one spills socks.
+- 2026-12-31, Gate 2.8: the old pot shows for two seconds after scenes 1 to 7, and a press skips it. It has seven levels, the last is one spark.
+- 2026-12-31, Gate 2.8: the opening may take 14 seconds instead of 12, because of the sniff. Any button still skips it.
+- 2026-12-31, Gate 2.8: two lanterns left the noodle truck, so its name can be read.

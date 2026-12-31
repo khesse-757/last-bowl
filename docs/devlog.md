@@ -676,3 +676,14 @@ The tool found two things nobody had seen. The far wall of a crater lifted a her
 out in a single picture right after the finest moment of the game.
 
 COACH flew over all of it and lost 0.3 lives where the others lose 2 or 3. Now the moon throws a curd at whoever stays up there.
+
+### Step 5: why anybody did it
+
+The old regulars had a thought about food, heard a lie, and joined in. Nobody remembered why. Now each gets three pictures: a flyer with a bowl that smiles too much, the job, and the promise. After the
+fight the promise falls apart: a cold chimney over a cold pot, a gold truck that never was, a ladle with a sock in it. Then somebody holds up our tin with the ember, and they have to look at it.
+
+The best two seconds are in the first scene. The Stink comes through the roof, closes its eyes and smells dinner, and for that long it is not a monster. Then it notices four people staring at it. Then
+it grabs the bowl.
+
+The first film of the Champ had him standing on his own pot, so nobody could see what he had tasted. He now stays beside it until he has understood it. The old pot between the scenes was a black
+screen in two of three tries, because its picture was only fetched when it was needed. It is fetched while you play now.

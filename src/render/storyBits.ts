@@ -1,6 +1,6 @@
 import { FLOOR } from '../sim/rooms';
 import { BOWL_UP, POT, WRONG } from '../sim/scenes/booth';
-import { taleOf } from '../sim/scenes/tales';
+import { taleOf, theTin } from '../sim/scenes/tales';
 import type { Zone } from '../sim/state';
 import type { World } from '../sim/world';
 import { PHASE } from '../sim/state';
@@ -10,7 +10,7 @@ import type { ClipOf, Put } from './cast';
 import type { Light } from './pipeline';
 import { frameAt } from './clips';
 
-const LIFTS = WRONG.gone - 34;
+const LIFTS = WRONG.grabs;
 /** How far the big face is on its way back through the roof. The bowl goes with it. */
 export const upAgain = (partT: number): number => Math.max(0, partT - WRONG.gone - 4) ** 2 * 0.42;
 
@@ -71,7 +71,28 @@ export function photos(put: Put, clip: ClipOf): void {
 /** What somebody has on their mind, in a picture. */
 export function tales(w: World, put: Put, clip: ClipOf): void {
   const t = taleOf(w);
-  if (t) put('tales', frameAt(clip('tales', t.clip), w.run.tick), t.x, t.y, { face: t.face });
+  if (t)
+    put('tales', frameAt(clip('tales', t.clip), w.run.tick), t.x, t.y, {
+      face: t.clip === 'flyer' || t.clip === 'champwants' ? 1 : t.face,
+    });
+  const tin = theTin(w);
+  if (tin)
+    put('tin', frameAt(clip('tin', 'loop'), w.run.tick), tin.x + tin.face * 20, tin.y - 12 - Math.min(10, (w.run.partT - tin.from) / 3));
+}
+export function tinLight(w: World, left: number, top: number): Light[] {
+  const t = theTin(w);
+  return t ? [{ x: t.x + t.face * 20 - left, y: t.y - 36 - top, radius: 84, power: 0.75, color: [1, 0.55, 0.22] }] : [];
+}
+
+/** ENDLESS RAMEN. ONE SMALL JOB. By scene: where one hangs, and if somebody has torn it off already. */
+const FLYERS: Readonly<Record<number, readonly (readonly [number, number, 0 | 1])[]>> = {
+  2: [[352, 150, 0]],
+  4: [[250, 196, 0], [505, 60, 1], [1010, 196, 0], [1660, 196, 1]],
+  6: [[92, 200, 0], [470, 196, 1], [905, 196, 0], [1536, 100, 0], [1704, 100, 1]],
+  7: [[300, 176, 1]],
+}; // prettier-ignore
+export function flyers(w: World, put: Put, clip: ClipOf): void {
+  for (const [x, y, torn] of FLYERS[w.room.scene ?? 0] ?? []) put('flyer', clip('flyer', torn ? 'torn' : 'on').frames[0] ?? 0, x, y);
 }
 
 /** 0 to 1: how blue it is over the stoop. Somebody has turned on a moon. */

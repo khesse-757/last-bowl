@@ -27,8 +27,8 @@ import { fillScreen } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
 import { PARTNER_KEYS, trainingRow } from '../ui/training';
-import { PAYOFF, storyScreen } from '../ui/story';
-import { payoffCue, storyCue } from '../audio/stings';
+import { embersAfter, PAYOFF, storyScreen, warmPot } from '../ui/story';
+import { payoffCue, potCue, storyCue } from '../audio/stings';
 import { toFight } from '../sim/scenes/booth';
 import { howToScreen } from '../ui/howTo';
 import { stinkScreen } from '../ui/stink';
@@ -230,6 +230,22 @@ export class App {
     this.confirm = story.skip;
   }
 
+  /** What everybody is running for: the fire under the old pot, a little smaller every time. */
+  private showPot(s: Session, scene: number, then: () => void): void {
+    const story = storyScreen(
+      () => potCue(this.synth, scene),
+      () => {
+        if (this.session !== s) return;
+        this.confirm = null;
+        then();
+      },
+      embersAfter(scene),
+    );
+    this.show(story.root);
+    this.waited = 0;
+    this.confirm = story.skip;
+  }
+
   /** Dinner, at last, and somebody across the water. */
   private showPayoff(s: Session, then: () => void): void {
     learnWay(ENDING);
@@ -257,7 +273,7 @@ export class App {
     const results = () => this.showResults(s, scene + 1);
     const on = () => (scene === SCENE_ROOMS.length ? this.showPayoff(s, results) : chapter ? results() : void this.goTo(s, scene + 1));
     // the real game never stops to ask
-    if (!this.link.has('scenes')) return on();
+    if (!this.link.has('scenes')) return scene < SCENE_ROOMS.length ? this.showPot(s, scene, on) : on();
     this.show(ratingScreen(scene, s.crew, scene === SCENE_ROOMS.length, on));
   }
 
@@ -278,6 +294,7 @@ export class App {
     const room = ROOMS[at];
     this.view.leave(s.world);
     await this.view.enter(room?.place ?? 'street', room?.scene).finally(() => (this.moving = false));
+    warmPot();
     if (this.session !== s) return;
     this.hud.clear();
     if (scene === STORM || scene === FRESH || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
@@ -436,6 +453,7 @@ export class App {
     if (crowd) crowdSeats(this.choices);
     const { room, seats } = this.choices;
     await this.view.enter(ROOMS[room]?.place ?? ROOMS[room]?.name ?? 'street', ROOMS[room]?.scene);
+    warmPot();
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
     this.session = new Session(

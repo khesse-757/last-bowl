@@ -23,7 +23,7 @@ import { topSky } from './blue/top';
 import { STEP } from '../sim/scenes/finale';
 import { gadgets, props } from './blocks/props';
 import { SETS } from './blocks/sets';
-import { blueAt, stoopLights } from './storyBits';
+import { blueAt, stoopLights, tinLight } from './storyBits';
 import { melted } from './blocks/setsLate';
 import { places } from '../sim/scenes/truck';
 import { GasView } from './gasView';
@@ -272,7 +272,7 @@ export class GameView {
     this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     if (w.room.scene === 8) lights.unshift(...finaleLights(w, x, lift));
-    lights.unshift(...stoopLights(w, x, lift, this.view.width));
+    lights.unshift(...tinLight(w, x, lift), ...stoopLights(w, x, lift, this.view.width));
     if (w.room.scene === 6) lights.unshift(...blockLights(w, x, lift, this.view.width).slice(0, low ? 4 : 11));
     // when the crew travels, dinner has already left
     const dinner = this.cast.empty || travels ? null : bowlLight(w, x, lift, this.view.width);

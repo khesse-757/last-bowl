@@ -90,6 +90,15 @@ const READY: Readonly<Record<number, (s: Synth) => void>> = {
 const PLAYERS: Partial<Record<EventType, Player>> = {
   ...BLUE_SOUNDS,
   // a thought: two soft bells. A lie: the same two, sour. The truth: three, and the last one is wide awake
+  paper: (s) => [0, 0.07].forEach((delay) => s.hiss({ from: 3200, to: 1800, seconds: 0.09, gain: 0.14, delay })),
+  tin: (s) => {
+    s.hiss({ from: 500, to: 900, seconds: 1.4, gain: 0.08 });
+    [330, 392, 330].forEach((from, i) => s.tone({ wave: 'triangle', from, seconds: 0.9, gain: 0.11, delay: i * 0.42 }));
+  },
+  sniffs: (s) => {
+    s.hiss({ from: 300, to: 1500, seconds: 1, gain: 0.26 });
+    [392, 494, 587].forEach((from, i) => s.tone({ wave: 'triangle', from, seconds: 0.6, gain: 0.1, delay: 0.3 + i * 0.2 }));
+  },
   thought: (s, e) => {
     const notes =
       [

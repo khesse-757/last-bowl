@@ -19,13 +19,19 @@ const at = (scene: number, part: number, partT: number, kind: number) => {
 };
 
 describe('everybody was only hungry', () => {
-  it('every regular shows what they love, hears the same lie, and later sees the truth', () => {
+  it('every regular shows the flyer, the job and the promise, and later what it was worth', () => {
     // enough time to look at each picture, and never two of them at once
     for (const b of [COO_TALE, HOG_TALE, CHAMP_TALE]) {
-      expect(b.lie - b.mind).toBeGreaterThan(70);
-      expect(b.end - b.lie).toBeGreaterThan(80);
+      expect(b.job - b.flyer).toBeGreaterThan(80);
+      expect(b.promise - b.job).toBeGreaterThan(80);
+      expect(b.end - b.promise).toBeGreaterThan(80);
     }
-    for (const b of [COO_SEES, HOG_SEES, CHAMP_SEES]) expect(b.to - b.from).toBeGreaterThan(60);
+    for (const b of [COO_SEES, HOG_SEES, CHAMP_SEES]) {
+      expect(b.to - b.from).toBeGreaterThan(60);
+      // then the ember in our tin, one line, and time to be ashamed
+      expect(b.tin).toBeGreaterThan(b.to);
+      expect(b.gone - b.line).toBeGreaterThan(100);
+    }
   });
 
   it('the Champ hears it from the Stink itself, and the words stay off the picture', () => {
@@ -38,13 +44,13 @@ describe('everybody was only hungry', () => {
       const t = taleOf(w);
       if (t && seen.at(-1) !== t.clip) seen.push(t.clip);
       const s = theStink(w);
-      if (t?.clip === 'lie' && s && Math.abs(s.x - t.x) < 90) near++;
+      if (t?.clip === 'champwants' && s && Math.abs(s.x - t.x) < 90) near++;
       if (!t) continue;
       const screen = { width: 480, x: t.x - 240, y: 0 };
       const { y, alpha } = lineAt(w, screen, 200, 24, [74, 54, 74, 108, 132, 236]);
       expect(alpha === 1 ? covers(w, screen, { x: 140, y, w: 200, h: 24 }) : false).toBe(false);
     }
-    expect(seen).toEqual(['hungry', 'lie']);
+    expect(seen).toEqual(['flyer', 'champjob', 'champwants']);
     expect(near).toBeGreaterThan(60);
   });
 

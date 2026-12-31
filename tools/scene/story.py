@@ -614,7 +614,20 @@ def nights(t):
     return out
 
 
-PICTURES = {"story-nights": (nights, 8), "story-street": (street, 4), "story-pot": (pot, 4), "story-last": (last, 4), "story-table": (table, 5)}
+def embers(t):
+    """After every scene: the same pot, a little darker, a little less steam. The last one is a single spark."""
+    level, twinkle = t // 2, t % 2
+    p = pot(twinkle, (3, 3, 2, 2, 2, 1, 0)[level])
+    # what is left of the steam, and of the light
+    yy, xx = np.mgrid[0:H, 0:W]
+    k = (0.92, 0.8, 0.74, 0.62, 0.5, 0.42, 0.3)[level]
+    near = np.clip(1 - np.sqrt(((xx - 320) / 150) ** 2 + ((yy - 246) / 90) ** 2), 0, 1)
+    light = np.clip(k + np.floor(near * 5) / 5 * (1 - k) * 1.2, 0, 1)[..., None]
+    p.a[..., :3] = (p.a[..., :3] * light + np.array((10, 8, 30)) * (1 - light) * 0.6).astype(np.uint8)
+    return p
+
+
+PICTURES = {"story-embers": (embers, 14), "story-nights": (nights, 8), "story-street": (street, 4), "story-pot": (pot, 4), "story-last": (last, 4), "story-table": (table, 5)}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])
