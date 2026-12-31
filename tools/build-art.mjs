@@ -16,11 +16,13 @@ await Promise.all([
   python(['tools/scene/convoy.py', 'src/assets/scene']),
   python(['tools/scene/block.py', 'src/assets/scene']),
   python(['tools/scene/finale.py', 'src/assets/scene']),
-  python(['tools/scene/payoff.py', 'src/assets/scene']),
-  python(['tools/scene/story.py', 'src/assets/scene']),
   python(['tools/sprites/pack.py', 'src/assets']),
   python(['tools/ui/font.py', 'src/ui/font.json', 'src/assets/ui/bowl.woff']),
 ]);
-// the icons are cut from the finished sprites
-await python(['tools/ui/icons.py', 'src/assets', 'public/icons']);
+// the story, the ending and the icons are cut from the finished sprites, so they wait for them
+await Promise.all([
+  python(['tools/scene/payoff.py', 'src/assets/scene']),
+  python(['tools/scene/story.py', 'src/assets/scene']),
+  python(['tools/ui/icons.py', 'src/assets', 'public/icons']),
+]);
 console.log('Art rebuilt in src/assets/');

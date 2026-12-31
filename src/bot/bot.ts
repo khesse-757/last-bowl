@@ -1,5 +1,6 @@
 import { isFriend } from '../sim/scenes/kit';
-import { topOf } from '../sim/scenes/finale';
+import { STEP, topOf } from '../sim/scenes/finale';
+import { mayLand } from '../sim/scenes/blue/now';
 import { BTN } from '../sim/input';
 import { Rng } from '../sim/rng';
 import { ACT, FOE, HERO, MISSILE, MODE, PHASE, PICKUP, ZONE, type Hero } from '../sim/state';
@@ -135,7 +136,9 @@ export class Bot {
       (best, f) => (!best || Math.abs(f.x - me.x) < Math.abs(best.x - me.x) ? f : best),
       undefined,
     );
-    if (me.special >= 100 && w.run.tick % 8 < 4 && this.showtime(w, me, seen)) return BTN.special;
+    if (w.room.scene === 8 && w.run.part === STEP.stand) {
+      if (me.special >= 100 && mayLand(w, this.seat)) return BTN.special;
+    } else if (me.special >= 100 && w.run.tick % 8 < 4 && this.showtime(w, me, seen)) return BTN.special;
     this.dodge(me, seen);
     const quick = this.duckAndBat(me, seen);
     if (quick) return quick;
@@ -224,7 +227,9 @@ export class Bot {
     if (me.gas >= 50 && (crowd >= 3 || (boss && gap < 90 && this.lazy > 0.6)) && w.run.tick % 20 === 0) return BTN.support;
     // JARL wants to be close. COACH keeps his distance unless they come to him.
     const blocked = seen.scents.some((x) => (x - me.x) * (x - foe.x) < 0);
-    const like = blocked || foe.kind === FOE.flies ? 34 : (LIKES[me.kind] ?? 120);
+    // a lid that will not open from here gets a visit
+    const visit = me.kind === HERO.spider && foe.kind === FOE.rat && w.run.tick % 900 < 240;
+    const like = blocked || visit || foe.kind === FOE.flies ? 34 : (LIKES[me.kind] ?? 120);
     const open = foe.mode === MODE.dazed;
     const wanted = open ? 30 : boss ? Math.max(like, 80) : like;
     // he is standing on something above it: down there is where the fight is
@@ -256,9 +261,15 @@ export class Bot {
     if (me.kind === HERO.jarl) return gap < 62 && me.ammo && this.lazy < 0.45 ? BTN.shoot : near || gap < 60 ? BTN.smash : 0;
     // COACH from the air: dive now and then, cards the rest of the time
     if (me.kind === HERO.coach && me.fly) return gap < 90 && gap > 24 && this.lazy > 0.75 ? BTN.smash : BTN.shoot;
+    // SPIDER lets the ball glow for whoever is big or hides behind a lid, and now and then for the fun of it
+    if (me.kind === HERO.spider) {
+      const worth = big(foe.kind) || foe.kind === FOE.rat || this.lazy < 0.3;
+      if (me.ammo && (me.charge > 6 || (worth && (!near || (foe.mode === MODE.dazed && this.lazy < 0.8)))))
+        return me.charge < 49 ? BTN.shoot : 0;
+      // otherwise he presses again when it is back
+      return near ? BTN.smash : me.ammo && this.tapped ? BTN.shoot : 0;
+    }
     if (near) return BTN.smash;
-    // SPIDER presses again when the ball is back
-    if (me.kind === HERO.spider) return me.ammo && this.tapped ? BTN.shoot : 0;
     return BTN.shoot;
   }
 

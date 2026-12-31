@@ -18,14 +18,27 @@ export function chargeShot(w: World, i: number, bits: number): void {
   if (bits & BTN.shoot) {
     h.charge = Math.min(255, h.charge + 1);
     h.shootBuf = 0;
-    if (h.charge === steps(w.tune.blast.fullMs)) w.emit('charged', h.x, h.y - 24, i, 0, h.face);
+    const full = steps(w.tune.blast.fullMs);
+    // it hums while it grows, and higher and higher
+    if (h.charge > 9 && h.charge % 6 === 0) w.emit('hum', h.x, h.y - 24, i, Math.min(100, Math.round((h.charge / full) * 100)), h.face);
+    if (h.charge === full) w.emit('charged', h.x, h.y - 24, i, 0, h.face);
     return;
   }
   if (!h.charge && !h.shootBuf) return;
   // still cooling down: keep it ready
   if (h.shootT > 10) return;
+  const size = blastSize(w, h.charge);
   shoot(w, i, bits);
   h.charge = 0;
+  if (size) recoil(w, i, h, size);
+}
+
+/** What leaves that hard pushes back. */
+function recoil(w: World, i: number, h: Hero, size: number): void {
+  const up = h.aimY < 0 && !h.aimX;
+  if (!up) h.vx = -h.face * pps(w.tune.blast.kick[size] ?? 0);
+  w.emit('boom', h.x + (up ? 0 : h.face * 24), h.y - (h.crouch ? 13 : up ? 44 : 24), i, size, h.face);
+  if (size === 2) w.emit('shake', h.x, h.y, i, 5, -h.face);
 }
 
 /** A small blast stops at the first foe, a full one goes through a few. */
@@ -34,6 +47,7 @@ export function burst(w: World, s: Shot, f: Foe, dir: number): void {
   const full = s.look === 2;
   s.last = f.id;
   s.roll--;
+  if (s.look) w.emit('boomhit', s.x, s.y, s.owner, s.look, dir);
   hitFoe(w, f, {
     damage: [t.small, t.medium, t.full][s.look] ?? t.small,
     dir,

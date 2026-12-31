@@ -79,6 +79,8 @@ export interface Look {
 
 /** Anything a cast can be drawn on: the stage of the game, or a small picture in a menu. */
 export interface Easel {
+  /** Turns whatever is drawn from now on around this spot of the screen. */
+  turn?: { by: number; x: number; y: number };
   draw(look: Look, solid?: boolean): void;
 }
 
@@ -88,9 +90,11 @@ export class Stage implements Easel {
   readonly normal = new Container();
   private readonly pairs: [Sprite, Sprite][] = [];
   private used = 0;
+  turn = { by: 0, x: 0, y: 0 };
 
   begin(): void {
     this.used = 0;
+    this.turn.by = 0;
   }
 
   /** `solid` things show in front of gas and catch the light. */
@@ -123,10 +127,14 @@ export class Stage implements Easel {
     const left = look.face === -1;
     const x = Math.round(look.x) + (left ? info.footX + 1 : -info.footX);
     const y = Math.round(look.y) - info.footY;
+    const { by } = this.turn;
+    const [cos, sin, ox, oy] = [Math.cos(by), Math.sin(by), x - this.turn.x, y - this.turn.y];
     pair.forEach((s, i) => {
       s.visible = i === 0 || solid;
       s.texture = (i ? look.sheet.normal : look.sheet.color)[look.frame] ?? Texture.EMPTY;
-      s.position.set(x, y);
+      if (by) s.position.set(this.turn.x + ox * cos - oy * sin, this.turn.y + ox * sin + oy * cos);
+      else s.position.set(x, y);
+      s.rotation = by;
       s.scale.x = left ? -1 : 1;
       s.alpha = i ? 1 : (look.alpha ?? 1);
       // the shader reads a black normal as "draw this pixel white"

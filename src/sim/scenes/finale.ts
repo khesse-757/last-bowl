@@ -1,5 +1,6 @@
 import { BTN } from '../input';
 import type { World } from '../world';
+import { UP } from './blue/plan';
 import { peace } from './peace';
 
 /** The last scene, step by step. Fights are the ones somebody can lose, everything between them is a change to look at. */
@@ -15,14 +16,17 @@ export const STEP = {
   siege: 8,
   breath: 9,
   climb: 10,
-  surface: 11,
-  inside: 12,
-  deeper: 13,
-  last: 14,
-  dinner: 15,
+  leap: 11,
+  surface: 12,
+  fall: 13,
+  inside: 14,
+  deeper: 15,
+  stand: 16,
+  last: 17,
+  dinner: 18,
 } as const;
 /** How long each change takes. */
-export const LONG = { becomes: 330, splits: 290, melts: 270, over: 356, rises: 640, breath: 170, dinner: 720 } as const;
+export const LONG = { becomes: 330, splits: 290, melts: 270, over: 356, rises: 640, breath: 170, dinner: 850 } as const;
 /** Whoever gets to the end of one of these starts there again after losing. */
 export const FIGHTS: readonly number[] = [
   STEP.wheel,
@@ -33,6 +37,7 @@ export const FIGHTS: readonly number[] = [
   STEP.surface,
   STEP.inside,
   STEP.deeper,
+  STEP.stand,
 ];
 /** The bit in `firsts` that says this player has seen it all before and may tap through it. */
 export const KNOWS = 30;
@@ -53,6 +58,10 @@ export function watch(w: World, long: number, from = 24): boolean {
 /** The climb is a tower, the rest of the scene is a street. `top` is the highest the picture goes. */
 export const SUMMIT = -1000;
 /** After the last fart: light everywhere, and then the street, with everybody coming down on it. */
-export const DOWN = { breaks: 40, lands: 112 } as const;
-const inTower = (w: World): boolean => w.room.scene === 8 && w.run.part === STEP.climb;
-export const topOf = (w: World): number | undefined => w.room.top ?? (inTower(w) ? SUMMIT - 190 : undefined);
+export const DOWN = { breaks: 20, high: 130, lands: 242, top: -640 } as const;
+/** Whatever is taller than one screen: the climb, the jump, the moon and the way back. The ground of the moon is `UP` above the street. */
+const inTower = (w: World): boolean =>
+  w.room.scene === 8 && ((w.run.part >= STEP.climb && w.run.part <= STEP.inside) || w.run.part === STEP.dinner);
+export const topOf = (w: World): number | undefined => w.room.top ?? (inTower(w) ? UP - 190 : undefined);
+/** Where the street is in this part. Up on the moon it is somewhere else. */
+export const baseOf = (w: World): number => (w.room.scene === 8 && w.run.part === STEP.surface ? UP : 0);

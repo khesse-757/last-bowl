@@ -8,6 +8,7 @@ import { tryJump } from './jump';
 import { chargeShot } from './ink';
 import { stepDive } from './flight';
 import { stepSkyHammer } from './skyhammer';
+import { kick } from './punt';
 import { shoot } from './shots';
 import { snapOne } from './shotgun';
 import { crackle } from './thunder';
@@ -42,6 +43,7 @@ export function tryAttack(w: World, i: number, bits: number): boolean {
     return true;
   }
   if (h.kind === HERO.ink) chargeShot(w, i, bits);
+  else if (h.kind === HERO.spider) kick(w, i, bits);
   else if (h.shootBuf || bits & BTN.shoot) shoot(w, i, bits);
   return false;
 }

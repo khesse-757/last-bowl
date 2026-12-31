@@ -123,10 +123,27 @@
   of four stays as hard as it is for now.
 - 2026-12-31, for the next brief, Gate 2.8: a second SPIDER or INK gets a ride too, and SPIDER's new move fixes his fight against the Champ.
 
+- 2026-12-31, Gate 2.8: the brief is `prompts/gate-2.8.md` and wins over anything older. This is the polish gate. In short:
+  - The shop is called **Tanpopo**. This replaces the Dandelion everywhere. The flower stays, the lettering is our own.
+  - Changed again by the owner on 2026-12-31, and this is the last word: the shop is just **Dandelion**, on every sign. Tanpopo is gone from the game.
+  - In the final scene the bowl never covers the boyz' faces. The picture of everybody is a polaroid with **Noodle Boyz** written on the bottom.
+  - The Stink wants the secret recipe: if it smelled like that broth, somebody would let it in. The regulars took jobs from its flyers
+    and were each promised something. This replaces the lie that the boyz ate the last bowl.
+  - The three machines are its kitchen, where it tries to cook the broth.
+  - The recipe has three lines: never let it go cold, share the last bowl, open a window. A picture of everybody goes into the empty frame,
+    and then onto the main screen.
+  - COACH's dive gets weaker with every repeat until he lands. Nobody may do more than one and a half times his normal damage by repeating one thing.
+  - INK's full charge gets a sound worth waiting for. SPIDER gets the Punt. A second SPIDER or INK gets a bike too.
+  - The eyes are the heart of the Blue Moon fight. Every hero has his own way to send a beam back. The first slam gives three and a half seconds.
+  - Mold is mold: no body, no health, only gas clears it.
+  - Blue Moon never cuts, and no hero is ever put somewhere else in one step.
+  - The last stand is earned: the free Special at the last string is gone. Alone, yours opens the door for the other three.
+  - Kept: the motorcycles, the wreckage, the craters, the flight with the bird, the shower, the photos, the regulars crashing in.
+  - No new systems that are not in the brief.
+
 ## Defaults the owner can still change
 
 - Handles: JARL, SPIDER, INK, COACH
-- The shop is called the Dandelion
 - The soccer bag twist
 - Boss concepts in STAGES.md
 - No relay server for online play
@@ -366,3 +383,55 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-30, Gate 2.7: In the siege a crew of four gets the same pauses as one hero. Three things at once are enough.
 - 2026-12-30, Gate 2.7: Robots get twelve minutes for scene 8 before they count as stuck, not eight. It was set before Blue Moon had four parts. Two slow runs were followed to the end: both finished, after 8 and 9.4 minutes.
 - 2026-12-30, Gate 2.7: The job text for the guns is SMASH WOK OR BELL: BEAM GOES BACK. A viewer did not know what "it" was.
+- 2026-12-31, Gate 2.8: SPIDER's tap leaves when he lets go of Shoot, like INK's. A fresh press right when the ball comes back still strikes at once.
+- 2026-12-31, Gate 2.8: the Punt is a hit of its own (`punt`): it splits lids like the Sky Hammer, and the Champ feels it. It can ring a bell from very far away, because that is funny.
+- 2026-12-31, Gate 2.8: a fair fight, for the loop search, is the better of a held combo and his usual shot. The crop and the washer are measured wide open, or it only measures their shells.
+- 2026-12-31, Gate 2.8: right in somebody's face SPIDER's ball needs a moment longer to come back. Tapping Shoot there was worth 1.6 fair fights.
+- 2026-12-31, Gate 2.8: COACH's cards wear the Champ down more, so losing the endless dive does not make him slower than before.
+- 2026-12-31, Gate 2.8: every SPIDER and every INK gets a bike of his own.
+- 2026-12-31, Gate 2.8: in Blue Moon the lives, the job line and the moon's words all sit under the street. The sky belongs to the eye, the guns and the beams.
+- 2026-12-31, Gate 2.8: any beam that goes back makes the eye dizzy, so every way of turning one ends in the same reward.
+- 2026-12-31, Gate 2.8: a hit on the soft side goes to the gun that has the least left, not to a bar of its own.
+- 2026-12-31, Gate 2.8: a hero turns toward a beam when he turns it, and the beam ends in front of his hands. Before, the light covered him in his best moment.
+- 2026-12-31, Gate 2.8: the third dive in a row does not bounce any more, it goes through to the ground. A robot COACH stayed over a gun for twelve minutes on half bounces.
+- 2026-12-31, Gate 2.8: the test that fists alone are slow now means only hitting the guns. The eye, the soft side and a hero's own way to turn a beam are answers, too.
+- 2026-12-31, Gate 2.8: the last stand is one fixed picture, as wide as the smallest screen. Nothing can hurt you from outside of it.
+- 2026-12-31, Gate 2.8: one language for "do not stand there": the floor turns red with teeth, for the clap and for the sweeping beam.
+- 2026-12-31, Gate 2.8: nobody brings more than a quarter of a Special into the last stand. A blister, a sock, a curd or a beam sent back fills it.
+- 2026-12-31, Gate 2.8: with two or three players everybody lands his own first, and then the missing boyz come in for the rest of the mask.
+- 2026-12-31, Gate 2.8: when a person lands his Special, robot friends are full at once, so they can follow. They never open the ring themselves.
+- 2026-12-31, Gate 2.8: under the blue mask is the Stink, green and crying. Every Special shows a quarter more of it.
+- 2026-12-31, Gate 2.8: pressing up to a sixth of a second before the gold counts as gold.
+- 2026-12-31, Gate 2.8: no part of Blue Moon puts a hero anywhere. What you stand on takes you to the next part: a float, a piece of street, a jump, a fall.
+- 2026-12-31, Gate 2.8: on the jump to the moon only the world turns over. The heroes stay upright, or nobody knows who they are.
+- 2026-12-31, Gate 2.8: the moon's ground lies 1700 px above the street, in the same world. That is what lets the camera follow every change.
+- 2026-12-31, Gate 2.8: the fall through the cheese has no danger in it, only fish cakes and a wall to steer away from. It is a reward for the run.
+- 2026-12-31, Gate 2.8: whoever flies on his cards on the moon or inside it gets a curd of his own, half as often with friends. COACH lost 0.3 lives there before, the others 2 to 3.
+- 2026-12-31, Gate 2.8: a crater takes along whoever is in it. Its far wall used to lift him 56 px in one step.
+- 2026-12-31, Gate 2.8: the flyer fills the whole thought and can be read. The job and the promise are pictures only. The promise comes from the Stink itself.
+- 2026-12-31, Gate 2.8: after a fight every regular sees what the promise was worth, then the ember in our tin, and says one line. About five seconds.
+- 2026-12-31, Gate 2.8: the machines keep their boxes. A pot with a ladle and an upside down cookbook next to them make it a kitchen. A broken one spills socks.
+- 2026-12-31, Gate 2.8: the old pot shows for two seconds after scenes 1 to 7, and a press skips it. It has seven levels, the last is one spark.
+- 2026-12-31, Gate 2.8: the opening may take 14 seconds instead of 12, because of the sniff. Any button still skips it.
+- 2026-12-31, Gate 2.8: two lanterns left the noodle truck, so its name can be read.
+- 2026-12-31, Gate 2.8, owner's note: on a phone the boss health sits at the top with the other words, never under the buttons. In Blue Moon the guns or strings that are left and the lives are the top row. Only the job line stays between the stick and the buttons, because at the top it would cover the eye.
+- 2026-12-31, Gate 2.8: on a phone the picture is raised less in Blue Moon, or half of the eye is cut off.
+- 2026-12-31, Gate 2.8: a life won or lost in Blue Moon is said next to the counter. The big bowl in the middle hid the eye.
+- 2026-12-31, Gate 2.8: a small moon stands beside everything the moon says, and it stops talking when the floor turns red.
+- 2026-12-31, Gate 2.8, owner's note: on phones the heroes floated above the street. The code that turns the world over for the moon set the raised backdrop back to zero. It is one tested function now (`src/render/spin.ts`).
+- 2026-12-31, Gate 2.8: the ring of the last stand is blue until it is gold. A fresh viewer would have pressed too early.
+- 2026-12-31, Gate 2.8: whoever stands in mold on the street is told to clear it with gas.
+- 2026-12-31, Gate 2.8, owner: the Noodle Boyz polaroid belongs to the ending only, at the table and on the wall. It is not on the main menu. This replaces the line in the brief.
+- 2026-12-31, Gate 2.8, owner: INK gets a second Special. On the ground it is Full Send, in the air it is a motorbike, in honor of the real one.
+- 2026-12-31, Gate 2.8: it is called Open Road and hits as hard as Full Send. In the sim INK stays where he landed and only the drawing rides, so he can never ride into a hole or off a roof.
+- 2026-12-31, Gate 2.8, review: the last stand could wait forever, in two ways. A robot who was down when the people landed theirs never got a ring, and The Big One cut the fourth Special short, so its piece never came off. Both are tested, and 240 games end.
+- 2026-12-31, Gate 2.8, review: while a regular tells a story, the picture on a phone comes down to its normal height and the cards go away, so the whole bubble is seen. A line with no room up there stands between the thumbs.
+- 2026-12-31, Gate 2.8, review: your own health never fades below three quarters. Only the cards of friends do.
+- 2026-12-31, Gate 2.8, owner: the shop is just Dandelion, on every sign, the truck and the results. The signs grew, the letters did not shrink.
+- 2026-12-31, Gate 2.8: with friends on a phone, the lives and the guns that are left stand in a column at the left edge. In the top row they covered an eye or a gun.
+- 2026-12-31, Gate 2.8: the moon stops talking when somebody stands in mold, so the job line can say what to do.
+- 2026-12-31, Gate 2.8: `npm run art` packs the heroes before it draws the ending. Both at once could stop the build.
+- 2026-12-31, Gate 2.8, owner: no picture of the pot between the scenes. The crew runs straight from one place into the next. The ember beside the lives still gets dimmer. This replaces the line in the brief.
+- 2026-12-31, Gate 2.8, owner: a Level Select on the title. All levels are open from the start, and Blue Moon has four ways in: the street, the moon, inside, the last stand.
+- 2026-12-31, Gate 2.8, owner: SPIDER's ball comes home faster. It follows him now instead of flying to where he was. A Punt is back in 1.2 seconds, 2.7 before, and at worst in 1.7, 4.2 before.
+- 2026-12-31, Gate 2.8: approved by the owner, PR 7 merges as 0.6.0. Big Coo for SPIDER and the long part inside the moon stay as they are for now.

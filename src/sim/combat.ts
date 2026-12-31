@@ -20,7 +20,7 @@ export interface Hit {
   lift: number;
   stunMs: number;
   who: number;
-  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap' | 'sky' | 'back' | 'blast' | 'beam';
+  from: 'melee' | 'shot' | 'gas' | 'support' | 'burn' | 'signature' | 'snap' | 'sky' | 'back' | 'blast' | 'beam' | 'punt';
   /** It came down on the head. */
   above?: boolean;
   freezeMs?: number;
@@ -39,7 +39,9 @@ export const counts = (f: { kind: number }): boolean =>
     f.kind === FOE.scooter ||
     f.kind === FOE.string ||
     f.kind === FOE.gun ||
-    f.kind === FOE.clamp);
+    f.kind === FOE.clamp ||
+    f.kind === FOE.eye ||
+    f.kind === FOE.belly);
 export const alive = (f: Foe): boolean => f.mode !== MODE.dying;
 
 /** One place where foes get hurt, so every hit freezes, shakes and throws by the same rules. */
@@ -60,7 +62,7 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   let damage = hit.damage;
   if (f.mark > 0) damage *= t.whistle.times;
   if (f.mode === MODE.dazed) damage *= 1.5;
-  damage *= sceneOf(w)?.soak?.(w, f, hit.from) ?? 1;
+  damage *= sceneOf(w)?.soak?.(w, f, hit.from, hit.who) ?? 1;
   if (f.kind === FOE.crop) damage *= cropSoak(f, hit);
   damage *= washerSoak(w, f, hit);
   if (hero && campAt(w, hero)) damage *= t.camp.harder;
@@ -69,7 +71,10 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
     damage *= t.scenes.robot;
     if (f.kind === FOE.lever) return;
     // cutting strings is fine: that only hurts the cheese, and the last bite is still yours
-    if (isBoss(f) || (f.kind >= FOE.lever && f.kind !== FOE.string && f.kind !== FOE.crate && f.kind !== FOE.scooter))
+    if (
+      isBoss(f) ||
+      (f.kind >= FOE.lever && f.kind !== FOE.string && f.kind !== FOE.crate && f.kind !== FOE.scooter && f.kind !== FOE.blister)
+    )
       damage = Math.min(damage, Math.max(0, f.hp - 1));
   }
   if (sceneOf(w)?.spared?.(w, f)) damage = Math.min(damage, Math.max(0, f.hp - 1));
@@ -84,7 +89,13 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   if (hero && hit.from !== 'gas' && hit.from !== 'burn') {
     const { perHit, perBrick, perCard } = t.gas;
     const gain =
-      hit.from === 'melee' || hit.from === 'sky' ? perHit : hit.from === 'shot' ? (hero.kind === HERO.jarl ? perBrick : perCard) : 0;
+      hit.from === 'melee' || hit.from === 'sky' || hit.from === 'punt'
+        ? perHit
+        : hit.from === 'shot'
+          ? hero.kind === HERO.jarl
+            ? perBrick
+            : perCard
+          : 0;
     hero.gas = Math.min(100, hero.gas + gain);
     if (hero.chili) {
       f.burn = steps(t.toppings.burnMs);

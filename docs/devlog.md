@@ -620,3 +620,94 @@ lose 7 lives instead of 10, and the siege is shorter, not longer.
 A last viewer who knew nothing got eleven new pictures. "It fills the whole sky, wider than the screen." The bell: "very sure it is usable." The wrestler:
 "friend, he lifts them toward the upper clamp." Before, both were a mystery. One line of ours was still bad: "send it back" never said what "it" is. Now it
 says the beam goes back.
+
+## Gate 2.8: tie a bow on it
+
+The owner has played Blue Moon to the end. It works. Now it has to be special. He tried to punch the eyes and nothing happened, he thought the mold was an enemy, he did not see where to
+go when the sky fell, and every new part began with a snap. All of that is ours to fix, not his to learn.
+
+### Step 1: three heroes
+
+A robot now repeats every small trick of every hero for twenty seconds, on the dummy and on seven bosses. COACH's endless dive was the famous one, and it is gone: half, a quarter, an eighth, until he
+lands. The robot also found one nobody had complained about. SPIDER standing nose to nose and tapping Shoot did 1.6 times a fair fight.
+
+SPIDER got the Punt. Hold Shoot, knee, knee, knee, gold, and then a cannon with a tail of fire and a stadium behind it. His fight with the Champ takes 66 seconds by robot. The others take 31, 42 and 88.
+INK's full charge used to go "zap". Now it hums, clicks, booms and rolls away between the houses.
+
+### Step 2: the eyes, the beams, the slam, the mold
+
+You can punch the eye now. That sounds small. It changed the whole fight, because the biggest thing in the picture is finally the thing you hit. Shut, red, gold: lids, a wild beam that burns its own
+gun, and a dizzy spiral that takes everything you have.
+
+Every hero turns a beam his own way, in his own color. The first pictures were beautiful and you could not see the hero: the ball of light sat right on his face. Now it ends in front of his hands.
+
+The slam used to give less than two seconds and no hint. Now the world goes dark red, a column of gold falls where the hole will be, and an arrow hangs over everybody who is not in it. Then you stand in
+a small cave of cheese and look at its belly button.
+
+The mold lost its body. It is a mat of fuzz with spores. Hit it and it shows you a cloud and an arrow. Gas turns it to crumbs.
+
+Putting the lives and the job line under the street solved three complaints at once: nothing covers the eye any more.
+
+A robot without a wok used to stand under the moon and wait for one, for twelve minutes. Now it uses its hands.
+
+### Step 3: the last stand
+
+The old end gave everybody a full Special and asked for one button. Now it is a real last fight. The Stink's own green arm holds the bowl by the rim, two blue hands come up through the floor, and the
+bowl has four staves that fill with the color of whoever is getting ready.
+
+The best part was an accident of good bookkeeping: a signature is only a clock and a few drawings, so somebody who is not in the crew can have one, too. Alone, you land yours, the world stops, and the
+other three walk in one after the other. One second each. A quarter of the mask flies off every time, and under it is somebody green who has been crying the whole time.
+
+First version: a clap needed 104 pixels of running in 40 steps. Nobody can do that. Now it is 72 in 54, and the floor shows it. The first version also took 24 seconds, because everybody came in with a
+nearly full bar. A robot now needs 38 to 67 seconds, and a person will need a little more.
+
+### Step 4: never a cut
+
+First we measured. A robot played the scene and a small tool wrote down how far every hero moves in one step. In five places he was simply put somewhere else: 87, 270, 326, 415 and once 996 pixels. That
+is what a cut is. Now what you stand on takes you there.
+
+A cheese float lifts you out of the fondue. The street breaks under your boots and the piece you stand on goes up. On the last roof you jump, the moon turns over around you, and its ceiling is your
+floor. An eye sits on the horizon from your first step on, and grows, and at the end you fall into it. Then three seconds of tunnel, a room full of ropes, and the bowl that drops toward your hands until
+a green arm is faster. At the end the bowl breaks open in white light and everybody falls home through a rain of fondue.
+
+The only real trick is boring: the moon is not another place any more. It is 1700 pixels above the street, in the same world, so the camera can follow.
+
+The tool found two things nobody had seen. The far wall of a crater lifted a hero 56 pixels in one step. And a second tool, which compares every picture with the one before, found the big light going
+out in a single picture right after the finest moment of the game.
+
+COACH flew over all of it and lost 0.3 lives where the others lose 2 or 3. Now the moon throws a curd at whoever stays up there.
+
+### Step 5: why anybody did it
+
+The old regulars had a thought about food, heard a lie, and joined in. Nobody remembered why. Now each gets three pictures: a flyer with a bowl that smiles too much, the job, and the promise. After the
+fight the promise falls apart: a cold chimney over a cold pot, a gold truck that never was, a ladle with a sock in it. Then somebody holds up our tin with the ember, and they have to look at it.
+
+The best two seconds are in the first scene. The Stink comes through the roof, closes its eyes and smells dinner, and for that long it is not a monster. Then it notices four people staring at it. Then
+it grabs the bowl.
+
+The first film of the Champ had him standing on his own pot, so nobody could see what he had tasted. He now stays beside it until he has understood it. The old pot between the scenes was a black
+screen in two of three tries, because its picture was only fetched when it was needed. It is fetched while you play now.
+
+### Step 6: strangers and thumbs
+
+Two models that had never seen the game looked at pictures of it. They knew where to stand in a slam, that gas clears mold, how a beam goes back, what each regular did and why they changed sides. They
+also saw a first aid kit where we saw a tin with the last ember, a pie where we saw a nest, and a bottle where we saw a sock. All of those are drawn again. The Champ now folds his hands and looks at the
+floor.
+
+Then the owner played on a phone: the boss health was under the buttons. That was true, and it was worse than that. All our pictures of Blue Moon were taken with a keyboard layout. With thumbs on the
+glass the job, the guns and the lives were behind Support, and the top half of the eye was not in the picture at all. Every boss is now filmed with touch controls, on a big and a small phone.
+
+The next note was shorter: the guys are floating. On a phone the picture is raised to make room for thumbs. The heroes were raised and the street was not, because the code that turns the moon over put
+the backdrop back every frame. It showed in our own touch pictures too, and nobody had looked at the feet. Now a test looks at them.
+
+Late request, and a good one: INK has a motorbike, so his Special should have one too. Special on the ground is still the wave. Special in the air is Open Road. The bike and the riding pose were
+already there from the bridge, so most of the work was timing: a beat in the air to look at it, then down.
+
+The reviewer found that the last stand could lock. Its cause was a robot on the floor at the wrong moment. We fixed that, ran thirty games to be sure, and one still locked. That one was The Big One: four
+Specials in a row end in a bang that stops all four, and the fourth had not counted yet. Four real friends would have hit it. The measurement found what the test did not.
+
+The shop changed its name for the last time. For a few days it was the Japanese word for the flower, now it is Dandelion again, in plain letters. Nine letters instead of seven, so three signs had to grow.
+Drawing them again also showed that the art build only worked by luck: the ending cut its heroes out of a picture that was still being written.
+
+The owner played again. The pot between the scenes had to go: a nice picture, and a stop in the middle of a run. SPIDER's ball felt slow, and measuring it showed why. It flew to where he had been, missed
+him, and rolled the rest. Now it comes after him. And there is a Level Select, because nobody should have to play seven scenes to look at the eighth.

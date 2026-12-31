@@ -35,6 +35,7 @@ export function important(w: World): Box[] {
     const high = f.kind === FOE.wok ? 34 : 24;
     list.push({ x: f.x - 18, y: f.y - high, w: 36, h: high });
   }
+  for (const f of w.foes) if (f.kind === FOE.eye) list.push({ x: f.x - 58, y: f.y - 70, w: 116, h: 84 });
   for (const z of w.zones) if (z.kind === ZONE.beam) list.push({ x: z.w - 14, y: z.h - 28, w: 28, h: 28 });
   const tale = taleOf(w);
   if (tale) list.push({ x: tale.x - (tale.face > 0 ? 34 : 106), y: tale.y - 84, w: 140, h: 78 });
@@ -61,7 +62,7 @@ export const VEIL = 0.25;
 export const LIVES = { big: { w: 97, h: 66 }, small: { w: 46, h: 15 } } as const;
 
 /** Blue Moon fills the sky, so there is always something of it behind the corner. */
-const moonIsHere = (w: World): boolean => w.room.scene === 8 && w.run.part >= STEP.rises && w.run.part < STEP.dinner;
+export const moonIsHere = (w: World): boolean => w.room.scene === 8 && w.run.part >= STEP.rises && w.run.part < STEP.dinner;
 
 /** Where the lives go. In a fight, or with anything behind them, they are one small line. With something behind that too, a shadow of it. */
 export function livesAt(w: World, s: Screen, right: number, top: number): Box & { small: boolean; alpha: number } {

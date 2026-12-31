@@ -7,8 +7,9 @@ import { ACT, FOE, MISSILE, MODE, type Foe } from '../state';
 import { pps, steps } from '../tuning';
 import type { World } from '../world';
 import { deckOf, left, right, NEAR } from './convoy';
-import { SHOOK, say, spawnIn, up } from './kit';
+import { SHOOK, spawnIn, up } from './kit';
 import { HOG_SEES, HOG_TALE } from './beats';
+import { ashamed } from './tales';
 
 /** Lance high: duck. Lance low: jump. Then he bumps the truck, or throws what he ran over. In `bounces`. */
 export const HOG = { high: 0, low: 1, ram: 2, toss: 3 } as const;
@@ -22,7 +23,7 @@ const RETURNS = 3;
 
 export function hogComing(w: World): void {
   const f = spawnFoe(w, FOE.hog, left(deckOf(w)) - 330, NEAR);
-  Object.assign(f, { face: 1, rest: HOG_TALE.end - HOG_TALE.mind + 100, tag: 0, hp: f.max * (1 + 0.45 * (w.crew - 1)) });
+  Object.assign(f, { face: 1, rest: HOG_TALE.end - HOG_TALE.flyer + 100, tag: 0, hp: f.max * (1 + 0.45 * (w.crew - 1)) });
   f.max = f.hp;
   w.emit('beep', f.x, f.y - 40, -1, 3);
 }
@@ -51,8 +52,8 @@ export function sorryHog(w: World): void {
   if (t === HOG_SEES.salute) {
     f.face = 1;
     w.emit('beep', f.x, f.y - 40, -1, 3);
-    say(w, 13);
   }
+  ashamed(w, f, HOG_SEES, 13);
   if (t > HOG_SEES.off) f.x -= (t - HOG_SEES.off) * 0.24;
 }
 

@@ -4,6 +4,7 @@ import type { World } from '../world';
 import { EXIT, LAST, WRONG } from './booth';
 import { ROOF, ROOF_AT } from './escapeMap';
 import { lead } from './kit';
+import { MOVES } from './blue/plan';
 import { BECOMES, halfAt, OLD, OVER, potUp, SPLITS } from './changes';
 import { LONG, POT, STEP } from './finale';
 import { deckOf, HOME, right } from './convoy';
@@ -97,7 +98,7 @@ function convoy(w: World): Sighting {
   const u = part > 2 ? 1 : part === 2 ? Math.min(1, partT / 200) : 0;
   const z = deckOf(w);
   const [x, y] = [HOME + 56 + bob(w, 14), 72 + bob(w, 6)];
-  return see(part > 2 ? 'hurt' : 'fly', x + (right(z) + 40 - x) * u, y + (z.y - 74 - y) * u);
+  return see(part > 2 ? 'hurt' : 'fly', x + (right(z) + 40 - x) * u, y + (z.y - 60 - y) * u);
 }
 
 /** Into the wheel, and from then on the bowl shines out of whatever it is at the moment. */
@@ -107,7 +108,9 @@ function finale(w: World): Sighting | null {
     const u = Math.min(1, t / BECOMES.pour);
     return t < BECOMES.pour ? see('fly', 330 + (OLD - 330) * u, 116 - Math.sin(u * Math.PI) * 40 + 10 * u) : null;
   }
-  if (part === STEP.over) return t > OVER.glow && t < LONG.over ? see('held', POT, FLOOR - 84 + potUp(part, t)) : null;
+  // it holds on to dinner in there, and it has seen the moon
+  if (part === STEP.rises) return t < MOVES.goes ? see('held', POT + (t % 4 < 2 ? 1 : -1), FLOOR - 84) : null;
+  if (part === STEP.over) return t > OVER.glow && t <= LONG.over ? see('held', POT, FLOOR - 84 + potUp(part, t)) : null;
   if (part > STEP.over) return null;
   const whole = part === STEP.splits && t >= SPLITS.fall ? w.foes.find((o) => o.kind === FOE.cheese) : undefined;
   if (whole) {

@@ -1,7 +1,9 @@
 import { FLOOR } from '../../rooms';
-import { ACT } from '../../state';
+import { ZONE } from '../../state';
 import type { World } from '../../world';
-import { MIDDLE, MOVES, RISES } from './plan';
+import { zonesOf } from '../kit';
+import { slabs } from './flights';
+import { MIDDLE, MOVES, OWN, RISES } from './plan';
 import { talk, TALK } from './voice';
 
 /** The street lamps, from left to right. They go out one by one. */
@@ -35,7 +37,7 @@ export function breath(w: World): void {
   if (partT === 10) w.emit('hush', MIDDLE, FLOOR);
   if (partT === 40) w.emit('rumble', MIDDLE, FLOOR);
   if (partT === 60) w.emit('inhale', MIDDLE, 60);
-  if (partT > 60)
-    for (const h of w.heroes)
-      if (h.on) Object.assign(h, { y: Math.min(h.y, FLOOR - (partT - 60) * 0.42), vy: 0, grounded: 0, act: ACT.free });
+  // what fell off the moon goes back down through the street
+  for (const z of zonesOf(w, ZONE.plat)) if (z.owner >= OWN.slab && z.owner < OWN.hole && partT > 20) z.y += (partT - 20) * 0.11;
+  slabs(w, partT);
 }

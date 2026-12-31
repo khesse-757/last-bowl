@@ -1,3 +1,4 @@
+import { folded } from './moonTalk';
 import type { World } from '../sim/world';
 import { jobOf, type Job, type Spot } from './job';
 import { covers, VEIL, type Screen } from './clear';
@@ -28,11 +29,15 @@ export class JobLine {
   }
 
   /** `middle` and `y` say where the line goes, the rest where the picture is. */
-  draw(g: CanvasRenderingContext2D, w: World, middle: number, y: number, cx: number, cy: number, screen?: Screen): void {
+  draw(g: CanvasRenderingContext2D, w: World, middle: number, y: number, cx: number, cy: number, screen?: Screen, limit = Infinity): void {
     const { job } = this;
     if (!job) return;
     const count = job.all ? ` ${Math.min(job.done ?? 0, job.all)}/${job.all}` : '';
-    const wide = textWidth(job.text + count, 1) + 12;
+    const whole = textWidth(job.text + count, 1) + 12;
+    // between two thumbs there may only be room for half of it, so it takes a second row
+    const rows = whole > limit ? folded(job.text + count, limit - 12) : null;
+    if (rows) return this.rows(g, w, rows, middle, y, cx, cy);
+    const wide = whole;
     const x = Math.round(middle - wide / 2);
     if (screen && covers(w, screen, { x, y, w: wide, h: 14 })) g.globalAlpha = VEIL;
     const hot = this.fresh > 0 && this.fresh % 10 < 6;
@@ -44,6 +49,24 @@ export class JobLine {
     if (count) drawText(g, count, x + wide - 6, y + 2, '#ffd34d', 1, 'right');
     g.globalAlpha = 1;
     this.arrow(g, w, job.goals ?? [], cx, cy);
+  }
+
+  private rows(g: CanvasRenderingContext2D, w: World, rows: readonly string[], middle: number, y: number, cx: number, cy: number): void {
+    const wide = Math.max(...rows.map((r) => textWidth(r, 1))) + 12;
+    const x = Math.round(middle - wide / 2);
+    const top = y - (rows.length - 1) * 11;
+    const hot = this.fresh > 0 && this.fresh % 10 < 6;
+    g.fillStyle = hot ? '#ffd34d' : '#120a20';
+    g.fillRect(x - 1, top - 1, wide + 2, 4 + rows.length * 11);
+    g.fillStyle = '#2c1e4a';
+    g.fillRect(x, top, wide, 2 + rows.length * 11);
+    rows.forEach((r, n) => drawText(g, r, middle, top + 2 + n * 11, hot ? '#ffd34d' : '#fff6d8', 1, 'center'));
+    this.arrow(g, w, this.job?.goals ?? [], cx, cy);
+  }
+
+  /** Only the arrows, while somebody else is speaking. */
+  arrows(g: CanvasRenderingContext2D, w: World, cx: number, cy: number): void {
+    if (this.job) this.arrow(g, w, this.job.goals ?? [], cx, cy);
   }
 
   private arrow(g: CanvasRenderingContext2D, w: World, goals: readonly Spot[], cx: number, cy: number): void {

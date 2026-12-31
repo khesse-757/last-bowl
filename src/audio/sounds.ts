@@ -1,6 +1,7 @@
 import { FOE, FREE, HERO, MISSILE, type EventType, type SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
 import { BLUE_SOUNDS } from './blueSounds';
+import { CANNONS } from './cannons';
 import type { Synth } from './synth';
 
 type Player = (s: Synth, e: SimEvent, kind: number) => void;
@@ -33,6 +34,18 @@ const SIGNS: readonly Cue[] = [
     s.tone({ wave: 'sine', from: 1760, seconds: 0.08, gain: 0.1, delay: 0.25 });
     for (let i = 0; i < 9; i++) s.hiss({ from: 2400 + i * 180, to: 1500, seconds: 0.05, gain: 0.12, q: 3, delay: 0.42 + i * 0.07 });
   },
+  // Open Road: it comes from far away, then two twists of the wrist in the air
+  (s) => {
+    s.tone({ wave: 'sawtooth', from: 48, to: 120, seconds: 0.36, gain: 0.2 });
+    for (const [delay, to] of [
+      [0.38, 210],
+      [0.56, 290],
+    ] as const) {
+      s.tone({ wave: 'sawtooth', from: 78, to, seconds: 0.17, gain: 0.22, delay });
+      s.tone({ wave: 'square', from: 117, to: to * 1.5, seconds: 0.15, gain: 0.07, delay });
+    }
+    s.tone({ wave: 'sawtooth', from: 300, to: 90, seconds: 0.25, gain: 0.16, delay: 0.76 });
+  },
 ];
 
 const boom = (s: Synth, from: number, seconds: number, gain: number) => s.tone({ wave: 'sine', from, to: 28, seconds, gain });
@@ -57,6 +70,12 @@ const FINISHES: readonly Cue[] = [
     s.fart(kind, 2.2, 1);
     boom(s, 90, 1, 0.8);
     chord(s, [392, 587, 784, 1175], 0.04, 0.2);
+  },
+  (s) => {
+    boom(s, 140, 0.8, 0.85);
+    s.hiss({ from: 3600, to: 240, seconds: 0.4, gain: 0.34 });
+    s.tone({ wave: 'sawtooth', from: 70, to: 380, seconds: 0.6, gain: 0.2, delay: 0.05 });
+    chord(s, [220, 330, 440, 660], 0.04, 0.14);
   },
 ];
 
@@ -89,6 +108,15 @@ const READY: Readonly<Record<number, (s: Synth) => void>> = {
 const PLAYERS: Partial<Record<EventType, Player>> = {
   ...BLUE_SOUNDS,
   // a thought: two soft bells. A lie: the same two, sour. The truth: three, and the last one is wide awake
+  paper: (s) => [0, 0.07].forEach((delay) => s.hiss({ from: 3200, to: 1800, seconds: 0.09, gain: 0.14, delay })),
+  tin: (s) => {
+    s.hiss({ from: 500, to: 900, seconds: 1.4, gain: 0.08 });
+    [330, 392, 330].forEach((from, i) => s.tone({ wave: 'triangle', from, seconds: 0.9, gain: 0.11, delay: i * 0.42 }));
+  },
+  sniffs: (s) => {
+    s.hiss({ from: 300, to: 1500, seconds: 1, gain: 0.26 });
+    [392, 494, 587].forEach((from, i) => s.tone({ wave: 'triangle', from, seconds: 0.6, gain: 0.1, delay: 0.3 + i * 0.2 }));
+  },
   thought: (s, e) => {
     const notes =
       [
@@ -478,7 +506,7 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   },
   ride: (s) => chord(s, [523, 659, 880], 0.05, 0.12),
   chai: (s) => chord(s, [440, 587], 0.07, 0.1),
-  charged: (s) => chord(s, [659, 988, 1319], 0.04, 0.14),
+  ...CANNONS,
   beat: (s, e) => s.tone({ wave: 'triangle', from: 330 * 2 ** (([0, 0, 3, 7, 10, 12][e.n] ?? 12) / 12), seconds: 0.09, gain: 0.16 }),
   ink: (s) => {
     chord(s, [294, 370, 440, 587], 0.08, 0.12);
@@ -502,13 +530,13 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   camp: (s) => chord(s, [262, 330, 392], 0.07, 0.1),
   ready: (s) => chord(s, [523, 784, 1047, 1568], 0.05, 0.16),
   link: (s, e) => chord(s, [392, 523, 659, 784, 1047].slice(0, e.n + 1), 0.05, 0.2),
-  sign: (s, _, kind) => SIGNS[kind]?.(s),
+  sign: (s, e) => SIGNS[e.n]?.(s),
   // everything stops. Then one small tap, and nothing
   hush: (s) => {
     s.duck(0.5);
     s.tone({ wave: 'sine', from: 1320, seconds: 0.05, gain: 0.1 });
   },
-  finish: (s, _, kind) => FINISHES[kind]?.(s, kind),
+  finish: (s, e, kind) => FINISHES[e.n]?.(s, kind),
   bigone: (s, _, kind) => {
     s.fart(kind, 1.9, 1);
     s.fart(0, 2.4, 0.9);

@@ -1,4 +1,5 @@
 import { heroHigh } from '../body';
+import { FLOOR } from '../rooms';
 import { hitFoe, hurtHero } from '../combat';
 import { CAUSE, ACT, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
@@ -11,14 +12,42 @@ const LOW = 226;
 const HIGH = 158;
 const WARN = 62;
 
+/** `owner` of everything that floats. */
+export const FLOAT = 7;
 export const fondueFloor = (): number => 900;
 
-export function fondueStart(w: World): void {
+/** Whatever is lying around drifts to whoever needs it, and lifts him off the street before the cheese gets there. */
+export function floatsCome(w: World, t: number, long: number): void {
+  if (!t) {
+    const crew = w.heroes.flatMap((h, i) => (h.on ? [i] : [])).sort((a, b) => w.heroes[a]!.x - w.heroes[b]!.x);
+    // everybody gets the one that is closest to where it will hang
+    FLOATS.forEach((x, n) => {
+      const mine = crew.find(
+        (i) => FLOATS.reduce((a, c, k) => (Math.abs(c - w.heroes[i]!.x) < Math.abs(FLOATS[a]! - w.heroes[i]!.x) ? k : a), 0) === n,
+      );
+      zone(w, ZONE.plat, x, FLOOR + 34, 92, 8, { owner: FLOAT, hp: mine === undefined ? 0 : mine + 1 });
+    });
+    for (const i of crew)
+      if (!w.zones.some((z) => z.owner === FLOAT && z.hp === i + 1)) {
+        const free = zonesOf(w, ZONE.plat, FLOAT).filter((z) => !z.hp).sort((a, b) => Math.abs(a.x - w.heroes[i]!.x) - Math.abs(b.x - w.heroes[i]!.x))[0]; // prettier-ignore
+        if (free) free.hp = i + 1;
+      }
+  }
+  for (const z of zonesOf(w, ZONE.plat, FLOAT)) {
+    const h = w.heroes[z.hp - 1];
+    const u = Math.min(1, t / long);
+    if (h?.on) z.x += Math.max(-7, Math.min(7, h.x - z.x));
+    z.y = FLOOR + 34 - (34 + FLOOR - LOW + 6) * u;
+    if (h?.on && h.y > z.y - 4) Object.assign(h, { y: Math.min(h.y, z.y), vy: Math.min(0, h.vy), grounded: 1 });
+  }
+}
+
+export function fondueStart(w: World, fresh = true): void {
   w.run.a = LOW;
-  FLOATS.forEach((x) => zone(w, ZONE.plat, x, LOW - 6, 92, 8, { owner: 7 }));
+  if (fresh || !zonesOf(w, ZONE.plat, FLOAT).length) FLOATS.forEach((x) => zone(w, ZONE.plat, x, LOW - 6, 92, 8, { owner: FLOAT }));
   // everybody is standing on something when it starts
-  up(w).forEach((h, n) => Object.assign(h, { x: FLOATS[n % 4]! + (n - 1.5) * 4, y: LOW - 6, vy: 0, grounded: 1, safe: 90 }));
-  Object.assign(thing(w, FOE.cheese, 380, LOW + 12, tough(w, 430)), { mode: MODE.calm, face: -1 });
+  if (fresh) up(w).forEach((h, n) => Object.assign(h, { x: FLOATS[n % 4]! + (n - 1.5) * 4, y: LOW - 6, vy: 0, grounded: 1, safe: 90 }));
+  Object.assign(thing(w, FOE.cheese, 380, LOW + 60, tough(w, 430)), { mode: MODE.calm, face: -1 });
 }
 
 /** The cheese rises and falls, and he reaches for whoever is standing around in it. */
@@ -29,17 +58,18 @@ export function fondueStep(w: World): void {
   const wave = (1 - Math.cos((t / 620) * Math.PI * 2)) / 2;
   const level = LOW - (LOW - HIGH) * wave;
   if (t % 620 === 60) w.emit('smell', 380, level);
-  const rise = level - run.a;
   run.a = level;
-  zonesOf(w, ZONE.plat, 7).forEach((z, n) => {
+  zonesOf(w, ZONE.plat, FLOAT).forEach((z, n) => {
     const heavy = up(w).some((h) => h.grounded && Math.abs(h.y - z.y) < 2 && Math.abs(h.x - z.x) < 50) ? 2 : 0;
     const goal = level - 7 + Math.sin(t * 0.05 + n * 1.7) * 2 + heavy;
-    glide(w, z, Math.sin(t * 0.011 + n) * 0.22, goal - z.y + rise * 0);
+    // first back to its own place in the soup, and not faster than anybody can walk
+    const home = Math.max(-1.6, Math.min(1.6, FLOATS[n]! - z.x));
+    glide(w, z, t < 260 && Math.abs(home) > 1 ? home : Math.sin(t * 0.011 + n) * 0.22, Math.max(-3, Math.min(3, goal - z.y)));
   });
   const f = boss(w);
   if (f) {
     f.x = 380 + Math.sin(t * 0.008) * 250;
-    f.y = level + 14;
+    f.y = level + 14 + Math.max(0, 46 - t);
     f.face = up(w)[0] && up(w)[0]!.x > f.x ? 1 : -1;
     f.mode = f.cling > 0 && f.cling-- ? MODE.dazed : MODE.calm;
   }
@@ -107,7 +137,7 @@ export function snap(w: World, who: number): void {
 }
 
 export function fondueGuide(w: World, i: number, h: Hero): Goal {
-  const floats = zonesOf(w, ZONE.plat, 7);
+  const floats = zonesOf(w, ZONE.plat, FLOAT);
   const near = (x: number) => floats.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a));
   const string = things(w, FOE.string).sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x))[0];
   const mine = near(h.x);

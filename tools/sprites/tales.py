@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from hired import pictures
 from px import Px
 from stinky import DARK, STINK
 from villain import dinner
@@ -51,7 +52,6 @@ def heads():
 COO = lambda clip="sleep": cut("things", "coo", clip, (0, -92, 72, -34))
 HOG = lambda: cut("things", "hog", "idle", (-24, -126, 30, -74))
 CHAMP = lambda clip="clean": cut("things", "champ", clip, (-24, -126, 24, -76))
-COOK = lambda: cut("things", "cook", "stand", (-14, -50, 13, -18))
 
 
 def bowls(p, x, y, n, k=1.0):
@@ -63,7 +63,7 @@ def bowls(p, x, y, n, k=1.0):
 # ---- photos on the wall
 def photo(n):
     p = Px(72, 72)
-    w, h = (28, 23) if n == 3 else (22, 22)
+    w, h = (28, 25) if n == 3 else (22, 22)
     cx, cy = 36, 36
     p.limb((cx, cy - h - 7), (cx - 9, cy - h), 0.8, 0.8, ["2a1326"])
     p.limb((cx, cy - h - 7), (cx + 9, cy - h), 0.8, 0.8, ["2a1326"])
@@ -72,8 +72,8 @@ def photo(n):
     q = Px(72, 72)
     rect(q, 0, 0, 72, 72, [back])
     if n == 0:  # asleep against the chimney of the shop
-        rect(q, 50, 20, 72, 72, ["8a3a3a", "b85a4a"], edge=DARK)
-        lay(q, COO(), 27, 66)
+        rect(q, 10, 50, 72, 72, ["8a3a3a", "b85a4a"], edge=DARK)
+        lay(q, COO("idle"), 34, 62)
     elif n == 1:  # him and his truck
         rect(q, 0, 44, 72, 62, ["c9283f"], edge=DARK)
         rect(q, 0, 44, 72, 47, ["ffe27a"])
@@ -82,9 +82,9 @@ def photo(n):
         lay(q, CHAMP(), 31, 58)
         bowls(q, 50, 58, 7, 0.8)
     elif n == 3:
-        for i, a in enumerate(heads()):
-            lay(q, a, 17 + i * 13, 58 - (i % 2) * 6)
-        lay(q, COOK(), 36, 40)
+        jarl, spider, ink, coach = heads()
+        for a, x, y in ((spider, 26, 41), (ink, 47, 41), (jarl, 20, 60), (coach, 53, 59)):
+            lay(q, a, x, y)
     keep = np.zeros_like(p.a)
     keep[cy - h + 3 : cy + h - 3, cx - w + 3 : cx + w - 3] = True
     m = keep & q.a
@@ -112,20 +112,6 @@ def bubble(t, fill=("ffe9b8", "fff8e6")):
     return p
 
 
-def lie(t):
-    """Four friends, cheeks full, and nothing left. It is not true."""
-    p = bubble(t, ("d9e85c", "eef7b0"))
-    for i, a in enumerate(heads()):
-        lay(p, a, 28 + i * 28, 45 + ((i + t) % 2) * 2)
-        x = 28 + i * 28
-        for k in (-2, 1):  # noodles down the chin
-            p.limb((x + k, 43 + ((i + t) % 2) * 2), (x + k - 1, 52), 1, 1, ["ffc145"])
-    p.ellipse(70, 55, 17, 4.5, ["5a1c28", "7a2434"], edge=DARK)
-    p.poly([(53, 55), (87, 55), (80, 68), (60, 68)], RED, (0, -0.3, 0.9), edge=DARK, round_x=0.6)
-    p.ellipse(70, 55, 15, 3, ["f0dfbd"], edge=DARK)
-    return p.finish(DARK)
-
-
 def truth(t):
     """There it is. It was in there all the time."""
     p = bubble(t, ("ffe27a", "fff3b8"))
@@ -136,59 +122,7 @@ def truth(t):
     return p.finish(DARK)
 
 
-def flake(p, x, y, r):
-    for i in range(3):
-        a = i / 3 * math.pi
-        p.limb((x - math.cos(a) * r, y - math.sin(a) * r), (x + math.cos(a) * r, y + math.sin(a) * r), 1.4, 1.4, ["4aa8f0"])
-
-
-def cold(t):
-    """Her warm chimney has gone out."""
-    p = bubble(t, ("c8e4ff", "e8f6ff"))
-    lay(p, COO("idle")[12:, :], 52, 60 + t)
-    rect(p, 78, 28, 106, 66, ["8a3a3a", "b85a4a"], edge=DARK)
-    for y in (36, 46, 56):
-        rect(p, 79, y, 105, y + 1, ["6a2a34"])
-    rect(p, 74, 22, 110, 30, ["a85048", "d8786a"], edge=DARK)
-    flake(p, 92, 13, 7)
-    flake(p, 112, 40 + t, 4)
-    return p.finish(DARK)
-
-
-def mine(t):
-    """His truck."""
-    p = bubble(t)
-    lay(p, HOG(), 38, 64)
-    x, y = 92, 52
-    rect(p, x - 30, y - 24, x + 14, y, ["8f1c34", "c9283f"], edge=DARK)
-    rect(p, x - 30, y - 24, x + 14, y - 21, ["ffe27a"])
-    p.poly([(x + 14, y - 28), (x + 24, y - 28), (x + 32, y - 14), (x + 32, y), (x + 14, y)], ["1e3fa8", "2c62e0"], edge=DARK)
-    p.poly([(x + 18, y - 24), (x + 23, y - 24), (x + 28, y - 14), (x + 18, y - 14)], ["c8f0ff"], edge=DARK)
-    for d in (-20, 22):
-        p.ellipse(x + d, y + 2, 6, 6, ["2a2440", "4a4468"], edge=DARK)
-        p.ellipse(x + d, y + 2, 2, 2, ["c8d0e8"])
-    bowls(p, x - 8, y - 6, 1)
-    # a heart, because he loves it
-    h = y - 38 - t
-    for s in (-1, 1):
-        p.ellipse(x - 8 + s * 3, h, 4, 4, ["ff4f6a"])
-    p.poly([(x - 15, h + 1), (x - 1, h + 1), (x - 8, h + 9)], ["ff4f6a"])
-    return p.finish(DARK)
-
-
-def hungry(t):
-    """Nine years of bowls, and tonight there is none."""
-    p = bubble(t)
-    lay(p, CHAMP("idle"), 44, 66)
-    for i in range(3):
-        bowls(p, 78 + i * 18, 62, (5, 7, 4)[i], 0.8)
-    x, y = 96, 16 - t
-    p.poly([(x - 9, y - 6), (x + 9, y - 6), (x + 5, y + 5), (x - 5, y + 5)], ["d08a1c", "ffc83a", "fff0a0"], edge=DARK, round_x=0.6)
-    rect(p, x - 6, y + 7, x + 6, y + 10, ["d08a1c", "ffc83a"], edge=DARK)
-    return p.finish(DARK)
-
-
 SHEETS = {
     "photos": ({f"p{n}": [(photo(n), 1)] for n in range(5)}, (36, 36)),
-    "tales": ({n: [(f(t), 14) for t in range(2)] for n, f in (("lie", lie), ("truth", truth), ("cold", cold), ("mine", mine), ("hungry", hungry))}, (36, 90)),
+    "tales": ({n: [(f(t), 14) for t in range(2)] for n, f in pictures(bubble, lay, COO, HOG, CHAMP, truth).items()}, (36, 90)),
 }

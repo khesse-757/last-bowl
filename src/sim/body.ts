@@ -64,6 +64,11 @@ export const FOE_SIZE = [
   { half: 24, high: 36 },
   { half: 16, high: 34 },
   { half: 18, high: 34 },
+  // an eye, and the soft side
+  { half: 42, high: 56 },
+  { half: 46, high: 44 },
+  // a blister
+  { half: 13, high: 24 },
 ] as const;
 
 /** The ground at this spot. Flat, unless the scene has other ideas. */

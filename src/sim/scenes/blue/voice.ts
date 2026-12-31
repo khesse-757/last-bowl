@@ -10,15 +10,20 @@ export const TALK = {
   breath: [10],
   climb: [11, 12],
   surface: [14, 15, 16],
+  leap: [27],
+  fall: [28],
   inside: [18, 19, 20, 21],
-  last: [24],
+  stand: [24],
+  last: [25],
 } as const;
 /** What it says when something of it breaks: guns, then strings. */
-export const OUCH = { guns: [6, 7, 8, 9], strings: [17, 22, 23, 25], turned: 26 } as const;
+export const OUCH = { guns: [6, 7, 8, 9], strings: [17, 29, 22, 23], turned: 26 } as const;
 
 /** True while something is on its way that a player has to read. Nobody talks over that. */
 export const warns = (w: World): boolean =>
-  zonesOf(w, ZONE.beam).some((z) => z.t < BEAM.fires) || zonesOf(w, ZONE.sky).some((z) => z.t < SLAM.down);
+  zonesOf(w, ZONE.beam).some((z) => z.t < BEAM.fires) ||
+  zonesOf(w, ZONE.sky).some((z) => z.t < SLAM.down) ||
+  zonesOf(w, ZONE.clash).length + zonesOf(w, ZONE.clap).length + zonesOf(w, ZONE.now).length > 0;
 
 export const talk = (w: World, line: number): void => w.emit('moontalk', 0, 0, -1, line);
 

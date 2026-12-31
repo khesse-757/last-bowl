@@ -1,10 +1,12 @@
 import { moveOf } from '../sim/attack';
+import { onRoad, ROAD } from '../sim/openRoad';
 import { signOf } from '../sim/signatures';
 import { shotEvery } from '../sim/shots';
 import { emoteSteps } from '../sim/emotes';
 import { ACT, FREE, HERO, ZONE, type Hero } from '../sim/state';
 import { isSky, skyPart } from '../sim/skyhammer';
 import { BEATS } from '../sim/scenes/booth';
+import { juggles, KNEE, PUNTED } from '../sim/punt';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { campAt } from '../sim/zones';
@@ -54,6 +56,11 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
       break;
     }
     case ACT.signature: {
+      // up in the air he waits for it, and at the end he steps off and does not look back
+      if (onRoad(h)) {
+        const c = clip(h.t < ROAD.under - 8 ? 'free' : h.t < ROAD.off ? 'bike' : 'bikewave') ?? idle;
+        return h.t < ROAD.under - 8 ? frameOver(c, h.t, ROAD.under - 8) : frameAt(c, h.t);
+      }
       const { last } = signOf(h.kind);
       const c = clip(h.t >= last ? 'wait' : 'sign');
       if (c) return h.t >= last ? frameAt(c, time) : frameOver(c, h.t, last);
@@ -99,7 +106,13 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   const free = freeFrame(h, info);
   if (free !== null) return free;
   // INK with a shot in his hands
-  const charging = h.charge > CHARGE_SHOWS;
+  const charging = h.kind === HERO.ink && h.charge > CHARGE_SHOWS;
+  const { juggle, punt } = info.clips;
+  if (juggle && juggles(w, h) && h.grounded && !h.crouch) return juggle.frames[kneeOf(w, h).frame] ?? 0;
+  if (punt && h.heat === PUNTED && !h.ammo && h.shootT > 0) {
+    const all = steps(w.tune.punt.restMs) + 10;
+    return frameOver(punt, all - h.shootT, all);
+  }
   if (!h.grounded) {
     if (h.boostT < 26 && boost) return frameOver(boost, h.boostT, 26);
     const shoot = h.shootT > 0 && clip('airshoot');
@@ -143,6 +156,13 @@ export function heroFrame(w: World, h: Hero, info: SheetInfo): number {
   return frameAt(idle, time);
 }
 
+/** Which knee is up, and how high the ball is above it. */
+export function kneeOf(w: World, h: Hero): { frame: number; high: number } {
+  const n = h.charge - steps(w.tune.punt.holdMs) - 1;
+  const u = (n % KNEE) / KNEE;
+  return { frame: (Math.floor(n / KNEE) % 2) * 2 + (u > 0.3 && u < 0.84 ? 1 : 0), high: 4 * u * (1 - u) };
+}
+
 /** Hammer high, hammer first, hammer stuck. */
 function skyFrame(h: Hero, info: SheetInfo): number | null {
   const { hammerair, skystuck } = info.clips;
@@ -166,7 +186,7 @@ function lowFrame(w: World, h: Hero, info: SheetInfo): number | null {
   if (!crouched) return null;
   const laying = steps(w.tune.wall.restMs) - h.passiveT;
   const printMs = steps(w.tune.wall.printMs);
-  if (h.charge > CHARGE_SHOWS && crouchhold) return frameAt(crouchhold, h.charge);
+  if (h.kind === HERO.ink && h.charge > CHARGE_SHOWS && crouchhold) return frameAt(crouchhold, h.charge);
   if (h.shootT > 0 && crouchshoot) return shootFrame(w, h, info, 'crouchshoot');
   if (place && h.passiveT > 0 && laying < printMs && h.crouch > laying) return frameOver(place, laying, printMs);
   if (h.crouch < 10 && crouch) return frameOver(crouch, h.crouch, 10);

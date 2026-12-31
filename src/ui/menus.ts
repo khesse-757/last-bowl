@@ -16,9 +16,10 @@ export interface TitleWays {
   how: () => void;
   crew: () => void;
   stink: () => void;
+  levels: () => void;
   settings: () => void;
 }
-export function titleScreen({ play, night, how, crew, stink, settings }: TitleWays, waves: Waves): HTMLElement {
+export function titleScreen({ play, night, how, crew, stink, levels, settings }: TitleWays, waves: Waves): HTMLElement {
   const late = button('Late Night', night);
   // the best wave there ever was, right where you can go and beat it
   late.append(waves.all ? el('small', 'best', `Best wave ${waves.all}`) : el('small', 'early', 'early'));
@@ -32,6 +33,7 @@ export function titleScreen({ play, night, how, crew, stink, settings }: TitleWa
       'div',
       'row small',
       '',
+      button('Level Select', levels),
       button('How to Play', how),
       button('Meet the Crew', crew),
       button('Meet the Stink', stink),

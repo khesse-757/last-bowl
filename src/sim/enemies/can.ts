@@ -51,7 +51,7 @@ export function kickCan(w: World, f: Foe, hit: Hit): boolean {
   Object.assign(f, {
     tag: 1,
     burnBy: hit.who + 1,
-    vx: hit.dir * pps(push * (hit.from === 'melee' || hit.from === 'sky' ? 1.35 : 0.8)),
+    vx: hit.dir * pps(push * (hit.from === 'melee' || hit.from === 'sky' || hit.from === 'punt' ? 1.35 : 0.8)),
     vy: -pps(lift) * 0.8,
     grounded: 0,
     stun: 60,

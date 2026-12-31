@@ -37,8 +37,8 @@ describe('the rooftops', () => {
         if (parts.at(-1) !== w.run.part) parts.push(w.run.part);
         slept ||= w.run.part === ROOFS_PART.sits && Math.abs((theCoo(w)?.x ?? 0) - HERS.x) < 6;
       }
-      // four people split up, one person has to go in order
-      expect(crew.length > 1 ? rung.sort() : rung).toEqual(BELLS.map((b) => b.opens));
+      // four people split up, one person has to go in order, and SPIDER can ring one from very far away
+      expect(crew.length > 1 || crew[0] === 1 ? rung.sort() : rung).toEqual(BELLS.map((b) => b.opens));
       expect(parts).toEqual(Object.values(ROOFS_PART));
       expect(slept).toBe(true);
       // she is still there when everybody leaves

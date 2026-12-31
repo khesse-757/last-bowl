@@ -1,4 +1,5 @@
 import type { EventType, SimEvent } from '../sim/state';
+import { BACK } from '../sim/scenes/blue/plan';
 import type { Synth } from './synth';
 
 type Player = (s: Synth, e: SimEvent, kind: number) => void;
@@ -50,17 +51,160 @@ export const BLUE_SOUNDS: Partial<Record<EventType, Player>> = {
   podfall: (s) => s.tone({ wave: 'sine', from: 900, to: 380, seconds: 0.5, gain: 0.12 }),
   moldpuff: (s) => s.hiss({ from: 260, to: 700, seconds: 1, gain: 0.3, type: 'lowpass' }),
   moldhiss: (s) => s.hiss({ from: 3800, to: 2600, seconds: 0.3, gain: 0.08, q: 3 }),
+  // dry crumbs, a lot of them, falling down a staircase, and then clean air
   moldclear: (s) => {
-    s.hiss({ from: 700, to: 4200, seconds: 0.35, gain: 0.2 });
-    run(s, [659, 880], 0.08, 0.14, 0.12);
+    s.tone({ wave: 'sine', from: 190, to: 60, seconds: 0.18, gain: 0.5 });
+    for (let i = 0; i < 16; i++)
+      s.hiss({
+        from: 5200 - i * 230,
+        to: 2600 - i * 120,
+        seconds: 0.035,
+        gain: 0.3 - i * 0.014,
+        q: 4,
+        delay: 0.02 + i * 0.026 + (i % 3) * 0.008,
+      });
+    s.hiss({ from: 900, to: 5600, seconds: 0.5, gain: 0.16, delay: 0.1 });
+    run(s, [659, 880, 1319], 0.07, 0.3, 0.13, 'sine');
   },
+  moldhint: (s) => run(s, [494, 392], 0.09, 0.09, 0.1),
+  // its eyes: a wet slap on a lid, a cork, a bell full of stars, and right in the pupil
+  lidhit: (s) => {
+    s.tone({ wave: 'sine', from: 240, to: 110, seconds: 0.12, gain: 0.4 });
+    s.hiss({ from: 900, to: 400, seconds: 0.07, gain: 0.25, type: 'lowpass' });
+  },
+  eyepop: (s) => {
+    s.tone({ wave: 'sine', from: 180, to: 900, seconds: 0.09, gain: 0.5 });
+    s.tone({ wave: 'sawtooth', from: 150, to: 95, seconds: 0.5, gain: 0.25, delay: 0.09 });
+    s.hiss({ from: 2600, to: 900, seconds: 0.08, gain: 0.3, delay: 0.07 });
+  },
+  dizzy: (s) => {
+    for (let i = 0; i < 10; i++)
+      s.tone({
+        wave: 'sine',
+        from: 1175 + Math.sin(i * 1.3) * 260,
+        to: 1175 - Math.sin(i * 1.3) * 200,
+        seconds: 0.13,
+        gain: 0.13,
+        delay: 0.1 + i * 0.09,
+      });
+    s.tone({ wave: 'triangle', from: 392, to: 130, seconds: 0.7, gain: 0.25 });
+  },
+  pupil: (s, e) => {
+    s.tone({ wave: 'sine', from: 320 + e.n * 4, to: 70, seconds: 0.2, gain: 0.6 });
+    s.tone({ wave: 'square', from: 1568, to: 1175, seconds: 0.08, gain: 0.12 });
+  },
+  // sent home: a bat, a push that was won, a ball, a card, or its own fault
+  turned: (s, e) => {
+    const root = [262, 262, 196, 165, 220, 294, 131][e.n] ?? 262;
+    s.tone({ wave: 'sine', from: root, to: 40, seconds: 0.5, gain: 0.9 });
+    s.hiss({ from: 900, to: 6500, seconds: 0.4, gain: 0.3 });
+    run(s, [root * 2, root * 3, root * 4, root * 6], 0.05, 0.4, 0.16);
+    if (e.n === BACK.bat) s.tone({ wave: 'square', from: 1900, to: 1500, seconds: 0.06, gain: 0.3 });
+    if (e.n === BACK.card) [0.08, 0.16, 0.24].forEach((delay) => s.hiss({ from: 7000, to: 3000, seconds: 0.08, gain: 0.25, delay }));
+  },
+  // the last stand: knuckles, a clap as wide as a street, and a blister full of gold
+  clapwarn: (s) => {
+    [0, 0.12, 0.24].forEach((delay) => s.tone({ wave: 'square', from: 180, to: 120, seconds: 0.05, gain: 0.2, delay }));
+    s.hiss({ from: 300, to: 1400, seconds: 1.1, gain: 0.14, delay: 0.3 });
+  },
+  clapped: (s) => {
+    s.hiss({ from: 5200, to: 500, seconds: 0.16, gain: 0.75 });
+    s.hiss({ from: 1400, to: 300, seconds: 0.5, gain: 0.25, delay: 0.05 });
+    s.tone({ wave: 'sine', from: 150, to: 45, seconds: 0.3, gain: 0.8 });
+  },
+  blisterpop: (s) => {
+    s.tone({ wave: 'sine', from: 260, to: 1250, seconds: 0.07, gain: 0.4 });
+    run(s, [784, 1047, 1319], 0.045, 0.18, 0.14);
+  },
+  // NOW: a long breath in, and four drums that climb
+  nowring: (s) => {
+    s.duck(1.9);
+    s.hiss({ from: 260, to: 3400, seconds: 1.75, gain: 0.2 });
+    s.tone({ wave: 'sine', from: 55, to: 110, seconds: 1.75, gain: 0.3 });
+  },
+  drum: (s, e) => {
+    const root = [82, 98, 117, 147][e.n] ?? 82;
+    s.tone({ wave: 'sine', from: root * 2, to: root * 0.6, seconds: 0.3, gain: 0.8 + e.n * 0.1 });
+    s.hiss({ from: 900 + e.n * 500, to: 200, seconds: 0.08, gain: 0.3 + e.n * 0.08 });
+    s.tone({ wave: 'triangle', from: root * 4, seconds: 0.16, gain: 0.12 + e.n * 0.03 });
+  },
+  gold: (s) => {
+    [294, 440, 587, 740, 880].forEach((from) => s.tone({ wave: 'triangle', from, seconds: 1.9, gain: 0.1 }));
+    run(s, [1175, 1480, 1760, 2349], 0.05, 0.5, 0.12, 'sine');
+    s.tone({ wave: 'sine', from: 147, to: 73, seconds: 0.5, gain: 0.8 });
+  },
+  // a quarter of a face, and every next one is higher and bigger
+  maskbreak: (s, e) => {
+    const up = 2 ** ((Math.min(4, Math.max(1, e.n)) - 1) * (4 / 12));
+    s.hiss({ from: 6200, to: 300, seconds: 0.3 + e.n * 0.12, gain: 0.4 + e.n * 0.1 });
+    s.tone({ wave: 'sine', from: 120, to: 28, seconds: 0.5 + e.n * 0.15, gain: 0.9 });
+    [1, 1.25, 1.5, 2].forEach((k) =>
+      s.tone({ wave: 'sawtooth', from: 196 * up * k, seconds: 0.35 + e.n * 0.12, gain: 0.07 + e.n * 0.015 }),
+    );
+    for (let i = 0; i < 6; i++)
+      s.tone({ wave: 'triangle', from: 2400 - i * 190, to: 1300 - i * 90, seconds: 0.05, gain: 0.09, delay: 0.12 + i * 0.05 });
+  },
+  missed: (s) => run(s, [311, 262, 208], 0.13, 0.22, 0.2),
+  blown: (s) => {
+    s.hiss({ from: 3200, to: 180, seconds: 0.9, gain: 0.5 });
+    s.tone({ wave: 'sawtooth', from: 160, to: 60, seconds: 0.8, gain: 0.2 });
+  },
+  // one last huge jump, and in the middle of it the whole orchestra turns over
+  hugejump: (s) => {
+    s.tone({ wave: 'sine', from: 90, to: 40, seconds: 0.3, gain: 0.9 });
+    s.tone({ wave: 'triangle', from: 180, to: 1400, seconds: 1.1, gain: 0.25 });
+    s.hiss({ from: 400, to: 5200, seconds: 1.1, gain: 0.3 });
+  },
+  upsidedown: (s) => {
+    run(s, [523, 659, 784, 1047, 784, 659, 523, 392], 0.13, 0.4, 0.12, 'sine');
+    s.tone({ wave: 'sine', from: 600, to: 80, seconds: 1.1, gain: 0.25, delay: 0.3 });
+  },
+  longfall: (s) => {
+    s.tone({ wave: 'triangle', from: 1500, to: 220, seconds: 3, gain: 0.16 });
+    s.hiss({ from: 900, to: 2600, seconds: 3, gain: 0.22 });
+  },
+  bowldrops: (s) => {
+    s.duck(1.2);
+    s.tone({ wave: 'sine', from: 1600, to: 400, seconds: 0.62, gain: 0.3 });
+  },
+  grabbed: (s) => {
+    s.hiss({ from: 2400, to: 200, seconds: 0.12, gain: 0.7 });
+    s.tone({ wave: 'sawtooth', from: 130, to: 55, seconds: 0.7, gain: 0.35 });
+    s.tone({ wave: 'sine', from: 80, to: 30, seconds: 0.5, gain: 0.8 });
+  },
+  // the clock stops. Then a door, and somebody you know
+  timestop: (s) => {
+    s.duck(4);
+    s.tone({ wave: 'sine', from: 900, to: 40, seconds: 0.45, gain: 0.5 });
+    s.tone({ wave: 'square', from: 1760, seconds: 0.03, gain: 0.1, delay: 0.42 });
+  },
+  cameo: (s, e) => {
+    s.hiss({ from: 1800, to: 300, seconds: 0.14, gain: 0.6 });
+    s.tone({
+      wave: 'square',
+      from: [196, 262, 330, 220][e.n] ?? 196,
+      to: [392, 523, 660, 440][e.n] ?? 392,
+      seconds: 0.4,
+      gain: 0.14,
+      delay: 0.08,
+    });
+  },
+  clash: (s) => {
+    s.tone({ wave: 'sawtooth', from: 98, to: 104, seconds: 2.6, gain: 0.22 });
+    s.hiss({ from: 1200, to: 2400, seconds: 2.6, gain: 0.16 });
+  },
+  push: (s, e) => s.tone({ wave: 'square', from: 220 + e.n * 7, to: 260 + e.n * 8, seconds: 0.07, gain: 0.16 }),
   // very small, and a little scared
   littleone: (s) => run(s, [330, 294, 247], 0.13, 0.16, 0.1),
   munch: (s) => [0, 0.09, 0.18].forEach((delay) => s.hiss({ from: 900, to: 300, seconds: 0.05, gain: 0.2, delay, type: 'lowpass' })),
   // the whole sky takes a breath, going down
-  slamwarn: (s) => {
-    s.tone({ wave: 'sawtooth', from: 98, to: 41, seconds: 1.8, gain: 0.22 });
-    s.tone({ wave: 'sine', from: 196, to: 65, seconds: 1.8, gain: 0.25 });
+  slamwarn: (s, e) => {
+    const seconds = e.n ? 2.6 : 3.6;
+    s.tone({ wave: 'sawtooth', from: 98, to: 41, seconds, gain: 0.22 });
+    s.tone({ wave: 'sine', from: 196, to: 65, seconds, gain: 0.25 });
+    // a clock that gets faster: this is how long you have
+    for (let i = 0, at = 0.3; at < seconds; i++, at += Math.max(0.09, 0.42 - i * 0.03))
+      s.tone({ wave: 'square', from: 880, to: 820, seconds: 0.03, gain: 0.07, delay: at });
   },
   skydown: (s) => {
     s.tone({ wave: 'sine', from: 110, to: 22, seconds: 1.3, gain: 1 });

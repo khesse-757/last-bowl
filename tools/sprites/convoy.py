@@ -1,6 +1,7 @@
 """Everything with wheels, and everything that comes at it. Vehicles stand on their deck: the foot of each sheet is the middle of the roof."""
 import math
 
+from hired import FONT as LETTERS
 from px import Px
 
 DARK = "160c24"
@@ -154,8 +155,8 @@ def truck(t, stop=0):
     flat(p, left + 21, top + 14 + b, 108, 1, DARK)
     box(p, left + 20, top + 33 + b, 106, 4, WOOD)
     # the sign: a bowl of noodles in light, always on
-    sx, sy = left + 192, top + 21 + b
-    p.ellipse(sx, sy, 49, 18, ["1c1038"], edge="ffc145")
+    sx, sy = left + 185, top + 21 + b
+    p.ellipse(sx, sy, 42, 18, ["1c1038"], edge="ffc145")
     glow = ("ff4f9a", "ff7ab8", "ff4f9a", "ffb3d4")[t]
     for k in range(9):
         flat(p, sx - 20 + k, sy + k, 40 - k * 2, 1, glow)
@@ -166,6 +167,15 @@ def truck(t, stop=0):
             p.dots([(x + round(math.sin(j * 1.2 + k + t * 1.57) * 1.6), sy - 4 - j), (x + 1 + round(math.sin(j * 1.2 + k + t * 1.57) * 1.6), sy - 4 - j)], "5be3d8")
     p.limb((sx + 14, sy - 3), (sx + 33, sy - 13), 1.3, 1.3, ["ffc145"])
     p.limb((sx + 18, sy - 3), (sx + 37, sy - 11), 1.3, 1.3, ["ffc145"])
+    # its name, in our own letters
+    for d, col in ((1, "7a1c38"), (0, "ffe27a")):
+        x = left + 231
+        for c in "DANDELION":
+            for i, bits in enumerate(LETTERS[c]):
+                for row in range(8):
+                    if bits >> row & 1:
+                        flat(p, x + i * 2 + d, top + 13 + b + row * 2 + d, 2, 2, col)
+            x += (len(LETTERS[c]) + 1) * 2
     # a bed of planks to fight on
     box(p, left, top + b, cab - left + 2, 5, WOOD, 2)
     for x in range(int(left) + 30, int(cab), 30):
@@ -177,6 +187,12 @@ def truck(t, stop=0):
     flat(p, cab + 1, top + 38 + b, 71, 4, "1c3a8a")
     p.poly([(cab + 24, top - 26 + b), (cab + 43, top - 26 + b), (cab + 55, top - 3 + b), (cab + 24, top - 3 + b)], ["bff0ff"], edge=DARK)
     p.poly([(cab + 28, top - 24 + b), (cab + 34, top - 24 + b), (cab + 30, top - 6 + b), (cab + 26, top - 6 + b)], ["ffffff"])
+    flat(p, cab + 5, top + 1 + b, 16, 20, DARK)
+    flat(p, cab + 6, top + 2 + b, 14, 18, "fff3c8")
+    flat(p, cab + 8, top + 4 + b, 10, 1, "a01c34")
+    flat(p, cab + 8, top + 8 + b, 10, 2, "e5384f")
+    flat(p, cab + 9, top + 10 + b, 8, 3, "e5384f")
+    flat(p, cab + 8, top + 16 + b, 10, 1, "2a1a3c")
     # an eyelid over the windscreen: it has been a long night
     p.poly([(cab + 23, top - 28 + b), (cab + 44, top - 28 + b), (cab + 49, top - 18 + b), (cab + 23, top - 21 + b)], ["1c3a8a"], edge=DARK)
     flat(p, cab + 8, top - 22 + b, 11, 12, "bff0ff")
@@ -191,7 +207,7 @@ def truck(t, stop=0):
         for k in range(4):
             q = (t + k * 1.0) / 4
             p.ellipse(left + 140 - k * 11 - t * 2.5, top - 15 - k * 7 - t * 1.5, 4 + k * 1.4, 3.6 + k, ["b79ad0", "f4e6ff"])
-    for k, x in enumerate((left + 8, left + 134, left + 252, left + 318)):
+    for k, x in enumerate((left + 8, left + 134)):
         lantern(p, x, top + 6 + b, 0 if stop else (-2, 0, 2, 0)[(t + k) % 4])
     for x in (left + 66, left + 236, cab + 40):
         p.ellipse(x, top + 46, 17, 11, [DARK])

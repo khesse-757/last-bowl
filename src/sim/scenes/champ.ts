@@ -2,7 +2,7 @@ import { heroHigh, toward } from '../body';
 import { hurtHero } from '../combat';
 import { go } from '../enemies/kit';
 import { FLOOR } from '../rooms';
-import { ACT, CAUSE, FOE, MODE, ZONE, type Foe, type Hero } from '../state';
+import { ACT, CAUSE, FOE, HERO, MODE, ZONE, type Foe, type Hero } from '../state';
 import { pps, steps } from '../tuning';
 import type { World } from '../world';
 import { up, zone } from './kit';
@@ -245,13 +245,23 @@ function wall(w: World, f: Foe): void {
 }
 
 /** Shots slide off the sweat. What he feels is what lands on him. */
-export function champSoak(w: World, f: Foe, from: string): number {
+export function champSoak(w: World, f: Foe, from: string, who = -1): number {
   const t = w.tune.champ;
   const share = 1 / Math.sqrt(Math.max(1, w.crew));
   const open = f.mode === MODE.dazed;
-  const worth: Record<string, number> = { melee: t.smash, sky: t.dive, support: t.tackle, back: t.dive, signature: 100, shot: 0.8 };
+  const worth: Record<string, number> = {
+    melee: t.smash,
+    sky: t.dive,
+    support: t.tackle,
+    punt: t.punt,
+    back: t.dive,
+    signature: 100,
+    shot: w.heroes[who]?.kind === HERO.coach ? 2.2 : 0.8,
+  };
   if (!open) w.run.c = Math.min(100, w.run.c + (worth[from] ?? 0) * share);
   if (from === 'shot' || from === 'gas' || from === 'burn') return open ? 0.9 : 0.1;
+  // a ball that hard he does feel, and so does whoever hears it
+  if (from === 'punt') return open ? 1.5 : 0.8;
   return open ? 0.8 : 0.4;
 }
 

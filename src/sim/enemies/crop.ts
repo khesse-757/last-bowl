@@ -163,7 +163,11 @@ function skids(w: World, f: Foe): boolean {
 
 /** Hard from the outside. Its own garbage, a hit from above and an open engine are the way in. */
 export const cropSoak = (f: Foe, hit: Hit): number =>
-  hit.from === 'back' ? 2.2 : f.mode === MODE.dazed || hit.above || hit.from === 'sky' || hit.from === 'blast' ? 1 : 0.35;
+  hit.from === 'back'
+    ? 2.2
+    : f.mode === MODE.dazed || hit.above || hit.from === 'sky' || hit.from === 'punt' || hit.from === 'blast'
+      ? 1
+      : 0.35;
 
 /** Round and round, trailing smoke, and then the part worth watching. True while it is still falling. */
 export function cropFalls(w: World, f: Foe): boolean {

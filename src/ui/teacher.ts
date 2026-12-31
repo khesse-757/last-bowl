@@ -1,3 +1,4 @@
+import { STEP } from '../sim/scenes/finale';
 import { loadSave, saveKnowsBoost } from '../game/settings';
 import { keyText, type Guide } from '../input/layouts';
 import { HERO, type SimEvent } from '../sim/state';
@@ -26,7 +27,7 @@ export class Teacher {
     if (e.who !== 0 && e.type !== 'feast') return;
     const me = w.heroes[0];
     if (!me) return;
-    const introduced = e.type === 'boost' && !this.knowsBoost;
+    const introduced = e.type === 'boost' && !this.knowsBoost && !(w.room.scene === 8 && w.run.part >= STEP.stand);
     if (introduced) {
       this.knowsBoost = true;
       saveKnowsBoost();

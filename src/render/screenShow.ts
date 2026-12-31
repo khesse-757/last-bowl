@@ -1,6 +1,8 @@
-import { signOf } from '../sim/signatures';
+import { clockOf } from '../sim/signatures';
 import { FLOOR } from '../sim/rooms';
-import { ACT, HERO, type SimEvent } from '../sim/state';
+import { missing, SPOTS } from '../sim/scenes/blue/boyz';
+import { BOYZ } from '../sim/scenes/blue/plan';
+import { ACT, HERO, ZONE, type SimEvent, type Zone } from '../sim/state';
 import type { World } from '../sim/world';
 import { CLOUDS } from './gasView';
 
@@ -27,14 +29,26 @@ const NONE: Show = { dim: 0, blast: [0, 0, 0, 0], a: [0, 0, 0], b: [0, 0, 0] };
  */
 export class ScreenShow {
   private big = { t: 99, x: 0 };
+  /** The flash of a full charge or a cannon. Short, and only yours. */
+  private flash = { t: 99, x: 0, y: 0, ink: 1 };
 
   on(e: SimEvent): void {
     if (e.type === 'bigone') this.big = { t: 0, x: e.x };
     if (e.type === 'restart') this.big.t = 99;
+    if ((e.type === 'boom' && e.n === 2 && e.who === 0) || (e.type === 'crater' && e.who === 0))
+      this.flash = { t: 0, x: e.x, y: e.y, ink: e.type === 'boom' ? 1 : 0 };
   }
 
   step(): void {
     this.big.t++;
+    this.flash.t++;
+  }
+
+  private short(camera: number, lift: number, most: number): Show {
+    const { t, x, y, ink } = this.flash;
+    if (t > 13) return NONE;
+    const [a, b] = ink ? [0x8f5aff, 0xffb0f0] : [0xff9a3c, 0xffe27a];
+    return { dim: 0, blast: [x - camera, y - lift, 14 + t * 11, most * 0.7 * (1 - t / 14)], a: rgb(a), b: rgb(b) };
   }
 
   pick(w: World, camera: number, lift: number, gentle: boolean): Show {
@@ -49,11 +63,13 @@ export class ScreenShow {
         b: rgb(CLOUDS[pair[1]]),
       };
     }
+    const boyz = w.zones.find((z) => z.kind === ZONE.boyz);
+    if (boyz) return cameoShow(w, boyz, camera, lift, most);
     const acting = w.heroes.filter((h) => h.on && h.act === ACT.signature && h.t > 1);
     const own = w.heroes[0];
     const h = own && acting.includes(own) ? own : acting.sort((p, q) => p.t - q.t)[0];
-    if (!h) return NONE;
-    const { hit, last } = signOf(h.kind);
+    if (!h) return this.short(camera, lift, most);
+    const { hit, last } = clockOf(h);
     const since = h.t - hit;
     const waiting = h.t >= last;
     const dim = since < 0 ? Math.min(1, h.t / 14) : waiting ? 0.8 : Math.max(0, 1 - since / 26);
@@ -76,4 +92,19 @@ export class ScreenShow {
       b: rgb(linked ? (CLOUDS[friend.kind] ?? CLOUDS[0]) : (SECOND[h.kind] ?? SECOND[0])),
     };
   }
+}
+
+/** Time stands still, everything steps back, and each of them gets his own light. */
+function cameoShow(w: World, z: Zone, camera: number, lift: number, most: number): Show {
+  const n = Math.floor((z.t - BOYZ.still - BOYZ.hits) / BOYZ.each);
+  const since = z.t - BOYZ.still - BOYZ.hits - n * BOYZ.each;
+  const kind = missing(w)[n];
+  const dim = Math.min(1, z.t / 12) * 0.8;
+  if (kind === undefined || n < 0) return { ...NONE, dim };
+  return {
+    dim: Math.max(0.35, dim - 0.4 * (1 - Math.min(1, since / 26))),
+    blast: [SPOTS[n % SPOTS.length]! - camera, FLOOR - 26 - lift, 20 + since * 15, most * Math.max(0, 1 - since / 40)],
+    a: rgb(CLOUDS[kind] ?? CLOUDS[0]),
+    b: rgb(SECOND[kind] ?? SECOND[0]),
+  };
 }

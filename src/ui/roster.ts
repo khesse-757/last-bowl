@@ -128,6 +128,8 @@ const spider = (t: Tuning): MoveCard[] => [
   card('Toe Poke', '{down} + {smash}', 'A quick one around the ankles.', FREE, act('spider', ['crouch', 'crouchhit', 'rise'])),
   card('His Ball', '{shoot}', 'He has one ball, and it hits two enemies and curls back to him.', FREE, act('spider', ['shoot', 'idle'], [strike(5, 90)])),
   card('Keep It Up', '{shoot} as it comes back', 'Strike it again in time, up to three times, and each one hits harder.', FREE, act('spider', ['shoot', 'idle', 'shoot', 'idle'], [strike(4, 60), { sheet: 'burst', clips: ['pop'], x: 14, y: -4, from: 110 }, strike(110, 90)])),
+  card('The Punt', 'Hold {shoot}, let go', 'He juggles it until it glows, then it flies like a cannonball through small ones and lids, and takes its time to come home.', FREE, act('spider', ['juggle', 'juggle', 'juggle', 'juggle', 'juggle', 'punt', 'idle'], [{ sheet: 'burst', clips: ['bang'], x: 24, y: -24, from: 101 }, strike(101, 190, -24)])),
+  card('Meteor Punt', 'Hold {shoot} + {up}, let go', 'Straight up, out of sight, and down on somebody like a meteor.', FREE, act('spider', ['juggle', 'juggle', 'juggle', 'juggle', 'juggle', 'punt', 'waiting', 'idle'], [{ sheet: 'fx', clips: ['ball', 'ball', 'ball'], x: 16, y: -20, from: 101, hop: 190, vx: 0.9 }, { sheet: 'boom', clips: ['bang'], x: 70, y: -8, from: 156 }])),
   card('High Cross', '{shoot} + {up}', 'The same ball for whatever is above you.', FREE, act('spider', ['shootup', 'shootup'])),
   card('Daisy Cutter', '{down} + {shoot}', 'Skims the ground, under the perfume.', FREE, act('spider', ['crouchshoot', 'crouched'], [strike(5, 90, -5)])),
   card('Spider Run', '{support}', 'A red convertible crosses the street, and friends in the way get a ride.', `${t.gas.supportCost} gas`, { layers: [{ sheet: 'spider', clips: ['support', 'sit', 'sit'], x: -10, y: -4 }, { sheet: 'car', clips: ['loop'], x: 0, from: 26, stay: true }] }),
@@ -137,6 +139,7 @@ const spider = (t: Tuning): MoveCard[] => [
 
 const ink = (t: Tuning): MoveCard[] => [
   card('Full Send', '{special}', 'A sprint, a breath, and a wave that clears the lane.', 'Full Special', { layers: [{ sheet: 'inksign', clips: ['sign'], x: -16 }, { sheet: 'wave', clips: ['loop', 'loop'], x: 30, y: 4, vx: 3, from: 66 }] }),
+  card('Open Road', '{special} in the air', 'His motorbike catches him, drops like a hammer, and rides through everyone.', 'Full Special', { layers: [{ sheet: 'bikeink', clips: ['up', 'up', 'down', 'go', 'go'], x: 0, hop: 34 }, { sheet: 'ink', clips: ['bike', 'bike', 'bike'], x: -4, y: -17, hop: 34 }] }),
   card('Petal Dash', '{jump}, then {jump} again', 'Hold a direction to dash that way, or none to go straight up.', FREE, act('ink', ['jump', 'dash', 'dash', 'dashrise', 'dashrise', 'jump', 'land'])),
   card('Violet Blast', '{shoot}', 'A quick tap throws a small one that barely stings.', FREE, act('ink', ['shoot', 'shoot'], [blasting(0, 4), blasting(0, 34)])),
   card('Full Charge', 'Hold {shoot}, let go', 'Wait for the glow, and it goes right through two enemies, but he turns slowly while he holds it.', FREE, act('ink', ['hold', 'hold', 'shoot'], [{ sheet: 'blast', clips: ['glow0', 'glow1', 'glow2', 'glow2'], x: 21, y: -22 }, blasting(2, 82)])),

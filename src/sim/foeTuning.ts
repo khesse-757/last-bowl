@@ -111,6 +111,7 @@ export const foeTuning = () => ({
     smash: 6,
     dive: 13,
     tackle: 16,
+    punt: 55,
     weight: 9,
   },
   porta: { health: 44, warnMs: 760, damage: 16, speed: 190, restMs: 1500, shots: 3, gapMs: 330, weight: 9 },

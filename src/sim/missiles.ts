@@ -1,7 +1,7 @@
 import { FOE_SIZE, groundBelow, HERO_SIZE, heroHigh } from './body';
 import { blast } from './blast';
 import { alive, hitFoe, hurtHero } from './combat';
-import { ACT, CAUSE, FOE, MISSILE, ZONE, type Foe, type Hero, type Missile } from './state';
+import { ACT, CAUSE, FOE, MISSILE, MODE, ZONE, type Foe, type Hero, type Missile } from './state';
 import { sceneOf } from './scenes';
 import { steps } from './tuning';
 import type { World } from './world';
@@ -125,7 +125,7 @@ function hitsFoe(w: World, m: Missile, rule: Rule): boolean {
     const size = FOE_SIZE[f.kind] ?? FOE_SIZE[1];
     if (
       !alive(f) ||
-      (f.kind >= FOE.lever && f.kind !== FOE.gun && f.kind !== FOE.clamp) ||
+      (f.kind >= FOE.lever && ![FOE.gun, FOE.clamp, FOE.eye, FOE.belly, FOE.blister].some((k) => k === f.kind)) ||
       Math.abs(f.x - m.x) > size.half + rule.size + 2 ||
       m.y < f.y - size.high - 8 ||
       m.y > f.y + 6
@@ -163,7 +163,7 @@ function burst(w: World, m: Missile): void {
 const nextTarget = (w: World, m: Missile): Foe | undefined =>
   m.kind === MISSILE.curd
     ? w.foes
-        .filter((f) => alive(f) && (f.kind === FOE.gun || f.kind === FOE.clamp) && f.y < m.y + 30)
+        .filter((f) => alive(f) && [FOE.gun, FOE.clamp, FOE.blister].some((k) => k === f.kind) && f.y < m.y + 30)
         .sort((a, b) => Math.abs(a.x - m.x) - Math.abs(b.x - m.x))[0]
     : undefined;
 
@@ -174,8 +174,9 @@ export function batBack(w: World, i: number, h: Hero, reach: number, high: numbe
     if (m.back || !MISSILES[m.kind]?.back) continue;
     const ahead = (m.x - h.x) * h.face;
     if (ahead < -20 || ahead > reach + 10 || m.y < h.y - high - 12 || m.y > h.y + below) continue;
-    // back at whoever threw it, or at the next crater if that one is gone
-    const to = w.foes.find((f) => f.id === m.from && alive(f)) ?? nextTarget(w, m);
+    // into an open eye if there is one, or back at whoever threw it, or at the next crater if that one is gone
+    const eye = m.kind === MISSILE.curd ? w.foes.find((f) => f.kind === FOE.eye && f.mode !== MODE.calm) : undefined;
+    const to = eye ?? w.foes.find((f) => f.id === m.from && alive(f)) ?? nextTarget(w, m);
     const v = w.tune.missiles.speed / 60;
     const a = to ? Math.atan2(to.y - (FOE_SIZE[to.kind]?.high ?? 24) / 2 - m.y, to.x - m.x) : h.face > 0 ? 0 : Math.PI;
     Object.assign(m, { back: i + 1, t: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v });

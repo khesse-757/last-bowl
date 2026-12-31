@@ -3,6 +3,7 @@ import { FLOOR } from '../rooms';
 import { ACT, FOE, MODE, PICKUP } from '../state';
 import type { World } from '../world';
 import { DOWN, LONG, POT, STEP } from './finale';
+import { floatsCome } from './fondue';
 import { ROOF_Y, streetFurniture } from './halves';
 import { say, things, up } from './kit';
 
@@ -16,12 +17,13 @@ export const OVER = { sink: 90, cheer: 130, glow: 170, walk: 200, float: 300 } a
 
 const share = (t: number, from: number, to: number): number => Math.max(0, Math.min(1, (t - from) / (to - from)));
 const ease = (u: number): number => u * u * (3 - 2 * u);
-/** How far the pot is off the street: it drops in from the sky, and floats away when everything does. */
+/** How far the pot is off the street: it drops in from the sky, and it goes back there when something pulls hard enough. */
 export const potUp = (part: number, t: number): number =>
   part === STEP.splits
     ? (share(t, SPLITS.pot, SPLITS.lands) ** 2 - 1) * 320
-    : part === STEP.over
-      ? share(t, OVER.float, LONG.over + 20) ** 2 * -340
+    : part === STEP.rises
+      ? // the bowl is gone, and when the moon is close enough the pot goes, too
+        Math.max(0, t - 330) ** 2 * -0.05 - (t > 250 && t < 330 ? t % 4 : 0)
       : 0;
 /** Where each half is. First they fall apart, and then one goes along the street and the one with the bowl goes up on the roof, to where the next fight finds them. */
 export function halfAt(t: number, f: { x: number; face: number }, side: number): { x: number; y: number } {
@@ -77,9 +79,12 @@ export function melts(w: World): void {
     const side = f.tag ? 1 : -1;
     const u = Math.min(1, run.partT / MELTS.crash);
     // a run up along the street, and then a jump that ends in soup
-    const from = POT + side * 300;
-    f.x = from + (POT - from) * u;
-    f.y = FLOOR - 58 * Math.max(0, u * 2 - 1) - Math.sin(Math.max(0, u * 2 - 1) * Math.PI) * 60;
+    // from wherever the last hit found them
+    const left = Math.max(1, MELTS.crash - run.partT + 1);
+    const back = run.partT < 24 && Math.abs(f.x - POT) < 150 ? side * 4.4 : 0;
+    f.x += back || (POT - f.x) / left;
+    const high = FLOOR - 58 * Math.max(0, u * 2 - 1) - Math.sin(Math.max(0, u * 2 - 1) * Math.PI) * 60;
+    f.y += Math.max(-7, Math.min(7, high - f.y));
     Object.assign(f, { face: -side, mode: MODE.act, vx: 0 });
   }
   if (run.partT === MELTS.crash) {
@@ -89,6 +94,7 @@ export function melts(w: World): void {
     w.emit('hush', POT, FLOOR);
   }
   if (run.partT === MELTS.bubble) w.emit('bubble', POT, FLOOR - 70);
+  if (run.partT >= MELTS.warm) floatsCome(w, run.partT - MELTS.warm, LONG.melts - MELTS.warm);
   if (run.partT === MELTS.warm) {
     w.emit('gurgle', POT, FLOOR, -1, 40);
     say(w, 31);
@@ -115,7 +121,7 @@ export function over(w: World): void {
 }
 
 /** One slow golden thing out of a clear sky, and eight hands. */
-export const CATCH = 380;
+export const CATCH = DOWN.lands + 268;
 export const bowlAt = (t: number): number =>
   Math.min(FLOOR - 58, -60 + (FLOOR + 2) * Math.max(0, Math.min(1, (t - DOWN.lands) / (CATCH - DOWN.lands))) ** 1.15);
 /** What was inside all that cheese. First it is only a crumb, then it has eyes, and then it waits for somebody to yell. */
@@ -124,20 +130,16 @@ export function dinner(w: World): void {
   const { run } = w;
   const crew = w.heroes.filter((h) => h.on);
   if (run.partT === 1) w.pickups = w.pickups.filter((p) => p.kind === PICKUP.cake);
-  // light, and then the street comes up from below
+  // out through the top of it, and then a long way down to where it all began
   if (run.partT <= DOWN.lands) {
-    const u = Math.max(0, (run.partT - DOWN.breaks) / (DOWN.lands - DOWN.breaks));
+    const t = run.partT;
+    const [up, down] = [ease(share(t, DOWN.breaks, DOWN.high)), share(t, DOWN.high, DOWN.lands) ** 1.35];
+    const [was, fell] = [ease(share(t - 1, DOWN.breaks, DOWN.high)), share(t - 1, DOWN.high, DOWN.lands) ** 1.35];
     crew.forEach((h, n) => {
       const x = POT + (n - (crew.length - 1) / 2) * 44 - (crew.length === 1 ? 14 : 0);
-      Object.assign(h, {
-        x: h.x + (x - h.x) * 0.06,
-        y: -60 + (FLOOR + 60) * u ** 1.5,
-        vx: 0,
-        vy: u ? 4 : 0,
-        grounded: u < 1 ? 0 : 1,
-        fly: 0,
-        act: ACT.free,
-      });
+      if (up < 1 || was < 1) h.y += was < 1 ? ((DOWN.top - h.y) * (up - was)) / (1 - was) : 0;
+      else h.y += fell < 1 ? ((FLOOR - h.y) * (down - fell)) / (1 - fell) : 0;
+      Object.assign(h, { x: h.x + (x - h.x) * 0.06, vx: 0, vy: down ? 4 : 0, grounded: t < DOWN.lands ? 0 : 1, fly: 0, act: ACT.free });
     });
     if (run.partT === DOWN.lands) for (const h of crew) w.emit('slam', h.x, FLOOR, -1, 2);
   }

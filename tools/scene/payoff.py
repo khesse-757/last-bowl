@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from bow import WALK, home, photo, recipe, wall
 from fifth import bigger, fifth
 from paint import Paint
 from PIL import Image
@@ -102,7 +103,7 @@ def fort(t):
     return p
 
 
-PICTURES = {"payoff-spoon": (spoon, 7), "payoff-lights": (lights, 3), "payoff-shared": (shared, 5), "payoff-fifth": (fifth, 12), "payoff-fort": (fort, 6)}
+PICTURES = {"payoff-spoon": (spoon, 7), "payoff-lights": (lights, 3), "payoff-shared": (shared, 5), "payoff-recipe": (recipe, 5), "payoff-fifth": (fifth, 12), "payoff-photo": (photo, 7), "payoff-wall": (wall, 4), "payoff-home": (home, WALK), "payoff-fort": (fort, 6)}
 
 if __name__ == "__main__":
     out = Path(sys.argv[1])

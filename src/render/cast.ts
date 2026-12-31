@@ -1,9 +1,11 @@
+import { onRoad } from '../sim/openRoad';
+import { saddleOf } from './road';
 import { FRESH } from '../sim/scenes/rooms';
 import { freshSet } from './freshSet';
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
 import { mustdo } from './mustdo';
-import { photos, sharedTable, stoopEmber, tales, trail } from './storyBits';
+import { flyers, photos, sharedTable, stoopEmber, tales, trail } from './storyBits';
 import { LAST_BOWL } from '../sim/scenes/booth';
 import { washerSigns } from './washRoom';
 import { villain } from './villain';
@@ -11,7 +13,7 @@ import { COVER } from '../sim/scenes/booth';
 import { climbFront, climbSet } from './climbSet';
 import { foeFrame } from './foeFrames';
 import { blockFront, blockSet } from './blockSet';
-import { moonFar } from './blue/moon';
+import { turned } from './blue/ways';
 import { movesIn } from './blue/moves';
 import { finaleFront, finaleSet } from './finaleSet';
 import { STEP } from '../sim/scenes/finale';
@@ -19,6 +21,8 @@ import { roofFront, roofSet } from './roofSet';
 import { convoyFront, convoySet } from './convoySet';
 import { drawMissiles } from './missiles';
 import { ballFrame, ballOn } from './ball';
+import { ballGlow, glowRim, puntTrail } from './puntView';
+import { goesOut } from '../sim/ball';
 import { blastSize } from '../sim/ink';
 import { BRIGHT } from '../sim/shots';
 import { ACT, FOE, FREE, HERO, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
@@ -83,7 +87,6 @@ export class Cast {
     };
     const clip: ClipOf = (sheet, name) => this.sheets[sheet]?.info.clips[name] ?? { frames: [0], holds: [1] };
     movesIn(w, put, clip);
-    moonFar(w, put, clip);
   }
 
   draw(stage: Easel, w: World, camera: number, lift: number): void {
@@ -95,6 +98,7 @@ export class Cast {
     const time = w.run.tick;
     if (w.room.name === 'street') street(w, put, clip);
     if (w.room.scene === 1) photos(put, clip);
+    flyers(w, put, clip);
     if (w.room.scene === 1) boothSet(w, put, clip);
     if (w.room.scene === 2) kitchenSet(w, put, clip);
     if (w.room.scene === 3) climbSet(w, put, clip);
@@ -102,7 +106,12 @@ export class Cast {
     if (w.room.scene === 5) convoySet(w, put, clip);
     if (w.room.scene === 6) blockSet(w, put, clip);
     if (w.room.scene === 7) stoopEmber(w, put, clip);
-    if (w.room.scene === 8) finaleSet(w, put, clip, camera, this.width);
+    if (w.room.scene === 8) {
+      const turn = (by: number): void => void (stage.turn = { by, x: this.width / 2, y: 135 });
+      turn(turned(w));
+      finaleSet(w, put, clip, camera, this.width, lift, turn);
+      turn(0);
+    }
     if (w.room.scene === FRESH) freshSet(w, put, clip);
     // on the climb it is in front, inside the big face
     if (!this.empty && (w.room.scene !== 3 || w.run.part > 2)) villain(w, put, clip);
@@ -135,14 +144,15 @@ export class Cast {
       const over = w.run.phase === PHASE.over;
       const blink = h.safe > 4 && h.boostT > 14 && h.act !== ACT.hurt && !untouched(h) && !over && time % 6 < 2;
       const flash = h.hurtT > 10 && !this.reduceFlash;
+      const saddle = saddleOf(h);
       if (!blink || flash)
-        put(name, heroFrame(w, h, sheet.info), h.x, h.y - back, {
+        put(name, heroFrame(w, h, sheet.info), h.x + saddle.x, h.y - back + saddle.y, {
           face: facing(w, h),
           flash,
           tint: friend ? FRIEND_TINT : undefined,
           rim: h.chili && h.act !== ACT.down ? warm(time) : undefined,
         });
-      if (h.charge > CHARGE_SHOWS)
+      if (h.kind === HERO.ink && h.charge > CHARGE_SHOWS)
         put('blast', frameAt(clip('blast', `glow${blastSize(w, h.charge)}`), time), h.x + h.face * 21, h.y - (h.crouch ? 13 : 22), {
           face: h.face,
         });
@@ -150,8 +160,10 @@ export class Cast {
       if (ball) {
         const balls = clip('fx', 'ball').frames;
         const face = facing(w, h);
-        put('fx', ballFrame(balls, ball.turn), h.x + face * ball.x, h.y - back + ball.y, {
-          rim: ball.hot ? 0xff7a2f : undefined,
+        const at = [h.x + face * ball.x, h.y - back + ball.y] as const;
+        if (ball.glow) ballGlow(put, clip, ...at, ball.glow, time);
+        put('fx', ballFrame(balls, ball.turn), ...at, {
+          rim: ball.hot ? 0xff7a2f : ball.glow ? glowRim(ball.glow, time) : undefined,
           tint: friend ? FRIEND_TINT : undefined,
         });
       }
@@ -165,7 +177,7 @@ export class Cast {
       else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     }
     inFrontSigns(w, put, clip);
-    tales(w, put, clip);
+    tales(w, put, clip, camera, this.width);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     drawMissiles(w, put, clip);
     if (w.room.scene === 3) climbFront(w, put, clip, camera, this.width, lift + 270);
@@ -181,6 +193,7 @@ export class Cast {
         put('blast', frameAt(clip('blast', `size${s.look}`), s.t), s.x, s.y, { face: Math.sign(s.vx) || 1, alpha: shotAlpha(w, s.owner) });
         continue;
       }
+      if (s.kind === SHOT.ball && s.left && goesOut(s)) puntTrail(put, clip, s, time, shotAlpha(w, s.owner));
       const name = s.kind === SHOT.card && s.look === BRIGHT ? 'gold20' : (SHOTS[s.kind] ?? 'card');
       put('fx', frameAt(clip('fx', name), s.t * 2), s.x, s.y, { alpha: shotAlpha(w, s.owner) });
     }
@@ -189,7 +202,7 @@ export class Cast {
   /** The sheet he is on right now. */
   readonly nameOf = (h: Hero): string => {
     const own = HERO_SHEETS[h.kind] ?? 'jarl';
-    return h.act === ACT.signature ? `${own}sign` : big(h) ? 'jarlgod' : own;
+    return h.act === ACT.signature && !onRoad(h) ? `${own}sign` : big(h) ? 'jarlgod' : own;
   };
 
   private zone(z: Zone, w: World, put: Put, clip: ClipOf): void {

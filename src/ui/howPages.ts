@@ -1,4 +1,5 @@
 import { BTN } from '../sim/input';
+import { spawnFoe } from '../sim/enemies';
 import { ACT, FOE, HERO, MODE, PICKUP, type Hero } from '../sim/state';
 import { statsOf } from '../sim/stats';
 import { steps } from '../sim/tuning';
@@ -29,7 +30,7 @@ export interface HowTile {
   screen?: 'lives' | 'cakes';
 }
 
-/** Everything a new player has to know, as fourteen little moving pictures. */
+/** Everything a new player has to know, as fifteen little moving pictures. */
 export const HOW: readonly HowTile[] = [
   { words: 'Your health', demo: { hero: HERO.jarl, foe: FOE.sock, gap: 46, last: 130, play: () => 0, over: health, look: 14 } },
   {
@@ -68,6 +69,18 @@ export const HOW: readonly HowTile[] = [
   {
     words: 'COACH: hold jump, float',
     demo: { hero: HERO.coach, gap: 0, last: 170, follow: true, play: (t) => (t > 16 && t < 60 ? BTN.jump : 0) },
+  },
+  {
+    words: 'Hold shoot, let go',
+    demo: {
+      hero: HERO.spider, foe: FOE.sock, gap: 92, last: 170, look: 44,
+      begin: (w, f, h) => {
+        Object.assign(h, { safe: 9999 });
+        if (f) f.rest = 9999;
+        for (const x of [130, 160]) Object.assign(spawnFoe(w, FOE.sock, h.x + x, h.y), { rest: 9999, face: -1 });
+      },
+      play: (t) => (t > 16 && t < 80 ? BTN.shoot : 0),
+    },
   },
   {
     words: 'Full? Special!',

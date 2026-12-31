@@ -169,8 +169,10 @@ describe('a Sock Storm', () => {
     let bang = 0;
     let most = 0;
     while (w.run.phase !== PHASE.done && w.run.tick < STORM_TIME + 400) {
+      // a hit in the very last step still pays
+      const storms = !w.run.part;
       w.step([bots[0]!.think(w), bots[1]!.think(w), 0, 0]);
-      if (!w.run.part) hits += w.events.filter((e) => e.type === 'hit' && e.who >= 0).length;
+      if (storms) hits += w.events.filter((e) => e.type === 'hit' && e.who >= 0).length;
       if (w.events.some((e) => e.type === 'laundry')) bang = w.run.tick;
       expect(w.heroes.map((h) => h.hp)).toEqual(full);
       most = Math.max(most, w.foes.length);

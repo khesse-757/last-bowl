@@ -1,3 +1,4 @@
+import { taleOf } from '../sim/scenes/tales';
 import { riding, theHorn } from '../sim/scenes/bikers';
 import { RING } from '../sim/scenes/champ';
 import { OUT, sitting, STEPS } from '../sim/scenes/stoop';
@@ -5,10 +6,14 @@ import { stuckIn, TRICK } from '../sim/enemies/washer';
 import { ROOF_AT, ROOF, FLOORS, floorY, GRATES } from '../sim/scenes/escapeMap';
 import { STEP } from '../sim/scenes/finale';
 import { isHot, isUp, woksOf } from '../sim/scenes/blue/beam';
+import { boyzOf } from '../sim/scenes/blue/boyz';
+import { redFloor } from '../sim/scenes/blue/claps';
+import { eyesOf, isGold } from '../sim/scenes/blue/eyes';
+import { isGoldNow, nowOf } from '../sim/scenes/blue/now';
 import { gunsOf } from '../sim/scenes/blue/guns';
 import { clampsOf, isOpen } from '../sim/scenes/blue/inside';
-import { BEAM, SLAM } from '../sim/scenes/blue/plan';
-import { skyOf, stuck } from '../sim/scenes/blue/weapons';
+import { BEAM, RUN, SLAM } from '../sim/scenes/blue/plan';
+import { crumbles, skyOf, stuck } from '../sim/scenes/blue/weapons';
 import { cracks } from '../sim/scenes/halves';
 import { ARENA } from '../sim/scenes/rooms';
 import { buttonsOf, HOT, PREP } from '../sim/scenes/kitchen';
@@ -109,16 +114,37 @@ function stoop(w: World): Job {
   return sat ? { text: 'ENJOY YOUR DINNER' } : { text: 'DUCK TO SIT DOWN', goals: [{ x: STEPS, y: FLOOR - 24 }] };
 }
 
+/** Somebody stands in mold that has not turned to dust yet. */
+export const moldy = (w: World, all: boolean): boolean =>
+  zonesOf(w, ZONE.mold).some(
+    (z) =>
+      (all || !z.owner) && z.hp !== 9 && !crumbles(z) && w.heroes.some((h) => h.on && Math.abs(h.x - z.x) < z.w / 2 + 2 && h.y > z.y - z.h),
+  );
+
 /** What to do about whatever is on its way. */
 function siege(w: World): Job {
   const beam = zonesOf(w, ZONE.beam).some((z) => z.t < BEAM.fires);
   const sky = skyOf(w);
-  if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT', goals: [{ x: sky.x, y: FLOOR - 24 }] };
-  if (stuck(w)) return { text: 'IT IS STUCK! HIT THE GUNS', goals: gunsOf(w).map(at) };
+  if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT' };
+  if (stuck(w)) return { text: 'HIT ITS SOFT SIDE' };
+  if (zonesOf(w, ZONE.clash).length) return { text: 'MASH SHOOT!' };
+  if (eyesOf(w).some(isGold)) return { text: 'IT IS DIZZY! HIT THE EYE' };
+  if (moldy(w, false)) return { text: 'CLEAR THE MOLD WITH GAS' };
   if (beam) return { text: 'SMASH WOK OR BELL: BEAM GOES BACK', goals: woksOf(w).filter((f) => !isUp(f) && !isHot(f)).map((f) => ({ x: f.x, y: f.y - 30 })) }; // prettier-ignore
+  if (moldy(w, true)) return { text: 'CLEAR THE MOLD WITH GAS' };
   return { text: 'BREAK ITS GUNS', done: 4 - gunsOf(w).length, all: 4 };
 }
+function stand(w: World): Job | null {
+  if (boyzOf(w)) return null;
+  const z = nowOf(w);
+  if (z) return { text: isGoldNow(z) ? 'SPECIAL! NOW!' : 'SPECIAL WHEN THE RING IS GOLD' };
+  const sky = skyOf(w);
+  if (sky && sky.t < SLAM.down) return { text: 'GET INTO THE LIGHT' };
+  if (redFloor(w).length) return { text: 'OFF THE RED FLOOR!' };
+  return { text: 'FILL THE BOWL WITH YOUR SPECIAL', goals: things(w, FOE.blister).map((f) => ({ x: f.x, y: f.y - 26 })) };
+}
 function strings(w: World): Job {
+  if (zonesOf(w, ZONE.clash).length) return { text: 'MASH SHOOT!' };
   const open = clampsOf(w).filter((f) => isOpen(w, f));
   const mold = zonesOf(w, ZONE.mold).some((z) => z.hp === 9);
   const text =
@@ -134,16 +160,18 @@ function cheese(w: World): Job | null {
   if (part === STEP.halves) return { text: 'CRACK BOTH HALVES', done: c, all: cracks(w) };
   if (part === STEP.pot) return { text: 'CUT THE STRINGS', goals: left(w, FOE.string) };
   if (part === STEP.climb) return { text: 'CLIMB!' };
-  if (part === STEP.surface) return { text: 'RUN! JUMP THE CRATERS' };
+  if (part === STEP.surface) return { text: w.run.partT > RUN.eye + 40 ? 'INTO THE EYE!' : 'RUN! JUMP THE CRATERS' };
   if (part === STEP.last) return w.run.a ? null : { text: 'ALL TOGETHER NOW' };
+  if (part === STEP.stand) return stand(w);
   if (part === STEP.siege) return siege(w);
   if (part === STEP.inside || part === STEP.deeper) return strings(w);
   return null;
 }
 
-function truck(w: World): Job {
+function truck(w: World): Job | null {
   const horn = theHorn(w);
   if (horn) return { text: 'HIT THE HORN', goals: [at(horn)] };
+  if (w.run.part === 3 && w.foes.some((f) => f.kind === FOE.hog)) return null;
   if (!riding(w)) return { text: 'DO NOT FALL OFF' };
   return { text: w.foes.some((f) => f.kind === FOE.hog) ? 'BIKERS! RAM HIM' : 'BIKERS! KICK THEM INTO THE SEA' };
 }
@@ -151,6 +179,8 @@ function truck(w: World): Job {
 /** The one line at the top. Null when there is nothing to do but look. */
 export function jobOf(w: World): Job | null {
   if (w.run.phase === PHASE.done || w.run.phase === PHASE.over) return null;
+  // somebody is telling us why. The job can wait
+  if (taleOf(w)) return null;
   const by = [null, booth, kitchen, escape, rooftops, truck, block, stoop, cheese][w.room.scene ?? 0];
   return by?.(w) ?? null;
 }

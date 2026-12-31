@@ -19,20 +19,21 @@ export function drawText(
   color: string,
   scale = 1,
   align: 'left' | 'center' | 'right' = 'left',
+  edge = true,
 ): void {
   const w = textWidth(text, scale);
-  const key = `${text}|${color}|${scale}`;
+  const key = `${text}|${color}|${scale}|${edge}`;
   let made = cache.get(key);
   if (!made) {
     if (cache.size > 240) cache.clear();
-    made = render(text, color, scale, w);
+    made = render(text, color, scale, w, edge);
     cache.set(key, made);
   }
   const left = align === 'left' ? x : align === 'center' ? x - w / 2 : x - w;
   g.drawImage(made, Math.round(left) - 1, Math.round(y) - 1);
 }
 
-function render(text: string, color: string, scale: number, w: number): HTMLCanvasElement {
+function render(text: string, color: string, scale: number, w: number, edge: boolean): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = w + 2;
   c.height = 8 * scale + 3;
@@ -48,7 +49,7 @@ function render(text: string, color: string, scale: number, w: number): HTMLCanv
       x += ch === ' ' ? SPACE : (cols?.length ?? 0) + 1;
     }
   };
-  for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2], [0, 2], [2, 2]] as const) pass('#120a20', dx, dy); // prettier-ignore
+  if (edge) for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2], [0, 2], [2, 2]] as const) pass('#120a20', dx, dy); // prettier-ignore
   pass(color, 1, 1);
   return c;
 }

@@ -9,6 +9,7 @@ from paint import BAYER, Paint, rgb
 from PIL import Image
 
 W, H = 640, 270
+FONT = json.loads((Path(__file__).resolve().parents[2] / "src/ui/font.json").read_text())
 FLOOR = 214
 
 
@@ -81,10 +82,10 @@ def street(t, lit=True):
     steam(p, 403, 42, t, 6, "565a9c")
     steam(p, 401, 42, t, 5, "7c80bc", 4)
     # the sign
-    p.rect(258, 78, 124, 24, "2a1326")
-    p.rect(260, 80, 120, 20, "8f1c34")
-    p.rect(260, 80, 120, 2, "c9283f")
-    dandelion(p, 274, 89, 0.62)
+    p.rect(248, 78, 144, 24, "2a1326")
+    p.rect(250, 80, 140, 20, "8f1c34")
+    p.rect(250, 80, 140, 2, "c9283f")
+    dandelion(p, 260, 89, 0.62)
     # letters come from the game's own font, drawn by the game
     # the window
     p.rect(226, 122, 112, 62, "2a1326")
@@ -455,7 +456,7 @@ def far_fort():
 
 def far_sign(k):
     """The sign of the shop, still on. It is a little further away every time."""
-    w, h = round(74 * k), round(30 * k)
+    w, h = round(84 * k), round(30 * k)
     p = Paint(w + 30, h + 34, 2)
     cx, cy = p.w / 2, h / 2 + 10
     for r, col in ((1.0, "6a3a78"), (0.8, "a84a6e")):
@@ -467,11 +468,18 @@ def far_sign(k):
     p.rect(cx - w / 2 - 1, cy - h / 2 - 1, w + 2, h + 2, "2a1326")
     p.rect(cx - w / 2, cy - h / 2, w, h, "e5384f")
     p.rect(cx - w / 2, cy - h / 2, w, max(1, 3 * k), "ff9a86")
-    if k > 0.4:
-        dandelion(p, cx - w / 2 + 13 * k, cy - 1, 0.75 * k)
-        for i in range(5):
-            p.rect(cx - w / 2 + (27 + i * 9) * k, cy - 5 * k, 6 * k, 10 * k, "fff3b8")
-            p.rect(cx - w / 2 + (29 + i * 9) * k, cy - 2 * k, 2 * k, 3 * k + i % 2, "e5384f")
+    if w > 54:
+        # close enough to read. The next one only has room for the name
+        near = w > 75
+        if near:
+            dandelion(p, cx - w / 2 + 11 * k, cy - 1, 0.75 * k)
+        x = round(cx + w / 2 - 56 if near else cx - 25)
+        for c in "DANDELION":
+            for i, bits in enumerate(FONT[c]):
+                for row in range(8):
+                    if bits >> row & 1:
+                        p.rect(x + i, round(cy) - 3 + row, 1, 1, "fff3b8")
+            x += len(FONT[c]) + 1
     else:
         p.rect(cx - w / 4, cy - 1, w / 2, 2, "fff3b8")
     return p
@@ -479,7 +487,7 @@ def far_sign(k):
 
 HALF_W, HALF_H = W // 2, H // 2
 HEROES = Path(__file__).resolve().parents[2] / "src/assets/heroes"
-EATERS = (("jarl", 112), ("spider", 146), ("ink", 177), ("coach", 212))
+EATERS = (("jarl", 112), ("spider", 146), ("ink", 180), ("coach", 212))
 SEASONS = (  # sky, wall, wall lines, what grows, what lies on the sill
     ("5a7ac8", "8a5a6a", "7a4c5e", ("ff8fc0", "ffc0dc", "ff5fa0"), None),
     ("2f8fb0", "94605a", "82504e", ("3f9a4a", "6ac05a", "2a7a4a"), None),
@@ -543,14 +551,13 @@ def nights(t):
         lean = name == "coach" and t == 1
         eater(p, name, x + (-5 if lean else 0), base + (2 if lean else 0), 0 if lean else (t * 2 + i * 3) % 6)
     # the table, and one bowl in the middle of it
-    p.rect(x0, base - 6, x1 - x0, 3, "f4c47a")
-    p.rect(x0, base - 3, x1 - x0, y1 - base + 3, "8a4a24")
-    bx = 161
-    p.poly([(bx - 13, base - 15), (bx + 13, base - 15), (bx + 8, base - 5), (bx - 8, base - 5)], "1a1026")
-    p.poly([(bx - 12, base - 15), (bx + 12, base - 15), (bx + 7, base - 6), (bx - 7, base - 6)], "e5384f")
-    p.blob(bx, base - 15, 12, 3, "ffd36e")
-    for i in range(3):
-        p.blob(bx - 6 + i * 6 + (t % 2), base - 21 - i % 2 * 3, 2, 2, "fff0c2")
+    p.rect(x0, base - 6, x1 - x0, y1 - base + 6, "c98a50")
+    p.rect(x0, base - 6, x1 - x0, 2, "f4c47a")
+    # low enough that it never stands in front of a face
+    bx, by = 161, y1 - 1
+    p.poly([(bx - 13, by - 9), (bx + 13, by - 9), (bx + 8, by), (bx - 8, by)], "1a1026")
+    p.poly([(bx - 12, by - 9), (bx + 12, by - 9), (bx + 7, by - 1), (bx - 7, by - 1)], "e5384f")
+    p.blob(bx, by - 9, 12, 3, "ffd36e")
     # frames of the glass. The one on the right stands open
     for x in (x0 + 78,):
         p.rect(x, y0, 3, 18, "7a3e2a")

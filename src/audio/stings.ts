@@ -35,6 +35,15 @@ function fifthCue(s: Synth, beat: number): void {
   else if (beat === 9) s.tone({ wave: 'sine', from: 98, seconds: 0.5, gain: 0.2, delay: 0.3 });
 }
 
+/** A click, a flash, a little motor, and a pen. */
+function photoCue(s: Synth, beat: number): void {
+  if (beat === 1) {
+    s.tone({ wave: 'square', from: 1700, to: 500, seconds: 0.04, gain: 0.2 });
+    s.hiss({ from: 5000, to: 1200, seconds: 0.3, gain: 0.2 });
+  } else if (beat === 2) s.tone({ wave: 'sawtooth', from: 130, to: 150, seconds: 0.5, gain: 0.08 });
+  else if (beat === 6) [0, 0.09, 0.2, 0.28, 0.4].forEach((delay) => s.hiss({ from: 2600, to: 3400, seconds: 0.06, gain: 0.08, delay }));
+}
+
 /** The same for the pictures after the last fight. */
 export function payoffCue(s: Synth, shot: number, beat: number): void {
   if (shot === 0 && beat === 2) s.tone({ wave: 'sine', from: 900, to: 380, seconds: 0.16, gain: 0.25 });
@@ -43,12 +52,18 @@ export function payoffCue(s: Synth, shot: number, beat: number): void {
   else if (shot === 1) notes(s, [392, 494, 587, 784], 0.4, 1.4, 0.12);
   else if (shot === 2 && beat)
     [0, 0.05].forEach((delay) => s.tone({ wave: 'triangle', from: 900 + beat * 160, to: 700, seconds: 0.05, gain: 0.25, delay }));
-  else if (shot === 3) fifthCue(s, beat);
-  else if (shot === 4 && beat === 1) s.tone({ wave: 'square', from: 1200, to: 900, seconds: 0.03, gain: 0.12 });
-  else if (shot === 4 && beat === 2) notes(s, [196, 233, 294, 349], 0.7, 2, 0.12);
-  else if (shot === 4 && beat === 3) {
+  else if (shot === 3 && beat === 0) notes(s, [330, 294, 262], 0.34, 0.9, 0.11);
+  else if (shot === 3 && beat === 2) s.hiss({ from: 900, to: 500, seconds: 0.25, gain: 0.16 });
+  else if (shot === 3 && beat === 4) notes(s, [392, 494, 587], 1.47, 1.6, 0.13);
+  else if (shot === 4) fifthCue(s, beat);
+  else if (shot === 5) photoCue(s, beat);
+  else if (shot === 6 && beat === 2) s.tone({ wave: 'square', from: 220, to: 120, seconds: 0.06, gain: 0.2 });
+  else if (shot === 6 && beat === 3) notes(s, [523, 659, 784, 1047], 0.12, 1, 0.13);
+  else if (shot === 8 && beat === 1) s.tone({ wave: 'square', from: 1200, to: 900, seconds: 0.03, gain: 0.12 });
+  else if (shot === 8 && beat === 2) notes(s, [196, 233, 294, 349], 0.7, 2, 0.12);
+  else if (shot === 8 && beat === 3) {
     // a very long sniff
     s.hiss({ from: 180, to: 900, seconds: 1.3, gain: 0.26 });
     s.tone({ wave: 'sine', from: 46, to: 62, seconds: 1.6, gain: 0.3 });
-  }
+  } else if (shot === 9) notes(s, [392, 494, 587, 784, 587, 494, 392], 0.62, 1.6, 0.12);
 }

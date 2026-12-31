@@ -1,3 +1,4 @@
+import { plate } from './plate';
 import { ROOFS_PART } from '../sim/scenes/rooftops';
 import { keyFor, type Guide } from '../input/layouts';
 import type { GameView } from '../render/gameView';
@@ -6,14 +7,14 @@ import { bossLeft, showsBar } from '../sim/scenes/cheese';
 import { isBoss } from '../sim/combat';
 import { isFriend } from '../sim/scenes/kit';
 import { taleOf } from '../sim/scenes/tales';
-import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent } from '../sim/state';
+import { ACT, FOE, MODE, PHASE, PICKUP, type SimEvent, ZONE } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { waveOf } from '../sim/waves';
 import { BowlShow, LIVES_WIDE } from './bowls';
 import { FOE_NAMES } from './foes';
 import { STEP } from '../sim/scenes/finale';
-import { covers, lineAt, livesAt, VEIL, type Screen } from './clear';
+import { covers, lineAt, livesAt, moonIsHere, VEIL, type Screen } from './clear';
 import { Dice } from './dice';
 import { JobLine } from './jobLine';
 import { COLORS, Painter } from './painter';
@@ -22,7 +23,7 @@ import { heroMarks } from './heroMarks';
 import { Teacher } from './teacher';
 import { FIRSTS, LINES } from './lines';
 import { moonParts } from './moonParts';
-import { MoonTalk } from './moonTalk';
+import { MoonTalk, strip } from './moonTalk';
 import { drawText, textWidth } from './text';
 import { Words } from './words';
 import { BigShow } from './bigShow';
@@ -128,9 +129,26 @@ export class Hud {
         return e.n >= 36 || e.n < 3
           ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true)
           : this.say('', LINES[e.n] ?? '', 2.4, '#fff6d8', true);
+      case 'thief':
+        return this.say('THE STINK', 'Smelliest thing alive.', 1.7, '#d9e85c', true, 4);
       case 'first':
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
+      case 'gold':
+        return this.say('NOW!', this.view.raise > 0 ? 'Special!' : `Special: ${keyFor(this.guide, 'special')}`, 1.9, '#ffd34d', true, 4);
+      case 'missed':
+        return this.say(
+          '',
+          w.zones.some((z) => z.kind === ZONE.now && z.t < 100) ? 'Too early! Wait for the gold ring.' : 'Wait for the gold ring.',
+          2,
+          '#ff9aa4',
+          true,
+        );
+      case 'sign':
+        if (w.run.part === STEP.stand) this.banner.t = 0;
+        return;
       case 'checkpoint':
+        // the bowl drops toward your hands. Not now
+        if (w.room.scene === 8 && w.run.part >= STEP.stand) return;
         return this.say('', 'Checkpoint. Nobody can take that away.', 1.8, '#8affb0', true);
     }
   }
@@ -144,6 +162,8 @@ export class Hud {
     this.dice.step();
     this.teacher.step();
     this.big.step();
+    // the whole picture is the eye here
+    if (w.room.scene === 8 && (w.run.part === STEP.leap || (w.run.part === STEP.stand && w.run.partT < 240))) this.banner.t = 0;
     if (this.banner.t > 0) this.banner.t--;
   }
 
@@ -156,10 +176,14 @@ export class Hud {
     // the cards step aside for anyone flying behind them
     const screen: Screen = { width: this.canvas.width, x: camX, y: camY };
     const flown = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === 0) && h.y - camY < 100 && h.x - camX < cards + 16);
-    g.globalAlpha = covers(w, screen, { x: 0, y: 0, w: cards, h: 40 + this.inset.top }) ? VEIL : flown ? 0.35 : 1;
+    const behind = covers(w, screen, { x: 0, y: 0, w: cards, h: 40 + this.inset.top });
+    // a story, or the thief at work: nobody has to count his health now
+    const watches = !!taleOf(w) || (w.room.scene === 1 && w.run.part === 1);
     // it is over, and nobody counts anything
     const quiet = w.room.scene === 8 && w.run.part === STEP.dinner;
     w.heroes.forEach((h, i) => {
+      // your own you can always read. Those of your friends make room
+      g.globalAlpha = watches ? 0 : behind ? (i === 0 ? 0.75 : VEIL) : flown ? (i === 0 ? 0.55 : 0.35) : 1;
       if (h.on && !quiet) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
@@ -173,21 +197,29 @@ export class Hud {
       const right = this.canvas.width - this.inset.right - this.corner;
       // a full crew's cards need the whole first row
       const row = this.inset.top + (w.crew > 2 && cards + LIVES_WIDE > right ? 34 : 0);
+      // its eye, its guns and all of its beams are up there, so in Blue Moon everything that counts sits under the street
+      const blue = moonIsHere(w);
       const lives = livesAt(w, screen, right, row);
       if (lives.small) this.small = 50;
-      this.bowls.draw(w, right, row, mid, this.small > 0, lives.alpha);
+      const row1 = this.moonRow(w);
+      if (blue && row1) this.bowls.draw(w, row1.lives, row1.livesY, mid, true, 1);
+      else if (blue) this.bowls.draw(w, mid + 110, this.canvas.height - 24, mid, true, 1);
+      else this.bowls.draw(w, right, row, mid, this.small > 0, lives.alpha);
       // between the cards and the bowl if it fits there, or under them
       const free = [cards, right - LIVES_WIDE] as const;
       const fits = free[1] - free[0] > 170;
-      this.job.draw(
-        g,
-        w,
-        fits ? (free[0] + free[1]) / 2 : mid,
-        this.inset.top + (fits ? 8 : w.crew > 2 ? 50 : 38),
-        this.view.camera.x,
-        this.view.camera.lift,
-        screen,
-      );
+      if (blue && (this.moon.busy || this.banner.t > 0)) this.job.arrows(g, w, this.view.camera.x, this.view.camera.lift);
+      else
+        this.job.draw(
+          g,
+          w,
+          blue ? (row1?.job ?? mid) : fits ? (free[0] + free[1]) / 2 : mid,
+          blue ? (row1?.jobY ?? this.canvas.height - 34) : this.inset.top + (fits ? 8 : w.crew > 2 ? 50 : 38),
+          this.view.camera.x,
+          this.view.camera.lift,
+          screen,
+          row1 ? strip(this.canvas.width).room : undefined,
+        );
       if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 62, '#fff6d8', 1, 'right');
     }
     if (w.run.phase !== PHASE.over && this.banner.t > 0 && !this.bowls.busy && !this.big.busy) {
@@ -201,10 +233,15 @@ export class Hud {
       const long = Math.max(textWidth(text, scale), textWidth(small, 1)) + 8;
       // the lives sit one row lower with a full crew
       const first = wide && w.crew > 2 ? 108 : w.foes.some(isBoss) || w.crew > 2 || wide ? 74 : 54;
-      const { y, alpha } = lineAt(w, screen, long, 14 + scale * 8, [first, 54, 74, 108, 132, 236]);
-      g.globalAlpha = Math.min(g.globalAlpha, alpha);
-      drawText(g, text, mid, y, color, scale, 'center');
-      if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
+      // its name goes under its face, and over nobody else's
+      const places = text === 'THE STINK' ? [144] : [first, 54, 74, 108, 132, ...(this.moon.busy || this.view.raise > 0 ? [] : [236])];
+      const { y, alpha } = lineAt(w, screen, long, 14 + scale * 8, places);
+      // no room for a line of the story anywhere up there: between the thumbs there always is
+      const below = alpha < 1 && !(text && small) && this.view.raise > 0 && !this.moon.busy && !moonIsHere(w);
+      g.globalAlpha = below ? 1 : Math.min(g.globalAlpha, alpha);
+      if (!below) drawText(g, text, mid, y, color, scale, 'center');
+      if (below) plate(g, small || text, this.canvas.height - 32);
+      else if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
     }
     this.big.draw(g, w);
@@ -262,10 +299,23 @@ export class Hud {
     }
   }
 
+  /** Blue Moon with thumbs on the glass: how it is doing goes to the very top, and the job between the stick and the buttons. Its eye stays free. */
+  private moonRow(w: World): { parts: number; partsY: number; job: number; jobY: number; lives: number; livesY: number } | null {
+    if (!this.view.raise || !moonIsHere(w)) return null;
+    const top = this.inset.top;
+    const left = this.inset.left + cardAt(w, w.crew);
+    const right = this.canvas.width - this.inset.right - this.corner;
+    const row = { job: strip(this.canvas.width).middle, jobY: this.canvas.height - 32, lives: right - 4 };
+    // with friends the cards reach as far as its eye, so this goes below them, on the left
+    if (w.crew > 1) return { ...row, lives: this.inset.left + 52, livesY: top + 44, parts: this.inset.left + 6, partsY: top + 63 };
+    return { ...row, parts: left + 56, partsY: top + 4, livesY: top };
+  }
+
   private boss(w: World): void {
     if (w.room.scene === 8) {
-      moonParts(this.g, w, this.canvas.height - 16);
-      this.moon.draw(this.g, w, this.canvas.height - 32, this.guide?.device === 'touch');
+      const row = this.moonRow(w);
+      moonParts(this.g, w, row?.partsY ?? this.canvas.height - 16, row?.parts, !!row && w.crew > 1);
+      this.moon.draw(this.g, w, this.canvas.height - 32, this.view.raise > 0);
     }
     const parts = w.foes.filter(isBoss);
     // nobody counts the hits of somebody in the shower
@@ -281,10 +331,21 @@ export class Hud {
     const share =
       w.room.scene === 8 ? bossLeft(w) : parts.reduce((n, f) => n + Math.max(0, f.hp), 0) / parts.reduce((n, f) => n + f.max, 0);
     const width = 180;
-    const x = Math.round((this.canvas.width - width) / 2);
+    // where thumbs are, everything goes up to the other words
+    const thumbs = this.view.raise > 0;
+    const cards = this.inset.left + cardAt(w, w.crew);
+    const free = this.canvas.width - this.inset.right - this.corner - LIVES_WIDE;
+    const mid = Math.round(thumbs && free - cards > 170 ? (cards + free) / 2 : this.canvas.width / 2);
+    const x = mid - width / 2;
     // under the cards of a full crew, not on top of them
     // and never across the face of the moon, or of somebody who flies up there
-    const y = w.room.scene === 8 || w.room.scene === 4 ? this.canvas.height - 24 : w.crew > 2 ? 56 : 50;
+    const y = thumbs
+      ? this.inset.top + (free - cards > 170 ? 25 : w.crew > 2 ? 67 : 55)
+      : w.room.scene === 8 || w.room.scene === 4
+        ? this.canvas.height - 24
+        : w.crew > 2
+          ? 56
+          : 50;
     const screen = { width: this.canvas.width, x: this.view.camera.x, y: this.view.camera.lift };
     this.g.globalAlpha = covers(w, screen, { x, y, w: width, h: 24 }) ? VEIL + 0.2 : 1;
     this.paint.bar(x, y + 10, width, 7, share, '#ffc145', '#d98a2f');
@@ -305,7 +366,7 @@ export class Hud {
     drawText(
       this.g,
       w.room.scene === 8 && first?.kind !== FOE.moon ? 'The Big Cheese' : (FOE_NAMES[first?.kind ?? 0] ?? 'The Old Cheese'),
-      this.canvas.width / 2,
+      mid,
       y,
       '#fff6d8',
       1,

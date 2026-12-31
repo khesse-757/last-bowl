@@ -10,8 +10,9 @@ from story import H, HALF_H, HALF_W, W, glow, puff
 
 ASSETS = Path(__file__).resolve().parents[2] / "src/assets"
 BASE = 104
-SEATS = (("jarl", 86), ("spider", 122), ("ink", 156), ("coach", 193))
+SEATS = (("jarl", 86), ("spider", 121), ("ink", 160), ("coach", 193))
 FIFTH = 236
+BOWL_X = 139
 HOG = ("idle", 0, 46, 60)
 
 
@@ -78,6 +79,21 @@ def sticks(p, x, y, dx, dy, col):
         p.line(x, y + k, x + dx, y + dy + k * 0.4, col, 1)
 
 
+def ramen(p, bx, y, t=0):
+    """The last bowl, `y` is where it stands."""
+    p.blob(bx + 1, y, 15, 2, "9a6236")
+    p.poly([(bx - 19, y - 14), (bx + 19, y - 14), (bx + 12, y), (bx - 12, y)], "1a1026")
+    p.poly([(bx - 18, y - 14), (bx + 18, y - 14), (bx + 11, y - 1), (bx - 11, y - 1)], "e5384f")
+    p.poly([(bx - 18, y - 14), (bx - 8, y - 14), (bx - 7, y - 1), (bx - 11, y - 1)], "ff7a86")
+    p.blob(bx, y - 14, 18, 4, "1a1026")
+    p.blob(bx, y - 14, 17, 3, "ffd36e")
+    p.blob(bx - 2, y - 15, 11, 2, "fff0c2")
+    p.blob(bx - 7, y - 15, 4, 2, "ffffff")
+    p.rect(bx - 8, y - 16, 3, 2, "ff9a2c")
+    for i in range(3):
+        p.rect(bx + 4 + i * 4, y - 16, 3, 3, "a8541c")
+
+
 def fifth(t):
     """0 a gap, 1 a chair, 2 it sits, 3 and 4 everybody, 5 a bite, 6 joy, 7 and 8 that, 9 all eyes on COACH, 10 and 11 the window."""
     p = Paint(HALF_W, HALF_H, 5)
@@ -137,22 +153,19 @@ def fifth(t):
     if t in (7, 8, 9):
         for k, (dx, dy, r) in enumerate(((20, 12, 8), (29, 24, 10), (22, 38, 7), (34, 40, 5))[: 2 if t == 7 else 4]):
             puff(p, FIFTH + dx, BASE - dy, r)
-    # the table, and one bowl in the middle of it
-    p.rect(0, BASE - 2, HALF_W, 4, "f4c47a")
-    p.rect(0, BASE + 2, HALF_W, HALF_H - BASE, "8a4a24")
-    p.rect(0, BASE + 2, HALF_W, 2, "5a2c1a")
-    bx = 172
-    p.poly([(bx - 19, BASE - 15), (bx + 19, BASE - 15), (bx + 12, BASE), (bx - 12, BASE)], "1a1026")
-    p.poly([(bx - 18, BASE - 15), (bx + 18, BASE - 15), (bx + 11, BASE - 1), (bx - 11, BASE - 1)], "e5384f")
-    p.blob(bx, BASE - 15, 18, 4, "ffd36e")
-    p.blob(bx - 2, BASE - 16, 11, 2, "fff0c2")
-    for i in range(4):
-        p.blob(bx - 9 + i * 6 + t % 2, BASE - 23 - (i * 5 + t * 3) % 9, 2, 2, "fff0c2")
+    # the table is deep enough that the bowl stands in front of everybody, and never in front of a face
+    p.rect(0, BASE - 2, HALF_W, 19, "c98a50")
+    p.rect(0, BASE - 2, HALF_W, 2, "f4c47a")
+    for y in (BASE + 4, BASE + 11):
+        p.rect(0, y, HALF_W, 1, "b87a44")
+    p.rect(0, BASE + 17, HALF_W, HALF_H - BASE, "8a4a24")
+    p.rect(0, BASE + 17, HALF_W, 2, "5a2c1a")
+    ramen(p, BOWL_X, BASE + 15, t)
     if 1 < t < 7:
-        sticks(p, FIFTH - 15, BASE - 10, -22 if t != 5 else 9, -4 if t != 5 else 2, "ffd34d")
+        sticks(p, FIFTH - 15, BASE - 5, -22 if t != 5 else 9, 4 if t != 5 else -4, "ffd34d")
     if t > 9:
         sticks(p, FIFTH + 15, BASE - 14, 30, -24, "ffd34d")
-    glow(p, 172, 74, 170, 90, "ffb04a", 0.22)
+    glow(p, 160, 74, 170, 90, "ffb04a", 0.22)
     if t == 9:  # nobody has to say it
         yy, xx = np.mgrid[0:HALF_H, 0:HALF_W]
         cone = np.abs(xx - 193) < 9 + np.maximum(0, yy - 20) * 0.24

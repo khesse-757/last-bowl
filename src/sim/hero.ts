@@ -17,6 +17,7 @@ import { stepRide } from './spider';
 import { stepSupport, trySupport } from './supports';
 import { stepHeat } from './ball';
 import { stepFly, tapDown } from './flight';
+import { juggles } from './punt';
 import { stepReload } from './shotgun';
 import { stepGod } from './thunder';
 import { ACT, FREE, HERO, ZONE, type Hero } from './state';
@@ -27,11 +28,11 @@ export function newHero(kind: number, tune: Tuning): Hero {
   const s = statsOf(tune, kind);
   return {
     on: kind >= 0 ? 1 : 0, kind: Math.max(0, kind), act: ACT.free, t: 0, x: 0, y: 0, vx: 0, vy: 0, face: 1, grounded: 1, drop: 0,
-    hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, smashBuf: 0, shootBuf: 0, runT: 0, supportBuf: 0, special: 0, specialBuf: 0, canCut: 0, freeze: 0, safe: 0,
+    hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, smashBuf: 0, shootBuf: 0, freshT: 255, runT: 0, supportBuf: 0, special: 0, specialBuf: 0, canCut: 0, freeze: 0, safe: 0,
     combo: 0, comboT: 0, shootT: 0, charge: 0, beat: 0, ride: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255,
     airUsed: 0, airT: 255, airMove: 0, dashX: 0, dashY: 0, grabT: 0, ledgeY: 0, turnT: 255, stopT: 255, passiveT: 0, shieldT: 0,
     revive: 0, homeX: 0, homeY: 0, hitBy: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
-    ammo: kind === HERO.jarl ? tune.bricks.shells : kind === HERO.spider ? 1 : 0, reloadT: 0, heat: 0, fly: 0, fuel: steps(tune.fly.lastMs), jumpT: 0, tapT: 0, godT: 0,
+    ammo: kind === HERO.jarl ? tune.bricks.shells : kind === HERO.spider ? 1 : 0, reloadT: 0, heat: 0, fly: 0, fuel: steps(tune.fly.lastMs), dives: 0, jumpT: 0, tapT: 0, godT: 0,
   }; // prettier-ignore
 }
 
@@ -50,6 +51,7 @@ export function stepHero(w: World, i: number, bits: number): void {
   h.jumpBuf = pressed & BTN.jump ? buffer : busy ? h.jumpBuf : less(h.jumpBuf);
   h.smashBuf = pressed & BTN.smash ? buffer : frozen ? h.smashBuf : less(h.smashBuf);
   h.shootBuf = pressed & BTN.shoot ? buffer : frozen ? h.shootBuf : less(h.shootBuf);
+  h.freshT = pressed & BTN.shoot ? 0 : Math.min(255, h.freshT + 1);
   h.supportBuf = pressed & BTN.support ? buffer : busy ? h.supportBuf : less(h.supportBuf);
   // Special waits longer: it works as soon as he is back on his feet. Pressed too early it is forgotten
   h.specialBuf = pressed & BTN.special && isFull(h) ? buffer * 3 : busy ? h.specialBuf : less(h.specialBuf);
@@ -136,6 +138,7 @@ export function walk(w: World, i: number, h: Hero, s: HeroStats, bits: number, s
   for (const f of w.foes) if (f.cling === i + 1) top *= w.tune.sock.clingSlow;
   for (const z of w.zones) if (z.kind === ZONE.scent && Math.abs(z.x - h.x) < z.w / 2 + 6 && h.y > z.y - z.h) top *= 0.62;
   if (h.kind === HERO.ink && friendDown(w)) top *= w.tune.ink2.rush;
+  if (h.kind === HERO.spider && juggles(w, h)) top *= w.tune.punt.walk;
   const air = h.grounded ? 1 : c.airControl;
   if (dir) {
     const speed = h.vx * dir;

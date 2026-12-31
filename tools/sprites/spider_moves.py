@@ -104,6 +104,28 @@ def strike(feet=((0, 0, 8), (-5, 0)), up=False, air=False, low=False):
     ]
 
 
+def juggle():
+    """Knee, step, other knee, step: it never touches the ground, and he never looks worried."""
+    return [
+        (pose(dy=0, lean=-2, feet=((7, -15, 12), (-4, 0)), near=(-16, -24), far=(14, -28), face="smirk", kick="near", hair=1), 1),
+        (pose(dy=1, lean=0, feet=((-6, 0), (7, 0)), near=(-16, -21), far=(15, -25), face="calm", nod=(0, -1)), 1),
+        (pose(dy=0, lean=-2, feet=((-5, 0), (8, -15, 12)), near=(-17, -25), far=(13, -27), face="grit", hair=-1), 1),
+        (pose(dy=1, lean=0, feet=((7, 0), (-6, 0)), near=(-15, -21), far=(15, -24), face="smirk", nod=(0, -1)), 1),
+    ]
+
+
+def punt():
+    """The whole leg, from behind his ear to over his head. Then he stands there and listens to it whistle."""
+    return [
+        (pose(dy=1, dx=2, lean=-8, feet=((27, -27, -30), (-2, 0, 8)), near=(-20, -30), far=(-3, -36), face="shout", hair=-2, kick="near",
+              fx=lambda p: crescent(p, FX + 1, FY - 17, 24, -40, 37, 15, HOT)), 1),
+        (pose(dy=-3, dx=2, lean=-9, feet=((22, -38, -60), (-2, -2, 14)), near=(-20, -27), far=(-4, -37), face="shout", hair=-2, kick="near",
+              fx=lambda p: crescent(p, FX + 1, FY - 19, -4, -64, 37, 9, HOT)), 1),
+        (pose(dy=-2, dx=1, lean=-7, feet=((17, -35, -70), (-2, 0, 8)), near=(-18, -25), far=(0, -33), face="grit", hair=1, kick="near"), 2),
+        (pose(dy=1, lean=0, feet=((9, -5, -10), (-5, 0)), near=(-12, -17), far=(11, -36), face="smirk"), 3),
+    ]
+
+
 def run_shoot():
     """Dribbles through it: the ball leaves on the long stride."""
     out = []
@@ -228,5 +250,5 @@ def clips():
     return {
         "idle": idle(), "waiting": waiting(), "run": run(), "jab1": tackle(), "jab2": flick(), "jab3": volley(), "jabair": heel(), "jump": jump(), "boost": boost(), "land": land(),
         "turn": turn(), "stop": stop(), "free": flick_jump(), "wallkick": wall_kick(), "shoot": strike(), "shootup": strike(up=True), "airshoot": strike(air=True),
-        "airshootup": strike(up=True, air=True), "runshoot": run_shoot(), "support": whistle(), "hurt": hurt(), "dazed": dazed(), "revive": revive(), "cough": cough(),
+        "airshootup": strike(up=True, air=True), "runshoot": run_shoot(), "juggle": juggle(), "punt": punt(), "support": whistle(), "hurt": hurt(), "dazed": dazed(), "revive": revive(), "cough": cough(),
     }

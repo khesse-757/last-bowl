@@ -61,7 +61,7 @@ export function resultsScreen(p: ResultParts): { root: HTMLElement; press: () =>
     if (c.robot) card.querySelector('h3')?.append(el('small', '', 'robot'));
     return { c, scene, card, cells, prize, g: pic.getContext('2d') as CanvasRenderingContext2D, turn: i * 11 };
   });
-  const head = el('header', '', '', el('h2', '', p.title), el('p', '', p.small));
+  const head = el('header', '', '', el('i', 'shop-sign', 'Dandelion'), el('h2', '', p.title), el('p', '', p.small));
   if (p.big) head.append(el('strong', 'huge', p.big));
   const buttons = p.ways.map((o, i) => button(o.text, o.go, i ? '' : 'main'));
   const root = el('section', 'screen shade results early', '', head, el('div', 'result-cards', '', ...cards.map((o) => o.card)), el('div', 'row', '', ...buttons)); // prettier-ignore

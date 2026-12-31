@@ -174,6 +174,103 @@ def eye(open_, mood="calm"):
     return p.finish(DARK)
 
 
+def lids(tight):
+    """Shut. Two heavy lids of rind with folds in them, and lashes of frost. `tight` is how hard it squeezes after a hit."""
+    p = Px(132, 104)
+    x, y = 66, 52
+    p.ellipse(x, y, 54, 39, [SKIN[2], SKIN[3], SKIN[5]])
+    for k in range(15):
+        a = k / 15 * math.tau
+        p.ellipse(x + math.cos(a) * 50, y + math.sin(a) * 35, 8, 6, [SKIN[2], SKIN[4], SKIN[5], SKIN[6]] if math.sin(a) > -0.2 else SKIN[1:4])
+    p.ellipse(x, y, 43, 29, [DARK], edge=DARK)
+    inside = ((p.xx + 0.5 - x) / 42) ** 2 + ((p.yy + 0.5 - y) / 28) ** 2 <= 1
+    u = (p.xx - x) / 43
+    seam = y + (11 - 3 * tight) - 9 * u * u + (np.sin(p.xx * 0.7) * 1.6 if tight else 0)
+    # the upper lid is a big round thing that hangs over the lower one
+    bulge = np.sqrt(np.clip(1 - u * u, 0, 1))
+    shade(p, inside & (p.yy < seam), 0.26 + bulge * 0.36 + (p.yy - y) / 95, SKIN[1:6], 0.3)
+    shade(p, inside & (p.yy >= seam), 0.3 + (p.yy - y) / 160, SKIN[1:5], 0.3)
+    for k in range(2 + tight):
+        fold = seam - 11 - k * 7 + u * u * 5
+        p.c[inside & (np.abs(p.yy - fold) < 0.7) & (np.abs(u) < 0.8 - k * 0.16)] = rgb(SKIN[1])
+        p.c[inside & (np.abs(p.yy - fold - 1.2) < 0.6) & (np.abs(u) < 0.7 - k * 0.16)] = rgb(SKIN[5])
+    p.c[inside & (np.abs(p.yy - seam) < 1.6)] = rgb(DARK)
+    for k in range(-4, 5):
+        lx, ly = x + k * 8.4, y + (11 - 3 * tight) - 9 * (k * 8.4 / 43) ** 2
+        p.limb((lx, ly), (lx + k * 1.3, ly + 8 - abs(k) * 0.4 - tight * 3), 1.3, 0.6, [SKIN[6]], only=inside | p.a)
+    return p.finish(DARK)
+
+
+def ball(tone, veins):
+    """Wide open, and lit from the inside. The rim swells a little."""
+    p = Px(132, 104)
+    x, y = 66, 52
+    p.ellipse(x, y, 56, 41, [SKIN[2], SKIN[3], SKIN[5]])
+    for k in range(15):
+        a = k / 15 * math.tau
+        p.ellipse(x + math.cos(a) * 52, y + math.sin(a) * 37, 8, 6, [SKIN[2], SKIN[4], SKIN[5], SKIN[6]] if math.sin(a) > -0.2 else SKIN[1:4])
+    p.ellipse(x, y, 45, 31, [DARK], edge=DARK)
+    p.ellipse(x, y, 42, 29, list(tone), edge=DARK)
+    r = np.random.default_rng(4)
+    for k in range(12):
+        a = k / 12 * math.tau + 0.1
+        q = (x + math.cos(a) * 40, y + math.sin(a) * 27)
+        for s in range(4):
+            to = (q[0] - math.cos(a) * 4 + r.uniform(-2, 2), q[1] - math.sin(a) * 3 + r.uniform(-1.5, 1.5))
+            p.limb(q, to, 0.9, 0.6, [veins], only=p.a.copy())
+            q = to
+    return p.finish(DARK)
+
+
+def aiming(t):
+    """The pupil while it aims: a red coal with a white heart, and four teeth that close like a sight."""
+    p = Px(52, 52)
+    p.ellipse(26, 26, 19, 19, ["7a1028", "e5233f", "ff5a3a"], edge=DARK)
+    p.ellipse(26, 26, 11, 11, ["ff7a2f", "ffc145"], edge="8f1c34")
+    p.ellipse(26, 26, 5 + t, 5 + t, ["ffffff"])
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        c, d = math.cos(a), math.sin(a)
+        p.limb((26 + c * 22, 26 + d * 22), (26 + c * (14 - t * 2), 26 + d * (14 - t * 2)), 2.4, 1.2, [DARK])
+    return p.finish(DARK)
+
+
+def swirl(t):
+    """The pupil when it sees stars: a spiral of gold."""
+    p = Px(52, 52)
+    p.ellipse(26, 26, 21, 21, ["d8862a", "ffc145", "fff0a8"], edge=DARK)
+    dx, dy = p.xx + 0.5 - 26, p.yy + 0.5 - 26
+    r = np.hypot(dx, dy)
+    arm = (np.arctan2(dy, dx) + r * 0.42 - t / 4 * math.tau) % math.tau
+    p.c[(r < 19) & (arm < 2.5)] = rgb("a8481c")
+    p.c[(r < 19) & (arm < 0.8)] = rgb(DARK)
+    p.c[r < 3.4] = rgb("ffffff")
+    return p.finish(DARK)
+
+
+def belly(t, hurt=False):
+    """The soft side of the moon, from below: a pale round drop of it, a little shy, with a navel right where you should hit it."""
+    p = Px(120, 84)
+    x, tone = 60, ["d8862a", "f6c070", "ffe0a0", "fff8dc"]
+    drop = 0 if hurt else t * 2
+    wide, high = (44, 22) if hurt else (37 - t, 27 + t)
+    y = 46 - (6 if hurt else 0) + drop
+    # it hangs from the roof of the cave, and there it is as brown as the rest
+    p.poly([(x - 30, 2), (x + 30, 2), (x + wide * 0.86, y), (x - wide * 0.86, y)], ["b8661c", "d8862a"], round_x=0.9, edge=DARK)
+    p.ellipse(x, y, wide, high, tone, edge=DARK)
+    p.ellipse(x, y - high * 0.45, wide * 0.8, high * 0.55, tone[1:], bias=-0.1)
+    for s in (-1, 1):
+        p.ellipse(x + s * wide * 0.62, y + high * 0.3, 7, 4, ["ff9a7a"], only=p.a.copy())
+    ny = y + high * 0.38
+    p.ellipse(x, ny, 7, 5.4, ["b8661c"], edge=DARK)
+    p.ellipse(x, ny + 1.4, 4, 2.6, ["5c2c10"])
+    if hurt:
+        for a in range(8):
+            c, d = math.cos(a * math.pi / 4), math.sin(a * math.pi / 4)
+            p.limb((x + c * 10, ny + d * 7), (x + c * 16, ny + d * 11), 1.2, 0.8, ["ffffff"], only=p.a.copy())
+    return p.finish(DARK)
+
+
 def pupil(t, wide=1.0):
     p = Px(44, 44)
     p.ellipse(22, 22, 15, 16, ["8f1c34", "e5384f", "ff7a5a"], edge=DARK)
@@ -267,29 +364,64 @@ def pod(t):
     return p.finish(DARK)
 
 
-def fog(t, size=0):
-    """Mold with an appetite. The middle one has a face, the small ones only follow."""
-    p = Px(72, 64)
-    x, y = 36, 42
-    tones = ["2a5a8a", "4a96b4", "8fdccc", "d8fff0"]
-    r = (17, 12)[size]
-    b = math.sin(t * math.tau / 6)
-    for k in range(6):
-        a = k / 6 * math.tau + t * 0.17
-        p.ellipse(x + math.cos(a) * r * 0.72, y + 3 + math.sin(a) * r * 0.36 + b, r * 0.52, r * 0.5, tones[:3])
-    p.ellipse(x, y - 1 + b, r * 0.92, r * 0.8, tones)
-    for k in range(5):
-        a = k * 2.4 + t * 0.5
-        p.dots([(x + math.cos(a) * r * 1.35, y - 6 - ((t * 3 + k * 7) % 20))], tones[3])
-    if not size:
-        chew = (2, 5, 7, 5, 2, 1)[t % 6]
+MOLD = ["143a52", "1f6478", "3f9a98", "8fdcc4", "e4fff0"]
+
+
+def mat(t, piece, dust=0):
+    """Mold. Flat, fuzzy, and it creeps. No heads, no faces: hairs, and little stalks with a bead of spores on each."""
+    p = Px(44, 44)
+    r = np.random.default_rng(60 + piece)
+    base = 38
+    thick = [7, 9, 8][piece] * (1 - dust * 0.3)
+    x = p.xx
+    top = base - thick - np.sin(x * 0.42 + piece * 2) * 1.6 - np.sin(x * 0.9 + piece) * 1.1
+    inside = (x >= 6) & (x < 38) & (p.yy >= top) & (p.yy < base)
+    if dust:
+        inside &= noise(44, 44, 3, 5 + piece) > dust * 0.62 - 0.62
+    shade(p, inside, 0.72 - (p.yy - top) / 14 + noise(44, 44, 4, 90 + piece) * 0.2, MOLD[:4], 0.5)
+    # hairs, short and all different, and every drawing they lean another way
+    for k in range(22):
+        hx = 6 + k * 1.45 + r.uniform(-0.5, 0.5)
+        root = base - thick - math.sin(hx * 0.42 + piece * 2) * 1.6 - math.sin(hx * 0.9 + piece) * 1.1 + 1
+        long = r.uniform(2, 6.5) * (1 - dust * 0.5)
+        lean = math.sin(t * math.pi / 2 + k * 0.6) * 1.3
+        p.limb((hx, root), (hx + lean, root - long), 0.7, 0.5, [MOLD[4] if k % 3 == 0 else MOLD[3]])
+    for k in range(0 if dust else 3):
+        hx = 10 + k * 11 + r.uniform(-2, 2)
+        root = base - thick
+        long = [13, 9, 17][(k + piece) % 3]
+        lean = math.sin(t * math.pi / 2 + k) * 1.6
+        p.limb((hx, root), (hx + lean, root - long), 0.8, 0.6, [MOLD[2]])
+        p.ellipse(hx + lean, root - long, 2.2, 2.2, [MOLD[3], MOLD[4]], edge=MOLD[0])
+    return p.finish("0c2238")
+
+
+def creep(t):
+    """The same stuff on its way up a wall."""
+    p = Px(44, 66)
+    r = np.random.default_rng(71)
+    for k in range(16):
+        y = 60 - k * 3.4
+        w = 7 * (1 - k / 18)
+        x = 22 + math.sin(k * 0.8) * 4
+        p.ellipse(x, y, w, 3.4, [MOLD[0], MOLD[1], MOLD[2]])
         for s in (-1, 1):
-            p.ellipse(x + s * 6, y - 5 + b, 2.6, 3, ["fff8a8"], edge=DARK)
-            p.dots([(x + s * 6, y - 4 + b)], DARK)
-        p.ellipse(x, y + 5 + b, 6, chew, ["1c2c5c"], edge=DARK)
-        if chew > 3:
-            p.dots([(x - 4 + k * 4, y + 6 + b - chew) for k in range(3)], "ffffff")
-    return p.finish("1c4c78")
+            p.limb((x + s * w * 0.8, y), (x + s * (w + r.uniform(1.5, 4)), y - 1 + math.sin(t * math.pi / 2 + k)), 0.7, 0.5, [MOLD[4] if k % 2 else MOLD[3]])
+    return p.finish("0c2238")
+
+
+def hint(t):
+    """What you do about mold, without a word: a cloud of gas, and an arrow down into the fuzz."""
+    p = Px(64, 52)
+    p.poly([(4, 3), (60, 3), (60, 41), (37, 41), (32, 47), (27, 41), (4, 41)], ["241a4a"], edge=DARK)
+    p.poly([(4, 3), (60, 3), (60, 5), (4, 5)], ["6a5aa8"])
+    b = -t
+    for dx, dy, q in ((-9, 2, 7), (9, 2, 7), (0, -2, 9), (-4, 5, 6), (5, 5, 6)):
+        p.ellipse(32 + dx, 14 + dy + b, q, q * 0.8, ["1f9a4a", "3bd671", "b8ffd0"])
+    p.poly([(29, 22 + t), (35, 22 + t), (35, 26 + t), (39, 26 + t), (32, 33 + t), (25, 26 + t), (29, 26 + t)], ["ffd34d"], edge=DARK)
+    for k in range(15):
+        p.limb((11 + k * 3, 39), (11 + k * 3 + (k % 3 - 1), 35 - k % 2 * 2), 1, 0.6, [MOLD[2 + k % 3]])
+    return p.finish(DARK)
 
 
 def slab(wide, high):
@@ -330,17 +462,20 @@ def few(f, n, hold, *a):
 
 SHEETS = quick({
     "rind": ({"strip": rind()}, (0, LINE)),
-    "rindtop": ({"strip": rind(True)}, (0, HIGH - 1 - LINE - 104)),
     "moongun": ({f"{m}{w}": few(gun, n, h, m, w) for w in range(3) for m, n, h in (("idle", 4, 12), ("warn", 2, 4), ("fire", 2, 3), ("hurt", 1, 9))}, (46, 58)),
     "tornrind": ({"loop": few(torn, 4, 9)}, (60, 64)),
     "cave": ({f"c{c}": [(cave(c, o), 1) for o in (0.12, 0.4, 0.75, 1)] for c in range(4)}, (140, 150)),
-    "mooneye": ({"idle": [(looking(d), h) for d, h in ((0, 60), (-14, 40), (14, 50))], "open": [(eye(o), 3) for o in (0, 0.25, 0.6, 1)], "loop": [(eye(1), 90), (eye(0.5), 4), (eye(0), 5), (eye(0.5), 4)], "mad": [(eye(1, "mad"), 40), (eye(0.9, "mad"), 8)], "sad": [(eye(0.95, "sad"), 60), (eye(0.2, "sad"), 7)], "hurt": [(eye(0.06), 1)]}, (66, 52)),
+    "mooneye": ({"idle": [(looking(d), h) for d, h in ((0, 60), (-14, 40), (14, 50))], "open": [(eye(o), 3) for o in (0, 0.25, 0.6, 1)], "loop": [(eye(1), 90), (eye(0.5), 4), (eye(0), 5), (eye(0.5), 4)], "mad": [(eye(1, "mad"), 40), (eye(0.9, "mad"), 8)], "sad": [(eye(0.95, "sad"), 60), (eye(0.2, "sad"), 7)], "hurt": [(eye(0.06), 1)], "shut": [(lids(0), 1)], "squint": [(lids(1), 1)], "red": [(ball(("ff9a7a", "ffd0b0", "fff0e0"), "e5233f"), 1)], "gold": [(ball(("ffd35a", "fff0a8", "ffffff"), "e09a2a"), 1)]}, (66, 52)),
+    "mooniris": ({"red": few(aiming, 2, 5), "gold": few(swirl, 4, 5)}, (26, 26)),
+    "softside": ({"loop": few(belly, 2, 16), "hurt": [(belly(0, True), 1)]}, (60, 78)),
     "moonpupil": ({"loop": [(pupil(0), 1)], "small": [(pupil(0, 0.45), 1)]}, (22, 22)),
     "wok": ({"down": [(wok("down", t), 9) for t in range(2)], "flip": [(wok("flip", t), 2) for t in range(2)], "up": [(wok("up"), 1)], "hot": [(wok("hot", t), 3) for t in range(2)], "glow": [(wok("glow", t), 8) for t in range(2)]}, (42, 76)),
     "dinnerbell": ({"down": [(bell("down"), 9)], "flip": [(bell("flip", t), 2) for t in range(2)], "up": [(bell("up"), 1)], "hot": [(bell("hot"), 3)], "glow": [(bell("glow"), 9)]}, (42, 76)),
     "curd": ({"spin": few(curd, 8, 3)}, (20, 20)),
     "pod": ({"spin": few(pod, 6, 4)}, (24, 26)),
-    "moldfog": ({"big": few(fog, 6, 7), "small": few(fog, 6, 7, 1)}, (36, 54)),
+    "moldmat": ({**{f"p{k}": few(mat, 4, 9, k) for k in range(3)}, **{f"d{k}": [(mat(0, k, d), 5) for d in (0.5, 1, 1.5)] for k in range(3)}}, (22, 38)),
+    "moldcreep": ({"loop": few(creep, 4, 9)}, (22, 62)),
+    "moldhint": ({"loop": few(hint, 2, 16)}, (32, 47)),
     "slab": ({"ramp": [(slab(104, 46), 1)], "roof": [(slab(128, 40), 1)]}, (78, 10)),
     "pothole": ({"loop": few(pothole, 2, 14)}, (60, 14)),
 })

@@ -1,4 +1,5 @@
 """The old street where it ends: the Dandelion with its lights out on the left, the cheese shop on the right, a wall at each end. `finale.py <out dir>`"""
+import json
 import math
 import sys
 from pathlib import Path
@@ -17,6 +18,19 @@ def window(p, x, y, w=26, h=30, lit=False):
     p.rect(x + w // 2 - 1, y, 2, h, "c89ab8")
     p.rect(x, y + h // 2, w, 2, "c89ab8")
     p.rect(x - 4, y + h + 2, w + 8, 3, "e8a0b8")
+
+
+FONT = json.loads((Path(__file__).resolve().parents[2] / "src/ui/font.json").read_text())
+
+
+def letters(p, text, x, y, col, k=1):
+    """The game's own lettering. Never the sign of a real place."""
+    for c in text:
+        for i, bits in enumerate(FONT[c]):
+            for row in range(8):
+                if bits >> row & 1:
+                    p.rect(x + i * k, y + row * k, k, k, col)
+        x += (len(FONT[c]) + 1) * k
 
 
 def front(p, x, w, wall, line, roof, tile):
@@ -74,11 +88,11 @@ for x, top, w, c, l in ((34, 66, 90, "2c2258", "3a2e70"), (118, 44, 104, "322660
             p.rect(k, y, 9, 13, l if p.r.random() < 0.7 else "c8883a")
 # the shop. Dark, for the first time in a hundred years
 front(p, 95, 230, "7a3448", "94485a", "a83a58", "e86a80")
-p.rect(150, 138, 120, 20, INK)
-p.rect(152, 140, 116, 16, "3a1c4a")
-dandelion(p, 166, 145)
-for k, c in enumerate(("ffd98a",) * 6):
-    p.rect(184 + k * 13, 145, 8, 6, c)
+p.rect(146, 134, 142, 26, INK)
+p.rect(148, 136, 138, 22, "3a1c4a")
+p.rect(148, 136, 138, 1, "6a3a72")
+dandelion(p, 162, 145)
+letters(p, "DANDELION", 177, 140, "ffd98a", 2)
 window(p, 116, 168, 34, 34)
 window(p, 262, 168, 34, 34)
 p.rect(180, 166, 58, FLOOR - 166, INK)

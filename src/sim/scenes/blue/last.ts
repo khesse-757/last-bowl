@@ -8,13 +8,13 @@ import { BOWL, END } from './plan';
 import { talk, TALK } from './voice';
 
 /** Where everybody stands for it. */
-export const PLACES = [-54, 54, -92, 92] as const;
+export const PLACES = [-78, 78, -126, 126] as const;
 
 /** `a` counts from the moment somebody lets go, 0 while everybody waits for that. */
 export function lastStart(w: World): void {
   // nothing left to pick up, only dinner
   w.pickups = [];
-  for (const h of w.heroes) if (h.on) Object.assign(h, { special: 100, gas: 100, hp: Math.max(h.hp, 60), act: ACT.free, t: 0, revive: 0 });
+  for (const h of w.heroes) if (h.on) Object.assign(h, { gas: 100, hp: Math.max(h.hp, 60), act: ACT.free, t: 0, revive: 0 });
   talk(w, TALK.last[0]);
 }
 
@@ -27,9 +27,10 @@ export function lastStep(w: World, gone: () => void): void {
   crew.forEach((h, n) => {
     const to = BOWL.x + (PLACES[n] ?? 0);
     h.x += Math.max(-2.4, Math.min(2.4, to - h.x));
-    if (h.y > FLOOR) h.y = FLOOR;
+    // and down on the floor, however high they were
+    h.y = run.a && run.a > END.in ? h.y : Math.min(FLOOR, h.y + (run.a > 1 ? 9 : 0));
+    if (run.a) h.vy = 0;
     h.face = Math.sign(BOWL.x - h.x) || 1;
-    h.special = Math.max(h.special, 100);
   });
   const there = run.partT > 70;
   if (!run.a) {
@@ -58,7 +59,8 @@ export function lastStep(w: World, gone: () => void): void {
       for (let n = 0; n < 12; n++) w.gas.emit(x, FLOOR - 16, Math.cos(n) * 3.4, -2 - (n % 4), kind, 1.3, 0, 0);
     });
   }
-  if (run.a > END.in && run.a < END.out) for (const h of crew) Object.assign(h, { y: FLOOR - (run.a - END.in) * 1.1, vy: 0, grounded: 0 });
+  if (run.a > END.in && run.a < END.out) for (const h of crew) Object.assign(h, { y: h.y - 1.1, vy: 0, grounded: 0 });
+  else if (run.a >= END.out) for (const h of crew) Object.assign(h, { vy: 0, grounded: 0 });
   if (run.a === END.out) w.emit('hush', BOWL.x, 100);
   if (run.a === END.quiet) w.emit('moonlight', BOWL.x, 100);
   if (run.a >= END.light) gone();

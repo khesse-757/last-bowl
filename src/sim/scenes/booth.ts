@@ -14,7 +14,18 @@ export const LAST_BOWL = 9;
 /** Steps: a smell, a look around, a verdict, and the lamps go. */
 export const BEATS = { smell: 70, look: 130, not: 215, out: 300 } as const;
 /** And then it really goes wrong: dark, the wall comes down, windows, a face, dinner leaves, the table goes over. */
-export const WRONG = { wall: 36, burst: 78, face: 96, gone: 160, cook: 206, flip: 336, fight: 356 } as const;
+export const WRONG = {
+  wall: 36,
+  burst: 78,
+  face: 96,
+  sniff: 126,
+  sees: 212,
+  grabs: 262,
+  gone: 296,
+  cook: 350,
+  flip: 476,
+  fight: 494,
+} as const;
 const TABLE_AT = 250;
 /** Where the Stink holds the last bowl when it tips over. */
 export const BOWL_UP = { x: 300, y: 112, from: TABLE_AT } as const;
@@ -118,7 +129,14 @@ function wrong(w: World): void {
   if (skips(w) && t > 12) return toFight(w);
   if (t === WRONG.wall) w.emit('rumble', 430, 60);
   if (t === WRONG.burst) for (const d of BOOTH_DOORS) if (d.look !== 'front') w.emit('glass', d.x, d.y - 20);
-  if (t === WRONG.face) w.emit('roar', 430, 90);
+  // it leans in, and for one long breath it forgets that it is a monster. Then it sees four people looking at it
+  if (t === WRONG.face) w.emit('rumble', TABLE_AT, 90);
+  if (t === WRONG.sniff) w.emit('sniffs', TABLE_AT, 100);
+  if (t === WRONG.sees) w.emit('hush', TABLE_AT, 100);
+  if (t === WRONG.grabs) {
+    w.emit('roar', TABLE_AT, 90);
+    w.emit('thief', TABLE_AT, 90);
+  }
   if (t === WRONG.cook) say(w, 35, TABLE_AT, 150);
   // out of the bowl, up, and gone with the wind
   if (t >= WRONG.gone && t < WRONG.gone + 18 && (t - WRONG.gone) % 6 === 0) {

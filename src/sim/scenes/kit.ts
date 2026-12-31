@@ -35,7 +35,7 @@ export interface Scene {
   /** A pod came down here. */
   hatched?(w: World, x: number, y: number, which: number): void;
   /** How much of a hit counts. For bosses who want to be beaten their own way. */
-  soak?(w: World, f: Foe, from: string): number;
+  soak?(w: World, f: Foe, from: string, who: number): number;
   /** True while nothing can finish him yet, because the best part is still to come. */
   spared?(w: World, f: Foe): boolean;
   /** Where a bowl puts you, if the spot you fell on is no place to stand. */

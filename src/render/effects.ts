@@ -1,4 +1,5 @@
 import { FLOOR } from '../sim/rooms';
+import { BACK } from '../sim/scenes/blue/plan';
 import { Rng } from '../sim/rng';
 import { FOE, FREE, GATE, type SimEvent } from '../sim/state';
 import { frameAt, frameOver } from './clips';
@@ -210,6 +211,97 @@ export class Effects {
       case 'ink':
         this.add('burst', 'pop', x, y + 20);
         return this.chips('petal', x, y, 12, 2.4);
+      case 'boom':
+        this.add('burst', n === 2 ? 'bang' : 'pop', x + dir * 6, y + (n === 2 ? 0 : 20));
+        this.dust(x - dir * 34, y + 22, n * 3, n * 1.1);
+        return this.chips('petal', x, y, n * 5, 1.4 + n, dir);
+      case 'boomhit':
+        this.add('burst', n === 2 ? 'bang' : 'pop', x, y + (n === 2 ? 0 : 18));
+        if (n === 2) this.add('burst', 'poof', x + dir * 16, y);
+        return this.chips('petal', x, y, n * 6, 1.6 + n, dir);
+      case 'knee':
+        return this.add('fx', 'spark', x, y);
+      case 'glows':
+        this.add('burst', 'pop', x, y + 22);
+        return this.chips('dizzy', x, y, 6, 2);
+      case 'punt':
+        this.add('burst', 'bang', x + dir * 8, y);
+        this.dust(x - dir * 14, y + 24, 8, 2.4);
+        return this.chips('dizzy', x, y, 6, 2.6, dir);
+      case 'punthit':
+        this.add('burst', 'bang', x, y);
+        return this.chips('dizzy', x, y, n ? 10 : 4, n ? 4 : 2.6, dir);
+      case 'meteor':
+        return this.add('burst', 'pop', x, y + 20);
+      case 'crater':
+        this.add('boom', 'bang', x, y - 6, { life: 22 });
+        this.dust(x, y, 12, 3);
+        return this.chips('brick', x, y - 4, 7, 3.4);
+      case 'lidhit':
+        this.dust(x, y + 20, 5, 1.6);
+        return this.chips('petal', x, y, 3, 2);
+      case 'pupil':
+        this.add('burst', 'bang', x, y);
+        return this.chips('dizzy', x, y, Math.min(14, 4 + n / 4), 4);
+      case 'eyepop':
+        this.add('boom', 'bang', x, y, { life: 16 });
+        return this.dust(x, y + 26, 10, 3);
+      case 'dizzy':
+        this.add('boom', 'bang', x, y, { life: 18 });
+        this.add('burst', 'pop', x, y + 20);
+        return this.chips('dizzy', x, y, 14, 4.4);
+      case 'turned':
+        this.add('burst', 'bang', x, y);
+        this.add('burst', 'pop', x, y + 18);
+        return this.chips(n === BACK.card ? 'card' : n === BACK.push ? 'petal' : 'dizzy', x, y, 14, 4.6);
+      case 'push':
+        this.add('fx', 'spark', x + dir * n * 0.6, y);
+        return this.chips('petal', x + dir * n * 0.6, y, 3, 3);
+      case 'moldclear':
+        for (let i = 0; i < 5; i++) this.add('burst', 'poof', x + (i - 2) * n * 0.2, y - 6 - (i % 2) * 10, { vy: -0.5 });
+        return this.dust(x, y, 12, 2.6);
+      case 'blisterpop':
+        this.add('burst', 'pop', x, y);
+        return this.chips('dizzy', x, y, 10, 3);
+      case 'clapwarn':
+        return this.dust(x, FLOOR, 6, 1.4);
+      case 'clapped':
+        this.add('boom', 'bang', x, y, { life: 18 });
+        return this.dust(x, FLOOR, 12, 3.2);
+      case 'maskbreak': {
+        // the piece that is off flies away in shards, from the middle of its quarter
+        const [mx, my] = [x + (n % 2 ? -70 : 70), n < 3 ? 70 : 170];
+        this.add('boom', 'bang', mx, my, { life: 20 });
+        for (let i = 0; i < 5; i++) this.add('burst', 'pop', mx + ((i * 41) % 90) - 45, my + ((i * 29) % 60) - 20);
+        for (let i = 0; i < 12; i++)
+          this.add('maskshard', 'loop', mx + ((i * 37) % 90) - 45, my + ((i * 23) % 60) - 30, {
+            vx: (this.rng.next() - 0.5) * 6,
+            vy: -2 - this.rng.next() * 4,
+            pull: 0.2,
+            life: 70,
+            loop: true,
+            t: i * 5,
+          });
+        return this.chips('dizzy', mx, my, 14, 5);
+      }
+      case 'blown':
+        for (let i = 0; i < 16; i++) this.dust(x + (i - 8) * 24, FLOOR - (i % 4) * 26, 2, 5);
+        return;
+      case 'cameo':
+        this.add('boom', 'bang', x - dir * 230, y - 40, { life: 16 });
+        return this.dust(x - dir * 60, y, 14, 3.4);
+      case 'hugejump':
+        for (let i = 0; i < 10; i++) this.dust(x + (i - 5) * 30, y, 3, 3.4);
+        return this.add('boom', 'bang', x, y, { life: 18 });
+      case 'grabbed':
+        this.dust(x, y + 50, 10, 2.4);
+        return this.chips('dizzy', x, y, 12, 4);
+      case 'cameohit':
+        return this.dust(x, y, 14, 3);
+      case 'moldhint':
+        // one at a time
+        if (this.bits.some((b) => b.sheet === 'moldhint')) return;
+        return this.add('moldhint', 'loop', x, Math.max(70, y - 26), { life: 110, loop: true });
       case 'inkhit':
         return this.chips('petal', x, y, 4, 1.8, dir);
       case 'wallhit':

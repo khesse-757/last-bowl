@@ -1,3 +1,4 @@
+import { OPEN_ROAD } from '../sim/openRoad';
 import { SWING, type SimEvent } from '../sim/state';
 
 /** What every move is called, by hero number: JARL, SPIDER, INK, COACH. */
@@ -67,7 +68,8 @@ export function moveName(e: SimEvent, kind: number, aim: 'low' | 'up' | ''): str
     case 'chai': return 'Chai Thermos';
     case 'ink': return 'Living Ink';
     case 'charged': return 'Full Charge';
-    case 'sign': return of(kind).signature;
+    case 'punt': return e.n ? 'Meteor Punt' : 'The Punt';
+    case 'sign': return e.n === OPEN_ROAD ? 'Open Road' : of(kind).signature;
     case 'link': return 'Link';
     case 'bigone': return 'The Big One';
     case 'print': return 'Brick Wall';
@@ -89,11 +91,14 @@ export function checklist(kind: number): { name: string; keys: string }[] {
     { name: n.shots.straight, keys: '{shoot}' },
     // COACH jumps twice like anybody else, and a long press is what makes him fly
     ...(kind === 3 ? [{ name: 'Double Jump', keys: '{jump} x2' }] : []),
+    ...(kind === 1 ? [{ name: 'The Punt', keys: 'Hold {shoot}, let go' }] : []),
+    ...(kind === 2 ? [{ name: 'Full Charge', keys: 'Hold {shoot}, let go' }] : []),
     { name: n.air, keys: kind === 3 ? 'Hold {jump}' : '{jump}, {jump}' },
     { name: 'Gas Boost', keys: '{jump} x3' },
     kind === 0 ? { name: 'Brick Wall', keys: 'Hold {down}' } : { name: n.shots.low, keys: '{down} + {shoot}' },
     { name: n.support, keys: '{support}' },
     { name: n.signature, keys: '{special}, when full' },
+    ...(kind === 2 ? [{ name: 'Open Road', keys: '{jump}, {special}, when full' }] : []),
     { name: n.emote, keys: '{emote}' },
   ];
 }

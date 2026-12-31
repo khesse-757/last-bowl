@@ -66,6 +66,7 @@ Three presses, three steps. Landing gives them all back.
 - **Aim Help, for everybody:** shots bend toward the nearest target in a wide cone ahead, up or down, and a small mark shows which one. JARL's bricks and
   INK's blasts lean on it most. It is on from the start and can be switched off in Settings.
 - **The dive punch:** Smash in the air crosses the screen diagonally, hits hard and bounces him back up with some flight returned. Jump pulls him out of it.
+  Every next dive before he lands does half of the one before, gives no flight back and does not protect him. A boss bounces him away. Landing resets it.
 - A press just above the ground is still a jump, never a wasted free move or a wasted boost.
 
 **Ledges.** Everyone grabs the end of a platform when he falls past it with his hands at the right height. Up, jump or a push toward the
@@ -76,7 +77,8 @@ platform pulls him up. Down lets go. Steering away means he never grabs.
 The hammer is the strongest sustained close attack in the game. COACH's cards reach the furthest. The brick blaster is a real
 shotgun: devastating when touching, weak at two body lengths, nothing beyond three. Two shots, then a chunky reload, and a swing of
 the hammer snaps one brick back in. SPIDER has one ball, and keeping it alive is where his damage is: strike it again on its way
-back, up to three times, a little harder each time. INK's taps are small and his full charge is huge.
+back, up to three times, a little harder each time. Holding Shoot charges the Punt, his one heavy shot. Nobody may do more than one and a half times his normal
+damage by repeating one thing. INK's taps are small and his full charge is huge.
 When four different heroes play the same scene nobody should deal more than 35 percent of the damage or less than 18. COACH may deal
 the least if his healing and marks make up for it. JARL is clearly the toughest hero. If he gets
 too strong, tune the wall or the enemies, never his health. `tests/balance.test.ts` holds these as numbers.
@@ -145,6 +147,7 @@ At 100 it glows and rings, and the Special button works. Below 100 the button do
 | JARL | Thunderclap | He calls the bolt into the axe and brings it down in one line, the way he faces. Then he is a thunder god for 6 seconds: a third taller, sparks on every hit, and nothing stops him |
 | SPIDER | Kickstart | A motorbike roars in. He launches off it into a bicycle kick and volleys a blazing ball through everyone |
 | INK | Full Send | A low sprint, plain arm back, tattooed arm leading and glowing. He plants his feet and a violet wave clears the lane |
+| INK, in the air | Open Road | His motorbike catches him, slams down, rides out through everyone and comes back from behind. As strong as Full Send |
 | COACH | Silent But Deadly | Glasses, a seal of cards, one tap on the ground, half a second of silence, then the lane lights up green and gold |
 
 They last 1.5 to 2.5 seconds and nothing can hurt the hero meanwhile. Pressed in the air, he drops to the ground first.

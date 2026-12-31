@@ -3,6 +3,7 @@ import { AFTER, PART } from '../sim/scenes/block';
 import { CHAMP, MIDDLE, RING, theChamp, WAVE } from '../sim/scenes/champ';
 import { HOLES, VENT } from '../sim/scenes/guards';
 import { things, zonesOf } from '../sim/scenes/kit';
+import { CHAMP_SEES } from '../sim/scenes/beats';
 import { FOE, MODE, ZONE } from '../sim/state';
 import type { World } from '../sim/world';
 import type { ClipOf, Put } from './cast';
@@ -20,6 +21,13 @@ const HOUSES = [
   { vent: VENT.legs, x: 992, w: 436, lights: [1070, 1210, 1350] },
 ] as const;
 
+/** By machine: its pot, and the book it cooks from. */
+const STOVES = [
+  { vent: VENT.guarded, pot: 396, book: 300, y: 126 },
+  { vent: VENT.breathing, pot: 806, book: 712, y: FLOOR },
+  { vent: VENT.legs, pot: 1300, book: 1180, y: 126 },
+] as const;
+
 /** How long ago a lamp came on, or below nothing if it did not yet. In the dark they go on from where you are to where you should be. */
 const since = (w: World, n: number): number => (w.run.part === PART.hunt ? 999 : w.run.part === PART.dark ? w.run.partT - 60 - n * 9 : 999);
 
@@ -30,6 +38,12 @@ export function blockSet(w: World, put: Put, clip: ClipOf): void {
     const sheet = h.y === FLOOR ? 'manhole' : 'frontdoor';
     put(sheet, clip(sheet, busy ? 'open' : 'shut').frames[0] ?? 0, h.x, h.y);
   }
+  // this is a kitchen. Somebody is trying to cook
+  for (const { vent, pot, book, y } of STOVES) {
+    put('badpot', alive(w, vent) ? frameAt(clip('badpot', 'loop'), w.run.tick + pot) : (clip('badpot', 'spill').frames[0] ?? 0), pot, y);
+    if (alive(w, vent)) put('cookbook', 0, book, y);
+  }
+  if (w.run.part === PART.friend && w.run.partT >= CHAMP_SEES.breaks) put('badpot', clip('badpot', 'spill').frames[0] ?? 0, w.run.c, FLOOR);
   LAMPS.forEach((x, n) => put('spot', clip('spot', since(w, n) > 0 ? 'on' : 'off').frames[0] ?? 0, x, FLOOR));
   if (w.run.part !== PART.hunt) ropes(w, put, clip, true);
 }

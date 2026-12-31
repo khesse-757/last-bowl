@@ -41,19 +41,26 @@ def head(p, x, y, mood, back=False):
         return
     p.poly([(x - 5, y - 17), (x + 5, y - 17), (x + 2, y - 5), (x - 2, y - 5)], GOLD[1:], edge=DARK)
     for s in (-1, 1):  # eye holes with golden wings
-        p.poly([(x + s * 2, y - 4), (x + s * 15, y - 11), (x + s * 13, y + 3), (x + s * 4, y + 3)], GOLD[1:], edge=DARK)
+        wing = [(x + s * 2, y - 10), (x + s * 15, y - 3), (x + s * 13, y + 5), (x + s * 4, y + 3)] if mood == "sorry" else [(x + s * 2, y - 4), (x + s * 15, y - 11), (x + s * 13, y + 3), (x + s * 4, y + 3)]
+        p.poly(wing, GOLD[1:], edge=DARK)
         if mood == "x":
             p.limb((x + s * 8 - 3, y - 4), (x + s * 8 + 3, y + 1), 1, 1, [DARK])
             p.limb((x + s * 8 + 3, y - 4), (x + s * 8 - 3, y + 1), 1, 1, [DARK])
         elif mood == "happy":
             for k in range(-3, 4):
                 p.dots([(x + s * 8 + k, y - 2 - (3 - abs(k)) * 0.7)], DARK)
+        elif mood == "sorry":  # he looks at the floor, or at something very small
+            p.ellipse(x + s * 8, y, 3.8, 3.4, ["ffffff"])
+            p.ellipse(x + s * 8, y + 2, 1.8, 1.6, [DARK])
+            p.limb((x + s * 5, y - 4), (x + s * 11, y - 2), 1, 1, [DARK])
         else:
             p.ellipse(x + s * 8, y - 1, 3.8, 3, ["ffffff"])
             p.ellipse(x + s * 8 + 1, y - 1, 1.6, 2, [DARK])
     # jaw, moustache, teeth
     p.ellipse(x, y + 11, 11, 7.5, SKIN[1:], edge=DARK)
-    if mood in ("yell", "x"):
+    if mood == "sorry":
+        p.dots([(x + k, y + 13 + (k * k) // 9) for k in range(-4, 5)], DARK)
+    elif mood in ("yell", "x"):
         p.ellipse(x, y + 12, 7, 4.5, ["5a0c1c"], edge=DARK)
         p.poly([(x - 5, y + 9), (x + 5, y + 9), (x + 4, y + 11), (x - 4, y + 11)], ["fff7e2"])
     else:
@@ -238,6 +245,7 @@ CLIPS = {
     "dazed": [(body(t, "x", lean=(-6, 0, 6, 0)[t], squat=6, arms=((-34, 26), (34, 26)), sweat=False), 8) for t in range(4)],
     "down": [(down(t), 12) for t in range(2)],
     "shake": [(body(t, "happy", arms=((-38, 10), (54, 4 - t * 8)), open_=False, sweat=True), 6) for t in range(2)],
+    "sorry": [(body(t, "sorry", squat=(8, 9)[t], arms=((-9, 31), (9, 31)), elbows=((-42, 18), (42, 18)), sweat=False), 16) for t in range(2)],
     "wash": [(washing(t), 5) for t in range(4)],
     "clean": [(body(t, "happy", arms=((-38, -14), (40, -40 - t * 3)), open_=True, sweat=False), 8) for t in range(2)],
 }

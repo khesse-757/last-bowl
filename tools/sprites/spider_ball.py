@@ -34,6 +34,8 @@ SPOTS = {
     "airshoot": rest(3, 0, -5), "airshootup": rest(3, 0, -5),
     "hang": [(-2, 5, 0), (-1, 5, 0), (-2, 5, 0), (-3, 5, 0)], "pull": [(-1, -4, 0), (-2, -5, 1), (1, -4, 2)],
     "crouch": roll(8, 1), "crouched": rest(4, 1), "rise": roll(6, 13), "crouchhit": rest(4, 1), "crouchshoot": rest(3, 1),
+    # the game itself lets it rise and fall between his knees
+    "juggle": [(14, -26, 0), (14, -34, 1), (14, -26, 2), (14, -34, 3)], "punt": rest(4),
     "shoot": rest(3), "shootup": rest(3),
     "support": roll(17, 17, 19), "cough": rest(2, 17),
     # loose beside him, until he is up

@@ -86,7 +86,8 @@ describe('the block', () => {
 
   it('takes long enough to be a moment', () => {
     expect(AFTER.done).toBeGreaterThan(240);
-    expect(AFTER.done).toBeLessThan(420);
+    // a broken machine, a taste, the ember, a handshake and a shower
+    expect(AFTER.done).toBeLessThan(660);
   });
 });
 

@@ -61,6 +61,48 @@ def face(mouth=0.4, brow=0, blink=False, t=0):
     return p.finish(DARK)
 
 
+def nose(p, x, y, wide):
+    for s in (-1, 1):
+        p.ellipse(x + s * 7, y, 3 + wide, 2.4 + wide * 0.8, [DARK])
+
+
+def sniff(t):
+    """It smells dinner. For one moment it is not a monster at all."""
+    p = blob_of(t, 0.06)
+    x, y = 84, 66
+    for s in (-1, 1):
+        ex, ey = x + s * 25, y - 11
+        # eyes shut, and happy
+        p.dots([(ex + i, ey - 6 + (i * i) // 22 + k) for i in range(-13, 14) for k in range(3)], DARK)
+        p.ellipse(ex + s * 9, ey + 14, 8, 4, ["e8a05a"])
+    nose(p, x, y + 6, 1.4 if t % 2 else 0)
+    p.dots([(x + i, y + 25 - (i * i) // 40 + k) for i in range(-22, 23) for k in range(3)], DARK)
+    return p.finish(DARK)
+
+
+def stare(t):
+    """Four people are looking at it."""
+    p = blob_of(t, 0.03)
+    x, y = 84, 66
+    for s in (-1, 1):
+        ex, ey = x + s * 26, y - 13
+        p.ellipse(ex, ey, 19, 19, ["fff8c8"], edge=DARK)
+        p.ellipse(ex, ey + 9, 4, 4, ["c2203a", DARK])
+    p.ellipse(x + (t % 2), y + 23, 6, 4, ["1a0c1c"], edge=DARK)
+    p.ellipse(x + 66, y - 34 + t * 2, 4, 6, ["8fd8ff", "e8f8ff"], edge=DARK)
+    return p.finish(DARK)
+
+
+def blob_of(t, wobble):
+    p = Px(168, 128)
+    for i in range(16):
+        a = i / 16 * math.tau
+        r = 1 + wobble * math.sin(t * 1.6 + i * 2.1)
+        p.ellipse(84 + math.cos(a) * 54 * r, 66 + math.sin(a) * 38 * r, 19, 17, STINK[1:4])
+    p.ellipse(84, 66, 60, 44, STINK[1:4])
+    return p
+
+
 def arm(t):
     """What it reaches with. The hand is at the top."""
     p = Px(64, 144)
@@ -101,7 +143,7 @@ def bubble(t):
 
 
 SHEETS = {
-    "stinkface": ({"calm": [(face(0.2, 2, t=0), 3), (face(0.3, 2, t=1), 3), (face(0.2, 2, True, 2), 1), (face(0.3, 2, t=3), 3)], "roar": [(face(1, 6, t=0), 1), (face(0.85, 7, t=1), 1), (face(1, 6, t=2), 1)]}, (84, 66)),
+    "stinkface": ({"calm": [(face(0.2, 2, t=0), 3), (face(0.3, 2, t=1), 3), (face(0.2, 2, True, 2), 1), (face(0.3, 2, t=3), 3)], "roar": [(face(1, 6, t=0), 1), (face(0.85, 7, t=1), 1), (face(1, 6, t=2), 1)], "sniff": [(sniff(t), 5) for t in range(4)], "stare": [(stare(t), 6) for t in range(2)]}, (84, 66)),
     "goo": ({"edge": [(edge(t), 2) for t in range(4)]}, (0, 16)),
     "goofill": ({"loop": [(fill(t), 3) for t in range(4)]}, (0, 0)),
     "stinkarm": ({"reach": [(arm(t), 2) for t in range(3)]}, (32, 20)),

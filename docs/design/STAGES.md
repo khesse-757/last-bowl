@@ -56,11 +56,11 @@ on breaks, burns or turns off, so you have to go. Everything on the road is anno
 Obstacles weigh a ton and flatten enemies too. **The Road Hog** is a boar on a chopper who rams, jousts with a plunger and throws what he runs over. It is his truck.
 
 **The horn.** On the bridge a big gold horn drops down beside the cab, and once more against the Road Hog. Hit it, and two bikes roar in from behind with their own music.
-Whoever plays SPIDER or INK rides for about twenty seconds, on the road in front of the truck: SPIDER does wheelies and kicks scooters into the sea, INK drags a violet
+Whoever plays SPIDER or INK rides for about twenty seconds, a second one too, on the road in front of the truck: SPIDER does wheelies and kicks scooters into the sea, INK drags a violet
 trail that cuts everything behind him. They can ramp up onto the truck and back, and nobody on a bike can fall off. Whoever of the two is not in the crew comes as a guest,
 does his part, waves and rides off.
 
-**The machines** pump out the Stink's smoke. **The Pump** sits behind Lid Rats and a Stink Bug nest. **The Lung** breathes in and out, and its breath throws Bean Cans at you.
+**The machines** are the Stink's kitchen. It tries to cook the broth and only knows how to make one smell: pots, ladles, a cookbook upside down. **The Pump** sits behind Lid Rats and a Stink Bug nest. **The Lung** breathes in and out, and its breath throws Bean Cans at you.
 **The Runner** flees through the floors and drops Fruit Fly Clouds behind it. As each one dies the smoke thins, the street behind it lights up and the others get angrier.
 
 **The Champ** is a wrestler the size of a garage who has never once showered after a match. Proud, funny, very good at his job. Shots slide off the sweat. Smashes, grabs,
@@ -79,7 +79,7 @@ his own ropes. He ends as a friend, takes a shower at last, and comes back in th
    street lamps go out one by one, the small moon sinks behind the roofs, and the big one comes up.
 5. **Blue Moon.** See below.
 
-**Blue Moon** is the final boss of this chapter, five to six minutes long. **The boss is the place:** you are under it, on it, or in it, never beside it. It fills the
+**Blue Moon** is the final boss of this chapter, under eight minutes long. **The boss is the place:** you are under it, on it, or in it, never beside it. It fills the
 upper half of the picture and runs off both sides. **You win with its own weapons:** hitting it does little, sending its attacks back does a lot. Every blow
 changes the place, the light, the voice and the music. It never stops talking, in short lines and a wobbly blue voice, funny first, then nervous, then honest.
 
@@ -87,9 +87,16 @@ changes the place, the light, the voice and the music. It never stops talking, i
 | --- | --- | --- |
 | The Blue Beam | A crater glows, a thin red line follows you and stops. Then a thick laser cuts across the street and leaves burning blue mold | Get out of the line, or stand behind an iron wok or a dinner bell, turn it, and the beam goes back up. After that the wok is red hot for a while, so the next one belongs to the bell |
 | Curds | A shadow, then bouncing cheese curds as big as heads | Hit them back up into a gun |
-| Mold breath | Craters puff blue fog that creeps along the ground and eats food | Whatever you spend gas on clears it: a cloud, JARL's laugh, SPIDER's car, COACH's camp |
+| Mold | Flat blue fuzz that creeps over the floor and up the walls, with spores in the air. Never a shape like a body | Hitting it only shows a gas puff and an arrow. Whatever you spend gas on makes it crumble at once |
 | Sock pods | Hatches open, pods fall and burst | Fill the Special. A Bean Can is a gift |
-| The Slam | The whole sky comes down. One gap stays bright | Get into the gap. Then it is stuck, and you can climb onto its face |
+| The Slam | Everything goes dark and red. A wide column of gold light falls through the hole in the cheese | Get into the light. 3.5 seconds the first time, never less than 2.5. Then you stand in a small cave under the soft side of the moon. Hit it |
+
+**The eyes are the heart of the fight,** outside and inside. **Shut:** heavy lids, any hit counts, a few good ones pop it open. **Open and red:** it aims. Hit it now
+and the beam goes wild and burns one of its own guns. **Open and gold:** dizzy. Everything you have, in the pupil. After each broken gun it leans down, so everybody can
+reach an eye. The Punt, a full charge and Sky Hammer are great at it, and COACH can fly to it.
+
+**Every hero has his own way to send a beam back,** besides the wok and the bell. JARL bats it back with a well timed swing. INK meets it with a full charge, two beams push,
+and mashing Shoot wins. SPIDER punts the ball up the beam. COACH holds up a card and the beam splits into three. Curds you hit back hurt an open eye most.
 
 Two at once alone, three with three or four players. Everything is announced at least 700 ms ahead, with its own sound.
 
@@ -98,9 +105,17 @@ Two at once alone, three with three or four players. Everything is announced at 
    shakes, tilts and hangs on its end. It holds longer with friends on it.
 3. **On the moon.** A blue horizon that curves, the city far below, higher jumps. Half a minute at full speed, then down through the open eye.
 4. **Inside.** A cathedral of cheese. The bowl hangs in gold light, held by four strings: turn a beam, smash the clamp, clear the mold, ride a slam. After each
-   one a regular breaks in and the room changes. Then every Special fills, and one last fart, all four together. Alone, the others stand there as light.
+   one a regular breaks in and the room changes.
+5. **The last stand.** The last string snaps, the bowl falls toward your hands, and the hand of the Stink catches it. About a minute and a half: three attacks, then a breath. Socks,
+   golden blisters and attacks turned around fill your Special. A bowl with four parts, one in each hero's color, shows who is ready. Then it breathes in, a ring closes with four
+   drum beats, and a Special while the ring is gold breaks a quarter of its mask. Within five seconds of each other they chain. Missing costs half the bar and one more round.
+   Alone, yours opens the door and the boyz come in one after another. Then one last fart, all four together. Nobody gets a free Special.
 
-A checkpoint after every part, after two guns, and after two strings. Every gun and every string heals the crew a little. Four guns, then four strings, shown as icons that break. Never a health bar.
+**It never cuts.** The bowl shoots out of the pot and we follow it to the small moon, which comes closer and does not stop. The piece of street you stand on is the first to rise. One
+last jump, and up becomes down in the middle of it. The great eye grows on the horizon, you jump in and fall for three seconds through cheese. At the end you fall with the rain of
+fondue and land where it all began.
+
+A checkpoint after every part, after two guns, after two strings, and right before the last stand. Every gun and every string heals the crew a little. Four guns, then four strings, shown as icons that break. Never a health bar.
 
 Losing goes back to the start of the phase, fast, with a joke.
 
@@ -196,7 +211,7 @@ It smells of hot plastic and it is not finished yet.
 
 ## Finale: The Booth
 
-Back at the Dandelion. A two minute fight with the Stink itself, a fog with a face, thickest under the crew's booth.
+Back at Dandelion. A two minute fight with the Stink itself, a fog with a face, thickest under the crew's booth.
 No health bar. It ends with The Big One. Then the soccer bag. See STORY.md.
 
 ## On the bench

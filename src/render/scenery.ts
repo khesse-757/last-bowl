@@ -1,5 +1,5 @@
 import { FLOOR } from '../sim/rooms';
-import { BOOTH_DOORS, BOOTH_GUESTS, COVER, EXIT, LAST, POT, WRONG } from '../sim/scenes/booth';
+import { BOOTH_DOORS, BOOTH_GUESTS, BOWL_UP, COVER, EXIT, LAST, POT, WRONG } from '../sim/scenes/booth';
 import { rattling, type Exit, type Party } from '../sim/scenes/doors';
 import { hatchOf, HOT, KITCHEN_DOORS, PREP } from '../sim/scenes/kitchen';
 import { FOE, MODE, ZONE, type Foe } from '../sim/state';
@@ -91,6 +91,12 @@ function thing(w: World, f: Foe, put: Put, clip: ClipOf, t: number): void {
     put('topping', frameAt(clip('topping', `run${f.tag % TOPPINGS}`), t + f.tag), f.x, f.y, { face: f.face });
 }
 
+/** Calm, a deep happy sniff, four people staring back, and then what it came for. */
+const mood = (t: number): string =>
+  t < WRONG.sniff ? 'calm' : t < WRONG.sees ? 'sniff' : t < WRONG.grabs - 4 ? 'stare' : t < WRONG.gone + 4 ? 'roar' : 'calm';
+const leans = (t: number): number =>
+  18 * Math.max(0, Math.min(1, (t - WRONG.sniff) / 24)) - 10 * Math.max(0, Math.min(1, (t - WRONG.sees) / 5));
+
 /** The green wall that comes down through the roof, and for one second it looks at you. */
 export function boothStink(w: World, put: Put, clip: ClipOf, left: number, width: number): void {
   const { part, partT } = w.run;
@@ -115,10 +121,17 @@ export function boothStink(w: World, put: Put, clip: ClipOf, left: number, width
     if (partT >= WRONG.face - 6)
       put(
         'stinkface',
-        frameAt(clip('stinkface', partT > WRONG.face + 14 && partT < WRONG.gone + 4 ? 'roar' : 'calm'), t),
+        frameAt(clip('stinkface', mood(partT)), t),
         left + width / 2,
-        Math.min(96, 20 + (partT - WRONG.face + 6) * 7) - upAgain(partT),
+        Math.min(96, 20 + (partT - WRONG.face + 6) * 7) + leans(partT) - upAgain(partT),
       );
+    // the smell goes up to it, all by itself
+    if (partT > WRONG.sniff && partT < WRONG.sees)
+      for (let i = 0; i < 9; i++) {
+        const u = ((partT * 1.6 + i * 23) % 100) / 100;
+        const x = BOWL_UP.from + (left + width / 2 - BOWL_UP.from) * u + Math.sin(u * 9 + i) * 10;
+        put('fx', frameAt(clip('fx', 'dust'), i * 5), x, FLOOR - 30 - u * 74, { tint: 0xffd36e, alpha: 0.9 });
+      }
   }
   bowlLeaves(w, put, clip);
   if (part === 3 && partT > LAST.suck && partT < LAST.go) {

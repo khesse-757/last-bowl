@@ -6,6 +6,7 @@ import { flier } from '../sim/enemies';
 import { EVERY, plateHigh, TRICK } from '../sim/enemies/washer';
 import { BREATH } from '../sim/enemies/washerTricks';
 import { lidless } from '../sim/enemies/rat';
+import { CHAMP_SEES } from '../sim/scenes/beats';
 import { AFTER, PART } from '../sim/scenes/block';
 import { CHAMP } from '../sim/scenes/champ';
 import { FOE, MODE, type Foe } from '../sim/state';
@@ -117,6 +118,8 @@ function afterwards(w: World, clip: (name: string) => Clip): number {
   const { partT } = w.run;
   const moves = Math.abs(w.foes.find((f) => f.kind === FOE.champ)?.vx ?? 0) > 0.4;
   if (partT < AFTER.up) return frameAt(clip('down'), partT);
+  // from the first taste on he is a much smaller man
+  if (partT > CHAMP_SEES.from + 40 && partT < AFTER.shake && !moves) return frameAt(clip('sorry'), partT);
   if (partT < AFTER.shake) return frameAt(clip(moves ? 'walk' : 'idle'), partT);
   if (partT < AFTER.shower) return frameAt(clip('shake'), partT);
   return frameAt(clip(partT < AFTER.done - 60 ? 'wash' : 'clean'), partT);

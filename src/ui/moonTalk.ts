@@ -1,6 +1,8 @@
 import type { SimEvent } from '../sim/state';
+import { warns } from '../sim/scenes/blue/voice';
 import type { World } from '../sim/world';
 import { BLUE_LINES } from './blueLines';
+import { moldy } from './job';
 import { drawText, textWidth } from './text';
 
 /** The voice of the moon: blue letters that wobble, one after the other, high up where it lives. */
@@ -8,6 +10,10 @@ export class MoonTalk {
   private text = '';
   private t = 0;
 
+  /** While it speaks, nothing else is written there. */
+  get busy(): boolean {
+    return !!this.text;
+  }
   clear(): void {
     this.t = 0;
     this.text = '';
@@ -20,13 +26,35 @@ export class MoonTalk {
   step(): void {
     if (this.text && ++this.t > 90 + this.text.length * 3.4) this.clear();
   }
+  /** Who is speaking. */
+  private face(g: CanvasRenderingContext2D, x: number, y: number): void {
+    const row = Math.round(y);
+    MOON.forEach(([a, b], n) => {
+      g.fillStyle = '#0c1240';
+      g.fillRect(x + a - 1, row + n - 1, b - a + 2, 3);
+    });
+    MOON.forEach(([a, b], n) => {
+      g.fillStyle = n < 6 ? '#8fc0ff' : '#5a86dc';
+      g.fillRect(x + a, row + n, b - a, 1);
+    });
+    for (const eye of [3, 9]) {
+      g.fillStyle = '#fff6d8';
+      g.fillRect(x + eye, row + 5, 4, 4);
+      g.fillStyle = '#c2203a';
+      g.fillRect(x + eye + 1, row + 6, 2, 2);
+    }
+    g.fillStyle = '#0c1240';
+    g.fillRect(x + 5, row + 11, 6, this.t % 10 < 5 ? 2 : 1);
+  }
   /** On a phone the thumbs are left and right of it, so it speaks between them, in two lines if it has to. */
   draw(g: CanvasRenderingContext2D, w: World, y: number, touch = false): void {
     if (!this.text) return;
+    // it had its say, and now there is something red on the floor
+    if (this.t > 30 && (warns(w) || moldy(w, false))) return this.clear();
     const { width } = g.canvas;
-    const lines = touch ? folded(this.text, width * PHONE.wide - 14) : [this.text];
+    const lines = touch ? folded(this.text, strip(width).room - 14) : [this.text];
     const wide = Math.max(...lines.map((l) => textWidth(l, 1))) + 14;
-    const x = Math.round((touch ? width * PHONE.middle : width / 2) - wide / 2);
+    const x = Math.round((touch ? strip(width).middle : width / 2) - wide / 2);
     const top = y - (lines.length - 1) * LINE;
     const high = 16 + (lines.length - 1) * LINE;
     g.globalAlpha = 0.82;
@@ -36,6 +64,7 @@ export class MoonTalk {
     g.fillStyle = '#5a86dc';
     g.fillRect(x, top - 5, wide, 1);
     g.fillRect(x, top + high - 4, wide, 1);
+    this.face(g, x - 16, top + (high - 8) / 2 - 8);
     let left = Math.floor(this.t / 1.7) + 1;
     lines.forEach((line, n) => {
       [...line.slice(0, Math.max(0, left))].forEach((c, i) => {
@@ -47,9 +76,15 @@ export class MoonTalk {
   }
 }
 
+/** Row by row, from where to where: a small round moon. */
+const MOON = [[5, 11], [3, 13], [2, 14], [1, 15], [1, 15], [0, 16], [0, 16], [0, 16], [0, 16], [0, 16], [0, 16], [1, 15], [1, 15], [2, 14], [3, 13], [5, 11]] as const; // prettier-ignore
+
 const LINE = 12;
-/** The free strip between the stick and the buttons, in shares of the picture. */
-const PHONE = { middle: 0.375, wide: 0.4 } as const;
+/** The free strip between the stick and the buttons. They are as large on a small phone as on a big one, so it is the strip that shrinks. */
+export const strip = (width: number): { middle: number; room: number } => ({
+  middle: Math.round(167 + (width - 480) * 0.56),
+  room: Math.max(120, Math.min(250, width - 366)),
+});
 
 /** Two lines of about the same length, or one if it fits. */
 export function folded(text: string, room: number): string[] {

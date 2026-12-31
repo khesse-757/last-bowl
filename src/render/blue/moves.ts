@@ -1,4 +1,4 @@
-import { MOVES } from '../../sim/scenes/blue/plan';
+import { MOVES, RISES } from '../../sim/scenes/blue/plan';
 import { LONG, STEP } from '../../sim/scenes/finale';
 import type { World } from '../../sim/world';
 import type { ClipOf, Put } from '../cast';
@@ -15,11 +15,11 @@ export function movesIn(w: World, put: Put, clip: ClipOf): void {
     if (alpha) put('nightmoon', 0, MOVES.x, MOVES.y, { alpha });
     return;
   }
-  if (part !== STEP.rises || t > MOVES.gone) return;
-  const down = share(t, MOVES.sinks, MOVES.gone);
+  if (part !== STEP.rises) return;
+  if (t >= MOVES.sinks) return closer(t, put, clip);
   const hit = share(t, MOVES.hits, MOVES.hits + 20);
   const knock = t >= MOVES.hits ? Math.sin(hit * Math.PI) * -7 : 0;
-  const y = MOVES.y + knock + down * down * 130;
+  const y = MOVES.y + knock;
   const frame =
     t < MOVES.hits
       ? 0
@@ -29,6 +29,18 @@ export function movesIn(w: World, put: Put, clip: ClipOf): void {
           ? (clip('nightmoon', `n${2 + Math.min(2, Math.floor(share(t, MOVES.green, MOVES.awake) * 3))}`).frames[0] ?? 0)
           : frameAt(clip('nightmoon', t < MOVES.blue ? 'awake' : 'blue'), tick);
   put('nightmoon', frame, MOVES.x, y);
+}
+
+/** It opens an eye. Then it comes closer, and closer, and it does not stop. */
+function closer(t: number, put: Put, clip: ClipOf): void {
+  const u = share(t, MOVES.sinks, RISES.there - 34);
+  const alpha = 1 - share(t, RISES.there - 30, RISES.there + 26);
+  if (!alpha) return;
+  const [small, big] = [clip('mooncomes', 'grow').frames, clip('moonclose', 'grow').frames];
+  const n = Math.min(small.length + big.length - 1, Math.floor(u * (small.length + big.length)));
+  const [x, y] = [MOVES.x + 26 * u, MOVES.y - 8 * u];
+  if (n < small.length) put('mooncomes', small[n] ?? 0, x, y);
+  else put('moonclose', big[n - small.length] ?? 0, x, y, { alpha });
 }
 
 /** Out of the pot, away from us, and into it. The houses are further away than it is. */
@@ -41,6 +53,6 @@ export function flees(w: World, put: Put, clip: ClipOf): void {
     'flees',
     frameAt(clip('flees', `s${size}`), tick),
     MOVES.from + (MOVES.x - MOVES.from) * u * u,
-    214 - (214 - MOVES.y - 8) * (1 - (1 - u) ** 2),
+    150 - (150 - MOVES.y - 8) * (1 - (1 - u) ** 2),
   );
 }
