@@ -23,6 +23,8 @@ export default defineConfig({
   // some tests play for minutes. A busy machine is not a bug
   test: { include: ['tests/**/*.test.ts'], testTimeout: 30000 },
   // what was built from: two different builds never play together
+  // only asked for when somebody plays together, so the dev server has to know about them before
+  optimizeDeps: { include: ['peerjs', 'qrcode-generator'] },
   define: { __BUILD__: JSON.stringify(build()) },
   build: { sourcemap: false, chunkSizeWarningLimit: 900 },
 });

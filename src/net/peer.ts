@@ -87,6 +87,10 @@ function lineOf(conn: DataConnection): Line {
   conn.on('close', gone);
   conn.on('error', gone);
   pc.addEventListener('connectionstatechange', () => pc.connectionState === 'failed' && gone());
+  return outside(line);
+}
+/** With `?net` the weather is bad on purpose. */
+function outside(line: Line): Line {
   const weather = weatherFrom(location.search);
   return weather ? inWeather(line, weather) : line;
 }
@@ -100,6 +104,7 @@ export interface Door {
 /** Opens the room. Throws `taken` when somebody else has this door. */
 export async function openDoor(code: string, door: number, arrives: (line: Line) => void): Promise<Door> {
   const peer = await open(peerId(code, door), await options());
+  if (import.meta.env.DEV) void import('./bridge').then((b) => b.bridgeDoor(code, (line) => arrives(outside(line))));
   let over = false;
   peer.on('connection', (conn) => conn.on('open', () => arrives(lineOf(conn))));
   peer.on('error', () => undefined);
@@ -122,6 +127,12 @@ export async function openDoor(code: string, door: number, arrives: (line: Line)
 
 /** Rings at one door after the other. */
 export async function ring(code: string, doors: readonly number[] = DOORS): Promise<{ line: Line; door: number; hangUp: () => void }> {
+  if (import.meta.env.DEV) {
+    const { bridged, bridgeRing } = await import('./bridge');
+    // the host needs the bridge as well, but he has a real door too: only who is told to rings here
+    if (bridged() && new URLSearchParams(location.search).has('only'))
+      return { line: outside(await bridgeRing(code)), door: 0, hangUp: () => undefined };
+  }
   const peer = await open(null, await options());
   let why: Trouble = 'nobody';
   for (const door of doors) {
