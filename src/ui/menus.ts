@@ -12,6 +12,7 @@ export function pauseScreen(
   settings: () => void,
   leave: () => void,
   speaker: HTMLElement,
+  call?: () => void,
 ): HTMLElement {
   const panel = el('div', 'panel', '', el('div', 'paused', '', el('h2', '', 'Paused'), speaker));
   panel.append(
@@ -20,6 +21,7 @@ export function pauseScreen(
       'row',
       '',
       button('Resume', resume, 'main'),
+      ...(call ? [button('Call somebody', call)] : []),
       button('How to Play', how),
       button('Meet the Crew', crew),
       button('Settings', settings),

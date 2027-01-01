@@ -4,6 +4,7 @@ import type { Tuning } from '../sim/tuning';
 import { arcadeScreen } from '../ui/arcade';
 import type { Choices } from '../ui/choices';
 import { copyButton } from '../ui/rating';
+import { drillsScreen } from '../ui/drills';
 import { howToScreen } from '../ui/howTo';
 import { meetTop } from '../ui/meet';
 import { settingsScreen, spiceRow, startPage } from '../ui/pickers';
@@ -17,7 +18,7 @@ import { wordScreen } from '../ui/together';
 import { trainingScreen } from '../ui/school';
 import type { Machine } from './machines';
 import { MACHINES } from './machines';
-import { saveSettings, storyAt, type Settings } from './settings';
+import { belts, diplomas, saveSettings, storyAt, type Settings } from './settings';
 import { bestEver, bestScore } from './scores';
 
 /** What the menus need from the app. */
@@ -42,6 +43,9 @@ export interface House {
   machine: (m: Machine) => void;
   practice: () => void;
   learn: () => void;
+  /** What only your hero can do. */
+  tricks: () => void;
+  drill: (kind: number) => void;
   face: (page: StinkPage) => void;
   together: () => void;
   /** Who is in the middle of a game, if anybody. */
@@ -142,15 +146,26 @@ export class Front {
     const { house } = this;
     await house.clear();
     this.home = () => void this.training();
-    const { root } = crewPicker(house.choices.seats, house.sheets, { solo: true });
+    const note = (hero: number) => ((belts() >> hero) & 1 ? 'Has his belt' : (diplomas() >> hero) & 1 ? 'Diploma' : '');
+    const { root } = crewPicker(house.choices.seats, house.sheets, { solo: true, note });
     house.show(
       trainingScreen(root, {
         learn: house.learn,
+        hero: house.tricks,
+        drills: () => void this.drills(),
         free: house.practice,
         how: () => this.how(() => void this.training()),
         back: () => void this.title(),
       }),
     );
+  }
+
+  async drills(): Promise<void> {
+    const { house } = this;
+    await house.clear();
+    this.home = () => void this.drills();
+    if (!this.whole(() => void this.drills())) return;
+    house.show(drillsScreen(house.sheets, house.drill, () => void this.training()));
   }
 
   /** Pages full of pictures wait until all of them are here, and say so. */

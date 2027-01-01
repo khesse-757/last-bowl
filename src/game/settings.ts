@@ -59,6 +59,10 @@ interface Save {
   scores?: Record<string, unknown>;
   /** Diplomas, one bit for each hero. */
   school?: number;
+  /** Belts, one bit for each hero. */
+  belts?: number;
+  /** Best times in the drills, in steps. */
+  drills?: Record<string, unknown>;
 }
 
 /** Private windows and full disks can refuse storage, so every touch of it is guarded. */
@@ -98,6 +102,10 @@ export const storeScores = (id: string, list: Waves): void => store({ scores: { 
 /** Who passed the noodle school, one bit for each hero. */
 export const diplomas = (): number => loadSave().school ?? 0;
 export const saveDiploma = (hero: number): void => store({ school: diplomas() | (1 << hero) });
+/** Who can do what only he can do. */
+export const belts = (): number => loadSave().belts ?? 0;
+export const saveBelt = (hero: number): void => store({ belts: belts() | (1 << hero) });
+export const storeDrills = (kind: number, steps: number): void => store({ drills: { ...loadSave().drills, [kind]: steps } });
 export const saveStoryAt = (at: number): void => (loadSave().at === at ? undefined : store({ at }));
 
 export function loadSettings(): Settings {

@@ -6,7 +6,9 @@ import { FLOOR } from '../rooms';
 import { ACT, CAUSE, FOE, FREE, HERO, MODE, ZONE, type Hero } from '../state';
 import { statsOf } from '../stats';
 import type { World } from '../world';
-import { thing, things, zone, type Goal, type Scene } from './kit';
+import { courseTask, drillTime, OF_DRILL, OF_HERO, OUT } from './courses';
+import { thing, things, zone, type Scene } from './kit';
+import { did, type Task } from './tasks';
 
 /** The shelf of the first lesson, and where things stand in the room. */
 export const SHELF = { x: 318, y: 184, w: 104 } as const;
@@ -27,22 +29,6 @@ const FEET = WALK | up | down | jump;
 const HANDS = FEET | smash | shoot;
 const ALL = HANDS | support | special | emote;
 
-/** One thing to do. What it says about it is in `ui/lessonBoard.ts`. */
-interface Task {
-  id: string;
-  lesson: number;
-  /** What works by now. Nothing is there before it was taught. */
-  hands: number;
-  start?(w: World, me: Hero): void;
-  /** Every step until it is done. True the moment it is. */
-  step(w: World, me: Hero): boolean;
-  /** Where to do it. It glows there. */
-  at?(w: World, me: Hero): { x: number; y: number } | null;
-  /** A robot who knows nothing but this could do it. */
-  goal?: Partial<Goal>;
-}
-
-const did = (w: World, type: string, n = -1): boolean => w.events.some((e) => e.type === type && e.who === 0 && (n < 0 || e.n === n));
 const first = (w: World, kind: number) => w.foes.find((f) => f.kind === kind && f.mode !== MODE.dying);
 /** Comes in slowly from the far side, one at a time, until he is beaten. */
 function guest(w: World, me: Hero, kind: number): boolean {
@@ -215,8 +201,8 @@ function ladle(w: World, me: Hero): boolean {
 const KEEPS: readonly string[] = ['bug', 'special'];
 
 /** What is being taught, or nothing once it is over. */
-export const taskOf = (w: World): Task | undefined => TASKS[w.run.part];
-export const schoolOut = (w: World): boolean => w.run.part >= TASKS.length;
+export const taskOf = (w: World): Task | undefined => TASKS[w.run.part] ?? courseTask(w.run.part);
+export const schoolOut = (w: World): boolean => !taskOf(w);
 /** Steps since this one was done, 0 while it is not. */
 export const cheers = (w: World): number => w.run.d;
 
@@ -230,9 +216,11 @@ export const learned = (w: World, given: Inputs): Inputs => {
 export const school: Scene = {
   parts: true,
   start(w, part) {
-    Object.assign(w.heroes[0] as Hero, { gas: 0, special: 0 });
-    if (part >= 6) w.heroes[0]!.gas = 100;
-    TASKS[part]?.start?.(w, w.heroes[0] as Hero);
+    const me = w.heroes[0] as Hero;
+    Object.assign(me, { gas: part >= 6 ? 100 : 0, special: 0 });
+    // where this course began, for whoever wants to know which one it was
+    w.run.mark = part;
+    taskOf(w)?.start?.(w, me);
   },
   step(w) {
     const { run } = w;
@@ -245,6 +233,7 @@ export const school: Scene = {
     if (task.lesson < 4) me.special = 0;
     if (!run.d) {
       if (!task.step(w, me)) return;
+      if (task.lesson === OF_DRILL) run.c = drillTime(w);
       run.d = 1;
       if (task.id === 'cloud') {
         for (const z of w.zones) if (z.kind === ZONE.scent) w.emit('poof', z.x, z.y - 30);
@@ -254,7 +243,17 @@ export const school: Scene = {
     }
     if (++run.d < CHEER) return;
     w.missiles = [];
-    Object.assign(run, { part: run.part + 1, partT: 0, a: 0, b: 0, c: 0, d: 0 });
+    const next = run.part + 1;
+    // a drill is one round, and what it took stays in `c`
+    if (task.lesson === OF_DRILL) return void Object.assign(run, { part: OUT });
+    Object.assign(run, {
+      part: next === TASKS.length || !(TASKS[next] ?? courseTask(next)) ? OUT : next,
+      partT: 0,
+      a: 0,
+      b: 0,
+      c: 0,
+      d: 0,
+    });
     // the bag and the lantern go home, the bug and the eight socks stay for what comes next
     if (!KEEPS.includes(taskOf(w)?.id ?? '')) w.foes = [];
     taskOf(w)?.start?.(w, me);
@@ -265,7 +264,9 @@ export const school: Scene = {
       return true;
     }
     // the rat is dizzy, and the socks wait for their big moment
-    const waits = taskOf(w)?.lesson === 4 && f.kind === FOE.sock && f.mode !== MODE.thrown && f.mode !== MODE.stunned;
+    const lesson = taskOf(w)?.lesson;
+    if (lesson === OF_DRILL) return false;
+    const waits = (lesson === 4 || lesson === OF_HERO) && f.kind === FOE.sock && f.mode !== MODE.thrown && f.mode !== MODE.stunned;
     return f.mode === MODE.dazed || waits;
   },
   /** The lantern is for shooting, and the big moment is for the Special. */
@@ -275,5 +276,5 @@ export const school: Scene = {
     const at = taskOf(w)?.at?.(w, w.heroes[0] as Hero);
     return at ? { x: at.x, y: at.y } : null;
   },
-  far: (w) => w.run.part / TASKS.length,
+  far: (w) => Math.min(1, w.run.part / TASKS.length),
 };

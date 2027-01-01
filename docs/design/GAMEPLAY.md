@@ -99,8 +99,10 @@ Nothing pops up, asks or starts by itself. A new player either chooses Training 
   6. Friends: one goes down, you pick him up, you eat together
 - At the end a diploma with your hero on it, CERTIFIED FART BOY. It hangs in the school from then on. Then one big button, Dinner is ready, to level 1. Next
   to it Continue, if there is a story to go on with, and the Play menu.
-- **Your hero**: half a minute for the two or three things only he can do, with a belt when you have it.
-- **Drills**: a short round for each enemy and its answer. Bronze, silver, gold. Try it in Meet the Stink leads here.
+- **Your hero**: half a minute for the two or three things only he can do, with a belt when you have it. JARL: Sky Hammer, a wall, Belly Laugh. SPIDER: the
+  Punt, the same ball twice, the car. INK: a full charge, Living Ink, Open Road. COACH: cards in flight, a camp that heals.
+- **Drills**: a short round for each enemy and its answer, in five words. Three small ones or one big one, against the clock, and a hit costs two seconds.
+  Everybody who finishes has bronze, silver and gold are faster. Try it in Meet the Stink leads here. Nobody can lose.
 - **Free practice**: the Back Room. One button, Call somebody, opens the enemies as a neat grid. The list of moves shows three at a time. Nothing covers
   the health bars. It names every move as you do it.
 

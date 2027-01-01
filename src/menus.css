@@ -1441,13 +1441,22 @@
 }
 .doors {
   display: flex;
-  flex: 1 1 260px;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
   gap: 10px;
-  max-width: 520px;
+  justify-content: center;
 }
 .doors > button {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
+  padding-inline: 0.8em;
+  white-space: nowrap;
+}
+.low .school-foot {
+  gap: 8px;
+}
+.low .doors {
+  gap: 8px;
 }
 .passed {
   display: flex;
@@ -1618,4 +1627,131 @@
 
 .result li[hidden] {
   display: none;
+}
+
+/* ---- drills, and who comes to the Back Room */
+.drills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+  width: min(100%, 62em);
+}
+.drills > .drill {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  min-height: 62px;
+  padding: 6px 10px;
+  text-align: left;
+}
+.drill canvas,
+.guest canvas {
+  position: static;
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.drill .about {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.drill .about b {
+  font-weight: 400;
+}
+.drill .about small {
+  font-size: 13px;
+  line-height: 1.1;
+  color: #c9b8e8;
+}
+.drill .record {
+  flex-direction: column;
+  gap: 2px;
+  min-width: 42px;
+  font-size: 12px;
+}
+.guests {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 9px;
+  width: min(100%, 50em);
+}
+.guests > .guest {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 66px;
+  padding: 4px;
+}
+.guest small {
+  font-size: 12px;
+  line-height: 1;
+}
+.guest[aria-pressed='true'] small {
+  color: inherit;
+}
+.call-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.call-foot .counts {
+  display: flex;
+  gap: 8px;
+}
+.call-foot .counts button {
+  min-width: 48px;
+}
+.big .drill canvas,
+.big .guest canvas {
+  width: 80px;
+  height: 80px;
+}
+.big .drill .about small,
+.big .drill .record,
+.big .guest small {
+  font-size: 17px;
+}
+.big .drills {
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+}
+.diploma.belt {
+  border-color: var(--hero, #ffd34d);
+}
+.upright .doors {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: 1fr 1fr;
+}
+.drill .about > * {
+  text-align: left;
+}
+.big .guests {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.tiny .doors {
+  flex-wrap: nowrap;
+}
+.tiny .doors > button {
+  padding-inline: 9px;
+  font-size: 14px;
+}
+.tiny .school-foot > .main {
+  min-height: 44px;
+  padding-block: 4px;
+}
+.tiny .results .row .main {
+  padding-inline: 14px;
+  font-size: 21px;
 }

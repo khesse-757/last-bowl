@@ -541,3 +541,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5, owner: the pictures on the machines looked wrong. They are cabinets now, with a painted scene each.
 - 2027-01-01, Gate 3.5: the first three waves of Late Night are 55, 65 and 75 percent as large and a little slower, and the first boss has two thirds of his health. Bests stay comparable, because nobody lost there.
 - 2027-01-01, Gate 3.5, owner: gas in Clear the Air has to be earned, and then you move freely until it runs out. Bursting fills the gauge, full is endless for five seconds, and the floating tank is gone.
+- 2027-01-01, Gate 3.5: hero lessons and drills are more lists for the same classroom, so the board, the glowing buttons and "nobody can lose" are the same everywhere.
+- 2027-01-01, Gate 3.5: Try it for one of the big four still goes to his own level. Everybody else has a drill.
+- 2027-01-01, Gate 3.5: Call somebody is a page and the game waits behind it. So it works with a finger, keys and a gamepad, and nothing lies over the health bars. The pause menu of the Back Room has it too. The number keys still work.
+- 2027-01-01, Gate 3.5: the list of moves shows the next three you have not done, and how many there are.

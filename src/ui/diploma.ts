@@ -4,11 +4,13 @@ import { button, el } from './dom';
 import { HERO_NAMES } from './playerCard';
 import { act, drawScene } from './scenes';
 
+const BELTS = ['Belt of the Hammer', 'Belt of the Ball', 'Belt of the Ink', 'Belt of the Cards'] as const;
+
 /** His face on paper, with a stamp. */
-export function diploma(sheets: Readonly<Record<string, Sheet>>, hero: number): HTMLElement {
+export function diploma(sheets: Readonly<Record<string, Sheet>>, hero: number, belt = false): HTMLElement {
   const shot = el('canvas');
   Object.assign(shot, { width: 84, height: 62 });
-  const card = el('div', `diploma hero-${hero}`, '', shot, el('small', '', 'Noodle School'), el('b', '', 'Certified Fart Boy'), el('span', '', HERO_NAMES[hero] ?? ''));
+  const card = el('div', `diploma hero-${hero}${belt ? ' belt' : ''}`, '', shot, el('small', '', belt ? 'Only he can do that' : 'Noodle School'), el('b', '', belt ? BELTS[hero] : 'Certified Fart Boy'), el('span', '', HERO_NAMES[hero] ?? ''));
   const scene = act(HERO_SHEETS[hero] ?? 'jarl', ['idle']);
   const g = shot.getContext('2d') as CanvasRenderingContext2D;
   let begun = 0;
@@ -47,5 +49,24 @@ export function diplomaScreen(sheets: Readonly<Record<string, Sheet>>, hero: num
     ),
   );
   root.setAttribute('aria-label', 'Certified Fart Boy');
+  return root;
+}
+
+/** He can do what only he can do. */
+export function beltScreen(
+  sheets: Readonly<Record<string, Sheet>>,
+  hero: number,
+  ways: { drills: () => void; menu: () => void; back: () => void },
+): HTMLElement {
+  const row = el(
+    'div',
+    'foot-row',
+    '',
+    button('Back to school', ways.back, 'main'),
+    button('Drills', ways.drills),
+    button('Play menu', ways.menu),
+  );
+  const root = el('section', 'screen menu passed', '', diploma(sheets, hero, true), row);
+  root.setAttribute('aria-label', BELTS[hero] ?? '');
   return root;
 }

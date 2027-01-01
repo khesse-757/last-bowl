@@ -21,6 +21,7 @@ const MENUS = {
   levels: [tap('Play'), tap('Level Select')],
   training: [tap('Training')],
   how: [tap('Training'), tap('How to Play'), here('.how-grid')],
+  drills: [tap('Training'), tap('Drills'), here('.drills')],
   arcade: [tap('Arcade')],
   machine: [tap('Arcade'), tap(/Late Night/)],
   crew: [tap('Meet Everybody'), here('.crew')],

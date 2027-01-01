@@ -1,7 +1,8 @@
 import { keyFor, type Action, type Guide } from '../input/layouts';
 import { BTN } from '../sim/input';
 import { cheers, LADLE, taskOf } from '../sim/scenes/school';
-import { HERO } from '../sim/state';
+import { courseTask, drillTime, OF_DRILL, OF_HERO, roundOf } from '../sim/scenes/courses';
+import { FOE, HERO } from '../sim/state';
 import type { World } from '../sim/world';
 import { drawText, textWidth } from './text';
 
@@ -36,14 +37,47 @@ export const SAYS: Readonly<Record<string, Says>> = {
   special: { words: 'Full? Let it out!', keys: ['special'] },
   help: { words: 'Stand by your friend', keys: ['move'] },
   eat: { words: 'Sit down and eat', keys: ['emote'] },
+  // only JARL
+  sky: { words: 'In the air: drop!', keys: ['jump', 'smash'] },
+  wall: { words: 'Hold it: a wall', keys: ['down'], hold: true },
+  laugh: { words: 'Too many? Laugh!', keys: ['support'] },
+  // only SPIDER
+  punt: { words: 'Hold, then let go', keys: ['shoot'], hold: true },
+  again: { words: 'Kick it, kick it again', keys: ['shoot', 'shoot'] },
+  car: { words: 'Call the car', keys: ['support'] },
+  // only INK
+  charge: { words: 'Hold, then let go', keys: ['shoot'], hold: true },
+  ink: { words: 'Wake up the ink', keys: ['support'] },
+  road: { words: 'In the air: ride!', keys: ['jump', 'special'] },
+  // only COACH
+  cards: { words: 'Fly and throw cards', keys: ['jump', 'shoot'], count: 3 },
+  camp: { words: 'Your camp heals. Stay', keys: ['support'] },
+};
+/** What beats each of them, in five words. */
+export const DRILL_SAYS: Readonly<Record<number, Says>> = {
+  [FOE.sock]: { words: 'Smash before he jumps', keys: ['smash'] },
+  [FOE.cologne]: { words: 'Stay low and shoot', keys: ['down', 'shoot'] },
+  [FOE.bug]: { words: 'Duck, then get him', keys: ['down', 'smash'] },
+  [FOE.raccoon]: { words: 'Smash his eggs back', keys: ['smash'] },
+  [FOE.rat]: { words: 'Jump over, hit his back', keys: ['jump', 'smash'] },
+  [FOE.duster]: { words: 'Look up and shoot', keys: ['up', 'shoot'] },
+  [FOE.can]: { words: 'Smash it, step away', keys: ['smash', 'move'] },
+  [FOE.flies]: { words: 'One fart drops them', keys: ['jump', 'jump', 'jump'] },
+  [FOE.washer]: { words: 'Smash the plates back', keys: ['smash'] },
+  [FOE.crop]: { words: 'Dodge him, then hit', keys: ['move', 'smash'] },
+  [FOE.cheese]: { words: 'Jump over the roll', keys: ['jump', 'smash'] },
+  [FOE.porta]: { words: 'Door open? Go in!', keys: ['smash'] },
+  [FOE.dog]: { words: 'Crouch beside him', keys: ['down'] },
 };
 const BITS: Readonly<Record<Action, number>> = {
   move: 0, up: 0, down: 0, jump: BTN.jump, smash: BTN.smash, shoot: BTN.shoot, support: BTN.support, emote: 0, special: BTN.special,
 }; // prettier-ignore
 
 export function saysOf(w: World): Says | null {
-  const id = taskOf(w)?.id;
-  if (!id) return null;
+  const task = taskOf(w);
+  if (!task) return null;
+  const { id, kind } = task;
+  if (kind !== undefined) return { ...DRILL_SAYS[kind], count: roundOf(kind) } as Says;
   return SAYS[id === 'air' && w.heroes[0]?.kind === HERO.coach ? 'fly' : id] ?? null;
 }
 /** The buttons on the glass that should glow now. */
@@ -84,8 +118,14 @@ export function lessonBoard(g: CanvasRenderingContext2D, w: World, guide: Guide,
   }
   if (says.count && !done)
     for (let n = 0; n < says.count; n++) pip(g, x + wide - 10 - (says.count - n) * 9, top + 34, w.run.a > n ? '#8affb0' : '#6a4a3a');
-  for (let n = 0; n < 6; n++)
-    pip(g, mid - 27 + n * 9, top + high - 10, n < task.lesson ? '#8affb0' : n === task.lesson ? '#ffd34d' : '#6a4a3a');
+  // a drill has a clock, everything else has one bowl for each part of it
+  if (task.lesson === OF_DRILL)
+    return drawText(g, `${((done ? w.run.c : drillTime(w)) / 60).toFixed(1)}`, mid, top + high - 11, '#ffd34d', 1, 'center');
+  const mine = task.lesson === OF_HERO;
+  const many = mine ? [0, 1, 2].filter((n) => courseTask(w.run.mark + n)).length : 6;
+  const here = mine ? w.run.part - w.run.mark : task.lesson;
+  for (let n = 0; n < many; n++)
+    pip(g, mid - many * 4.5 + n * 9, top + high - 10, n < here ? '#8affb0' : n === here ? '#ffd34d' : '#6a4a3a');
 }
 
 function cap(g: CanvasRenderingContext2D, name: string, x: number, y: number, wide: number, pressed: boolean, round: boolean): void {

@@ -65,14 +65,21 @@ export class Teacher {
     }
     // somebody is here to fight, so the list steps aside
     if (w.run.c) return;
-    const list = checklist(me.kind);
+    // first the name of the room, then the list
+    if (w.run.tick < 190) return;
+    // three at a time. What he did stays green for a moment, then the next one moves up
+    const all = checklist(me.kind);
+    const list = all.filter((m) => !this.done.has(m.name) || (this.t > 0 && m.name === this.name)).slice(0, 3);
+    if (!list.length) return;
     const wide = Math.max(...list.map((m) => textWidth(m.name) + textWidth(keyText(this.guide, m.keys)))) + 30;
     const left = right - wide;
+    const top = 42;
     g.fillStyle = 'rgba(18,10,32,0.62)';
-    g.fillRect(left, 38, wide, list.length * 11 + 17);
-    drawText(g, 'Try these', left + 6, 42, '#ffd34d');
+    g.fillRect(left, top - 4, wide, list.length * 13 + 17);
+    drawText(g, 'Try these', left + 6, top, '#ffd34d');
+    drawText(g, `${all.filter((m) => this.done.has(m.name)).length} of ${all.length}`, right - 5, top, '#c9b8e8', 1, 'right');
     list.forEach((m, i) => {
-      const y = 54 + i * 11;
+      const y = top + 13 + i * 13;
       const done = this.done.has(m.name);
       g.fillStyle = done ? '#8affb0' : '#6a4a8a';
       g.fillRect(left + 6, y + 1, 5, 5);

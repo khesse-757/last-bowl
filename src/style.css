@@ -467,76 +467,17 @@ kbd {
   opacity: 0.7;
 }
 
-/* ---- last call */
-.rate h2,
-.rate h3 {
-  margin: 0 0 6px;
-}
-.over .broken {
-  position: static;
-  display: block;
-  margin: 0 auto 8px;
-  width: 120px;
-  height: 90px;
-}
-.short .over .broken {
-  width: 80px;
-  height: 60px;
-}
-.over .far {
-  color: var(--gold);
-}
-.training {
+/* the one button of the Back Room, between the health bars and Pause */
+.caller {
   position: absolute;
   top: max(6px, env(safe-area-inset-top));
   left: 50%;
   z-index: 3;
-  display: flex;
-  gap: 4px;
-  transform: translateX(-50%);
-}
-.training button {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  height: 46px;
   min-height: 44px;
-  padding: 0 2px;
-  font-size: 13px;
-  line-height: 1;
-  opacity: 0.88;
-}
-.training .count,
-.training .clear {
-  min-width: 44px;
-}
-.training .count {
-  color: var(--gold);
-}
-.training .count[aria-pressed='true'] {
-  color: var(--ink);
-}
-.training canvas {
-  position: static;
-  display: block;
   margin: 0;
-  width: 40px;
-  height: 40px;
-  image-rendering: pixelated;
-}
-
-/* on a phone it fits between the health bars and Pause, in two rows if it has to */
-.training button {
-  margin: 0;
-}
-@media (max-width: 1100px) {
-  .training {
-    right: 64px;
-    left: 164px;
-    flex-wrap: wrap;
-    justify-content: center;
-    transform: none;
-  }
+  padding: 0 14px;
+  font-size: 15px;
+  transform: translateX(-50%);
 }
 
 /* ---- the opening story */
