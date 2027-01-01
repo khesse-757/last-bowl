@@ -17,8 +17,11 @@ arrives. Four to six seconds, the Skip button skips it after the first time (fig
 **Three chapters:** Dinner Time (1 to 3), The Getaway (4 to 7), The Big Cheese (8). A chapter ends with a results screen: the crew poses, the
 numbers roll up for each hero, and everybody gets one silly award that is never an insult. From there: Next, Play again, or **Sock Storm**.
 
-**Sock Storm** is 45 seconds of socks from everywhere. Nobody can go down, every hit pays a fish cake, the combo counter shakes the screen, and it
-ends in one huge explosion of laundry.
+**Sock Storm** is sixty seconds of socks with something to lose. Health is real: alone, going down ends it, the score stands and the big bonus is gone.
+With friends you can be picked up, and it ends when everybody is down. Being hit breaks the combo, and the combo multiplies everything. Every fifteen
+seconds a gong, a new light and something new: plain socks, then red glowing ones that wind up and dive, then Bean Cans, then everything at once. A
+golden sock runs through where it is most dangerous. Living to the end pays double and brings one huge explosion of laundry. It never costs a life in
+the story. It is a machine in Arcade as well.
 
 **Every scene ends on purpose:** the last hit in slow motion, a sting, a beat of quiet, a pose. Then the crew leaves through a door you can see,
 and the next scene opens with its name in big letters.

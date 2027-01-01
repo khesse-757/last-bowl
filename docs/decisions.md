@@ -512,3 +512,9 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01: after a host is gone the game goes on right where it was, not from the last checkpoint. Measured in every scene: robots finish from a guest's copy as well as from the host's own world.
 - 2027-01-01: a host who locks his phone gives the table away after six seconds in a game. He gets his hero back, but somebody else stays the host.
 - 2027-01-01: on the title the three big buttons stand in the middle under the name, and the best wave has a line of its own inside Late Night.
+- 2027-01-01, Gate 3.5, owner: `prompts/gate-3.5.md` is the brief and wins over anything older. The levels, heroes, enemies and bosses stay as they are.
+- 2027-01-01, Gate 3.5, owner: keep it simple. A new player chooses Training or hops right into the story. No pop-ups, questions, introductions, slow motion or suggested difficulty, and nothing starts by itself.
+- 2027-01-01, Gate 3.5, owner: the title has four big buttons, Play, Training, Arcade and Play Together, and two small ones, Meet Everybody and Settings. This replaces the eight buttons, and Level Select moves into Play.
+- 2027-01-01, Gate 3.5, owner: every menu is laid out for upright and sideways phones, tablets and desktops. Menus work upright, only playing asks for a turned phone. This replaces "an upright phone draws the whole game sideways" for menus.
+- 2027-01-01, Gate 3.5, owner: in Sock Storm you can lose. This replaces "Nobody can go down". Sixty seconds, 45 before.
+- 2027-01-01, Gate 3.5, owner: music is a vibe with room for more. Arcade is new and the default, made by the owner, and nobody changes the songs. Who had Original keeps it, everybody else gets Arcade. This replaces "New is the default" from Gate 2.9.
