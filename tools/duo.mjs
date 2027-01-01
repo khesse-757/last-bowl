@@ -33,6 +33,7 @@ const b = await open('guest', phone, `#${code}`);
 await b.waitForSelector('.room-code', { timeout: 15000 });
 await b.waitForTimeout(1200);
 await b.getByRole('button', { name: 'INK' }).click();
+await a.locator('.dinner').click();
 await a.getByLabel('What we play').selectOption({ label: 'Late Night' });
 await b.waitForTimeout(600);
 await a.screenshot({ path: `${out}/2-host-lobby.png` });
