@@ -1,5 +1,6 @@
-import { FRESH_TIME, MEDALS, medalOf } from '../sim/scenes/fresh';
-import { FRESH, STORM } from '../sim/scenes/rooms';
+import { CHAIN, medalOf, timesOf as airTimes, wild } from '../sim/scenes/fresh';
+import { CHAIN_LIVES, fallsOf, OVER } from '../sim/scenes/rush';
+import { FRESH, RUSH, STORM } from '../sim/scenes/rooms';
 import { COMBO_LIVES, GONGS, stageOf, STORM as WENT, STORM_TIME, timesOf } from '../sim/scenes/storm';
 import type { SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
@@ -41,6 +42,7 @@ export class BigShow {
   draw(g: CanvasRenderingContext2D, w: World): void {
     const mid = g.canvas.width / 2;
     if (w.room.scene === STORM) this.storm(g, w, mid);
+    if (w.room.scene === RUSH) this.rush(g, w, mid);
     if (w.room.scene === FRESH) this.fresh(g, w, mid);
     if (this.best.t) this.star(g, w, mid);
     if (this.name) this.moon(g, mid);
@@ -83,34 +85,84 @@ export class BigShow {
     return top;
   }
 
-  /** The chain, and what the next medal costs. */
+  /** The same clock as on the roof, and what the next medal costs. */
   private fresh(g: CanvasRenderingContext2D, w: World, mid: number): void {
-    const { a, c, part, partT, tick } = w.run;
-    const top = this.clock(g, w, mid, partT / FRESH_TIME);
+    const { a, b, c, d, part, partT, spawnT, tick, wave } = w.run;
+    const top = w.crew > 2 ? 40 : 6;
+    const left = Math.ceil(b / 60);
+    drawText(g, part ? 'TIME!' : String(left), mid, top, part || (left <= 10 && tick % 20 < 10) ? '#ff5f6b' : '#ffd34d', 3, 'center');
+    drawText(g, d.toLocaleString('en-US'), mid, top + 28, '#fff6d8', 2, 'center');
     if (part) {
-      const won = medalOf(c);
+      const won = medalOf(d);
       if (partT < 40) return;
-      drawText(
-        g,
-        ['NO MEDAL. STILL SMELLS BETTER', 'BRONZE', 'SILVER', 'GOLD'][won] ?? '',
-        mid,
-        top + 14,
-        '#ffd34d',
-        won ? 4 : 2,
-        'center',
-      );
-      return drawText(g, `LONGEST CHAIN ${c}`, mid, top + (won ? 50 : 36), '#ffffff', 2, 'center');
+      drawText(g, ['STILL SMELLS BETTER', 'BRONZE', 'SILVER', 'GOLD'][won] ?? '', mid, top + 50, '#ffd34d', won ? 4 : 2, 'center');
+      return drawText(g, `LONGEST CHAIN ${c}`, mid, top + (won ? 86 : 72), '#ffffff', 2, 'center');
     }
-    // up here, because thumbs and buttons cover the street on a phone
-    if (partT < 600 && a < 2) {
-      const words = 'JUMP, JUMP AGAIN, FART. DO NOT LAND!';
+    // one thing at a time: first flying, then the big one
+    const mine = w.heroes[w.me];
+    const free = !!mine && wild(mine);
+    const words = free
+      ? 'ENDLESS GAS!'
+      : partT < 240
+        ? 'HOLD JUMP AND FLY'
+        : wave < 3 && partT < 560
+          ? 'SMASH: BIG BLAST'
+          : wave < 3 && partT < 800
+            ? 'POP THEM TO FILL UP'
+            : '';
+    if (words) {
+      const wide = textWidth(words, 2) + 16;
       g.fillStyle = 'rgba(18, 10, 32, 0.72)';
-      g.fillRect(mid - textWidth(words, 1) / 2 - 6, top + 26, textWidth(words, 1) + 12, 15);
-      drawText(g, words, mid, top + 29, tick % 30 < 15 ? '#8affb0' : '#ffffff', 1, 'center');
+      g.fillRect(Math.round(mid - wide / 2), top + 62, wide, 24);
+      drawText(g, words, mid, top + 66, tick % 20 < 10 ? '#8affb0' : '#ffffff', 2, 'center');
     }
-    const goal = MEDALS[medalOf(c)];
-    if (goal) drawText(g, `NEXT MEDAL ${goal}`, mid, top + 12, '#c9b8e8', 1, 'center');
-    if (a > 1) drawText(g, String(a), mid, top + 24, HEAT[Math.min(HEAT.length - 1, medalOf(a) + 1)] ?? HEAT[0], 5, 'center');
+    if (a < 2) return;
+    const color = HEAT[Math.min(HEAT.length - 1, airTimes(a) >> 1)] ?? HEAT[0];
+    drawText(g, `CHAIN ${a}  x${airTimes(a)}`, mid, top + 46, color, 1, 'center');
+    const share = Math.round(70 * (spawnT / CHAIN));
+    g.fillStyle = color;
+    g.fillRect(Math.round(mid - share / 2), top + 57, share, 2);
+  }
+
+  /** The clock is the boss here, so it is the largest thing. */
+  private rush(g: CanvasRenderingContext2D, w: World, mid: number): void {
+    const { a, b, c, d, mark, part, partT, spawnT, tick } = w.run;
+    const top = w.crew > 2 ? 40 : 6;
+    const left = Math.ceil(b / 60);
+    const late = left <= 10 && tick % 20 < 10;
+    drawText(
+      g,
+      part === OVER.fell ? 'YOU FELL!' : part ? 'TIME!' : String(left),
+      mid,
+      top,
+      late || part ? '#ff5f6b' : '#ffd34d',
+      3,
+      'center',
+    );
+    drawText(g, d.toLocaleString('en-US'), mid, top + 28, '#fff6d8', 2, 'center');
+    // one square for every fall that is left
+    const falls = fallsOf(w);
+    for (let n = 0; n < falls; n++) {
+      const x = Math.round(mid - falls * 6 + n * 12);
+      g.fillStyle = '#120a20';
+      g.fillRect(x, top + 46, 10, 7);
+      g.fillStyle = n < falls - mark ? '#8affb0' : '#5a3a58';
+      g.fillRect(x + 1, top + 47, 8, 5);
+    }
+    if (part) return drawText(g, `LONGEST CHAIN ${c}`, mid, top + 62, '#ffffff', 2, 'center');
+    if (partT < 200 && !a) {
+      const words = 'JUMP INTO THE LANTERNS!';
+      const wide = textWidth(words, 2) + 16;
+      g.fillStyle = 'rgba(18, 10, 32, 0.72)';
+      g.fillRect(Math.round(mid - wide / 2), top + 56, wide, 24);
+      drawText(g, words, mid, top + 60, tick % 20 < 10 ? '#ffd34d' : '#ffffff', 2, 'center');
+    }
+    if (a < 2) return;
+    const color = HEAT[Math.min(HEAT.length - 1, Math.floor(a / 3))] ?? HEAT[0];
+    drawText(g, `CHAIN x${a}`, mid, top + 58, color, 2, 'center');
+    const share = Math.round(70 * (spawnT / CHAIN_LIVES));
+    g.fillStyle = color;
+    g.fillRect(Math.round(mid - share / 2), top + 77, share, 2);
   }
 
   private storm(g: CanvasRenderingContext2D, w: World, mid: number): void {

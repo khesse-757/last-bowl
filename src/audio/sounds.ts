@@ -462,6 +462,23 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   },
   lights: (s) => chord(s, [523, 659, 784], 0.07, 0.14),
   dark: (s) => s.tone({ wave: 'sawtooth', from: 220, to: 30, seconds: 0.9, gain: 0.3 }),
+  // every one in a chain is a step higher
+  lanternpop: (s, e) => {
+    const up = 2 ** (Math.min(14, e.n) / 12);
+    chord(s, [523 * up, 784 * up], 0.03, 0.18);
+    s.hiss({ from: 3000, to: 600, seconds: 0.12, gain: 0.25 });
+  },
+  // small ones are high, big ones are low
+  stinkpop: (s, e) => {
+    s.tone({ wave: 'triangle', from: 1500 - e.n * 330, to: 500 - e.n * 110, seconds: 0.12, gain: 0.26 });
+    s.hiss({ from: 2400, to: 500, seconds: 0.14, gain: 0.2 });
+  },
+  airblast: (s, e) => {
+    s.fart(Math.max(0, e.who) % 4, 2.2, 1);
+    s.tone({ wave: 'sine', from: 150, to: 36, seconds: 0.5, gain: 0.5 });
+  },
+  turbo: (s) => chord(s, [523, 659, 784, 1047, 1319], 0.04, 0.16),
+  tumble: (s) => s.tone({ wave: 'sawtooth', from: 300, to: 70, seconds: 0.45, gain: 0.22 }),
   goldsock: (s) => chord(s, [1319, 1568, 2093], 0.05, 0.1),
   golden: (s) => chord(s, [784, 988, 1175, 1568, 2093], 0.05, 0.18),
   broke: (s) => s.tone({ wave: 'square', from: 420, to: 90, seconds: 0.3, gain: 0.2 }),

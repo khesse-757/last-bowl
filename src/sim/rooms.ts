@@ -1,4 +1,4 @@
-import { FRESH_ROOM, SCENE_ROOMS, SCHOOL_ROOM, STORM_ROOM } from './scenes/rooms';
+import { FRESH_ROOM, RUSH_ROOM, SCENE_ROOMS, SCHOOL_ROOM, STORM_ROOM } from './scenes/rooms';
 import rooftop from './rooftop.json';
 
 export const FLOOR = 234;
@@ -16,7 +16,7 @@ export interface Room {
   /** A scene of Last Call, 1 to 8, its five words, and whose scenery it borrows until it has its own. */
   scene?: number;
   words?: string;
-  place?: 'menu' | 'kitchen' | 'rooftop' | 'street' | 'highway' | 'oldtown' | 'finale' | 'roofs' | 'plain';
+  place?: 'menu' | 'kitchen' | 'rooftop' | 'street' | 'highway' | 'oldtown' | 'finale' | 'roofs' | 'skyline' | 'plain';
   title: string;
   width: number;
   /** How thick the stink is, 0 to 1. */
@@ -33,6 +33,8 @@ export interface Room {
   school?: boolean;
   /** Whoever goes down is out until a friend helps him. It costs no bowl. */
   out?: boolean;
+  /** No life can be lost in here, so nobody counts them. */
+  freeLives?: boolean;
   /** Nobody can be hurt in here. */
   safe?: boolean;
 }
@@ -64,6 +66,7 @@ export const ROOMS: readonly Room[] = [
   STORM_ROOM,
   FRESH_ROOM,
   SCHOOL_ROOM,
+  RUSH_ROOM,
   // nobody plays here: the street in front of the shop, behind the menu
   { name: 'scene', place: 'menu', title: 'Dandelion', width: 960, fog: 0, platforms: [], start: 600, practice: false },
 ];

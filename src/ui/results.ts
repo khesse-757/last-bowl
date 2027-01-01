@@ -10,7 +10,7 @@ const ROWS: readonly (readonly [keyof Line, string])[] = [
   ['beaten', 'Beaten'],
   ['combo', 'Best combo'],
   ['lives', 'Lives lost'],
-  ['helped', 'Friends helped'],
+  ['helped', 'Helped'],
   ['farts', 'Farts'],
 ];
 /** Steps of a sixtieth: when the first number starts, how long each takes, and the gap to the next. */
@@ -35,8 +35,13 @@ export function rolled(value: number, row: number, t: number): number {
 export interface ResultParts {
   title: string;
   small: string;
-  /** One big number on top, for a Sock Storm. */
+  /** One big number on top, for a machine, and the medal it earned. */
   big?: string;
+  medal?: number;
+  /** How long it took: a name, a time, and whether nobody was faster. The last one is the largest. */
+  clocks?: readonly { name: string; time: string; fresh: boolean; main?: boolean }[];
+  /** Nobody on this device was ever better. */
+  fresh?: boolean;
   crew: readonly { kind: number; robot: boolean; line: Line }[];
   sheets: Readonly<Record<string, Sheet>>;
   /** Called with every number that lands. */
@@ -54,9 +59,12 @@ export function resultsScreen(p: ResultParts): { root: HTMLElement; press: () =>
     Object.assign(pic, { width: 92, height: 66 });
     const sheet = HERO_SHEETS[c.kind] ?? 'jarl';
     const scene: Scene = act(sheet, ['emote', 'idle', 'idle']);
-    const cells = ROWS.map(([, name]) => {
+    const cells = ROWS.map(([key, name]) => {
       const value = el('b', '', '0');
-      return { row: el('li', '', name, value), value };
+      const row = el('li', '', name, value);
+      // a machine without fists does not count punches
+      row.hidden = !!p.big && p.crew.every((o) => !o.line[key]);
+      return { row, value };
     });
     const prize = el('div', 'prize', '', el('strong', '', prizes[i]?.name ?? ''), el('span', '', prizes[i]?.why ?? ''));
     const card = el('article', `result hero-${c.kind}`, '', pic, el('h3', '', HERO_NAMES[c.kind] ?? ''), el('ul', '', '', ...cells.map((o) => o.row)), prize); // prettier-ignore
@@ -64,10 +72,20 @@ export function resultsScreen(p: ResultParts): { root: HTMLElement; press: () =>
     return { c, scene, card, cells, prize, g: pic.getContext('2d') as CanvasRenderingContext2D, turn: i * 11 };
   });
   const head = el('header', '', '', el('i', 'shop-sign', 'Dandelion'), el('h2', '', p.title), el('p', '', p.small));
+  if (p.medal) head.append(el('i', `medal medal-${p.medal}`));
   if (p.big) head.append(el('strong', 'huge', p.big));
+  if (p.fresh) head.append(el('strong', 'new-best', 'New best!'));
+  const clocks = el(
+    'ul',
+    'clocks',
+    '',
+    ...(p.clocks ?? []).map((c) =>
+      el('li', c.main ? 'main' : '', '', el('span', '', c.name), el('b', '', c.time), ...(c.fresh ? [el('i', '', 'Best!')] : [])),
+    ),
+  );
   const buttons = p.ways.map((o, i) => button(o.text, o.go, i ? '' : 'main'));
   buttons.push(...(p.aside ?? []).map((o) => button(o.text, o.go)));
-  const root = el('section', 'screen shade results early', '', head, el('div', 'result-cards', '', ...cards.map((o) => o.card)), el('div', 'row', '', ...buttons)); // prettier-ignore
+  const root = el('section', 'screen shade results early', '', head, ...(p.clocks?.length ? [clocks] : []), el('div', 'result-cards', '', ...cards.map((o) => o.card)), el('div', 'row', '', ...buttons)); // prettier-ignore
   let t = 0;
   let landed = 0;
   let begun = false;

@@ -854,3 +854,14 @@ into the corner. Now you duck, and then he is out of shots. The punching bag als
 Sock Storm now has health, gongs, red socks that dive, cans and a golden sock that runs to where it is worst. The first version was a walk for JARL (88 percent of solo robots lived) and a wall for SPIDER (3 percent).
 The heroes may not change, so the storm has one number per hero for how hard it hits him, found by halving the range six times with 40 games each: 1.72, 0.57, 1.26 and 0.96.
 Green light over a pink sky is grey. Blue, violet and orange stay colors.
+
+### Standing still is not a game (2027-01-01)
+
+Rooftop Rush gave seconds for every lantern, so it never felt like a race, and COACH could stand on one roof and throw cards at them. The owner saw both at once. Now the clock only counts
+down, a lantern wants a body, roofs fall from under whoever stays, and the third fall ends it. Hanging on the edge was the next hiding place, for a few minutes.
+
+Clear the Air was the other way round: the only fun was in the air, and the gas ran out after a second. Now gas is what you fly on, for about two seconds.
+In the first version standing filled it up again at once, and the owner saw that it never really ran out. Now every burst stinker fills the gauge, and a full one is five seconds of endless gas.
+Stinkers split like rocks in an old space game, so a good blast makes more trouble before it makes less. My own script with two thumbs got 29,300 with INK and 42,400 with SPIDER.
+
+The arcade cards put words next to a picture in a card that was too narrow for both, and the words ran into the next card. My sweep did not see it, because it measures buttons and not words.

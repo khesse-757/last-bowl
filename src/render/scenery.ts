@@ -1,3 +1,4 @@
+import { RUSH } from '../sim/scenes/rooms';
 import { FLOOR } from '../sim/rooms';
 import { BOOTH_DOORS, BOOTH_GUESTS, BOWL_UP, COVER, EXIT, LAST, POT, WRONG } from '../sim/scenes/booth';
 import { rattling, type Exit, type Party } from '../sim/scenes/doors';
@@ -70,7 +71,8 @@ export function gear(w: World, put: Put, clip: ClipOf): void {
       put('aircon', frameAt(clip('aircon', 'loop'), t), z.x, z.y);
     }
   }
-  for (const f of w.foes) if (f.kind > FOE.lever) thing(w, f, put, clip, t);
+  // on the roof they are drawn in `rushSet.ts`
+  for (const f of w.foes) if (f.kind > FOE.lever && !(w.room.scene === RUSH && f.kind === FOE.lantern)) thing(w, f, put, clip, t);
 }
 
 const pressed = (w: World, x: number, y: number): boolean => w.heroes.some((h) => h.on && h.vy < -6 && Math.abs(h.x - x) < 40 && y - h.y < 60 && y > h.y); // prettier-ignore

@@ -53,6 +53,8 @@ export class Hud {
   private readonly moon = new MoonTalk();
   /** Screen edges to keep clear, in world pixels. */
   inset = { left: 0, right: 0, top: 0 };
+  /** The time of this level, and of the story so far. */
+  times: readonly [level: string, all: string] | null = null;
   /** The lives stay small for a moment, so they never flicker between two sizes. */
   private small = 0;
   /** Room for the pause button, which does not shrink with the picture. */
@@ -138,7 +140,7 @@ export class Hud {
       case 'thief':
         return this.say('THE STINK', 'Smelliest thing alive.', 1.7, '#d9e85c', true, 4);
       case 'first':
-        if (w.room.out) return;
+        if (w.room.freeLives) return;
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
       case 'gold':
         return this.say('NOW!', this.view.raise > 0 ? 'Special!' : `Special: ${keyFor(this.guide, 'special')}`, 1.9, '#ffd34d', true, 4);
@@ -215,8 +217,8 @@ export class Hud {
       const lives = livesAt(w, screen, right, row);
       if (lives.small) this.small = 50;
       const row1 = this.moonRow(w);
-      // nobody can lose a life in a Sock Storm, so there is nothing to count
-      if (w.room.out) this.small = 0;
+      // nobody can lose a life in here, so there is nothing to count
+      if (w.room.freeLives) this.small = 0;
       else if (blue && row1) this.bowls.draw(w, row1.lives, row1.livesY, mid, true, 1);
       else if (blue) this.bowls.draw(w, mid + 110, this.canvas.height - 24, mid, true, 1);
       else this.bowls.draw(w, right, row, mid, this.small > 0, lives.alpha);
@@ -235,6 +237,12 @@ export class Hud {
           screen,
           row1 ? strip(this.canvas.width).room : undefined,
         );
+      if (this.times && !blue) {
+        const big = w.run.phase === PHASE.done ? 2 : 1;
+        drawText(g, this.times[0], right - 4, row + 50, '#ffd34d', big, 'right');
+        if (this.times[1] && this.times[1] !== this.times[0])
+          drawText(g, this.times[1], right - 4, row + 52 + big * 9, '#c9b8e8', 1, 'right');
+      }
       if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 62, '#fff6d8', 1, 'right');
     }
     if (w.run.phase !== PHASE.over && !(w.room.out && w.run.part) && this.banner.t > 0 && !this.bowls.busy && !this.big.busy) {

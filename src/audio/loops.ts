@@ -2,7 +2,7 @@ import { alive, isBoss } from '../sim/combat';
 import { riding } from '../sim/scenes/bikers';
 import { blows } from '../sim/scenes/blue/blows';
 import { STEP } from '../sim/scenes/finale';
-import { STORM } from '../sim/scenes/rooms';
+import { RUSH, STORM } from '../sim/scenes/rooms';
 import type { World } from '../sim/world';
 import type { Synth } from './synth';
 
@@ -56,6 +56,7 @@ const songOf = (scene: number, part: number, bikes = false): number => {
 export function loopOf(w: World | null): { loop: number; layers: number } {
   if (!w) return { loop: 1, layers: 8 };
   const { scene } = w.room;
+  if (w.room.scene === RUSH) return { loop: 4, layers: 8 };
   if (w.room.school) return { loop: 1, layers: 8 };
   if (scene) return { loop: scene === STORM ? 9 : songOf(scene, w.run.part, riding(w)), layers: blows(w) };
   const boss = !w.room.practice && w.foes.some((f) => isBoss(f) && alive(f));

@@ -3,7 +3,8 @@ import { onRoad } from '../sim/openRoad';
 import { saddleOf } from './road';
 import { sockRim, sockTint } from './stormSet';
 import { theTeacher } from './schoolSet';
-import { FRESH, SCHOOL } from '../sim/scenes/rooms';
+import { rushSet } from './rushSet';
+import { FRESH, RUSH, SCHOOL } from '../sim/scenes/rooms';
 import { freshSet } from './freshSet';
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
@@ -121,6 +122,7 @@ export class Cast {
       turn(0);
     }
     if (w.room.scene === FRESH) freshSet(w, put, clip);
+    if (w.room.scene === RUSH) rushSet(w, put, clip);
     if (w.room.scene === SCHOOL) theTeacher(w, put, clip);
     // on the climb it is in front, inside the big face
     if (!this.empty && (w.room.scene !== 3 || w.run.part > 2)) villain(w, put, clip);

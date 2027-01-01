@@ -529,7 +529,15 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5: every menu moves with arrows and Enter or the stick and A. Escape and B go back. The frame only shows for those who use it.
 - 2027-01-01, Gate 3.5: the noodle school is a scene of its own in the Back Room. A button only works once it was taught, so nobody trips over one he does not know.
 - 2027-01-01, Gate 3.5: the Stink Bug is two steps, duck and then smash. His shots are slow in school, and after the duck he has none left.
-- 2027-01-01, Gate 3.5: "Dinner is ready" goes on with the story where it was, or starts it.
+- 2027-01-01, Gate 3.5, owner: "Dinner is ready" always starts at level 1, with Continue and the Play menu next to it.
 - 2027-01-01, Gate 3.5: in Sock Storm things hit each hero by his own number (`storm.hurts`), because robots with SPIDER never got to the end and with JARL almost always. The heroes themselves are as they were. Solo robots on Spicy now make it about half of the time with everybody.
 - 2027-01-01, Gate 3.5: the first fifteen seconds of a Sock Storm hit about half as hard, so a newcomer gets to see the first gong.
 - 2027-01-01, Gate 3.5: there are four gongs: red ones at 15, cans at 30, more at 45 and everything for the last ten seconds.
+- 2027-01-01, Gate 3.5, owner: the results show a time for each level and a total, so there is something to race. Best times are kept by crew size.
+- 2027-01-01, Gate 3.5: retries count, pictures and pauses do not. Level Select gives times but no total, and a level begun in the middle gives none. The running clock is a switch in Settings, off at first.
+- 2027-01-01, Gate 3.5, owner: Clear the Air needs something of its own. It is now flying on your own gas, with stinkers that split. This replaces crates, and boost to boost chains.
+- 2027-01-01, Gate 3.5, owner: in Rooftop Rush the time only counts down, falling is real, and nobody can stand still and throw things. This replaces seconds for lanterns and five seconds for a fall in the brief.
+- 2027-01-01, Gate 3.5: so there are three falls, one more for each friend, only bodies and fists pop lanterns, and roofs give way after two and a half seconds at first and about one at the end.
+- 2027-01-01, Gate 3.5, owner: the pictures on the machines looked wrong. They are cabinets now, with a painted scene each.
+- 2027-01-01, Gate 3.5: the first three waves of Late Night are 55, 65 and 75 percent as large and a little slower, and the first boss has two thirds of his health. Bests stay comparable, because nobody lost there.
+- 2027-01-01, Gate 3.5, owner: gas in Clear the Air has to be earned, and then you move freely until it runs out. Bursting fills the gauge, full is endless for five seconds, and the floating tank is gone.

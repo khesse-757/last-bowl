@@ -263,6 +263,14 @@ export const EVENTS = [
   'lesson',
   /** Sock Storm: a golden one comes, somebody got it, a combo broke, everybody is out. */
   'goldsock',
+  /** Rooftop Rush: one popped, seconds won and lost. */
+  'lanternpop',
+  /** Clear the Air: a stinker burst, everything at once, and a tank. */
+  'stinkpop',
+  'airblast',
+  'turbo',
+  'timewon',
+  'tumble',
   'golden',
   'broke',
   'stormout',

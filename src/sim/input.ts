@@ -8,8 +8,9 @@ export const BTN = {
 } as const; // prettier-ignore
 
 const FEET = 1 | 2 | 4 | 8 | 32;
-/** Walking, jumping and what comes out when you jump again. */
-export const onlyFeet = (inputs: Inputs): Inputs => inputs.map((bits) => bits & FEET) as unknown as Inputs;
+/** Walking and flying, and one button for everything at once: any of the others will do. See `scenes/fresh.ts`. */
+export const onlyGas = (inputs: Inputs): Inputs =>
+  inputs.map((bits) => (bits & FEET) | (bits & (BTN.smash | BTN.shoot | BTN.support | BTN.special) ? BTN.special : 0)) as unknown as Inputs;
 
 export const onlySpecial = (inputs: Inputs): Inputs => inputs.map((bits) => bits & BTN.special) as unknown as Inputs;
 

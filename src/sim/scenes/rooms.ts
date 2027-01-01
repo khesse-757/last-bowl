@@ -59,14 +59,14 @@ export const SCENE_ROOMS: readonly Room[] = [
 /** Not a scene of the story: forty five seconds of laundry, for whoever just finished a chapter. */
 export const STORM = 9;
 export const STORM_ROOM: Room = {
-  name: 'scene', scene: STORM, place: 'street', title: 'Sock Storm', words: 'Hit everything. Do not get hit', width: 640, fog: 0, practice: false, start: 300, out: true,
+  name: 'scene', scene: STORM, place: 'street', title: 'Sock Storm', words: 'Hit everything. Do not get hit', width: 640, fog: 0, practice: false, start: 300, out: true, freeLives: true,
   platforms: [{ ...step(70, 172, 110), look: 'wood' }, { ...step(460, 172, 110), look: 'wood' }, { ...step(270, 128, 100), look: 'wood' }],
 }; // prettier-ignore
 
 /** The other bonus room: no fists, no cards, only gas. */
 export const FRESH = 10;
 export const FRESH_ROOM: Room = {
-  name: 'scene', scene: FRESH, place: 'street', title: 'Clear the Air', words: 'No fists. Only farts', width: 640, fog: 0.78, practice: false, start: 300, safe: true, onlyGas: true,
+  name: 'scene', scene: FRESH, place: 'street', title: 'Clear the Air', words: 'Fly on your fart', width: 640, fog: 0.78, practice: false, start: 300, safe: true, onlyGas: true, freeLives: true,
   platforms: [],
 }; // prettier-ignore
 
@@ -75,6 +75,13 @@ export const SCHOOL = 11;
 export const SCHOOL_ROOM: Room = {
   name: 'scene', scene: SCHOOL, place: 'kitchen', title: 'Noodle School', width: 560, fog: 0, practice: false, start: 130, school: true,
   platforms: [{ ...step(318, 184, 104), look: 'wood' }],
+}; // prettier-ignore
+
+/** The machine on the roof: lanterns against the clock. The ground is no place to be. */
+export const RUSH = 12;
+export const RUSH_ROOM: Room = {
+  name: 'scene', scene: RUSH, place: 'skyline', title: 'Rooftop Rush', words: 'Pop the lanterns. Do not fall', width: 960, fog: 0, practice: false, start: 200, freeLives: true,
+  platforms: [],
 }; // prettier-ignore
 
 /** Three chapters, and the scenes in them. After the last scene of each there is a results screen. */

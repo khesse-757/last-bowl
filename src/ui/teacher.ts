@@ -27,7 +27,7 @@ export class Teacher {
     if (e.who !== w.me && e.type !== 'feast') return;
     const me = w.heroes[w.me];
     if (!me) return;
-    const introduced = e.type === 'boost' && !this.knowsBoost && !(w.room.scene === 8 && w.run.part >= STEP.stand);
+    const introduced = e.type === 'boost' && !w.room.onlyGas && !this.knowsBoost && !(w.room.scene === 8 && w.run.part >= STEP.stand);
     if (introduced && w.room.school) {
       // the lesson is about nothing else
       this.knowsBoost = true;

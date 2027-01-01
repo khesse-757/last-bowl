@@ -22,10 +22,30 @@ export function diploma(sheets: Readonly<Record<string, Sheet>>, hero: number): 
   return card;
 } // prettier-ignore
 
+export interface DiplomaWays {
+  /** The story from its first level. */
+  dinner: () => void;
+  /** Where the story was left, if there is one. */
+  goOn?: { text: string; go: () => void };
+  /** Pick a hero, friends and how spicy. */
+  menu: () => void;
+  back: () => void;
+}
+
 /** School is out. One big button, straight to dinner. */
-export function diplomaScreen(sheets: Readonly<Record<string, Sheet>>, hero: number, dinner: () => void, back: () => void): HTMLElement {
+export function diplomaScreen(sheets: Readonly<Record<string, Sheet>>, hero: number, ways: DiplomaWays): HTMLElement {
   const root = el('section', 'screen menu passed', '', diploma(sheets, hero));
-  root.append(el('div', 'foot-row', '', button('Dinner is ready', dinner, 'main'), button('Back to school', back, 'back')));
+  root.append(
+    el(
+      'div',
+      'foot-row',
+      '',
+      button('Dinner is ready', ways.dinner, 'main'),
+      ...(ways.goOn ? [button(ways.goOn.text, ways.goOn.go)] : []),
+      button('Play menu', ways.menu),
+      button('Back to school', ways.back, 'back'),
+    ),
+  );
   root.setAttribute('aria-label', 'Certified Fart Boy');
   return root;
 }

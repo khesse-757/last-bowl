@@ -10,7 +10,7 @@ import { FogHoles } from './fog';
 import { GasField } from './gas';
 import { gasBites } from './gasRules';
 import { newHero, stepHero } from './hero';
-import { onlyFeet, onlySpecial, type Inputs } from './input';
+import { onlyGas, onlySpecial, type Inputs } from './input';
 import { stepLinks } from './links';
 import { stepPickups } from './pickups';
 import { Rng } from './rng';
@@ -137,7 +137,7 @@ export class World {
         : this.room.school
           ? learned(this, given)
           : this.room.onlyGas
-            ? onlyFeet(given)
+            ? onlyGas(given)
             : atLastBowl(this)
               ? onlySpecial(given)
               : given;

@@ -1,4 +1,4 @@
-import { FIRST_SCENE, STORM } from '../sim/scenes/rooms';
+import { FIRST_SCENE, FRESH, RUSH, STORM } from '../sim/scenes/rooms';
 import { STEP } from '../sim/scenes/finale';
 
 export interface Level {
@@ -19,5 +19,7 @@ export const LEVELS: readonly Level[] = [
   { name: 'Blue Moon', room: FIRST_SCENE + 7, part: STEP.siege },
   { name: 'Late Night', room: 2, part: 0 },
   { name: 'Sock Storm', room: FIRST_SCENE + STORM - 1, part: 0 },
+  { name: 'Rooftop Rush', room: FIRST_SCENE + RUSH - 1, part: 0 },
+  { name: 'Clear the Air', room: FIRST_SCENE + FRESH - 1, part: 0 },
 ];
 export const LATE_NIGHT = 9;

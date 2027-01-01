@@ -19,6 +19,8 @@ export interface Settings {
   spice: number;
   /** Shots bend to the nearest one in front of you. */
   aimHelp: boolean;
+  /** The time of this level and of the whole story, all the time. */
+  clock: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -34,6 +36,7 @@ export const DEFAULTS: Settings = {
   keys: 0,
   spice: 1,
   aimHelp: true,
+  clock: false,
 };
 const KEY = 'lastbowl.save.v1';
 
@@ -48,6 +51,12 @@ interface Save {
   ways?: number;
   /** The scene the story is in, 0 before the first and after the last. */
   at?: number;
+  /** The story that is being played: steps per level. */
+  run?: unknown;
+  /** Best times by crew size. */
+  times?: Record<string, unknown>;
+  /** Best scores by machine. */
+  scores?: Record<string, unknown>;
   /** Diplomas, one bit for each hero. */
   school?: number;
 }
@@ -83,6 +92,9 @@ export function storyAt(): number {
   if (ways & (1 << ENDING)) return 0;
   return [8, 7, 6, 5, 4, 3, 2].find((n) => ways & (1 << n)) ?? 0;
 }
+export const storeRun = (run: number[] | undefined): void => store({ run });
+export const storeTimes = (crew: number, list: number[]): void => store({ times: { ...loadSave().times, [crew]: list } });
+export const storeScores = (id: string, list: Waves): void => store({ scores: { ...loadSave().scores, [id]: list } });
 /** Who passed the noodle school, one bit for each hero. */
 export const diplomas = (): number => loadSave().school ?? 0;
 export const saveDiploma = (hero: number): void => store({ school: diplomas() | (1 << hero) });

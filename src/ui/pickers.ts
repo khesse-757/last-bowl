@@ -83,6 +83,7 @@ export function settingsScreen(s: Settings, changed: (key: keyof Settings) => vo
       slider('Button size', s.buttonSize, [0.8, 1.25, 0.05], (v) => set('buttonSize', v)),
       pick('Keyboard', 'keys', LAYOUTS.map((l, i) => [i, l.name] as const))),
     group('Picture',
+      pick('Show the time', 'clock', [[true, 'On'], [false, 'Off']]),
       slider('Screen shake', s.shake, [0, 1.5, 0.1], (v) => set('shake', v)),
       pick('Flashes', 'reduceFlash', [[false, 'Full'], [true, 'Less']])),
   ]; // prettier-ignore

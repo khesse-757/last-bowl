@@ -3,7 +3,7 @@ import { PART } from '../sim/scenes/block';
 import { WRONG } from '../sim/scenes/booth';
 import { DOWN, STEP } from '../sim/scenes/finale';
 import { ROOFS_PART } from '../sim/scenes/rooftops';
-import { CHAPTERS, FRESH, SCHOOL, STORM } from '../sim/scenes/rooms';
+import { CHAPTERS, FRESH, RUSH, SCHOOL, STORM } from '../sim/scenes/rooms';
 import { ACT, PHASE } from '../sim/state';
 import type { World } from '../sim/world';
 import type { Place } from './vibes';
@@ -73,7 +73,7 @@ export function scoreOf(w: World): Cue {
   if (scene === 6) return part === PART.match ? BOSS : STREET;
   if (scene === 7) return HOME;
   if (scene === 8) return finale(w);
-  if (scene === FRESH) return ROOFS;
+  if (scene === FRESH || scene === RUSH) return ROOFS;
   if (scene === SCHOOL) return HOME;
   return STREET;
 }
@@ -99,6 +99,7 @@ const NEEDS: Readonly<Record<number, readonly Place[]>> = {
   8: ['boss', 'moon', 'home'],
   [STORM]: ['truck', 'home'],
   [FRESH]: ['roofs', 'home'],
+  [RUSH]: ['roofs', 'home'],
 };
 export const firstOf = (scene: number): Place => NEEDS[scene]?.[0] ?? 'home';
 

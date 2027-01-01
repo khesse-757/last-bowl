@@ -401,6 +401,20 @@ export class Effects {
       case 'golden':
         for (let i = 0; i < 7; i++) this.add('burst', 'pop', x + Math.cos(i * 0.9) * 26, y + Math.sin(i * 0.9) * 20);
         return this.chips('dizzy', x, y, 18, 4.4);
+      case 'lanternpop':
+        this.add('burst', 'bang', x, y);
+        for (let i = 0; i < 6; i++) this.add('burst', 'pop', x + Math.cos(i * 1.05) * 20, y + Math.sin(i * 1.05) * 16);
+        return this.chips('dizzy', x, y, 8 + Math.min(10, n), 3);
+      case 'stinkpop':
+        this.add('burst', 'poof', x, y);
+        for (let i = 0; i < n * 2; i++) this.add('burst', 'pop', x + Math.cos(i * 1.3) * n * 10, y + Math.sin(i * 1.3) * n * 8);
+        return this.chips('dizzy', x, y, 3 + n * 2, 2.4);
+      case 'airblast':
+        for (let i = 0; i < 12; i++)
+          this.add('burst', i % 2 ? 'pop' : 'bang', x + Math.cos(i * 0.52) * n * 0.7, y + Math.sin(i * 0.52) * n * 0.6);
+        return this.chips('dizzy', x, y, 12, 4);
+      case 'turbo':
+        return this.chips('dizzy', x, y, 14, 3.4);
       case 'goldsock':
         return this.chips('dizzy', x, y, 8, 2.4);
       case 'broke':

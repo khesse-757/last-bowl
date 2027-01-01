@@ -670,20 +670,199 @@
 }
 
 /* ---- training and the machines */
-.doors,
+/* a cabinet: its screen on top, what it is called below. Side by side where there is room */
 .machines {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr));
-  gap: 14px;
-  width: min(100%, 46em);
+  grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+  gap: 12px;
+  width: min(100%, 52em);
+}
+.machines > .machine {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 8px 10px;
+  text-align: center;
+}
+.machine canvas {
+  position: static;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 136 / 88;
+  border: 3px solid #120a20;
+  background: #241640;
+  image-rendering: pixelated;
+}
+.machine .about {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
 }
 .machine b {
-  display: block;
   font-weight: 400;
   font-size: 1.15em;
 }
 .machine small {
+  font-size: 14px;
+  line-height: 1.15;
   color: #c9b8e8;
+}
+.machine .record {
+  margin-top: auto;
+}
+/* upright phones: one under the other, the screen beside the words */
+.upright .machines {
+  grid-template-columns: 1fr;
+}
+.upright .machines > .machine {
+  flex-direction: row;
+  gap: 14px;
+  text-align: left;
+}
+.upright .machine canvas {
+  width: 142px;
+}
+.upright .machine .about {
+  align-items: flex-start;
+  justify-content: center;
+}
+.upright .machine .about > * {
+  text-align: left;
+}
+.upright .machine .record {
+  margin-top: 0;
+}
+.tiny .machines {
+  gap: 8px;
+}
+.tiny .machine b {
+  font-size: 15px;
+}
+.tiny .machine small,
+.tiny .machine .record {
+  font-size: 12px;
+}
+/* a tablet on its end has room for two by two */
+@media (min-width: 700px) {
+  .upright .machines {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .upright .machines > .machine {
+    flex-direction: column;
+  }
+  .upright .machine canvas {
+    width: 100%;
+  }
+  .upright .machine .about {
+    align-items: center;
+  }
+}
+.record {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--gold, #ffd34d);
+}
+.medal {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #120a20;
+  border-radius: 50%;
+  background: #4a3a68;
+}
+.medal-1 {
+  background: #d98a4a;
+}
+.medal-2 {
+  background: #dce6f2;
+}
+.medal-3 {
+  background: #ffd34d;
+  box-shadow: 0 0 0 2px #fff6d8;
+}
+.big .machine small,
+.big .record {
+  font-size: 20px;
+}
+.big .machines {
+  gap: 20px;
+  width: min(100%, 62em);
+}
+.results header .medal {
+  align-self: center;
+  width: 26px;
+  height: 26px;
+}
+.results .new-best {
+  font-weight: 400;
+  font-size: 30px;
+  color: var(--gold, #ffd34d);
+  animation: best 0.5s steps(2) infinite alternate;
+}
+.results header {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.results header > * {
+  white-space: nowrap;
+}
+.clocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  justify-content: center;
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: #c9b8e8;
+}
+.clocks li {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+}
+.clocks b {
+  font-weight: 400;
+  color: #fff;
+}
+.clocks i {
+  font-style: normal;
+  color: #8affb0;
+}
+.clocks .main,
+.clocks .main b {
+  color: var(--gold, #ffd34d);
+}
+.clocks .main b {
+  font-size: 20px;
+}
+.short .clocks {
+  gap: 0 14px;
+  font-size: 12px;
+}
+.short .clocks .main b {
+  font-size: 15px;
+}
+.big .results .clocks {
+  zoom: 1.45;
+}
+@keyframes best {
+  to {
+    color: #fff;
+  }
 }
 
 /* ---- meet everybody */
@@ -1326,4 +1505,117 @@
   80% {
     transform: translateY(8px);
   }
+}
+
+/* ---- low screens: the diploma beside its buttons, the results in as few lines as possible */
+.low .passed {
+  flex-direction: row;
+  gap: 22px;
+}
+.low .passed .foot-row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 9px;
+  width: auto;
+}
+.low .passed .foot-row button {
+  min-height: 46px;
+  padding-block: 6px;
+}
+.short .diploma {
+  padding: 10px 16px 8px;
+}
+.short .diploma b {
+  font-size: 20px;
+}
+.low .results {
+  gap: 3px;
+  padding-block: 4px 6px;
+}
+.low .results header p,
+.low .clocks {
+  font-size: 13px;
+}
+.low .clocks {
+  gap: 0 14px;
+}
+.low .clocks .main b {
+  font-size: 15px;
+}
+.low .results h2,
+.low .results .huge,
+.low .results .new-best {
+  font-size: 22px;
+  line-height: 24px;
+}
+.low .result {
+  padding: 2px 8px 4px;
+}
+.low .result canvas {
+  width: 62px;
+  height: 44px;
+}
+.low .result h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 16px;
+}
+.low .result li {
+  font-size: 13px;
+  line-height: 14px;
+}
+.low .prize {
+  margin-top: 2px;
+}
+.low .prize strong {
+  font-size: 15px;
+  line-height: 15px;
+}
+.low .results .row {
+  flex-wrap: nowrap;
+  margin-top: 4px;
+}
+.low .results .row button {
+  min-height: 44px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+.tiny .result canvas {
+  width: 46px;
+  height: 33px;
+}
+.tiny .result li {
+  font-size: 12px;
+  line-height: 13px;
+}
+.tiny .results header p {
+  font-size: 12px;
+}
+.tiny .prize strong {
+  font-size: 13px;
+  line-height: 13px;
+}
+.upright .result-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  justify-items: center;
+}
+.upright .result {
+  width: 100%;
+}
+.tiny .results .row {
+  gap: 8px;
+}
+.tiny .results .row button {
+  padding-inline: 8px;
+  font-size: 15px;
+}
+.tiny .results header h2 {
+  font-size: 19px;
+  line-height: 20px;
+}
+
+.result li[hidden] {
+  display: none;
 }

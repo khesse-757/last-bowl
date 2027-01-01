@@ -36,7 +36,7 @@ export class Tally {
     if (!line) return;
     if (e.type === 'dealt') line.damage += e.n;
     else if (e.type === 'kill' && counts({ kind: e.n })) line.beaten++;
-    else if (e.type === 'bowl' && e.n < 0) line.lives++;
+    else if ((e.type === 'bowl' && e.n < 0) || e.type === 'tumble') line.lives++;
     else if (e.type === 'helped') line.helped++;
     else if (e.type === 'boost' || e.type === 'toot' || e.type === 'smell') line.farts++;
     else if (e.type === 'hurt') this.chain[e.who] = 0;

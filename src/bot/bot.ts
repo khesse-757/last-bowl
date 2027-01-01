@@ -9,6 +9,7 @@ import { ACT, FOE, HERO, MISSILE, MODE, PHASE, PICKUP, ZONE, type Hero } from '.
 import { goalFor } from '../sim/scenes';
 import type { Goal } from '../sim/scenes/kit';
 import type { World } from '../sim/world';
+import { airHands } from './air';
 import { Pilot } from './pilot';
 
 /** What a player sees, a third of a second late. */
@@ -80,6 +81,7 @@ export class Bot {
     if (this.memory.length > REACTION + 1) this.memory.shift();
     const seen = this.memory[0];
     if (!me || !seen || me.act === ACT.down) return 0;
+    if (w.room.onlyGas) return airHands(w, me, this.seat);
     // nobody hangs around on a ledge
     if (me.act === ACT.ledge && me.t > 50) return w.run.tick % 12 < 3 ? BTN.jump : 0;
     if (w.run.tick % 40 === 0) {

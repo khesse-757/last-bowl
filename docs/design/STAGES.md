@@ -37,7 +37,7 @@ and the next scene opens with its name in big letters.
 | 7 | The stoop | Everybody breathe | No enemies. A food cart, a place to sit, the ember, one line that says why it matters |
 | 8 | The Big Cheese | One creature, five shapes | It becomes, it splits, it melts, it is over, Blue Moon |
 
-After any chapter, **Clear the Air:** forty five seconds without attacks, only farts. Crates to pop, tanks of fresh air to burst, boost to boost for a bigger chain, and a medal.
+After any chapter, **Clear the Air:** sixty seconds without fists, flying on gas. See GAMEPLAY.md, Arcade.
 
 **The Dishwasher** has eaten too much. It fires plates high and low and sprays a floor of hot foam. Plates or a pot in its mouth make it choke. Then it
 hangs open, panting, and can be finished. Shots from afar only tickle it while the door is shut. Nobody is safe in one place for more than three seconds:

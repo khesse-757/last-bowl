@@ -97,7 +97,8 @@ Nothing pops up, asks or starts by itself. A new player either chooses Training 
   4. Danger: red means move, gold stars mean hit it now. One sock, then one Stink Bug, slowly
   5. Special: the bar fills, the button lights up, everything flies
   6. Friends: one goes down, you pick him up, you eat together
-- At the end a diploma with your hero on it, CERTIFIED FART BOY. It hangs in the school from then on. Then one button, Dinner is ready, into the story.
+- At the end a diploma with your hero on it, CERTIFIED FART BOY. It hangs in the school from then on. Then one big button, Dinner is ready, to level 1. Next
+  to it Continue, if there is a story to go on with, and the Play menu.
 - **Your hero**: half a minute for the two or three things only he can do, with a belt when you have it.
 - **Drills**: a short round for each enemy and its answer. Bronze, silver, gold. Try it in Meet the Stink leads here.
 - **Free practice**: the Back Room. One button, Call somebody, opens the enemies as a neat grid. The list of moves shows three at a time. Nothing covers
@@ -300,10 +301,17 @@ A corner of the shop with arcade machines. Each has a little moving picture, one
 size stay on the device. Another machine is one more entry in a list.
 
 - **Late Night**: the street and its waves, below. The first three waves are a warm up.
-- **Rooftop Rush**: ninety seconds. Chain jumps and boosts from roof to roof and pop the stink lanterns before they drift away. Each gives time, a
-  chain gives more. Falling costs five seconds.
+- **Rooftop Rush**: ninety seconds that only count down. Jump and boost from roof to roof and run into the lanterns before they drift away. Shooting only
+  makes them swing. Roofs give way when somebody stays on them. Every lantern in a chain pays more. Three falls and it is over, one more for every friend.
 - **Sock Storm**: the dangerous one, see STAGES.md.
-- **Clear the Air**: only gas, with a score to beat.
+- **Clear the Air**: you fly on your own fart. Hold Jump and gas carries you and bursts what it touches. Gas is earned: standing is good for a hop, every stinker fills the gauge, and a full gauge is endless gas for five seconds. Smash lets everything
+  out at once, and the fuller you are the further it goes. Big stinkers split in two, and those in two again. Your nose in the stink costs the chain and
+  some gas. Clean air brings a larger group and a few seconds, fewer every time.
+
+### Time
+
+Every level has a time, and a story played from the first level has a total, also when it goes on another evening. Only playing counts: no pictures, pauses or
+ways between levels. Trying again counts. Both are on the results, with the best for each size of crew. Settings can show them all the time, off at first.
 
 ### Late Night
 

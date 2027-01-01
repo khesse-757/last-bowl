@@ -35,7 +35,9 @@ import { AutoQuality } from './quality';
 import { ScreenShow } from './screenShow';
 import { stormBack } from './stormSet';
 import { schoolBack, schoolFront } from './schoolSet';
-import { SCHOOL } from '../sim/scenes/rooms';
+import { rushBack, rushFront } from './rushSet';
+import { freshBack, freshFront } from './freshSet';
+import { FRESH, RUSH, SCHOOL } from '../sim/scenes/rooms';
 import { Sheet, Stage } from './sheet';
 import { bowlLight } from './villain';
 import { fitView, WORLD, type View } from './view';
@@ -273,6 +275,8 @@ export class GameView {
         finaleSky(w, (...b) => this.under.box(...b), x - more, lift - more, width + more * 2);
         shaftDeep(this.under, w, x, width, lift);
       }
+      if (w.room.scene === FRESH) freshBack(this.under, w);
+      if (w.room.scene === RUSH) rushBack(this.under, w);
       if (w.room.out) stormBack(this.under, w, x, lift, width, this.cast.reduceFlash);
       if (w.room.scene === SCHOOL) schoolBack(this.under, w, this.diplomas);
       if (w.room.scene === 6) blockGloom(w, (...b) => this.under.box(...b), lift);
@@ -295,6 +299,8 @@ export class GameView {
     if (travels) this.passage.draw(w, this.sheets, this.cast.nameOf, this.view.width, lift);
     this.over.begin(x, lift);
     this.dim(w);
+    if (w.room.scene === RUSH) rushFront(this.over, w, x, width);
+    if (w.room.scene === FRESH) freshFront(this.over, w);
     if (w.room.scene === SCHOOL) schoolFront(this.over, w);
     this.thunder.draw(this.over, w);
     if (!travels) this.cast.answers.marks(this.over, w);

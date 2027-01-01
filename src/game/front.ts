@@ -17,8 +17,8 @@ import { wordScreen } from '../ui/together';
 import { trainingScreen } from '../ui/school';
 import type { Machine } from './machines';
 import { MACHINES } from './machines';
-import { loadWaves, saveSettings, storyAt, type Settings } from './settings';
-import { bestFor } from './waves';
+import { saveSettings, storyAt, type Settings } from './settings';
+import { bestEver, bestScore } from './scores';
 
 /** What the menus need from the app. */
 export interface House {
@@ -106,19 +106,17 @@ export class Front {
     await house.clear();
     this.inArcade = true;
     this.home = () => void this.arcade();
-    house.show(arcadeScreen(MACHINES, (m) => this.machine(m), () => void this.title())); // prettier-ignore
+    house.show(arcadeScreen(MACHINES, house.sheets, bestEver, (m) => this.machine(m), () => void this.title())); // prettier-ignore
   }
 
   machine(m: Machine): void {
     const { house } = this;
     this.inArcade = true;
     this.home = () => this.machine(m);
-    const waves = loadWaves();
-    const night = m.id === 'night';
     const crewNote = () => {
       const heroes = house.choices.seats.filter((s) => s.who !== 'off').map((s) => s.hero);
-      const best = night && heroes.length > 1 ? bestFor(waves, heroes) : 0;
-      return best ? `Best wave as a crew of ${heroes.length}: ${best}` : '';
+      const best = heroes.length > 1 ? bestScore(m.id, heroes) : 0;
+      return best ? `Best as a crew of ${heroes.length}: ${m.says(best)}` : '';
     };
     void house.clear().then(() =>
       house.show(
@@ -128,7 +126,10 @@ export class Front {
           seats: house.choices.seats,
           sheets: house.sheets,
           spice: this.spice(),
-          note: night ? (hero) => (waves.hero[hero] ? `Best wave ${waves.hero[hero]}` : '') : undefined,
+          note: (hero) => {
+            const best = bestScore(m.id, [hero]);
+            return best ? `Best: ${m.says(best)}` : '';
+          },
           crewNote,
           ways: [{ text: 'Play', go: () => house.machine(m) }],
           back: () => void this.arcade(),
