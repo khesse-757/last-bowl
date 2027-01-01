@@ -530,3 +530,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5: the noodle school is a scene of its own in the Back Room. A button only works once it was taught, so nobody trips over one he does not know.
 - 2027-01-01, Gate 3.5: the Stink Bug is two steps, duck and then smash. His shots are slow in school, and after the duck he has none left.
 - 2027-01-01, Gate 3.5: "Dinner is ready" goes on with the story where it was, or starts it.
+- 2027-01-01, Gate 3.5: in Sock Storm things hit each hero by his own number (`storm.hurts`), because robots with SPIDER never got to the end and with JARL almost always. The heroes themselves are as they were. Solo robots on Spicy now make it about half of the time with everybody.
+- 2027-01-01, Gate 3.5: the first fifteen seconds of a Sock Storm hit about half as hard, so a newcomer gets to see the first gong.
+- 2027-01-01, Gate 3.5: there are four gongs: red ones at 15, cans at 30, more at 45 and everything for the last ten seconds.

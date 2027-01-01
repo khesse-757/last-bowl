@@ -398,6 +398,13 @@ export class Effects {
         for (let i = 0; i < 26; i++)
           this.add('burst', i % 2 ? 'pop' : 'bang', x + Math.cos(i * 2.4) * (30 + i * 9), y + Math.sin(i * 2.4) * (16 + i * 3));
         return;
+      case 'golden':
+        for (let i = 0; i < 7; i++) this.add('burst', 'pop', x + Math.cos(i * 0.9) * 26, y + Math.sin(i * 0.9) * 20);
+        return this.chips('dizzy', x, y, 18, 4.4);
+      case 'goldsock':
+        return this.chips('dizzy', x, y, 8, 2.4);
+      case 'broke':
+        return this.chips('dizzy', x, y - 10, 6, 2.6);
       case 'forks':
         return this.add('burst', 'pop', x, y);
       case 'shelf':

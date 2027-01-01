@@ -261,6 +261,11 @@ export const EVENTS = [
   'getsout',
   /** One thing in the noodle school was done. */
   'lesson',
+  /** Sock Storm: a golden one comes, somebody got it, a combo broke, everybody is out. */
+  'goldsock',
+  'golden',
+  'broke',
+  'stormout',
 ] as const;
 /** Its place in the list is its number on the wire, so two versions never talk to each other. */
 export type EventType = (typeof EVENTS)[number];

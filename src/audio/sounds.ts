@@ -462,6 +462,10 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   },
   lights: (s) => chord(s, [523, 659, 784], 0.07, 0.14),
   dark: (s) => s.tone({ wave: 'sawtooth', from: 220, to: 30, seconds: 0.9, gain: 0.3 }),
+  goldsock: (s) => chord(s, [1319, 1568, 2093], 0.05, 0.1),
+  golden: (s) => chord(s, [784, 988, 1175, 1568, 2093], 0.05, 0.18),
+  broke: (s) => s.tone({ wave: 'square', from: 420, to: 90, seconds: 0.3, gain: 0.2 }),
+  stormout: (s) => chord(s, [392, 330, 262, 196], 0.14, 0.2),
   gong: (s, e) =>
     [0, 0.2, 0.4]
       .slice(0, e.n ? 1 : 3)

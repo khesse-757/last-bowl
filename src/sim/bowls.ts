@@ -18,6 +18,9 @@ export const isRobot = (w: World, i: number): boolean => ((w.run.robots >> i) & 
 /** Somebody can still pull him up in this life. Robots cost nothing, so they can always be helped. */
 export const mayHelp = (w: World, i: number): boolean => isRobot(w, i) || !w.heroes[i]?.helped;
 
+/** In a room without bowls: nobody is left standing. */
+export const outNow = (w: World): boolean => w.heroes.every((h) => !h.on || h.act === ACT.down);
+
 /** Fish cakes count for the whole crew. Enough of them fill a bowl. */
 export function addCakes(w: World, i: number, count: number): void {
   const { run } = w;
@@ -79,12 +82,13 @@ export function tryAgain(w: World): void {
 export function stepBowls(w: World): void {
   const t = w.tune.down;
   const { bowls: b } = w.tune;
+  const { out } = w.room;
   const standing = w.heroes.filter((h) => h.on && h.act !== ACT.down);
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act !== ACT.down) return;
     const near = (o: (typeof standing)[number]) => standing.includes(o) && Math.hypot(o.x - h.x, o.y - h.y) < t.reach;
     const helps = (o: (typeof standing)[number]) => near(o) && o.act !== ACT.melee && o.act !== ACT.hurt && !o.shootT;
-    const may = mayHelp(w, i);
+    const may = out || mayHelp(w, i);
     h.revive = may && standing.some(helps) ? h.revive + 1 : Math.max(0, h.revive - 2);
     if (h.revive >= steps(t.reviveMs)) {
       w.heroes.forEach((o, n) => near(o) && helped(w, n, i, 'revive'));
@@ -92,6 +96,7 @@ export function stepBowls(w: World): void {
       h.helped = 1;
       return;
     }
+    if (out) return;
     // nobody can climb back down into the Stink for a friend. Robots alone are not worth waiting for
     const people = w.heroes.some((o, n) => standing.includes(o) && !isRobot(w, n));
     const wait = topOf(w) ? b.climbMs : people || !isRobot(w, i) ? (w.crew > 2 ? b.crowdMs : b.waitMs) : b.climbMs;

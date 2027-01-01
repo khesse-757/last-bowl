@@ -191,7 +191,9 @@ export const spiceOf = (w: World) =>
 
 /** What a hit really takes: meaner with friends and with spice, and never more than nearly half of COACH. */
 export function bite(w: World, h: Hero, damage: number): number {
-  const all = damage * (1 + (w.crew - 1) * w.tune.waves.hurtPerFriend) * spiceOf(w).hits * (h.godT ? w.tune.god.softer : 1);
+  const { hurts, ease } = w.tune.storm;
+  const own = w.room.out ? (hurts[h.kind] ?? 1) * (ease[Math.min(4, Math.floor(w.run.partT / 900))] ?? 1) : 1;
+  const all = own * damage * (1 + (w.crew - 1) * w.tune.waves.hurtPerFriend) * spiceOf(w).hits * (h.godT ? w.tune.god.softer : 1);
   return Math.min(w.tune.hurt.most, all);
 }
 

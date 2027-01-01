@@ -130,7 +130,7 @@ export class Hud {
         return this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.9, '#ffd34d', true, 4);
       case 'line':
         // in a Sock Storm the counter does the talking
-        if (w.room.safe && e.n < 36) return;
+        if ((w.room.safe || w.room.out) && e.n < 36) return;
         // what friends say to each other at the end is bigger than what somebody mumbles in a fight
         return e.n >= 36 || e.n < 3
           ? this.say(LINES[e.n] ?? '', '', 2, '#fff6d8', true)
@@ -138,6 +138,7 @@ export class Hud {
       case 'thief':
         return this.say('THE STINK', 'Smelliest thing alive.', 1.7, '#d9e85c', true, 4);
       case 'first':
+        if (w.room.out) return;
         return this.say('', FIRSTS[e.n] ?? '', 2.6, '#fff6d8', true);
       case 'gold':
         return this.say('NOW!', this.view.raise > 0 ? 'Special!' : `Special: ${keyFor(this.guide, 'special')}`, 1.9, '#ffd34d', true, 4);
@@ -214,7 +215,9 @@ export class Hud {
       const lives = livesAt(w, screen, right, row);
       if (lives.small) this.small = 50;
       const row1 = this.moonRow(w);
-      if (blue && row1) this.bowls.draw(w, row1.lives, row1.livesY, mid, true, 1);
+      // nobody can lose a life in a Sock Storm, so there is nothing to count
+      if (w.room.out) this.small = 0;
+      else if (blue && row1) this.bowls.draw(w, row1.lives, row1.livesY, mid, true, 1);
       else if (blue) this.bowls.draw(w, mid + 110, this.canvas.height - 24, mid, true, 1);
       else this.bowls.draw(w, right, row, mid, this.small > 0, lives.alpha);
       // between the cards and the bowl if it fits there, or under them
@@ -234,7 +237,7 @@ export class Hud {
         );
       if (!w.room.scene && w.run.wave) drawText(g, `Wave ${w.run.wave}`, right - 4, row + 62, '#fff6d8', 1, 'right');
     }
-    if (w.run.phase !== PHASE.over && this.banner.t > 0 && !this.bowls.busy && !this.big.busy) {
+    if (w.run.phase !== PHASE.over && !(w.room.out && w.run.part) && this.banner.t > 0 && !this.bowls.busy && !this.big.busy) {
       const { text, small, color, solid, scale } = this.banner;
       // step aside for anyone flying through the words
       const { x, lift } = this.view.camera;

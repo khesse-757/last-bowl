@@ -33,6 +33,7 @@ import { Passage } from './passage';
 import { Pipeline } from './pipeline';
 import { AutoQuality } from './quality';
 import { ScreenShow } from './screenShow';
+import { stormBack } from './stormSet';
 import { schoolBack, schoolFront } from './schoolSet';
 import { SCHOOL } from '../sim/scenes/rooms';
 import { Sheet, Stage } from './sheet';
@@ -272,6 +273,7 @@ export class GameView {
         finaleSky(w, (...b) => this.under.box(...b), x - more, lift - more, width + more * 2);
         shaftDeep(this.under, w, x, width, lift);
       }
+      if (w.room.out) stormBack(this.under, w, x, lift, width, this.cast.reduceFlash);
       if (w.room.scene === SCHOOL) schoolBack(this.under, w, this.diplomas);
       if (w.room.scene === 6) blockGloom(w, (...b) => this.under.box(...b), lift);
       lampPosts(this.under, w);

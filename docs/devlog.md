@@ -848,3 +848,9 @@ Learn to play is seventeen small steps in six lessons, as one more scene of the 
 touches: 60 to 70 seconds from the first tap to the first picture of the story, if you never hesitate.
 The script got stuck where a person would. "Duck, then smash" against the Stink Bug sounded like one thing and was two: whoever stood up between two shots flew 200 pixels back, three times in a row,
 into the corner. Now you duck, and then he is out of shots. The punching bag also moved, because from the shelf next to it you could swing above it forever.
+
+### Something to lose (2027-01-01)
+
+Sock Storm now has health, gongs, red socks that dive, cans and a golden sock that runs to where it is worst. The first version was a walk for JARL (88 percent of solo robots lived) and a wall for SPIDER (3 percent).
+The heroes may not change, so the storm has one number per hero for how hard it hits him, found by halving the range six times with 40 games each: 1.72, 0.57, 1.26 and 0.96.
+Green light over a pink sky is grey. Blue, violet and orange stay colors.

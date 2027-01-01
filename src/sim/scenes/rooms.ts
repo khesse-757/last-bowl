@@ -59,7 +59,7 @@ export const SCENE_ROOMS: readonly Room[] = [
 /** Not a scene of the story: forty five seconds of laundry, for whoever just finished a chapter. */
 export const STORM = 9;
 export const STORM_ROOM: Room = {
-  name: 'scene', scene: STORM, place: 'street', title: 'Sock Storm', words: 'Hit everything. Nobody can go down', width: 640, fog: 0, practice: false, start: 300, safe: true,
+  name: 'scene', scene: STORM, place: 'street', title: 'Sock Storm', words: 'Hit everything. Do not get hit', width: 640, fog: 0, practice: false, start: 300, out: true,
   platforms: [{ ...step(70, 172, 110), look: 'wood' }, { ...step(460, 172, 110), look: 'wood' }, { ...step(270, 128, 100), look: 'wood' }],
 }; // prettier-ignore
 

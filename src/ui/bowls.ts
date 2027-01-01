@@ -103,7 +103,7 @@ export class BowlShow {
     if (small && w.room.scene === 8) return this.news(right, y + 6);
     if (this.lost) this.loss(middle, this.shown(w).lives);
     // in a Sock Storm the counter is the loudest thing there is
-    if (this.won && !w.room.safe) this.win(middle);
+    if (this.won && !w.room.safe && !w.room.out) this.win(middle);
   }
 
   /** A life more or less, said right beside the number. */

@@ -31,6 +31,8 @@ export interface Room {
   practice: boolean;
   /** Somebody learns something in here, and nobody counts bowls. */
   school?: boolean;
+  /** Whoever goes down is out until a friend helps him. It costs no bowl. */
+  out?: boolean;
   /** Nobody can be hurt in here. */
   safe?: boolean;
 }

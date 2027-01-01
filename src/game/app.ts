@@ -63,6 +63,7 @@ import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen, type ResultParts } from '../ui/results';
 import { Tally } from './tally';
 import { bestFor, crewOf } from './waves';
+import { STORM as WENT } from '../sim/scenes/storm';
 import { schoolOut, taskOf } from '../sim/scenes/school';
 import { pointsAt } from '../ui/lessonBoard';
 import { diplomaScreen } from '../ui/diploma';
@@ -490,13 +491,20 @@ export class App {
       title: bonus === STORM ? 'Sock Storm' : bonus ? 'Clear the Air' : (chapter?.name ?? ''),
       small:
         bonus === STORM
-          ? 'That was all the laundry.'
+          ? w.run.part === WENT.won
+            ? 'You made it. Everything counts double.'
+            : 'The laundry won this time.'
           : bonus
             ? 'The street says thanks.'
             : last
               ? 'The end. For now.'
               : `Chapter ${n + 1} of ${CHAPTERS.length}`,
-      big: bonus === STORM ? `${w.run.c} hits in a row` : bonus ? (MEDAL_WORDS[medalOf(w.run.c)] ?? '') + `${w.run.c} in a row` : undefined,
+      big:
+        bonus === STORM
+          ? w.run.d.toLocaleString('en-US')
+          : bonus
+            ? (MEDAL_WORDS[medalOf(w.run.c)] ?? '') + `${w.run.c} in a row`
+            : undefined,
       crew: s.members,
     };
     this.evening?.show('results', words);
