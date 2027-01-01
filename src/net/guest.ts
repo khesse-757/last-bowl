@@ -215,7 +215,10 @@ export class Guest {
       if (n === 0) this.fix = far;
       if (far > 48) {
         // a fresh start at a checkpoint, or a whole bowl after a fall: the game put him there, and alone it looks the same
-        const fresh = (!h.hitBy && !!was[n]!.hitBy) || h.hp > was[n]!.hp + BOWL;
+        const bowl = this.events.some(
+          (e) => e.type === 'bowl' && e.n < 0 && e.who === seat && e.tick <= f.tick && e.tick > f.tick - 2 * EVERY,
+        );
+        const fresh = bowl || (!h.hitBy && !!was[n]!.hitBy) || h.hp > was[n]!.hp + BOWL;
         const now = fresh || w.run.part !== part || (h.act === ACT.down) !== (was[n]!.act === ACT.down) || h.act === ACT.getUp;
         if (now) this.told++;
         else this.bigFixes++;

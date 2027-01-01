@@ -498,6 +498,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 3: the same seat in two tabs: the newer tab plays and the older one says why it stopped.
 - 2026-12-31, Gate 3: within a minute of a break the pause button opens a small menu instead, with Settings and the way out, while the game goes on.
 - 2026-12-31, Gate 3: two versions in one room: both the friend and the host get a Refresh button, and the host keeps his code.
+- 2026-12-31, Gate 3: big corrections are counted in two groups. A jump because the host put the hero somewhere (he fell, got up, or the crew started again) also happens alone. Only the others are wrong guesses, and those are what the limit of one a minute is about. `tools/party.mjs` prints both.
 - 2026-12-31, Gate 3: a guest who presses Ready on and off can hold up the start. Left as it is: you only share the code with friends.
 - 2026-12-31, Gate 3: the relay gives out at most 60 passwords an hour for everybody together, each good for six hours.
 - 2026-12-31, Gate 3: the season words open Level Select for now.
