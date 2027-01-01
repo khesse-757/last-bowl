@@ -1,6 +1,9 @@
 import { AHEAD, beatOf, nextBeat, onBeat, placeAt, REMEMBERS, SETTLES } from './beat';
-import type { Cue, SongName } from './score';
-import { SONGS, type Shelf, type Song } from './songs';
+import type { Cue } from './score';
+import { SONGS, type Shelf, type Song, type SongName } from './songs';
+
+/** A cue, once the vibe has said which song it is. */
+export type Want = Omit<Cue, 'place'> & { song: SongName | null; loud?: number };
 
 /** A song that plays: one source for each layer, all started at the same moment and never touched again. */
 interface Playing {
@@ -60,7 +63,7 @@ export class Player {
   }
 
   /** Told every step what should play. Most of the time that is what already does. */
-  want(cue: Cue): void {
+  want(cue: Want): void {
     const time = this.context.currentTime;
     this.tidy(time);
     if (this.now?.name === cue.song) return this.swell(cue.layers, time);
@@ -81,6 +84,11 @@ export class Player {
     this.changed = at;
     this.now = cue.song && buffers ? this.start(cue.song, buffers, cue, at) : null;
     this.note(at, cue, old ? 'on the beat' : cue.soft ? 'softly' : 'from silence');
+  }
+
+  /** Somebody asked for another song himself, so he does not wait for the last change to settle. */
+  hurry(): void {
+    this.changed = Math.min(this.changed, this.context.currentTime - SETTLES);
   }
 
   /** Only for the jukebox and for measuring: starts the song that plays again, this many bars before the end of its loop. */
@@ -116,7 +124,7 @@ export class Player {
     this.note(time, { song: null, layers: [] }, how);
   }
 
-  private start(name: SongName, buffers: readonly AudioBuffer[], cue: Cue, at: number): Playing {
+  private start(name: SongName, buffers: readonly AudioBuffer[], cue: Want, at: number): Playing {
     const song = SONGS[name];
     const known = this.places.get(name);
     this.places.delete(name);
@@ -130,7 +138,7 @@ export class Player {
     const out = gain(1, this.to);
     const into = gain(0, out);
     into.gain.setValueAtTime(0, at);
-    into.gain.linearRampToValueAtTime(1, at + (cue.soft ? SOFT : 0.025));
+    into.gain.linearRampToValueAtTime(cue.loud ?? 1, at + (cue.soft ? SOFT : 0.025));
     const layers = buffers.map((_, i) => gain(cue.layers[i] ?? 0, into));
     const sources = buffers.map((buffer, i) => {
       const s = this.context.createBufferSource();
@@ -204,7 +212,7 @@ export class Player {
     p.out.disconnect();
   }
 
-  private note(time: number, cue: Pick<Cue, 'song' | 'layers'>, how: string): void {
+  private note(time: number, cue: Pick<Want, 'song' | 'layers'>, how: string): void {
     this.log.push({ time, song: cue.song, layers: cue.layers.map((v) => v.toFixed(2)).join(' '), how });
     if (this.log.length > 400) this.log.shift();
   }

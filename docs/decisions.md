@@ -518,3 +518,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5, owner: every menu is laid out for upright and sideways phones, tablets and desktops. Menus work upright, only playing asks for a turned phone. This replaces "an upright phone draws the whole game sideways" for menus.
 - 2027-01-01, Gate 3.5, owner: in Sock Storm you can lose. This replaces "Nobody can go down". Sixty seconds, 45 before.
 - 2027-01-01, Gate 3.5, owner: music is a vibe with room for more. Arcade is new and the default, made by the owner, and nobody changes the songs. Who had Original keeps it, everybody else gets Arcade. This replaces "New is the default" from Gate 2.9.
+- 2027-01-01, Gate 3.5: a vibe chosen on the title or in a silence plays ten seconds of its street song, because every vibe has the same song there. Closing the list ends it.
+- 2027-01-01, Gate 3.5: Arcade plays at 0.56 to 0.72 of the loudness of Lo-fi, each song by its own number. It measures the same and covers more.
+- 2027-01-01, Gate 3.5: in Lo-fi the rooftops and Clear the Air keep stink-street, as they had it.
+- 2027-01-01, Gate 3.5: choosing a vibe switches the sound on, if it was off.

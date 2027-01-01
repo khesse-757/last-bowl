@@ -1,0 +1,49 @@
+/* The menus of Gate 3.5. Each is laid out for the shape of the screen: `upright`, `low` (a sideways phone), `tiny`, `big`. See fitPage. */
+
+/* ---- vibes */
+.vibes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 4px;
+}
+.upright .vibes {
+  grid-template-columns: 1fr;
+}
+.vibes button {
+  margin: 0;
+  text-align: left;
+}
+.vibes small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 16px;
+  opacity: 0.85;
+}
+.vibe-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: max(10px, var(--in-top)) max(16px, var(--in-right)) max(12px, var(--in-bottom)) max(16px, var(--in-left));
+  background: rgba(10, 5, 22, 0.72);
+}
+.vibe-card {
+  width: min(620px, 100%);
+}
+.vibe-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.vibe-top h2 {
+  margin: 0;
+}
+.vibe-top .main {
+  font-size: 18px;
+  line-height: 20px;
+  padding: 12px 26px;
+}

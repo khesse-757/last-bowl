@@ -1,3 +1,4 @@
+import { DEFAULT_VIBE, isVibe, type VibeId } from '../audio/vibes';
 import { readWaves, record, type Waves } from './waves';
 
 export interface Settings {
@@ -7,8 +8,8 @@ export interface Settings {
   reduceFlash: boolean;
   /** The switch above all three sliders. */
   sound: boolean;
-  /** The first little loops of the game instead of the songs. */
-  original: boolean;
+  /** Which music, see audio/vibes.ts. */
+  vibe: VibeId;
   music: number;
   effects: number;
   farts: number;
@@ -26,7 +27,7 @@ export const DEFAULTS: Settings = {
   shake: 1,
   reduceFlash: false,
   sound: true,
-  original: false,
+  vibe: DEFAULT_VIBE,
   music: 0.6,
   effects: 0.8,
   farts: 1,
@@ -73,9 +74,11 @@ export const learnWay = (scene: number): void => (knowsWay(scene) ? undefined : 
 
 export function loadSettings(): Settings {
   const out = { ...DEFAULTS };
-  const saved = loadSave().settings ?? {};
+  const saved: Partial<Settings> & { original?: unknown } = loadSave().settings ?? {};
   for (const key of Object.keys(out) as (keyof Settings)[])
     if (typeof saved[key] === typeof out[key]) Object.assign(out, { [key]: saved[key] });
+  // before there were vibes there was one switch. Who had the first loops keeps them
+  if (!isVibe(saved.vibe)) out.vibe = saved.original === true ? 'original' : DEFAULT_VIBE;
   return out;
 }
 

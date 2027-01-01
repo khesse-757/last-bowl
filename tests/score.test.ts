@@ -1,7 +1,9 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loopOf } from '../src/audio/loops';
-import { comesNext, danger, isTold, PLACES, scoreOf, type SongName } from '../src/audio/score';
-import { SONG_NAMES, SONGS } from '../src/audio/songs';
+import { comesNext as next, danger, isTold, PLACES, scoreOf } from '../src/audio/score';
+import { SONG_NAMES, SONGS, type SongName } from '../src/audio/songs';
+import { songOf, songsOf, VIBES, vibeOf, type Place, type Vibe } from '../src/audio/vibes';
 import { spawnFoe } from '../src/sim/enemies';
 import { tryAgain } from '../src/sim/bowls';
 import { startScene } from '../src/sim/scenes';
@@ -17,9 +19,12 @@ const enter = (scene: number, part = 0) => {
   startScene(w, part);
   return w;
 };
+const LOFI: Vibe = vibeOf('lofi');
+const ARCADE: Vibe = vibeOf('arcade');
 /** `song` or `song layers`, the way a person would say it. */
-const heard = (w: ReturnType<typeof world>): string => {
-  const { song, layers, leave } = scoreOf(w);
+const heard = (w: ReturnType<typeof world>, vibe = LOFI): string => {
+  const { place, layers, leave } = scoreOf(w);
+  const song = songOf(vibe, place);
   return song ? (layers.length > 1 ? `${song} ${layers.join('')}` : song) : `(${leave})`;
 };
 /** Puts a scene into a part without playing up to it. */
@@ -29,6 +34,17 @@ const at = (scene: number, part: number, partT = 0, a = 0) => {
   return w;
 };
 const used = new Set<string>();
+/** What the owner's table says for Arcade, next to what it says for Lo-fi. */
+const inArcade = (song: string, scene: number): string =>
+  song
+    .replace('stink-street', scene === 4 || scene === 10 ? 'bit-roofs' : 'bit-street')
+    .replace('getaway', 'bit-truck')
+    .replace('heavy-hitter', 'bit-boss')
+    .replace('going-up', 'bit-climb')
+    .replace('blue-moon', 'bit-moon');
+/** The same question with songs of Lo-fi, which is how this file was written. */
+const comesNext = (w: ReturnType<typeof world>, now: SongName | null) =>
+  songOf(LOFI, next(w, now && ((Object.keys(LOFI.songs as object) as Place[]).find((p) => songOf(LOFI, p) === now && !(p === 'street' && w.room.scene === 4)) ?? null))); // prettier-ignore
 
 describe('which song plays where', () => {
   it.each<[string, number, number, number, string]>([
@@ -85,6 +101,11 @@ describe('which song plays where', () => {
     const w = at(scene, part, partT);
     expect(heard(w)).toBe(song);
     used.add(song);
+    expect(heard(w, ARCADE)).toBe(inArcade(song, scene));
+    used.add(inArcade(song, scene));
+    // the other two have no songs, but something for every moment: a loop, or nothing
+    for (const id of ['original', 'none']) expect(songOf(vibeOf(id), scoreOf(w).place)).toBeNull();
+    expect(loopOf(w).loop).toBeGreaterThan(0);
   });
 
   it('nobody plays while they breathe in for the last one, and dinner comes in softly', () => {
@@ -98,6 +119,7 @@ describe('which song plays where', () => {
       expect(heard(w)).toBe(before);
       const f = spawnFoe(w, kind, 300, 200);
       expect(heard(w)).toBe('heavy-hitter');
+      expect(heard(w, ARCADE)).toBe('bit-boss');
       f.hp = 0;
       w.foes = w.foes.filter((o) => o !== f);
       expect(heard(w)).toBe(before);
@@ -107,6 +129,7 @@ describe('which song plays where', () => {
   it('the street, the Back Room and the Rooftop, with a boss on the street', () => {
     expect(heard(world(0))).toBe('noodle-night');
     expect(heard(world(1))).toBe('stink-street');
+    expect([0, 1, 2].map((n) => heard(world(n), ARCADE))).toEqual(['noodle-night', 'bit-roofs', 'bit-street']);
     const w = world(2);
     expect(heard(w)).toBe('stink-street');
     for (const kind of [FOE.cheese, FOE.crop, FOE.washer]) {
@@ -181,10 +204,19 @@ it('every song has its files, whole bars between its loop points, and a place in
   for (const name of SONG_NAMES) {
     const s = SONGS[name];
     expect(s.loopEnd - s.loopStart).toBeCloseTo((s.bars * 4 * 60) / s.bpm, 3);
-    expect([...used].some((u) => u.startsWith(name)) || name === 'going-up').toBe(true);
-    expect(PLACES.some((p) => p[1] === name)).toBe(true);
+    expect([...used].some((u) => u.startsWith(name)) || ['going-up', 'bit-climb'].includes(name)).toBe(true);
+    expect(VIBES.some((v) => songsOf(v).includes(name))).toBe(true);
+    for (const file of s.files) expect(existsSync(`src/assets/music/${file}.mp3`)).toBe(true);
   }
-  expect(PLACES.every((p) => p[1] === null || SONG_NAMES.includes(p[1]))).toBe(true);
+});
+
+it('a vibe with songs has one for every place, with as many layers as the game asks for', () => {
+  for (const v of VIBES as readonly Vibe[]) {
+    if (!v.songs || v.songs === 'loops') continue;
+    for (const [, place] of PLACES) if (place) expect(SONG_NAMES).toContain(songOf(v, place));
+    expect(SONGS[v.songs.moon].files).toHaveLength(4);
+    expect(SONGS[v.songs.climb].files).toHaveLength(2);
+  }
 });
 
 it('cutscenes are told without music, except the moon and the last dinner', () => {

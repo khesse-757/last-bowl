@@ -42,6 +42,7 @@ import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
 import { speakerButton } from '../ui/speaker';
+import { vibeCard } from '../ui/vibePicker';
 import { atLastBowl, canSkip as canSkipChange, KNOWS } from '../sim/scenes/finale';
 import { lastCall } from '../sim/scenes/blue/last';
 import { enterRoom, startScene } from '../sim/scenes';
@@ -540,9 +541,9 @@ export class App {
       saveSettings(this.settings);
       if (key === 'farts') this.synth.fart(this.choices.seats[0]?.hero ?? 0);
       if (key === 'effects') this.synth.tone({ from: 440, seconds: 0.1 });
-      if (key === 'music' || key === 'original') this.music.sample();
+      if (key === 'music') this.music.sample();
     };
-    this.show(settingsScreen(this.settings, changed, back));
+    this.show(settingsScreen(this.settings, changed, () => (this.music.enough(), back())));
   }
 
   /** `crowd` skips every menu and goes straight into the fullest street there is. */
@@ -610,7 +611,7 @@ export class App {
     this.synth.volumes(effects, farts);
     this.synth.mute(!sound);
     this.music.loud = music;
-    this.music.original = this.settings.original;
+    this.music.vibe = this.settings.vibe;
     this.controls.layout = keys;
     this.session?.aimHelp(this.settings.aimHelp);
     this.placeTouch();
@@ -625,6 +626,17 @@ export class App {
         this.applySettings();
         saveSettings(this.settings);
       },
+      (done) =>
+        vibeCard(
+          this.settings.vibe,
+          (vibe) => {
+            // whoever picks music wants to hear it
+            Object.assign(this.settings, { vibe, sound: true });
+            this.applySettings();
+            saveSettings(this.settings);
+          },
+          () => (this.music.enough(), done()),
+        ),
     );
   }
 
@@ -641,7 +653,7 @@ export class App {
     // on the way to the next scene the new song starts halfway
     if (between) return;
     const cue = scoreOf(w);
-    this.music.play(cue, comesNext(w, cue.song), loopOf(w));
+    this.music.play(cue, comesNext(w, cue.place), loopOf(w));
   }
 
   private placeTouch(): void {

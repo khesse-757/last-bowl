@@ -820,3 +820,15 @@ while you read the menu, and the build packs pictures as lossless WebP (8.6 to 4
 A guest who dropped out was a robot after 2.5 seconds. A host who dropped out was a sign that said "Waiting for the host", until somebody found a button.
 Now the next friend in line takes over alone. The rule for who is next comes from the seats, so nobody has to ask anybody. Killing browsers in the
 middle of a fight: about 10 seconds until it goes on, 16 when the next in line died as well, and the fight is where it was.
+
+## Gate 3.5: The front door
+
+### Square waves have elbows (2027-01-01)
+
+The owner made six arcade songs. They measure as loud as the old ones, about -12 LUFS, and still sounded like they were standing in front of the fight.
+Between 1 and 5 kHz, where hits and warnings live, they carry 2.5 to 5 dB more. `node tools/loud.mjs` lets four robots fight and counts how often the
+music is louder there than a hit that is playing. Lo-fi: 16 to 36 percent. Arcade at first: up to 42, and 100 in one short boss fight. Each song is
+turned down by its own number in `src/audio/vibes.ts`, and now it is 20 to 31. The songs themselves are untouched.
+
+The score used to name songs. Now it names places (home, street, roofs, truck, boss, climb, moon) and a vibe says which song that is. On the title every vibe has the
+same song, so choosing one there plays ten seconds of its street. Otherwise nobody would hear that anything happened.

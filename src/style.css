@@ -2036,3 +2036,15 @@ small.best {
   color: #8affb0;
   pointer-events: none;
 }
+.juke-vibes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 0 20px;
+  align-items: start;
+}
+.juke-vibe > h2 {
+  margin-top: 18px;
+}
+.juke-card .row {
+  flex-wrap: wrap;
+}

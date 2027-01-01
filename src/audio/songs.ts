@@ -1,5 +1,8 @@
-import data from '../assets/music/songs.json';
-import type { SongName } from './score';
+import arcade from '../assets/music/arcade.json';
+import songs from '../assets/music/songs.json';
+
+const data = { ...songs, ...arcade };
+export type SongName = keyof typeof data;
 
 export interface Song {
   files: readonly string[];

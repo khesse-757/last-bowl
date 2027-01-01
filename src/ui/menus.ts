@@ -4,6 +4,7 @@ import { onPads, readPads } from '../input/gamepad';
 import type { Sheet } from '../render/sheet';
 import { ROOMS } from '../sim/rooms';
 import { keyText, LAYOUTS, type Guide } from '../input/layouts';
+import { vibeList } from './vibePicker';
 import { named } from './keycaps';
 import { logo } from './start';
 import { button, choice, el } from './dom';
@@ -169,8 +170,14 @@ export function settingsScreen(s: Settings, changed: (key: keyof Settings) => vo
     changed(key);
   };
   const sound = el('div', 'sound', 'Sound', choice('Sound', [[true, 'On'], [false, 'Off']] as const, s.sound, (v) => set('sound', v))); // prettier-ignore
-  const band = el('div', 'sound', 'Music', choice('Music', [[false, 'New'], [true, 'Original']] as const, s.original, (v) => set('original', v))); // prettier-ignore
-  const panel = el('div', 'panel', '', el('div', 'settings-top', '', el('h2', '', 'Settings'), band, sound));
+  const panel = el(
+    'div',
+    'panel',
+    '',
+    el('div', 'settings-top', '', el('h2', '', 'Settings'), sound),
+    el('h3', '', 'Vibe'),
+    vibeList(s.vibe, (v) => set('vibe', v)),
+  );
   const grid = el('div', 'settings');
   grid.append(
     slider('Music volume', s.music, [0, 1, 0.05], (v) => set('music', v)),

@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { beatOf, nextBeat, onBeat, placeAt } from '../src/audio/beat';
-import { Player } from '../src/audio/player';
-import type { Cue, SongName } from '../src/audio/score';
-import { SONGS, type Shelf } from '../src/audio/songs';
+import { Player, type Want as Cue } from '../src/audio/player';
+import { SONGS, type Shelf, type SongName } from '../src/audio/songs';
 
 /** An audio clock that stands still until a test moves it. It writes down what it is told. */
 class Param {
