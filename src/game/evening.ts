@@ -12,7 +12,7 @@ import type { World } from '../sim/world';
 import { BoothLife } from './boothLife';
 import { readCode, ROOM_ALPHABET, ROOM_LENGTH, type CodeResult } from './codes';
 import type { NetGame } from './session';
-import { linkTo, newCode, qrOf, share } from './share';
+import { hereWith, linkTo, newCode, qrOf, share } from './share';
 import type { Sheet } from '../render/sheet';
 
 /** What the evening needs from the app. Everything else is its own business. */
@@ -51,8 +51,10 @@ const TROUBLE: Record<Trouble | 'full' | 'version', [string, string]> = {
 };
 const NOTES: Record<Note, string> = { joined: 'sits down', left: 'dropped out. A robot helps', back: 'is back' };
 const KEY = 'lastbowl.seat';
+/** A host who said that he looks away gets this long before somebody else may take over. */
+const AWAY_LONG = 20000;
 /** How long between two tries to find the others again. */
-const RETRY = 2500;
+const RETRY = 700;
 
 /** A few random letters, good for this tab only. They say which seat is yours when you come back, and nothing about you. */
 function myself(): string {
@@ -126,10 +128,17 @@ export class Evening {
   private wait(title: string, text: string): void {
     this.stage.show(wordScreen(title, text, [{ text: 'Cancel', go: () => this.leave() }], true));
   }
-  private trouble(why: Trouble | 'full' | 'version', again: () => void): void {
+  /** One sentence, and one button that helps. */
+  private trouble(why: Trouble | 'full' | 'version'): void {
     const [title, text] = TROUBLE[why];
-    const way = why === 'version' ? { text: 'Refresh', go: () => location.reload() } : { text: why === 'nobody' ? 'Type it again' : 'Try again', go: why === 'nobody' ? () => this.menu(this.code) : again }; // prettier-ignore
-    this.stage.show(wordScreen(title, text, [way, { text: 'Back', go: () => this.leave() }]));
+    const menu = () => this.menu(this.code);
+    const way =
+      why === 'version'
+        ? { text: 'Refresh', go: () => location.reload() }
+        : why === 'blocked'
+          ? { text: 'Test my connection', go: () => this.stage.test(menu) }
+          : { text: why === 'nobody' ? 'Type it again' : 'Try again', go: menu };
+    this.stage.show(wordScreen(title, text, [way]));
   }
 
   async hostIt(): Promise<void> {
@@ -143,14 +152,14 @@ export class Evening {
         const first = this.stage.hero();
         this.host = new HostRoom(this.me, this.people, VERSION, this.hostHooks(), [first, (first + 1) % 4]);
         this.host.tick(performance.now());
-        history.replaceState(null, '', linkTo(this.code));
+        history.replaceState(null, '', hereWith(this.code));
         return void this.toBooth();
       } catch (e) {
         if (this.over) return;
-        if (!(e instanceof NoWay) || e.why !== 'taken') return this.trouble('offline', () => void this.hostIt());
+        if (!(e instanceof NoWay) || e.why !== 'taken') return this.trouble('offline');
       }
     }
-    this.trouble('taken', () => void this.hostIt());
+    this.trouble('taken');
   }
 
   async joinIt(code: string): Promise<void> {
@@ -161,7 +170,7 @@ export class Evening {
       if (this.over) return found.hangUp();
       this.comeIn(found);
     } catch (e) {
-      if (!this.over) this.trouble(e instanceof NoWay ? e.why : 'offline', () => void this.joinIt(code));
+      if (!this.over) this.trouble(e instanceof NoWay ? e.why : 'offline');
     }
   }
 
@@ -179,13 +188,13 @@ export class Evening {
       refused: (why) => {
         this.guest = null;
         this.stage.veil(null);
-        this.trouble(why, () => void this.joinIt(this.code));
+        this.trouble(why);
       },
       lost: () => this.losing(),
     });
     this.guest.tick(performance.now());
     this.guest.connect(line);
-    history.replaceState(null, '', linkTo(this.code));
+    history.replaceState(null, '', hereWith(this.code));
   }
 
   // ---- how things are
@@ -347,6 +356,11 @@ export class Evening {
     if (this.host) this.host.pause(on, this.host.me);
     else this.guest?.say({ t: 'pause', on });
   }
+  /** The page closes. Whoever says so saves his friends the waiting. */
+  closing(): void {
+    this.host?.bye();
+    this.guest?.say({ t: 'bye' });
+  }
   /** The page is hidden, or the phone is locked. Said at once, because afterwards nothing runs any more. */
   hidden(on: boolean): void {
     this.host?.away(on);
@@ -381,12 +395,6 @@ export class Evening {
     if (!g || !state || this.host) return this.leave();
     this.veil('wait', 'One moment', 'You are the host now.', []);
     const doors = DOORS.filter((d) => d !== this.doorAt);
-    try {
-      const found = await ring(this.code, doors);
-      return this.comeIn(found);
-    } catch {
-      // nobody there yet: it is up to us
-    }
     for (const d of [...doors, this.doorAt]) {
       try {
         const door = await openDoor(this.code, d, (line) => this.host?.accept(line));
@@ -400,12 +408,20 @@ export class Evening {
         this.veil('');
         if (state.phase === 'play' && world) return void this.start(world);
         return void this.toBooth();
-      } catch {
-        // taken: try the next one
+      } catch (e) {
+        if (this.over) return;
+        // a friend was faster. Then it is dinner at his place
+        if (e instanceof NoWay && e.why === 'taken') {
+          try {
+            return this.comeIn(await ring(this.code, [d]));
+          } catch {
+            // an old door that has not shut yet: take the next one
+          }
+        }
       }
     }
     this.veil('');
-    this.trouble('offline', () => void this.joinIt(this.code));
+    this.trouble('offline');
   }
 
   /** What lies over the game right now. The same one is not laid twice. */
@@ -416,24 +432,28 @@ export class Evening {
   }
 
   private look(now: number): void {
-    const { state, host, guest } = this;
+    const { state, guest } = this;
     const leave = { text: 'Leave', go: () => this.leave() };
-    if (this.lost) {
-      const ways = now - this.lost > 2500 && guest?.saved !== undefined ? [{ text: 'Keep going', go: () => void this.takeOver() }, leave] : [leave]; // prettier-ignore
+    const goOn = { text: 'Keep going', go: () => void this.takeOver() };
+    if (this.lost || (guest && !state?.hostAway && guest.quiet > HOST_GONE)) {
       if (this.veiled === 'wait') return;
-      return this.veil(`lost${ways.length}`, ways.length > 1 ? 'Keep going?' : 'Looking for the others', ways.length > 1 ? 'The host is gone. One of you can take over, and everybody starts at the last checkpoint.' : 'The line went quiet.', ways); // prettier-ignore
+      // give the line a moment to come back by itself
+      const gone = (!this.lost || now - this.lost > 2500) && !!(state ?? guest?.before);
+      if (!gone) return this.veil('lost', 'Looking for the others', 'The line went quiet.', [leave]);
+      return this.veil('gone', 'Keep going?', 'The host is gone. One of you can take over, and everybody starts at the last checkpoint.', [goOn, leave]); // prettier-ignore
     }
     if (!state) return;
     const name = (i: number) => HERO_NAMES[state.seats[i]?.hero ?? 0] ?? '';
-    if (guest && (state.hostAway || guest.quiet > HOST_QUIET))
-      return this.veil('away', 'Waiting for the host', 'The host looked away for a moment. It goes on right here when he is back.', guest.quiet > HOST_GONE ? [{ text: 'Keep going without him', go: () => void this.takeOver() }, leave] : [leave]); // prettier-ignore
+    if (guest && (state.hostAway || guest.quiet > HOST_QUIET)) {
+      const long = guest.quiet > AWAY_LONG;
+      return this.veil(long ? 'away long' : 'away', 'Waiting for the host', 'The host looked away for a moment. It goes on right here afterwards.', long ? [goOn, leave] : [leave]); // prettier-ignore
+    }
     if (state.pause >= 0) {
       const mine = this.seats.includes(state.pause);
       const ways = [...(mine ? [{ text: 'Go on', go: () => this.pause(false) }] : []), { text: 'Settings', go: () => this.stage.settings(() => this.stage.show(null)) }, leave]; // prettier-ignore
       return this.veil(`pause${state.pause}`, mine ? 'Ten seconds for you' : `${name(state.pause)} needs ten seconds`, 'It goes on by itself.', ways); // prettier-ignore
     }
     if (state.phase === 'play' && !state.running && !this.loading && !state.show) return this.veil('load', 'Almost there', 'Waiting for your friends.', []); // prettier-ignore
-    void host;
     this.veil('');
   }
 

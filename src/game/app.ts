@@ -37,6 +37,7 @@ import { howToScreen } from '../ui/howTo';
 import { stinkScreen } from '../ui/stink';
 import { facing, metAs } from '../ui/bossPages';
 import type { StinkPage } from '../ui/stinkPages';
+import { connectionScreen } from '../ui/connection';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
@@ -123,6 +124,8 @@ export class App {
   private evening: Evening | null = null;
   private veil: HTMLElement | null = null;
   private skipSince = 0;
+  private line: HTMLElement | null = null;
+  private lineT = 0;
 
   static async start(root: HTMLElement): Promise<App> {
     const view = await GameView.create();
@@ -705,8 +708,10 @@ export class App {
     if (boss >= 0) learnWay(metAs(boss));
     const me = world.heroes[world.me];
     const last = atLastBowl(world);
-    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : last ? (world.run.a ? 0 : BTN.special) : ~0);
-    this.controls.touch.call(lastCall(world));
+    // his part is done, now it is up to his friends
+    const letGo = last && !!((world.run.b >> world.me) & 1);
+    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : last ? (world.run.a || letGo ? 0 : BTN.special) : ~0);
+    this.controls.touch.call(lastCall(world) && !letGo);
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     if (!host) return;
     if (world.run.phase === PHASE.done) {
@@ -736,7 +741,8 @@ export class App {
     this.show(el('section', 'screen shade', '', el('p', 'note', 'One moment')));
     try {
       const { Evening } = await import('./evening');
-      this.evening = new Evening(this.stage());
+      const evening = (this.evening = new Evening(this.stage()));
+      addEventListener('pagehide', () => evening.closing(), { once: true });
     } catch {
       // no internet, or a newer version is online and this one's files are gone
       return this.show(wordScreen('That did not load', 'Check your internet, then open the page again.', [{ text: 'Refresh', go: () => location.reload() }])); // prettier-ignore
@@ -757,6 +763,8 @@ export class App {
       },
       title: () => {
         this.evening = null;
+        this.line?.remove();
+        this.line = null;
         void this.showTitle();
       },
       secret: (what) => {
@@ -804,7 +812,7 @@ export class App {
       note: (text) => this.session && this.hud.say('', text, 2.4, '#8affb0', true),
       sound: (what, hero) => (what === 'farts' ? this.synth.fart(hero) : this.sits(hero)),
       settings: (back) => this.showSettings(back),
-      test: (back) => void import('../ui/connection').then(({ connectionScreen }) => this.show(connectionScreen(back))),
+      test: (back) => this.show(connectionScreen(() => import('../net/checkup').then(({ checkup }) => checkup()), back)),
       hero: () => this.choices.seats[0]?.hero ?? HERO.jarl,
     };
   }
@@ -877,6 +885,7 @@ export class App {
   private stepTogether(e: Evening, people: readonly number[], held: boolean, pressed: boolean): void {
     e.tick();
     if (this.evening !== e) return;
+    this.netLine(e);
     const s = this.session;
     if (!s) {
       const w = this.table ?? this.title;
@@ -911,6 +920,13 @@ export class App {
     this.skipButton.textContent = have ? `Skip ${have}/${need}` : 'Skip';
     this.afterStep(s, skip);
   }
+  /** Behind `?net` and `?debug`: how the connection is doing. */
+  private netLine(e: Evening): void {
+    if (!this.link.has('net') && !this.link.has('debug')) return;
+    this.line ??= this.root.appendChild(el('p', 'net-line'));
+    if (++this.lineT % 20 === 0) this.line.textContent = e.stats;
+  }
+
   /** The host can skip alone, if he means it: two seconds. */
   private holdsSkip(e: Evening, held: boolean): void {
     this.skipSince = held || this.skipButton.matches(':active') ? this.skipSince + 1 : 0;

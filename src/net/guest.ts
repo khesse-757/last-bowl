@@ -22,6 +22,8 @@ const PICKUPS = LIST_TABLES.findIndex((l) => l.name === 'pickups');
 const MODE_AT = LIST_TABLES[FOES]!.table.findIndex((f) => f.key === 'mode');
 /** How far apart a thing done here and the host's word about it can be, in steps. */
 const SAME = 20;
+/** More health than this at once is a bowl, not an egg. */
+const BOWL = 60;
 
 /**
  * A device that is not the host. It runs the same game a little ahead, so its buttons arrive in time and its own hero never waits.
@@ -203,7 +205,9 @@ export class Guest {
       const far = Math.hypot(x, y);
       if (n === 0) this.fix = far;
       if (far > 48) {
-        const now = w.run.part !== part || (h.act === ACT.down) !== (was[n]!.act === ACT.down) || h.act === ACT.getUp;
+        // a fresh start at a checkpoint, or a whole bowl after a fall: the game put him there, and alone it looks the same
+        const fresh = (!h.hitBy && !!was[n]!.hitBy) || h.hp > was[n]!.hp + BOWL;
+        const now = fresh || w.run.part !== part || (h.act === ACT.down) !== (was[n]!.act === ACT.down) || h.act === ACT.getUp;
         if (now) this.told++;
         else this.bigFixes++;
         this.onBig?.({ seat, x, y, was: was[n]!, now: h, steps, from: f, tick: this.tick });

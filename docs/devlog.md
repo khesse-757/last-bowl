@@ -768,3 +768,15 @@ gulp and the real key is on the screen. The pictures found what the tests could 
   waits for everybody to load. Now "nothing" has its own number, and a waiting host repeats the same frame instead of making a new one with an old number.
 - The lobby is the booth from the first scene. Nobody had to draw anything: friends fall onto their cushions, and every nine seconds or so somebody farts.
 - With the bad network on both pages a press took 750 ms there and back. It still played. The brief asks for half of that.
+
+### Four browsers on the moon (2026-12-31)
+
+- Chromium, a Chromium phone, Firefox and a WebKit phone played Blue Moon from the siege to the last fart in 3 minutes 45, with bots on the buttons and
+  150 ms, 40 ms and 5 percent on three of them. Every one of them showed its own button for the last fart, and the first one who pressed read "1 of 4".
+- WebKit looked as if it could not connect at all: inside one page it never finds itself. I had already built a detour for it, and then saw that it
+  reaches another browser just fine. The detour is gone again.
+- The first numbers from real browsers were awful, up to 18 big corrections in a few minutes. It was the Mac drawing four games without its graphics chip.
+  With one guest at a time: 60 frames a second, 333 to 351 ms there and back, no big correction in 20 to 25 seconds, in all three browsers.
+- The meeting place takes five seconds to say that nobody is there. Three doors one after the other made that fifteen. Now everybody rings at all of them at once.
+- "Are warnings shorter for somebody far away?" had a nice answer and an ugly one. Nice: most are not one step shorter. Ugly: the ones a friend sets off
+  are. Online, boss warnings now take a third of a second longer, which covers the worst that was measured.

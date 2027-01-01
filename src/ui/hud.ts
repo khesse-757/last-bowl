@@ -28,6 +28,7 @@ import { MoonTalk, strip } from './moonTalk';
 import { drawText, textWidth } from './text';
 import { Words } from './words';
 import { BigShow } from './bigShow';
+import { farFriends, atEdge } from './farFriends';
 import { Wipe } from './wipe';
 
 export const TOPPING_NAMES = ['Chili Oil', 'Soft Egg', 'Garlic'] as const;
@@ -245,6 +246,7 @@ export class Hud {
       else if (small) drawText(g, small, mid, y + 3 + scale * 8, '#fff6d8', 1, 'center');
       g.globalAlpha = 1;
     }
+    farFriends(this.paint, w, this.view.camera.x, this.view.camera.lift, this.canvas.width, this.canvas.height, this.inset.top + 66);
     lastLine(g, w, this.guide, Math.round(this.view.camera.x), Math.round(this.view.camera.lift));
     this.big.draw(g, w);
     this.wipe.draw(g);
@@ -272,6 +274,8 @@ export class Hud {
       if (!h.on) return;
       const y = h.y - cy;
       if ((w.screen >> i) & 1) heroMarks(g, w, h, h.x - cx, y);
+      // far away, his face is at the edge instead
+      if (w.mine && !((w.mine >> i) & 1) && atEdge(h.x - cx, y, this.canvas.width, this.canvas.height, 0)) return;
       // friends off screen leave their number at the edge
       const x = Math.max(16, Math.min(this.canvas.width - 16, h.x - cx));
       if (h.act === ACT.down && w.crew > 1) {

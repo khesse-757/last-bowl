@@ -16,7 +16,7 @@ const CONNECTS = 12000;
 const FULL = 24000;
 
 /** Our own relay, if there is one: it gives out a password that is good for this evening. */
-async function iceServers(): Promise<RTCIceServer[]> {
+export async function iceServers(): Promise<RTCIceServer[]> {
   if (!RELAY) return [...ICE];
   try {
     const answer = await fetch(RELAY, { method: 'POST', signal: AbortSignal.timeout(4000) });
@@ -50,6 +50,16 @@ function open(id: string | null, o: PeerOptions): Promise<Peer> {
     const early = (e: { type: string }) => no(e.type === 'unavailable-id' ? 'taken' : 'offline');
     peer.once('error', early);
   });
+}
+
+/** The meeting place answers. Nobody else hears of it, and the door is shut again at once. */
+export async function meets(): Promise<boolean> {
+  try {
+    (await open(null, await options())).destroy();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** One connection with two channels: PeerJS's own never loses anything, and a second one beside it may. */
@@ -87,10 +97,7 @@ function lineOf(conn: DataConnection): Line {
   conn.on('close', gone);
   conn.on('error', gone);
   pc.addEventListener('connectionstatechange', () => pc.connectionState === 'failed' && gone());
-  return outside(line);
-}
-/** With `?net` the weather is bad on purpose. */
-function outside(line: Line): Line {
+  // with `?net` the weather is bad on purpose
   const weather = weatherFrom(location.search);
   return weather ? inWeather(line, weather) : line;
 }
@@ -104,7 +111,6 @@ export interface Door {
 /** Opens the room. Throws `taken` when somebody else has this door. */
 export async function openDoor(code: string, door: number, arrives: (line: Line) => void): Promise<Door> {
   const peer = await open(peerId(code, door), await options());
-  if (import.meta.env.DEV) void import('./bridge').then((b) => b.bridgeDoor(code, (line) => arrives(outside(line))));
   let over = false;
   peer.on('connection', (conn) => conn.on('open', () => arrives(lineOf(conn))));
   peer.on('error', () => undefined);
@@ -125,35 +131,27 @@ export async function openDoor(code: string, door: number, arrives: (line: Line)
   };
 }
 
-/** Rings at one door after the other. */
+/** Rings at every door at once. The meeting place takes five seconds to say that nobody is there, and nobody wants to hear that three times. */
 export async function ring(code: string, doors: readonly number[] = DOORS): Promise<{ line: Line; door: number; hangUp: () => void }> {
-  if (import.meta.env.DEV) {
-    const { bridged, bridgeRing } = await import('./bridge');
-    // the host needs the bridge as well, but he has a real door too: only who is told to rings here
-    if (bridged() && new URLSearchParams(location.search).has('only'))
-      return { line: outside(await bridgeRing(code)), door: 0, hangUp: () => undefined };
-  }
   const peer = await open(null, await options());
-  let why: Trouble = 'nobody';
-  for (const door of doors) {
-    try {
-      const line = await call(peer, peerId(code, door));
-      return { line, door, hangUp: () => peer.destroy() };
-    } catch (e) {
-      // somebody was there, but the two networks did not find a way
-      if (e instanceof NoWay && e.why !== 'nobody') {
-        why = e.why;
-        break;
-      }
-    }
+  const calls = doors.map((door) => ({ door, ...call(peer, peerId(code, door)) }));
+  try {
+    const first = await Promise.any(calls.map(async ({ door, conn }) => ({ door, conn: await conn })));
+    for (const c of calls) if (c.door !== first.door) c.stop();
+    return { line: lineOf(first.conn), door: first.door, hangUp: () => peer.destroy() };
+  } catch (e) {
+    peer.destroy();
+    const whys: Trouble[] =
+      e instanceof AggregateError ? e.errors.map((x: unknown) => (x instanceof NoWay ? x.why : 'offline')) : ['offline'];
+    // somebody was there, but the two networks did not find a way
+    throw new NoWay(whys.find((w) => w !== 'nobody') ?? 'nobody');
   }
-  peer.destroy();
-  throw new NoWay(why);
 }
 
-function call(peer: Peer, id: string): Promise<Line> {
-  return new Promise((done, fail) => {
-    const conn = peer.connect(id, { reliable: true, serialization: 'raw' });
+function call(peer: Peer, id: string): { conn: Promise<DataConnection>; stop: () => void } {
+  const conn = peer.connect(id, { reliable: true, serialization: 'raw' });
+  let stop = (): void => undefined;
+  const opened = new Promise<DataConnection>((done, fail) => {
     const end = () => {
       clearTimeout(timer);
       peer.off('error', onError);
@@ -163,12 +161,18 @@ function call(peer: Peer, id: string): Promise<Line> {
       conn.close();
       fail(new NoWay(why));
     };
-    const onError = (e: { type: string }) => no(e.type === 'peer-unavailable' ? 'nobody' : 'offline');
+    // the message ends with the door it means
+    const onError = (e: { type: string; message: string }) => {
+      if (e.type !== 'peer-unavailable') no('offline');
+      else if (e.message.endsWith(id)) no('nobody');
+    };
     const timer = setTimeout(() => no('blocked'), CONNECTS);
+    stop = () => no('nobody');
     peer.on('error', onError);
     conn.on('open', () => {
       end();
-      done(lineOf(conn));
+      done(conn);
     });
   });
+  return { conn: opened, stop: () => stop() };
 }

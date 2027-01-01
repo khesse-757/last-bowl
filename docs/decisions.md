@@ -491,3 +491,8 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 3: the host sends the whole evening again whenever something changes, instead of single changes. It is about 600 bytes, and nobody can miss a part.
 - 2026-12-31, Gate 3: a code has three doors. When a host vanishes, his door stays shut for a while, so the next host opens the next one and the same code still works.
 - 2026-12-31, Gate 3: PeerJS and the whole online part load only when somebody opens Play Together or a link with a code. Before that nothing connects to anything.
+- 2026-12-31, Gate 3: with friends on other devices every boss warning takes 20 steps longer. Measured: most warnings reach a player 150 ms away on time, but one that somebody else set off came up to 19 steps late. Alone nothing changes.
+- 2026-12-31, Gate 3: a page that closes says goodbye, so the others see "Keep going?" after about three seconds. A host who only looks away gets 20 seconds before somebody else may take over.
+- 2026-12-31, Gate 3: whoever comes late gets the seat of somebody who left first, then a free one.
+- 2026-12-31, Gate 3: the relay gives out at most 60 passwords an hour for everybody together, each good for six hours.
+- 2026-12-31, Gate 3: the season words open Level Select for now.

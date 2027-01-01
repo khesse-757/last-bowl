@@ -23,6 +23,9 @@ export function linkTo(code: string, at: Pick<Location, 'origin' | 'pathname' | 
   return `${at.origin}${at.pathname}${search ? `?${search}` : ''}#${code}`;
 }
 
+/** The address of this page itself: as it is, with the code, so a reload finds the table again. */
+export const hereWith = (code: string): string => `${location.pathname}${location.search}#${code}`;
+
 /** Dark on light with a quiet edge, because cameras like it that way. */
 export function qrOf(text: string): HTMLCanvasElement {
   const qr = qrcode(0, 'M');

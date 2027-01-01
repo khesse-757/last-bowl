@@ -193,15 +193,23 @@ export class HostRoom {
     return device;
   }
 
-  /** First the seat of somebody who is gone, then a robot's or an empty one. */
+  /** First the seats of somebody who is gone and was as many, then free ones, then whatever the gone have left. */
   private seatsFor(people: number): number[] {
-    const { seats } = this.state;
-    const left = [...this.devices.values()].filter((d) => d.gone && d.seats.length === people)[0];
-    if (left) {
-      this.devices.delete(left.id);
-      return left.seats;
+    const gone = [...this.devices.values()].filter((d) => d.gone);
+    const same = gone.find((d) => d.seats.length === people);
+    if (same) {
+      this.devices.delete(same.id);
+      return same.seats;
     }
-    return seats.flatMap((s, i) => (s.who ? [] : [i])).slice(0, people);
+    const free = this.state.seats.flatMap((s, i) => (s.who ? [] : [i]));
+    const left = [...free, ...gone.flatMap((d) => d.seats)];
+    if (left.length < people) return [];
+    const mine = left.slice(0, people);
+    for (const d of gone) {
+      d.seats = d.seats.filter((i) => !mine.includes(i));
+      if (!d.seats.length) this.devices.delete(d.id);
+    }
+    return mine.sort((a, b) => a - b);
   }
 
   private hear(d: Device): void {

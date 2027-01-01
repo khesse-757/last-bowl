@@ -48,5 +48,6 @@ export default tseslint.config(
     },
   },
   { files: ['scripts/**/*.mjs', 'tools/**/*.mjs', '*.config.*'], languageOptions: { globals: globals.node } },
+  { files: ['relay/**/*.js'], languageOptions: { globals: globals.worker } },
   prettier,
 );

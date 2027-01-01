@@ -80,6 +80,24 @@ describe('an evening on a bad network', () => {
     expect(five.log).toEqual(['no full']);
   });
 
+  it('two people leave one laptop, and a single friend can have one of their seats', () => {
+    const h = new House(ROUGH);
+    const pair = h.join(A, 2);
+    h.join(B);
+    h.pass(1200);
+    h.play();
+    pair.room.close();
+    h.pass(1000);
+    const one = h.join(C);
+    h.pass(1500);
+    expect(one.room.seats).toEqual([1]);
+    expect(h.host.robots).toEqual([2]);
+    // one of the two comes back alone
+    const back = h.join(A, 1);
+    h.pass(1500);
+    expect(back.room.seats).toEqual([2]);
+  });
+
   it('with no robots a late friend lands next to the others', () => {
     const h = new House(CALM);
     h.host.order({ robots: false });

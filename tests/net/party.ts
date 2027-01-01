@@ -1,6 +1,6 @@
 import { Bot } from '../../src/bot/bot';
 import { startScene } from '../../src/sim/scenes';
-import { tryAgain } from '../../src/sim/bowls';
+import { APART, tryAgain } from '../../src/sim/bowls';
 import { PHASE } from '../../src/sim/state';
 import { defaultTuning } from '../../src/sim/tuning';
 import { World } from '../../src/sim/world';
@@ -23,6 +23,7 @@ export class Party {
     this.net = new FakeNet(seed, weather);
     const w = new World(seed, room, [0, 1, 2, 3], defaultTuning());
     w.run.spice = 1;
+    w.run.robots = APART;
     if (part) startScene(w, part);
     this.host = new Host(w);
     this.here = groups[0]!.map((seat) => ({ seat, bot: new Bot(seat, seed + seat) }));

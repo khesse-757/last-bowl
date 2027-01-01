@@ -68,9 +68,13 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - A full crew: bigger groups (`doors.ts`, `guards.ts`, `limitOf`), more attackers (`turns.ts`), socks that chase and jump (`sock.ts`), crumbs on fliers (`crumbs.ts`). Only in the journey. `tests/crowd.test.ts`
 - Clear the Air, the second bonus room: `fresh.ts`, `src/render/freshSet.ts`, `tools/sprites/fresh.py`, from every results screen. `tests/fresh.test.ts`
 
+- Gate 3, online: Play Together, the lobby in the booth, four devices, two people on one of them, coming back, a new host, Test my connection, and
+  a relay that is ready but not switched on (`relay/README.md`). The map of it is "Online play" in `docs/design/TECH.md`
+
 ## Not there yet
 
-- No code entry screen. No online play.
+- The words for the seasons open Level Select, because their stages do not exist yet.
+
 - One touch passes for SPIDER. They wait for a later gate.
 
 ## Next actions
