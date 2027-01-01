@@ -1,4 +1,5 @@
 import { atLastBowl } from './scenes/finale';
+import { learned } from './scenes/school';
 import { outroInputs } from './scenes/outro';
 import { fullBowls } from './bowls';
 import { stepMissiles } from './missiles';
@@ -133,11 +134,13 @@ export class World {
     const inputs =
       this.room.scene && this.run.phase === PHASE.done
         ? outroInputs(this)
-        : this.room.onlyGas
-          ? onlyFeet(given)
-          : atLastBowl(this)
-            ? onlySpecial(given)
-            : given;
+        : this.room.school
+          ? learned(this, given)
+          : this.room.onlyGas
+            ? onlyFeet(given)
+            : atLastBowl(this)
+              ? onlySpecial(given)
+              : given;
     this.events = [];
     this.run.tick++;
     const pressed = inputs.map((bits, i) => bits & ~(this.heroes[i]?.held ?? 0));

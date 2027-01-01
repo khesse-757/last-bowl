@@ -56,6 +56,7 @@ const songOf = (scene: number, part: number, bikes = false): number => {
 export function loopOf(w: World | null): { loop: number; layers: number } {
   if (!w) return { loop: 1, layers: 8 };
   const { scene } = w.room;
+  if (w.room.school) return { loop: 1, layers: 8 };
   if (scene) return { loop: scene === STORM ? 9 : songOf(scene, w.run.part, riding(w)), layers: blows(w) };
   const boss = !w.room.practice && w.foes.some((f) => isBoss(f) && alive(f));
   return { loop: w.room.name === 'kitchen' ? 1 : boss ? MATCH : 4, layers: 8 };

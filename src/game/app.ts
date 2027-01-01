@@ -26,7 +26,20 @@ import { relabel } from '../ui/keycaps';
 import { startScreen } from '../ui/start';
 import { firstChoices, seated, type Choices, type Seat } from '../ui/choices';
 import { crowdSeats, fillCrowd, keepCrowd } from './crowd';
-import { ENDING, knowsWay, learnWay, loadSettings, loadWaves, saveSettings, saveStoryAt, saveWave, type Settings } from './settings';
+import {
+  diplomas,
+  saveDiploma,
+  storyAt,
+  ENDING,
+  knowsWay,
+  learnWay,
+  loadSettings,
+  loadWaves,
+  saveSettings,
+  saveStoryAt,
+  saveWave,
+  type Settings,
+} from './settings';
 import { Front, type House } from './front';
 import { MACHINES, type Machine } from './machines';
 import { fillScreen, holdSideways } from './fullscreen';
@@ -50,7 +63,10 @@ import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen, type ResultParts } from '../ui/results';
 import { Tally } from './tally';
 import { bestFor, crewOf } from './waves';
-import { CHAPTERS, FIRST_SCENE, FRESH, SCENE_ROOMS, STORM } from '../sim/scenes/rooms';
+import { schoolOut, taskOf } from '../sim/scenes/school';
+import { pointsAt } from '../ui/lessonBoard';
+import { diplomaScreen } from '../ui/diploma';
+import { CHAPTERS, FIRST_SCENE, FRESH, SCENE_ROOMS, SCHOOL, STORM } from '../sim/scenes/rooms';
 import { Session, type NetGame } from './session';
 import type { Evening } from './evening';
 import type { Stage } from './eveningParts';
@@ -275,6 +291,7 @@ export class App {
       story: (scene, part) => void this.playScene(scene, part, !this.link.has('scenes')),
       machine: (m) => void this.playMachine(m),
       practice: () => void this.practice(),
+      learn: () => void this.learn(),
       face: (page) => void this.face(page),
       together: () => void this.together(),
       playing: () => {
@@ -287,6 +304,18 @@ export class App {
   /** You alone in the Back Room. */
   private async practice(): Promise<void> {
     await this.playRoom(0, [this.choices.seats[0]!]);
+  }
+
+  /** Six lessons, and dinner after them. */
+  private async learn(): Promise<void> {
+    this.view.diplomas = diplomas();
+    await this.playRoom(FIRST_SCENE + SCHOOL - 1, [this.choices.seats[0]!]);
+  }
+  private passed(hero: number): void {
+    saveDiploma(hero);
+    storyCue(this.synth, 4, 2);
+    const dinner = () => void this.playScene(Math.max(1, storyAt()), 0, true);
+    this.show(diplomaScreen(this.view.sheets, hero, dinner, () => void this.front.training()));
   }
 
   private async playMachine(m: Machine): Promise<void> {
@@ -749,8 +778,20 @@ export class App {
     const last = atLastBowl(world);
     // his part is done, now it is up to his friends
     const letGo = last && !!((world.run.b >> world.me) & 1);
-    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : last ? (world.run.a || letGo ? 0 : BTN.special) : ~0);
+    this.controls.touch.works(
+      world.room.school
+        ? (taskOf(world)?.hands ?? 0)
+        : world.room.scene === FRESH
+          ? BTN.jump
+          : last
+            ? world.run.a || letGo
+              ? 0
+              : BTN.special
+            : ~0,
+    );
     this.controls.touch.call(lastCall(world) && !letGo);
+    this.controls.touch.point(world.room.school ? pointsAt(world) : 0);
+    if (world.room.school && me && schoolOut(world)) return this.passed(me.kind);
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     if (!host) return;
     if (world.run.phase === PHASE.done) {

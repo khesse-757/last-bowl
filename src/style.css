@@ -358,6 +358,11 @@ kbd {
     box-shadow: 0 0 0 9px rgba(255, 211, 77, 0.35);
   }
 }
+/* the lesson is about this one */
+.pad.now {
+  border-color: var(--gold, #ffd34d);
+  animation: glow 0.5s steps(4) infinite alternate;
+}
 /* the last one of all: gold, large, and it breathes */
 .touch.call .pad-special {
   font-size: 19px;

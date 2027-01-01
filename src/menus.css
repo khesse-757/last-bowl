@@ -1246,3 +1246,84 @@
   margin-top: 1px;
   line-height: 1;
 }
+
+/* ---- the noodle school: one big door, and small ones beside it */
+.school-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.school-foot > .main {
+  flex: 1 1 220px;
+  max-width: 420px;
+}
+.doors {
+  display: flex;
+  flex: 1 1 260px;
+  gap: 10px;
+  max-width: 520px;
+}
+.doors > button {
+  flex: 1;
+  min-width: 0;
+}
+.passed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(18, 10, 32, 0.72);
+}
+.diploma {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 30px 12px;
+  border: 6px double #8a5a3c;
+  background: #fff6d8;
+  box-shadow: 0 6px 0 #120a20;
+  color: #2c140c;
+  text-align: center;
+  animation: hang 0.5s steps(7);
+}
+.diploma {
+  flex: none;
+}
+.diploma canvas {
+  position: static;
+  width: 168px;
+  height: 124px;
+  image-rendering: pixelated;
+}
+.diploma small {
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.diploma b {
+  font-size: 26px;
+  line-height: 1.1;
+  color: #c22d3f;
+  text-transform: uppercase;
+}
+.diploma span {
+  font-size: 18px;
+}
+.big .diploma canvas {
+  width: 252px;
+  height: 186px;
+}
+.big .diploma b {
+  font-size: 40px;
+}
+@keyframes hang {
+  from {
+    transform: translateY(-60vh);
+  }
+  80% {
+    transform: translateY(8px);
+  }
+}

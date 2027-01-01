@@ -41,6 +41,7 @@ export interface House {
   story: (scene: number, part?: number) => void;
   machine: (m: Machine) => void;
   practice: () => void;
+  learn: () => void;
   face: (page: StinkPage) => void;
   together: () => void;
   /** Who is in the middle of a game, if anybody. */
@@ -143,6 +144,7 @@ export class Front {
     const { root } = crewPicker(house.choices.seats, house.sheets, { solo: true });
     house.show(
       trainingScreen(root, {
+        learn: house.learn,
         free: house.practice,
         how: () => this.how(() => void this.training()),
         back: () => void this.title(),

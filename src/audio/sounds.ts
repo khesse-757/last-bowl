@@ -419,6 +419,7 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     for (let i = 0; i < 3; i++) s.hiss({ from: 1500 + i * 500, to: 700, seconds: 0.05, gain: 0.16, delay: i * 0.07 });
   },
   fell: (s) => s.tone({ wave: 'sine', from: 900, to: 130, seconds: 0.5, gain: 0.3 }),
+  lesson: (s) => chord(s, [659, 880, 1319], 0.06, 0.16),
   checkpoint: (s) => chord(s, [523, 698, 880], 0.07, 0.14),
   plate: (s) => s.hiss({ from: 2600, to: 3400, seconds: 0.1, gain: 0.14, q: 4 }),
   crash: (s) => {

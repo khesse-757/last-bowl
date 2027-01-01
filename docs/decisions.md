@@ -527,3 +527,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5: Play says "Continue: 5. The noodle truck" as soon as the story has gone past its first level. Level Select, machines and Try it do not move that place. An older save continues at the furthest level it knows, or at the start if it has seen the end.
 - 2027-01-01, Gate 3.5: leaving a game goes back to the menu it was started from, not to the title.
 - 2027-01-01, Gate 3.5: every menu moves with arrows and Enter or the stick and A. Escape and B go back. The frame only shows for those who use it.
+- 2027-01-01, Gate 3.5: the noodle school is a scene of its own in the Back Room. A button only works once it was taught, so nobody trips over one he does not know.
+- 2027-01-01, Gate 3.5: the Stink Bug is two steps, duck and then smash. His shots are slow in school, and after the duck he has none left.
+- 2027-01-01, Gate 3.5: "Dinner is ready" goes on with the story where it was, or starts it.

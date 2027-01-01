@@ -259,6 +259,8 @@ export const EVENTS = [
   /** A boss has had enough of all of you: he braces, and then everybody flies. */
   'brace',
   'getsout',
+  /** One thing in the noodle school was done. */
+  'lesson',
 ] as const;
 /** Its place in the list is its number on the wire, so two versions never talk to each other. */
 export type EventType = (typeof EVENTS)[number];

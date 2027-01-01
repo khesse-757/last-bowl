@@ -147,6 +147,11 @@ export class TouchControls {
     for (const [bit, el] of this.buttons) el.classList.toggle('off', !(bits & bit));
   }
 
+  /** What the lesson is about glows. */
+  point(bits: number): void {
+    for (const [bit, el] of this.buttons) el.classList.toggle('now', !!(bits & bit));
+  }
+
   private show(): void {
     const { stick, bits } = this.reader;
     this.base.classList.toggle('held', !!stick);

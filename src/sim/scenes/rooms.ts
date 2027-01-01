@@ -70,6 +70,13 @@ export const FRESH_ROOM: Room = {
   platforms: [],
 }; // prettier-ignore
 
+/** The Back Room as a noodle school. One person, one thing at a time. */
+export const SCHOOL = 11;
+export const SCHOOL_ROOM: Room = {
+  name: 'scene', scene: SCHOOL, place: 'kitchen', title: 'Noodle School', width: 560, fog: 0, practice: false, start: 130, school: true,
+  platforms: [{ ...step(318, 184, 104), look: 'wood' }],
+}; // prettier-ignore
+
 /** Three chapters, and the scenes in them. After the last scene of each there is a results screen. */
 export const CHAPTERS = [
   { name: 'Dinner Time', from: 1, to: 3 },

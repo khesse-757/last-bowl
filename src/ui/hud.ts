@@ -31,6 +31,7 @@ import { Words } from './words';
 import { BigShow } from './bigShow';
 import { farFriends, atEdge } from './farFriends';
 import { Wipe } from './wipe';
+import { barArrow, lessonBoard } from './lessonBoard';
 
 export const TOPPING_NAMES = ['Chili Oil', 'Soft Egg', 'Garlic'] as const;
 
@@ -124,6 +125,8 @@ export class Hud {
         this.banner.t = 0;
         if (!this.view.travels && !this.walked) this.wipe.begin();
         this.walked = false;
+        // the board has enough to say
+        if (w.room.school) return;
         return this.say(w.room.title.toUpperCase(), w.room.words ?? '', 1.9, '#ffd34d', true, 4);
       case 'line':
         // in a Sock Storm the counter does the talking
@@ -175,7 +178,7 @@ export class Hud {
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
     let slot = 0;
     const { x: camX, lift: camY } = this.view.camera;
-    const cards = this.inset.left + cardAt(w, w.crew);
+    const cards = this.inset.left + cardAt(w, w.room.school ? 1 : w.crew);
     // the cards step aside for anyone flying behind them
     const screen: Screen = { width: this.canvas.width, x: camX, y: camY };
     const flown = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === w.me) && h.y - camY < 100 && h.x - camX < cards + 16);
@@ -187,6 +190,8 @@ export class Hud {
     w.heroes.forEach((h, i) => {
       // your own you can always read. Those of your friends make room
       g.globalAlpha = watches ? 0 : behind ? (i === w.me ? 0.75 : VEIL) : flown ? (i === w.me ? 0.55 : 0.35) : 1;
+      // in school it is about you
+      if (w.room.school && i !== w.me) return;
       if (h.on && !quiet) playerCard(this.paint, w, h, i, slot++, this.inset, i === w.me ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
@@ -196,7 +201,11 @@ export class Hud {
       this.warnings(w);
     }
     const mid = this.canvas.width / 2;
-    if (!w.room.practice && !quiet) {
+    if (w.room.school) {
+      const right = this.canvas.width - this.inset.right - this.corner;
+      lessonBoard(g, w, this.guide, cards + 4, right, this.inset.top + 6);
+      barArrow(g, w, this.inset.left, cards - 6, this.inset.top + 6, this.guide.device === 'touch');
+    } else if (!w.room.practice && !quiet) {
       const right = this.canvas.width - this.inset.right - this.corner;
       // a full crew's cards need the whole first row
       const row = this.inset.top + (w.crew > 2 && cards + LIVES_WIDE > right ? 34 : 0);

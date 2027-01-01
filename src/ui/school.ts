@@ -2,6 +2,7 @@ import { button, el } from './dom';
 import { pageScreen } from './page';
 
 export interface SchoolWays {
+  learn: () => void;
   free: () => void;
   how: () => void;
   back: () => void;
@@ -9,6 +10,8 @@ export interface SchoolWays {
 
 /** Training: pick who you are, then one big door and a few small ones. */
 export function trainingScreen(crew: HTMLElement, ways: SchoolWays): HTMLElement {
+  const learn = button('Learn to play', ways.learn, 'main');
   const doors = el('div', 'doors', '', button('Free practice', ways.free), button('How to Play', ways.how));
-  return pageScreen({ title: 'Training', back: ways.back, body: [crew, doors], name: 'school-page' });
+  const foot = el('div', 'school-foot', '', learn, doors);
+  return pageScreen({ title: 'Training', back: ways.back, body: [crew], foot, name: 'school-page start-page' });
 }

@@ -841,3 +841,10 @@ was perfect. The pictures said otherwise: half a page was missing. The game asks
 
 Two more that only showed up when somebody pressed a key or looked at all four heroes: one Enter on the first screen also pressed Play behind it, and
 SPIDER had eight small cards on a large screen where everybody else had six, because every hero was measured by his own texts.
+
+### Nobody learns two things at once (2027-01-01)
+
+Learn to play is seventeen small steps in six lessons, as one more scene of the sim. A test plays them with every hero, and a script plays them in a browser with real keys and real
+touches: 60 to 70 seconds from the first tap to the first picture of the story, if you never hesitate.
+The script got stuck where a person would. "Duck, then smash" against the Stink Bug sounded like one thing and was two: whoever stood up between two shots flew 200 pixels back, three times in a row,
+into the corner. Now you duck, and then he is out of shots. The punching bag also moved, because from the shelf next to it you could swing above it forever.

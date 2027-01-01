@@ -48,6 +48,8 @@ interface Save {
   ways?: number;
   /** The scene the story is in, 0 before the first and after the last. */
   at?: number;
+  /** Diplomas, one bit for each hero. */
+  school?: number;
 }
 
 /** Private windows and full disks can refuse storage, so every touch of it is guarded. */
@@ -81,6 +83,9 @@ export function storyAt(): number {
   if (ways & (1 << ENDING)) return 0;
   return [8, 7, 6, 5, 4, 3, 2].find((n) => ways & (1 << n)) ?? 0;
 }
+/** Who passed the noodle school, one bit for each hero. */
+export const diplomas = (): number => loadSave().school ?? 0;
+export const saveDiploma = (hero: number): void => store({ school: diplomas() | (1 << hero) });
 export const saveStoryAt = (at: number): void => (loadSave().at === at ? undefined : store({ at }));
 
 export function loadSettings(): Settings {
