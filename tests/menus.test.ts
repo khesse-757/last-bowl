@@ -77,3 +77,13 @@ describe('where the story goes on', () => {
     expect(storyAt()).toBe(0);
   });
 });
+
+it('a button alone in its row is below the last one of the row above, and not skipped', () => {
+  const heroes = [0, 1, 2, 3].map((n) => ({ x: 100 + n * 150, y: 100, w: 140, h: 90 }));
+  const learn = { x: 260, y: 210, w: 260, h: 50 };
+  const doors = [0, 1, 2, 3].map((n) => ({ x: 180 + n * 110, y: 280, w: 100, h: 44 }));
+  const all = [...heroes, learn, ...doors];
+  const go = (from: number, way: 'up' | 'down') => all.indexOf([...all.slice(0, from), ...all.slice(from + 1)][nearest(all[from]!, [...all.slice(0, from), ...all.slice(from + 1)], way)]!);
+  for (const n of [0, 1, 2, 3]) expect(go(n, 'down')).toBe(4);
+  for (const n of [5, 6, 7, 8]) expect(go(n, 'up')).toBe(4);
+}); // prettier-ignore

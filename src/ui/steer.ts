@@ -19,6 +19,8 @@ export interface Box {
 export function nearest(from: Box, all: readonly Box[], way: Way): number {
   const [dx, dy] = WAYS[way];
   const gap = (a: number, al: number, b: number, bl: number) => Math.max(0, b - (a + al), a - (b + bl));
+  // a wide button with a row to itself is below everybody in the row above
+  const alone = (b: Box) => all.every((o) => o === b || gap(o.y, o.h, b.y, b.h) > 0) && gap(from.y, from.h, b.y, b.h) > 0;
   let best = -1;
   let least = Infinity;
   all.forEach((to, i) => {
@@ -26,10 +28,11 @@ export function nearest(from: Box, all: readonly Box[], way: Way): number {
     // it has to lie on that side, not only a little
     const clear = dx ? (dx > 0 ? to.x - from.x - from.w : from.x - to.x - to.w) : dy > 0 ? to.y - from.y - from.h : from.y - to.y - to.h;
     if (along <= 1 || clear < -6) return;
-    const aside = dx ? gap(from.y, from.h, to.y, to.h) : gap(from.x, from.w, to.x, to.w);
+    const row = !dx && alone(to);
+    const aside = dx ? gap(from.y, from.h, to.y, to.h) : row ? 0 : gap(from.x, from.w, to.x, to.w);
     // sideways only means next to it, not somewhere up in a corner
     if (dx && aside > from.h) return;
-    const off = dx ? Math.abs(to.y + to.h / 2 - from.y - from.h / 2) : Math.abs(to.x + to.w / 2 - from.x - from.w / 2);
+    const off = row ? 0 : dx ? Math.abs(to.y + to.h / 2 - from.y - from.h / 2) : Math.abs(to.x + to.w / 2 - from.x - from.w / 2);
     const cost = Math.max(0, clear) + aside * 4 + off * 0.3;
     if (cost < least) [least, best] = [cost, i];
   });
