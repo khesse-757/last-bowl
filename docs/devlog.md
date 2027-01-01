@@ -751,3 +751,12 @@ gulp and the real key is on the screen. The pictures found what the tests could 
 - The second half inside the moon was long because of a bug nobody had seen. The Champ's bar lies two pixels above the floor. Whoever stood on the floor between his hands
   was not on it, so it went up right through him, and then he waited for the next ride. Robots stand very still, so they showed it.
 - `node tools/alone.mjs <other checkout>` plays 56 solo games in two versions and compares every byte, except how white somebody flashes, which is only a picture.
+
+### The network in a box
+
+- The old snapshot needed up to 3,220 bytes with four robots. Now both sides work out what everything will look like in a moment, and only surprises are sent: 80 to 530 bytes
+  on average, never more than 1,076.
+- `node tools/party.mjs all 300` plays five minutes with four players in twelve places, 150 ms late each way, 40 ms jitter, 5 percent lost.
+  First try: up to nine big corrections a minute. After finer numbers for heroes, more of a head start, and two bugs: 0.26.
+- The best bug: every ten seconds everybody fell through the floor of the climb for three steps. A full snapshot goes out every ten seconds, and the platform was what did not fit.
+- Dead end: not guessing hits. It sounds safer, but then every hit that lands is a surprise, and there were twice as many jumps.

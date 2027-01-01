@@ -28,7 +28,7 @@ export function addCakes(w: World, i: number, count: number): void {
 /** A bowl breaks and he is back on his feet. The last one ends the run. Robots never cost anybody a bowl. */
 export function spendBowl(w: World, i: number): void {
   const h = w.heroes[i];
-  if (!h || w.run.phase === PHASE.over || w.run.phase === PHASE.done) return;
+  if (w.guess || !h || w.run.phase === PHASE.over || w.run.phase === PHASE.done) return;
   if (!isRobot(w, i)) {
     w.run.last = h.hitBy;
     w.run.bowls--;

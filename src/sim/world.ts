@@ -51,6 +51,10 @@ export class World {
   events: SimEvent[] = [];
   /** Debug only: heroes take no damage. */
   safeMode = false;
+  /** Playing together: this is a device's guess of what the host will say. Nobody dies of a guess, and old clouds stay where they are. */
+  guess: 0 | 1 | 2 = 0;
+  /** Who sits at this screen, one bit each, when everybody has their own. */
+  mine = 0;
 
   /** `players` holds a hero kind for each of the four slots, or -1 for an empty seat. */
   constructor(
@@ -101,6 +105,11 @@ export class World {
     return ROOMS[this.run.room] as Room;
   }
 
+  /** The people this picture is for, one bit each. */
+  get screen(): number {
+    return this.mine || this.run.people || 1;
+  }
+
   /** Players in the run, standing or not. */
   get crew(): number {
     return this.heroes.reduce((n, h) => n + h.on, 0);
@@ -140,9 +149,12 @@ export class World {
     stepMissiles(this);
     stepZones(this);
     stepPickups(this);
-    this.gas.step(FLOOR);
-    gasBites(this);
-    this.fog.step(this.gas.puffs);
+    // going over old steps again must not move the clouds again
+    if (this.guess < 2) {
+      this.gas.step(FLOOR);
+      gasBites(this);
+      this.fog.step(this.gas.puffs);
+    }
     stepDirector(this, pressed);
     settle(this);
   }

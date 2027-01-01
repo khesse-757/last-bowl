@@ -1,262 +1,264 @@
 /** Everything the renderer, the sound and the phone's buzz need to know about this step. */
-export type EventType =
-  | 'jump'
-  | 'land'
-  | 'boost'
-  | 'free'
-  | 'grab'
-  | 'pull'
-  | 'turn'
-  | 'stop'
-  | 'toot'
-  | 'swing'
-  | 'hit'
+export const EVENTS = [
+  'jump',
+  'land',
+  'boost',
+  'free',
+  'grab',
+  'pull',
+  'turn',
+  'stop',
+  'toot',
+  'swing',
+  'hit',
   /** What a hit on something big did: a lot (`n` is who), nearly nothing, or nothing at all (`n` is what it needs, see NEED). */
-  | 'works'
-  | 'barely'
-  | 'nope'
-  | 'kill'
-  | 'shoot'
-  | 'roll'
-  | 'laugh'
-  | 'car'
-  | 'carhit'
-  | 'ride'
-  | 'ink'
-  | 'inkhit'
-  | 'charged'
+  'works',
+  'barely',
+  'nope',
+  'kill',
+  'shoot',
+  'roll',
+  'laugh',
+  'car',
+  'carhit',
+  'ride',
+  'ink',
+  'inkhit',
+  'charged',
   /** INK's charge growing, leaving and landing. */
-  | 'hum'
-  | 'boom'
-  | 'boomhit'
+  'hum',
+  'boom',
+  'boomhit',
   /** SPIDER's Punt: a knee, the glow, the cannon, the top of a high one, and what it does down there. */
-  | 'knee'
-  | 'glows'
-  | 'punt'
-  | 'punthit'
-  | 'meteor'
-  | 'crater'
-  | 'beat'
-  | 'bounce'
-  | 'chai'
-  | 'camp'
-  | 'bigone'
-  | 'ready'
-  | 'sign'
-  | 'hush'
-  | 'finish'
-  | 'link'
-  | 'hurt'
-  | 'shield'
-  | 'down'
-  | 'revived'
-  | 'getup'
-  | 'food'
-  | 'full'
-  | 'topping'
-  | 'cough'
-  | 'buzz'
-  | 'warn'
-  | 'hop'
-  | 'spray'
-  | 'rollhit'
-  | 'slam'
-  | 'split'
-  | 'print'
-  | 'wallbreak'
-  | 'whistle'
-  | 'blocked'
-  | 'wave'
-  | 'cleared'
-  | 'pick'
-  | 'restart'
-  | 'over'
-  | 'mixed'
-  | 'gasbite'
-  | 'shake'
-  | 'cling'
-  | 'poof'
-  | 'dodge'
-  | 'nat20'
-  | 'cardhit'
-  | 'wallhit'
-  | 'fullrun'
-  | 'crouch'
-  | 'emote'
-  | 'feast'
-  | 'blast'
-  | 'snap'
-  | 'god'
-  | 'shrink'
-  | 'zap'
-  | 'divehit'
-  | 'trap'
-  | 'strike'
-  | 'bright'
-  | 'heal'
-  | 'scene'
-  | 'sceneend'
-  | 'lasthit'
-  | 'dealt'
-  | 'helped'
-  | 'storm'
-  | 'laundry'
-  | 'freshair'
-  | 'line'
-  | 'first'
-  | 'smell'
-  | 'door'
-  | 'gate'
-  | 'cheer'
-  | 'moonrise'
-  | 'inhale'
-  | 'gust'
-  | 'burst'
-  | 'soak'
-  | 'friend'
-  | 'pump'
-  | 'lights'
-  | 'dark'
-  | 'gong'
-  | 'ropes'
-  | 'twang'
-  | 'clap'
-  | 'hug'
-  | 'wink'
-  | 'bigfart'
-  | 'shower'
-  | 'open'
-  | 'spring'
-  | 'cake'
-  | 'bowl'
-  | 'fell'
-  | 'windup'
-  | 'pellet'
-  | 'lob'
-  | 'splat'
-  | 'batback'
-  | 'lidclang'
-  | 'lidsplit'
-  | 'shove'
-  | 'letgo'
-  | 'foam'
-  | 'forks'
-  | 'breath'
-  | 'shelf'
-  | 'doorsnap'
-  | 'gulp'
-  | 'choke'
-  | 'bosscrash'
-  | 'bossin'
-  | 'flicker'
-  | 'rumble'
-  | 'glass'
-  | 'roar'
-  | 'scream'
-  | 'flip'
-  | 'suck'
-  | 'lampfall'
-  | 'crumble'
-  | 'crumbled'
-  | 'shutter'
-  | 'cratebreak'
-  | 'bubble'
-  | 'pop'
-  | 'boil'
-  | 'lunge'
-  | 'gurgle'
-  | 'stomp'
-  | 'hiss'
-  | 'kaboom'
-  | 'whiff'
-  | 'steal'
-  | 'rustle'
-  | 'skyhang'
-  | 'skyfall'
-  | 'skyhammer'
-  | 'checkpoint'
-  | 'plate'
-  | 'crash'
-  | 'clang'
-  | 'splash'
-  | 'beep'
-  | 'crack'
-  | 'snapback'
-  | 'skid'
+  'knee',
+  'glows',
+  'punt',
+  'punthit',
+  'meteor',
+  'crater',
+  'beat',
+  'bounce',
+  'chai',
+  'camp',
+  'bigone',
+  'ready',
+  'sign',
+  'hush',
+  'finish',
+  'link',
+  'hurt',
+  'shield',
+  'down',
+  'revived',
+  'getup',
+  'food',
+  'full',
+  'topping',
+  'cough',
+  'buzz',
+  'warn',
+  'hop',
+  'spray',
+  'rollhit',
+  'slam',
+  'split',
+  'print',
+  'wallbreak',
+  'whistle',
+  'blocked',
+  'wave',
+  'cleared',
+  'pick',
+  'restart',
+  'over',
+  'mixed',
+  'gasbite',
+  'shake',
+  'cling',
+  'poof',
+  'dodge',
+  'nat20',
+  'cardhit',
+  'wallhit',
+  'fullrun',
+  'crouch',
+  'emote',
+  'feast',
+  'blast',
+  'snap',
+  'god',
+  'shrink',
+  'zap',
+  'divehit',
+  'trap',
+  'strike',
+  'bright',
+  'heal',
+  'scene',
+  'sceneend',
+  'lasthit',
+  'dealt',
+  'helped',
+  'storm',
+  'laundry',
+  'freshair',
+  'line',
+  'first',
+  'smell',
+  'door',
+  'gate',
+  'cheer',
+  'moonrise',
+  'inhale',
+  'gust',
+  'burst',
+  'soak',
+  'friend',
+  'pump',
+  'lights',
+  'dark',
+  'gong',
+  'ropes',
+  'twang',
+  'clap',
+  'hug',
+  'wink',
+  'bigfart',
+  'shower',
+  'open',
+  'spring',
+  'cake',
+  'bowl',
+  'fell',
+  'windup',
+  'pellet',
+  'lob',
+  'splat',
+  'batback',
+  'lidclang',
+  'lidsplit',
+  'shove',
+  'letgo',
+  'foam',
+  'forks',
+  'breath',
+  'shelf',
+  'doorsnap',
+  'gulp',
+  'choke',
+  'bosscrash',
+  'bossin',
+  'flicker',
+  'rumble',
+  'glass',
+  'roar',
+  'scream',
+  'flip',
+  'suck',
+  'lampfall',
+  'crumble',
+  'crumbled',
+  'shutter',
+  'cratebreak',
+  'bubble',
+  'pop',
+  'boil',
+  'lunge',
+  'gurgle',
+  'stomp',
+  'hiss',
+  'kaboom',
+  'whiff',
+  'steal',
+  'rustle',
+  'skyhang',
+  'skyfall',
+  'skyhammer',
+  'checkpoint',
+  'plate',
+  'crash',
+  'clang',
+  'splash',
+  'beep',
+  'crack',
+  'snapback',
+  'skid',
   /** A picture over somebody's head: 0 what he loves, 1 a lie, 2 the truth. */
-  | 'thought'
+  'thought',
   /** A flyer, the ember in our tin, a very deep sniff, and the thief shows its face. */
-  | 'paper'
-  | 'tin'
-  | 'sniffs'
-  | 'thief'
+  'paper',
+  'tin',
+  'sniffs',
+  'thief',
   /** Blue Moon: what it says, its beam from the red line to the way back, its guns, its mold, its sky and its strings. */
-  | 'moontalk'
-  | 'beamwarn'
+  'moontalk',
+  'beamwarn',
   /** Its eyes: a lid that is hit, popping open, going dizzy, a pupil that is hit. And who turned a beam, and how. */
-  | 'lidhit'
-  | 'eyepop'
-  | 'dizzy'
-  | 'pupil'
-  | 'turned'
-  | 'clash'
-  | 'push'
-  | 'moldhint'
+  'lidhit',
+  'eyepop',
+  'dizzy',
+  'pupil',
+  'turned',
+  'clash',
+  'push',
+  'moldhint',
   /** The last stand: hands, a blister, the ring and its drum, a piece of its mask, a Special that came too early or too late, and a friend who comes in. */
-  | 'clapwarn'
-  | 'clapped'
-  | 'blisterpop'
-  | 'nowring'
-  | 'drum'
-  | 'gold'
-  | 'maskbreak'
+  'clapwarn',
+  'clapped',
+  'blisterpop',
+  'nowring',
+  'drum',
+  'gold',
+  'maskbreak',
   /** Between the parts: the last jump, the world turns around, the long fall, and somebody is faster than you. */
-  | 'hugejump'
-  | 'upsidedown'
-  | 'longfall'
-  | 'bowldrops'
-  | 'grabbed'
-  | 'missed'
-  | 'blown'
-  | 'timestop'
-  | 'cameo'
-  | 'cameohit'
-  | 'beamlock'
-  | 'beamfire'
-  | 'beamback'
-  | 'wokup'
-  | 'gunhit'
-  | 'gunbreak'
-  | 'rindfall'
-  | 'podfall'
-  | 'moldpuff'
-  | 'moldhiss'
-  | 'moldclear'
-  | 'littleone'
-  | 'munch'
-  | 'slamwarn'
-  | 'skydown'
-  | 'lampout'
-  | 'rattle'
-  | 'eyeopen'
-  | 'finds'
-  | 'stringgone'
-  | 'wallhole'
-  | 'grunt'
-  | 'coocatch'
-  | 'cut'
+  'hugejump',
+  'upsidedown',
+  'longfall',
+  'bowldrops',
+  'grabbed',
+  'missed',
+  'blown',
+  'timestop',
+  'cameo',
+  'cameohit',
+  'beamlock',
+  'beamfire',
+  'beamback',
+  'wokup',
+  'gunhit',
+  'gunbreak',
+  'rindfall',
+  'podfall',
+  'moldpuff',
+  'moldhiss',
+  'moldclear',
+  'littleone',
+  'munch',
+  'slamwarn',
+  'skydown',
+  'lampout',
+  'rattle',
+  'eyeopen',
+  'finds',
+  'stringgone',
+  'wallhole',
+  'grunt',
+  'coocatch',
+  'cut',
   /** Every Special bar fills at once. */
-  | 'gulp'
-  | 'breathein'
-  | 'lastfart'
-  | 'moonlight'
+  'breathein',
+  'lastfart',
+  'moonlight',
   /** The golden horn, an engine, and somebody who lands in the sea. */
-  | 'goldhorn'
-  | 'vroom'
-  | 'kickup'
-  | 'sea'
+  'goldhorn',
+  'vroom',
+  'kickup',
+  'sea',
   /** The light in the sky goes blue. */
-  | 'bluelight';
+  'bluelight',
+] as const;
+/** Its place in the list is its number on the wire, so two versions never talk to each other. */
+export type EventType = (typeof EVENTS)[number];
 
 export interface SimEvent {
   type: EventType;

@@ -481,3 +481,8 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 3: inside the moon the Champ waits for you and comes back for whoever missed him. His bar used to go up right through whoever stood on the floor there.
 - 2026-12-31, Gate 3: inside the moon the sky lifts as soon as it has landed, an empty tank fills up next to the big mold, and a string that hangs for a long time gets thinner. Robots need 22 to 27 seconds on average for the second half, 28 to 46 before, and never more than 52 in 480 games.
 - 2026-12-31, Gate 3: Playwright is a dev dependency now, for tests in real browsers. It never ships.
+- 2026-12-31, Gate 3: a guest runs the same game a little ahead of the host and goes back over the last steps whenever the host speaks. So everything that can hit him is shown in the time his buttons count, and a warning is as long as on the host. Only friends and what they shoot are shown about 100 ms late.
+- 2026-12-31, Gate 3: heroes and platforms travel in parts of 128 of a pixel, everything else in eighths. In eighths a hero sometimes missed his platform by a hair. Snapshots still fit.
+- 2026-12-31, Gate 3: a snapshot is never bigger than one packet, by rule. What does not fit waits for the next one: platforms go first, things on the ground last.
+- 2026-12-31, Gate 3: events also go over the fast channel, numbered, and are repeated until the other side has them. Nothing is lost or played twice, and one lost packet does not hold up the rest. Lobby, levels and results use the sure channel.
+- 2026-12-31, Gate 3: "150 ms" is measured one way in all tests, so there and back is 300 to 380 ms. That is harder than the brief asks.

@@ -115,6 +115,8 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
     w.emit(hit.from === 'gas' ? 'gasbite' : 'hit', f.x - hit.dir * 4, f.y - high * 0.55, hit.who, damage, hit.dir);
   throwFoe(t, f, hit);
   if (f.kind === FOE.flies && hit.from === 'gas') cough(w, f);
+  // whoever only guesses leaves everything big standing until the host says it fell
+  if (w.guess && (isBoss(f) || f.kind >= FOE.lever)) f.hp = Math.max(0.1, f.hp);
   if (f.hp <= 0) kill(w, f, hit);
 }
 
@@ -168,7 +170,7 @@ function kill(w: World, f: Foe, hit: Hit): void {
   const hanging = f.kind === FOE.crop ? w.heroes[f.cling - 1] : undefined;
   if (hanging) Object.assign(hanging, { act: ACT.free, t: 0, vy: -4, grounded: 0, safe: 90 });
   const scene = sceneOf(w);
-  scene?.killed?.(w, f, hit.who);
+  if (!w.guess) scene?.killed?.(w, f, hit.who);
   if (f.kind === FOE.cheese && !scene) splitCheese(w, f);
   else if (!w.room.practice && f.kind < FOE.lever && w.rng.next() < w.tune.waves.foodChance * spiceOf(w).food) dropFood(w, f.x, f.y - 20);
   f.mode = MODE.dying;
@@ -208,6 +210,7 @@ export function hurtHero(w: World, i: number, damage: number, dir: number, soft 
     return false;
   }
   h.hp -= bite(w, h, damage);
+  if (w.guess) h.hp = Math.max(0.1, h.hp);
   h.hitBy = by;
   addSpecial(w, i, damage * w.tune.special.perHurt);
   h.hurtT = soft ? 6 : 14;
