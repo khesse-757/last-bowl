@@ -1,11 +1,7 @@
-import { readPads } from '../input/gamepad';
-import type { Sheet } from '../render/sheet';
 import { STEP } from '../sim/scenes/finale';
 import { SCENE_ROOMS } from '../sim/scenes/rooms';
-import type { Choices } from './choices';
 import { button, el } from './dom';
-import { copyButton } from './rating';
-import { seatRow, seatsReady } from './seats';
+import { pageScreen } from './page';
 
 /** Where the levels start. The last fight is long, so it has more than one way in. */
 export const LEVELS: readonly { title: string; words: string; scene: number; part: number }[] = [
@@ -15,32 +11,17 @@ export const LEVELS: readonly { title: string; words: string; scene: number; par
   { title: 'Inside the moon', words: 'Four strings, two eyes', scene: 8, part: STEP.inside },
   { title: 'The last stand', words: 'Everybody lands one', scene: 8, part: STEP.stand },
 ];
+/** "5. The noodle truck" */
+export const levelName = (scene: number): string => `${scene}. ${SCENE_ROOMS[scene - 1]?.title ?? ''}`;
 
-/** Level Select: any level, with any hero and any mix of robots. `rates` adds the button that copies the scores of `?scenes`. */
-export function sceneSelect(
-  now: Choices,
-  sheets: Readonly<Record<string, Sheet>>,
-  go: (scene: number, part: number) => void,
-  back: () => void,
-  spice: HTMLElement,
-  rates = false,
-): HTMLElement {
-  const note = el('p');
-  const seats = seatRow(now.seats, sheets, () => readPads().length);
-  const list = el('div', 'scene-list');
-  LEVELS.forEach((level) => {
-    const b = button(level.part ? level.title : `${level.scene}. ${level.title}`, () => {
-      if (seatsReady(now.seats, readPads().length)) go(level.scene, level.part);
-      else {
-        note.textContent = 'Press a button on the gamepad, or give that seat to a robot.';
-        note.scrollIntoView();
-      }
-    });
+/** Level Select: any level, for the crew that was picked one screen before. `now` is where the story is. */
+export function sceneSelect(now: number, go: (scene: number, part: number) => void, back: () => void, more?: Node): HTMLElement {
+  const list = el('div', 'levels');
+  for (const level of LEVELS) {
+    const b = button(level.part ? level.title : levelName(level.scene), () => go(level.scene, level.part));
     b.append(el('small', '', level.words));
+    if (!level.part && level.scene === now) b.classList.add('here');
     list.append(b);
-  });
-  const top = el('div', 'rooms-top levels-top', '', button('Back', back), el('h2', '', 'Level Select'), spice);
-  const panel = el('div', 'panel rooms', '', top, seats.root, list, note);
-  if (rates) panel.append(copyButton());
-  return el('section', 'screen shade', '', panel);
+  }
+  return pageScreen({ title: 'Level Select', back, body: more ? [list, more] : [list], name: 'level-page' });
 }

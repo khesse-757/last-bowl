@@ -82,14 +82,17 @@ button {
     -4px 0 0 var(--line),
     4px 0 0 var(--ink);
 }
-button:hover {
-  background: #3a2860;
+@media (hover: hover) {
+  button:hover {
+    filter: brightness(1.18);
+  }
 }
 button:active {
   transform: translateY(2px);
 }
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+.steered :is(button, input, select):focus {
   outline: 3px solid var(--gold);
   outline-offset: 5px;
 }
@@ -121,44 +124,6 @@ button.main {
   display: flex;
   flex-direction: column;
   align-items: center;
-}
-.title {
-  /* everything to press on the left, everybody to look at on the right */
-  --side: calc(var(--w) * 0.44 - max(16px, var(--in-left)));
-  --press: clamp(15px, min(calc(var(--w) * 0.0215), calc(var(--h) * 0.044)), 34px);
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: clamp(12px, calc(var(--h) * 0.045), 44px);
-}
-.title > h1 {
-  width: var(--side);
-}
-.title h1 {
-  margin: 0;
-  font-weight: 400;
-  /* one line, however much a notch takes away from it */
-  font-size: min(calc(var(--side) * 0.17), calc(var(--h) * 0.18));
-  white-space: nowrap;
-  line-height: 0.95;
-  text-align: center;
-  color: var(--ember);
-  text-shadow:
-    0 0.06em 0 #8f1c24,
-    0 0.12em 0 var(--ink),
-    0.05em 0.12em 0 var(--ink),
-    -0.05em 0.05em 0 var(--ink);
-}
-/* a tall window has room for two big lines */
-.big .title h1 {
-  font-size: min(calc(var(--w) * 0.105), calc(var(--h) * 0.2));
-  white-space: normal;
-}
-.title h1 small {
-  display: block;
-  margin-top: 0.35em;
-  font-size: 0.36em;
-  color: var(--gold);
-  text-shadow: 0 0.14em 0 var(--ink);
 }
 .row {
   display: flex;
@@ -202,66 +167,6 @@ button.main {
   line-height: 1.35;
   text-align: center;
 }
-.seats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.seat {
-  display: grid;
-  gap: 4px;
-}
-.seat button {
-  width: 100%;
-  margin: 0;
-}
-.seat-hero {
-  display: grid;
-  justify-items: center;
-  padding: 4px 4px 8px;
-}
-.seat-hero canvas {
-  position: static;
-  display: block;
-  height: auto;
-  width: 104px;
-  max-width: 100%;
-  image-rendering: pixelated;
-}
-.seat.off .seat-hero {
-  opacity: 0.45;
-}
-.seat-who {
-  font-size: 14px;
-}
-.seat-who:disabled {
-  opacity: 1;
-  color: var(--gold);
-}
-.seat-who.lost {
-  color: #ff8a92;
-}
-.settings {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2px 24px;
-}
-.settings .field {
-  grid-template-columns: 1fr;
-  gap: 0;
-}
-.settings .field .row {
-  justify-content: flex-start;
-}
-.field {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 12px;
-  align-items: center;
-  min-height: 46px;
-  font-size: 18px;
-}
 input[type='range'] {
   width: 100%;
   height: 44px;
@@ -285,17 +190,6 @@ input[type='range'] {
 .story .skip {
   top: max(6px, var(--in-top));
 }
-.settings-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.sound {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 18px;
-}
 .speaker {
   min-width: 48px;
   min-height: 44px;
@@ -309,11 +203,6 @@ input[type='range'] {
   margin: auto;
   image-rendering: pixelated;
 }
-.title .speaker {
-  position: absolute;
-  top: max(8px, var(--in-top));
-  right: max(10px, var(--in-right));
-}
 .paused {
   display: grid;
   grid-template-columns: 56px 1fr 56px;
@@ -321,201 +210,6 @@ input[type='range'] {
 }
 .paused h2 {
   grid-column: 2;
-}
-.low .sound {
-  font-size: 13.5px;
-}
-.low .sound button {
-  padding: 8px 10px;
-  font-size: 13.5px;
-}
-.tiny .settings-top,
-.tiny .settings .field {
-  min-height: 0;
-}
-.tiny .settings input {
-  height: 38px;
-}
-.tiny .settings button,
-.tiny .sound button {
-  min-height: 38px;
-  margin-block: 2px;
-}
-.tiny .settings .wide button {
-  padding-inline: 6px;
-  font-size: 12px;
-}
-.tiny .settings .wide .main {
-  padding-inline: 20px;
-}
-.settings .wide {
-  grid-column: 1 / -1;
-  position: relative;
-}
-.settings .wide .main {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  font-size: 18px;
-  line-height: 20px;
-  padding: 12px 34px;
-}
-
-/* ---- meet the crew */
-.crew {
-  background: #140c24;
-  align-items: stretch;
-  gap: 8px;
-}
-.crew canvas {
-  position: static;
-  display: block;
-}
-.crew-tabs {
-  display: flex;
-  gap: 4px;
-}
-.crew-tabs .back {
-  margin-left: auto;
-}
-.crew-body {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 236px 1fr;
-  gap: 14px;
-}
-.about {
-  text-align: center;
-}
-.about canvas {
-  width: 168px;
-  height: 118px;
-  object-fit: cover;
-  object-position: bottom;
-  margin: 0 auto;
-  background: radial-gradient(ellipse 50% 12% at 50% 94%, var(--hero) 0 60%, transparent 62%);
-}
-.about h2 {
-  margin: 2px 0;
-  font-weight: 400;
-  font-size: 18px;
-  color: var(--hero);
-}
-.about p {
-  margin: 2px 0 5px;
-  font-size: 13.5px;
-  line-height: 1.3;
-}
-.about .main {
-  margin: 6px 4px;
-  padding: 12px 34px;
-  font-size: 18px;
-  line-height: 18px;
-}
-.roles {
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-content: center;
-  gap: 1px 12px;
-  margin: 0 0 5px;
-  font-size: 13.5px;
-  text-align: left;
-}
-.roles dd {
-  display: flex;
-  gap: 3px;
-  align-items: center;
-  margin: 0;
-}
-.roles i {
-  width: 14px;
-  height: 9px;
-  background: #3a2860;
-}
-.roles i.on {
-  background: var(--hero);
-}
-.pager {
-  min-width: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.moves {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  display: grid;
-  align-content: start;
-  gap: 10px;
-}
-.pages {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-}
-.pages button {
-  min-width: 64px;
-  padding: 8px;
-}
-.pages button:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.dots {
-  display: flex;
-  gap: 8px;
-}
-.dots i {
-  width: 10px;
-  height: 10px;
-  background: #4a3570;
-}
-.dots i.on {
-  background: var(--gold);
-}
-.move {
-  padding-bottom: 8px;
-  background: #1f1436;
-  border: 3px solid #3a2860;
-}
-.move[hidden] {
-  display: none;
-}
-.shot {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  overflow: hidden;
-}
-.move canvas {
-  flex: none;
-  width: calc(144px * var(--s, 1));
-  height: calc(78px * var(--s, 1));
-}
-.move h3 {
-  margin: 4px 8px 0;
-  font-weight: 400;
-  font-size: 18px;
-  color: var(--gold);
-}
-.move p {
-  margin: 6px 8px 0;
-  font-size: 13.5px;
-  line-height: 1.3;
-}
-.cost {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  font-size: 13.5px;
-  color: #c9b8e8;
-}
-.cost.paid {
-  color: #ff9a4a;
 }
 kbd {
   display: inline-block;
@@ -535,27 +229,6 @@ kbd {
   font-size: 27px;
   color: var(--hero);
 }
-.big .crew {
-  padding: 24px 40px;
-}
-.big .crew-body {
-  grid-template-columns: 350px 1fr;
-  gap: 28px;
-}
-.big .about canvas {
-  width: 336px;
-  height: 248px;
-}
-.big .about h2 {
-  font-size: 27px;
-}
-.big .about p,
-.big .roles,
-.big .move p,
-.big .cost {
-  font-size: 18px;
-}
-
 /* ---- short screens: a phone on its side with the browser's toolbar showing */
 .short .screen {
   padding: max(6px, var(--in-top)) max(14px, var(--in-right)) max(6px, var(--in-bottom)) max(14px, var(--in-left));
@@ -571,165 +244,6 @@ kbd {
 .short .panel p {
   margin: 3px 0;
 }
-.short .rooms button,
-.low .settings button,
-.short .crew-tabs button {
-  padding: 8px 10px;
-  font-size: 13.5px;
-}
-.short .rooms .row {
-  gap: 0 4px;
-}
-.short .rooms .main {
-  padding: 8px 34px;
-}
-.short .rooms button {
-  margin: 3px 4px;
-}
-.low .panel:has(.settings) {
-  padding: 6px 12px;
-}
-.low .panel:has(.settings) h2 {
-  margin: 0 0 2px;
-  font-size: 20px;
-  line-height: 22px;
-}
-.low .settings {
-  gap: 0 16px;
-}
-.low .settings .field {
-  grid-template-columns: auto 1fr;
-  gap: 10px;
-  font-size: 13.5px;
-}
-.short .field .row {
-  gap: 2px;
-}
-.short .crew {
-  gap: 2px;
-}
-.short .crew-body {
-  grid-template-columns: 170px 1fr;
-  gap: 10px;
-}
-.short .about p {
-  display: none;
-}
-.short .about canvas {
-  width: 126px;
-  height: 93px;
-}
-.tiny .about canvas {
-  width: 84px;
-  height: 62px;
-}
-.short .about .main {
-  margin: 4px;
-}
-/* the arrows go under the hero on the left. Up there they lay on top of the names, and COACH could not be picked */
-.short .pages {
-  position: absolute;
-  bottom: max(8px, var(--in-bottom));
-  left: max(14px, var(--in-left));
-  width: 170px;
-  gap: 10px;
-}
-.short .pages button {
-  min-width: 52px;
-}
-.short .dots i {
-  display: none;
-}
-.short .dots::after {
-  content: attr(data-at);
-  min-width: 42px;
-  text-align: center;
-  font-size: 15px;
-}
-.short .crew-tabs button {
-  min-width: 62px;
-}
-.short .dots i {
-  width: 8px;
-  height: 8px;
-}
-
-/* ---- the first screen */
-.start .anywhere {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0 0 max(26px, calc(var(--in-bottom) + 14px));
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  background: none;
-  box-shadow: none;
-  transform: none;
-  font-size: 27px;
-  line-height: 27px;
-  color: var(--cream);
-  text-shadow:
-    0 3px 0 var(--ink),
-    3px 0 0 var(--ink),
-    -3px 0 0 var(--ink),
-    0 -3px 0 var(--ink);
-  animation: invite 2.8s ease-in-out infinite alternate;
-}
-/* the words sit under the title, and the whole screen is the button */
-.start:not(.upright *) h1 {
-  margin-bottom: calc(var(--h) * 0.24);
-}
-.start:not(.upright *) .anywhere {
-  padding-right: 57%;
-  padding-bottom: max(12%, calc(var(--in-bottom) + 14px));
-}
-/* it stands still and breathes slowly, like the light in the window */
-@keyframes invite {
-  from {
-    opacity: 0.6;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.start .poster {
-  display: none;
-}
-.upright .start .poster {
-  position: absolute;
-  inset: 0;
-  display: block;
-  image-rendering: pixelated;
-  /* the shop stands at 600 of 960, and here it stands in the middle */
-  --shop: calc(var(--w) / 2 - var(--h) * 2.2222);
-  background:
-    url('./assets/scene/menu-lane.png') var(--shop) 100% / auto 100%,
-    url('./assets/scene/fall-cottages.png') calc(var(--w) / 2 - var(--h) * 1.85) 100% / auto 100%,
-    url('./assets/scene/fall-grove.png') 30% 100% / auto 100%,
-    url('./assets/scene/fall-hills.png') 30% 100% / auto 100%,
-    url('./assets/scene/fall-sky.png') 62% 100% / auto 100%;
-}
-.upright .start .poster canvas {
-  left: 0;
-  bottom: 14%;
-  width: 100%;
-}
-.upright .start {
-  align-items: center;
-  justify-content: flex-start;
-}
-.upright .start h1 {
-  position: relative;
-  width: auto;
-  white-space: normal;
-  margin-top: 9%;
-  font-size: clamp(54px, calc(var(--w) * 0.19), 130px);
-}
-.upright .start .anywhere {
-  padding-bottom: max(5%, calc(var(--in-bottom) + 14px));
-}
-
 /* ---- thumbs */
 .touch {
   position: absolute;
@@ -948,125 +462,10 @@ kbd {
   opacity: 0.7;
 }
 
-.short .seats {
-  gap: 4px;
-  margin-bottom: 4px;
-}
-.short .seat-hero canvas {
-  width: 84px;
-}
-.short .seat .seat-hero {
-  padding: 2px 2px 5px;
-}
-.short .seat .seat-who {
-  padding: 7px 2px;
-  font-size: 13.5px;
-}
-
-.tiny .seat-hero canvas {
-  width: 62px;
-}
-.tiny .rooms .main {
-  font-size: 18px;
-  line-height: 20px;
-}
-
-.rooms-top {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.rooms-top h2,
-.short .rooms-top h2 {
-  margin: 0;
-}
-.rooms-top button {
-  justify-self: start;
-}
-.rooms-top button:last-child {
-  justify-self: end;
-}
-
-.short .rooms-top {
-  margin-bottom: 2px;
-}
-.tiny .rooms p {
-  margin: 0;
-  font-size: 13.5px;
-}
-
 /* ---- last call */
-.scene-list {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
-.scene-list button {
-  margin: 2px;
-  padding: 6px 4px;
-  font-size: 14px;
-  line-height: 16px;
-}
-.scene-list small {
-  display: block;
-  font-size: 11px;
-  line-height: 12px;
-  color: #c9b8e8;
-}
-.levels-top {
-  grid-template-columns: auto 1fr auto;
-}
-.rooms-top.levels-top .spice {
-  margin: 0;
-}
-.rooms-top.levels-top .spice button {
-  justify-self: auto;
-}
-.levels-top h2 {
-  white-space: nowrap;
-}
-.rooms .levels-top button {
-  padding: 7px 9px;
-  font-size: 13.5px;
-}
-.rooms .levels-top h2 {
-  font-size: 22px;
-}
-.low .rooms .scene-list {
-  gap: 3px;
-}
-.low .rooms .scene-list button {
-  margin: 0;
-  padding: 5px 2px;
-  line-height: 14px;
-}
-.low .levels-top + * .seat-hero canvas {
-  width: 72px;
-}
-.low .scene-list small,
-.rooms .scene-list + p:empty {
-  display: none;
-}
-.short .rooms .scene-list button {
-  padding: 5px 2px;
-  font-size: 12px;
-}
 .rate h2,
 .rate h3 {
   margin: 0 0 6px;
-}
-button .early {
-  display: block;
-  font-size: 11px;
-  line-height: 10px;
-  color: var(--gold);
-}
-.spice {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
 }
 .over .broken {
   position: static;
@@ -1133,127 +532,6 @@ button .early {
     justify-content: center;
     transform: none;
   }
-}
-
-/* ---- meet the stink */
-.stink .crew-tabs {
-  gap: 2px;
-}
-/* seventeen of them and a way back, on one line */
-.stink .crew-tabs .face {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 48px;
-  margin: 2px 0;
-}
-.stink .unmet canvas {
-  filter: brightness(0);
-  opacity: 0.55;
-}
-.stink .about .huge {
-  max-height: 118px;
-}
-.stink .face {
-  margin: 2px;
-  padding: 2px;
-  min-width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-}
-.stink .face canvas {
-  width: 100%;
-  max-width: 40px;
-  height: auto;
-}
-.stink .crew-body {
-  grid-template-columns: 220px 1fr;
-}
-.stink .about canvas {
-  width: auto;
-  height: auto;
-  max-width: 100%;
-  background: none;
-  image-rendering: pixelated;
-}
-.stink .about {
-  --hero: var(--gold);
-}
-.answers {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  align-items: start;
-  min-width: 0;
-}
-.answers .move {
-  text-align: center;
-  overflow: hidden;
-}
-.answers .move canvas {
-  display: block;
-  margin: 6px auto 0;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  image-rendering: pixelated;
-}
-.answers .watch {
-  border-color: #c2203a;
-}
-.answers .watch h3 {
-  color: #ff7a82;
-}
-.answers .beat {
-  border-color: #c8952c;
-}
-.answers .great b {
-  margin-left: 7px;
-  font-weight: 400;
-}
-.hero-0 {
-  color: #ff9a4a;
-}
-.hero-1 {
-  color: #ff6b78;
-}
-.hero-2 {
-  color: #b48aff;
-}
-.hero-3 {
-  color: #6fe8a0;
-}
-.short .stink .crew-body {
-  grid-template-columns: 158px 1fr;
-}
-.short .stink .about p {
-  display: block;
-  font-size: 12px;
-}
-.short .stink .about .main {
-  padding: 8px 24px;
-}
-.short .answers {
-  gap: 8px;
-}
-.short .answers .move {
-  padding-bottom: 3px;
-}
-.short .answers .move h3 {
-  margin-top: 1px;
-  font-size: 15px;
-}
-.short .answers .move p {
-  margin: 3px 4px 0;
-  font-size: 12px;
-  line-height: 1.15;
-}
-.short .answers .move canvas {
-  margin-top: 2px;
-  width: 260px;
-}
-.tiny .answers .move canvas {
-  width: 208px;
 }
 
 /* ---- the opening story */
@@ -1456,115 +734,6 @@ small.best {
   line-height: 15px;
 }
 
-/* ---- the main screen: how to play on the left, things to look at along the bottom, and the shop with the crew in between */
-.ways {
-  display: grid;
-  gap: calc(var(--press) * 0.75);
-  width: calc(var(--press) * 12);
-  /* in the middle under the title */
-  margin-left: calc((var(--side) - var(--press) * 12) / 2);
-}
-.title .ways button,
-.looks button {
-  margin: 0;
-  white-space: nowrap;
-}
-.title .ways button {
-  min-height: 44px;
-  padding: calc(var(--press) * 0.45) 8px;
-  font-size: var(--press);
-  line-height: 1.05;
-}
-.title .ways .main {
-  padding-block: calc(var(--press) * 0.55);
-  font-size: calc(var(--press) * 1.35);
-}
-.title .ways small {
-  display: block;
-  margin: 2px 0 0;
-  font-size: calc(var(--press) * 0.72);
-  line-height: 1.05;
-}
-.looks {
-  display: flex;
-  gap: 8px;
-  width: 100%;
-  margin-top: auto;
-}
-.looks button {
-  flex: 1 1 auto;
-  min-height: 44px;
-  padding: 8px 4px;
-  font-size: calc(var(--press) * 0.85);
-  line-height: 1.1;
-}
-.upright .looks {
-  flex-wrap: wrap;
-}
-.short .looks {
-  gap: 7px;
-}
-.short .looks button {
-  font-size: 13.5px;
-}
-.tiny .looks button {
-  font-size: 12px;
-}
-
-/* ---- how to play */
-.how {
-  gap: 8px;
-  background: rgba(10, 5, 22, 0.94);
-}
-.how header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: min(960px, 100%);
-}
-.how h2 {
-  margin: 0;
-  font-weight: 400;
-  font-size: 27px;
-  line-height: 27px;
-  color: var(--gold);
-}
-.how .keys {
-  margin: 0;
-  font-size: 14px;
-}
-.how-grid {
-  display: grid;
-  /* fifteen pictures in two rows: a third row pushes Back off a phone */
-  grid-template-columns: repeat(8, auto);
-  gap: 8px;
-  justify-content: center;
-}
-.how figure {
-  margin: 0;
-  text-align: center;
-}
-.how canvas {
-  position: static;
-  display: block;
-}
-.how figcaption {
-  margin-top: 4px;
-  font-size: 14px;
-  line-height: 15px;
-  color: var(--cream);
-}
-.short .how figcaption {
-  font-size: 11px;
-}
-.short .how h2 {
-  font-size: 20px;
-}
-.short .how .keys {
-  font-size: 11px;
-}
-
 /* a thumb that is still smashing */
 .results.early .row {
   pointer-events: none;
@@ -1577,36 +746,6 @@ small.best {
 }
 .big .results .result-cards {
   width: min(860px, 69%);
-}
-
-/* two rows of choices and four seats on a phone */
-.low .late {
-  padding-top: 6px;
-  padding-bottom: 6px;
-}
-.low .late > p:not(.news) {
-  display: none;
-}
-.low .late .seat-hero canvas {
-  width: 84px;
-}
-.low .late .seats {
-  margin-bottom: 2px;
-}
-.tiny .late .seat-hero canvas {
-  width: 38px;
-}
-.tiny .late .seat-hero {
-  padding: 0 2px 3px;
-}
-.tiny .late .row,
-.tiny .late .spice {
-  margin-top: 0;
-  margin-bottom: 0;
-}
-.tiny .late button {
-  margin-top: 1px;
-  margin-bottom: 1px;
 }
 
 /* ---- ?jukebox */
@@ -1683,12 +822,6 @@ small.best {
 .news {
   min-height: 1.35em;
   color: var(--gold);
-}
-.two-ways {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  text-align: center;
 }
 .code-box {
   width: 150px;

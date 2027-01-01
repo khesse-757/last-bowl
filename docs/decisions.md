@@ -522,3 +522,8 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5: Arcade plays at 0.56 to 0.72 of the loudness of Lo-fi, each song by its own number. It measures the same and covers more.
 - 2027-01-01, Gate 3.5: in Lo-fi the rooftops and Clear the Air keep stink-street, as they had it.
 - 2027-01-01, Gate 3.5: choosing a vibe switches the sound on, if it was off.
+- 2027-01-01, Gate 3.5, owner: SPIDER has the same layout in Meet the Crew as everyone else.
+- 2027-01-01, Gate 3.5: that layout is measured once with the cards of all four heroes, so the grid, the pictures, the height of a card and the buttons are the same for everybody and on every page.
+- 2027-01-01, Gate 3.5: Play says "Continue: 5. The noodle truck" as soon as the story has gone past its first level. Level Select, machines and Try it do not move that place. An older save continues at the furthest level it knows, or at the start if it has seen the end.
+- 2027-01-01, Gate 3.5: leaving a game goes back to the menu it was started from, not to the title.
+- 2027-01-01, Gate 3.5: every menu moves with arrows and Enter or the stick and A. Escape and B go back. The frame only shows for those who use it.

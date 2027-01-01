@@ -1,10 +1,10 @@
 import { medalOf } from '../sim/scenes/fresh';
 import { loopOf } from '../audio/loops';
 import { Music } from '../audio/music';
-import { comesNext, firstOf, HOME, scoreOf, isTold } from '../audio/score';
+import { comesNext, firstOf, HOME, ROOFS, scoreOf, isTold } from '../audio/score';
 import { Synth } from '../audio/synth';
 import { Controls } from '../input/controls';
-import { onPads } from '../input/gamepad';
+import { onPads, readPads } from '../input/gamepad';
 import { canTouch, glass } from '../input/glass';
 import { keyText } from '../input/layouts';
 import { GameView } from '../render/gameView';
@@ -19,28 +19,28 @@ import type { World } from '../sim/world';
 import { debugPanel, savedTuning } from '../ui/debugPanel';
 import { button, el } from '../ui/dom';
 import { Hud } from '../ui/hud';
-import { pauseScreen, roomScreen, settingsScreen, spiceRow, titleScreen } from '../ui/menus';
+import { pauseScreen } from '../ui/menus';
+import { poster } from '../ui/poster';
+import { Steer } from '../ui/steer';
 import { relabel } from '../ui/keycaps';
 import { startScreen } from '../ui/start';
-import { firstChoices, seated, type Choices } from '../ui/choices';
-import { showcaseScreen } from '../ui/showcase';
+import { firstChoices, seated, type Choices, type Seat } from '../ui/choices';
 import { crowdSeats, fillCrowd, keepCrowd } from './crowd';
-import { ENDING, knowsWay, learnWay, loadSettings, loadWaves, saveSettings, saveWave, type Settings } from './settings';
-import { fillScreen } from './fullscreen';
+import { ENDING, knowsWay, learnWay, loadSettings, loadWaves, saveSettings, saveStoryAt, saveWave, type Settings } from './settings';
+import { Front, type House } from './front';
+import { MACHINES, type Machine } from './machines';
+import { fillScreen, holdSideways } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
 import { PARTNER_KEYS, trainingRow } from '../ui/training';
 import { PAYOFF, storyScreen } from '../ui/story';
 import { payoffCue, storyCue } from '../audio/stings';
 import { canSkipDinner, toFight } from '../sim/scenes/booth';
-import { howToScreen } from '../ui/howTo';
-import { stinkScreen } from '../ui/stink';
 import { facing, metAs } from '../ui/bossPages';
 import type { StinkPage } from '../ui/stinkPages';
 import { connectionScreen } from '../ui/connection';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
-import { sceneSelect } from '../ui/sceneSelect';
 import { speakerButton } from '../ui/speaker';
 import { vibeCard } from '../ui/vibePicker';
 import { atLastBowl, canSkip as canSkipChange, KNOWS } from '../sim/scenes/finale';
@@ -95,8 +95,6 @@ export class App {
   private table: World | null = null;
   private readonly life = new TitleLife();
   private screen: HTMLElement | null = null;
-  /** The first tap has happened. Until then an upright phone shows an upright poster. */
-  private started = false;
   /** While the game over screen is up: how to go on, how long it has been there, and what was held. */
   private again: (() => void) | null = null;
   private waited = 0;
@@ -108,8 +106,13 @@ export class App {
   private toldBest = false;
   /** The record from before this run. Less than nothing until the first wave. */
   private toBeat = -1;
-  /** This game came from Level Select, so leaving it goes back there. */
-  private picked = false;
+  /** Every menu, and the one to come back to after a game. */
+  private readonly front: Front;
+  private readonly steer: Steer;
+  /** This game moves the story along. Machines, practice and a boss from his page do not. */
+  private telling = false;
+  /** The machine this game runs on. */
+  private machine: Machine | null = null;
   /** The screen that is up is the pause screen. */
   private paused = false;
   /** The results are up, and the song of the shop plays. */
@@ -161,7 +164,17 @@ export class App {
     onSecondFinger(this.pauseButton, () => this.togglePause());
     this.skipButton.hidden = true;
     onSecondFinger(this.skipButton, () => (this.skips = true));
-    root.replaceChildren(view.canvas, this.hud.canvas, this.controls.touch.root, this.pauseButton, this.skipButton, this.probe);
+    root.replaceChildren(
+      view.canvas,
+      poster(view.sheets),
+      this.hud.canvas,
+      this.controls.touch.root,
+      this.pauseButton,
+      this.skipButton,
+      this.probe,
+    );
+    this.front = new Front(this.house());
+    this.steer = new Steer(root);
     this.debug = wantsDebug ? debugPanel(this.tune, { tools: debugTools(() => this.session?.world) }) : null;
     if (this.debug) {
       root.append(this.debug.root);
@@ -190,10 +203,9 @@ export class App {
       this.training.refresh();
     });
     // any tap on a menu fills the screen again after another app took it away
-    root.addEventListener('click', () => this.screen && fillScreen(), { capture: true });
+    root.addEventListener('click', () => this.screen && fillScreen(!!this.session), { capture: true });
     // size first: the controls are placed around the picture
-    fitPage(root, this.probe, false);
-    this.resize();
+    this.lay();
     this.applySettings();
   }
 
@@ -213,6 +225,8 @@ export class App {
     this.training?.root.remove();
     this.training = playing && this.session?.world.room.practice ? trainingRow(this.view.sheets, () => this.session?.world) : null;
     if (this.training) this.root.append(this.training.root);
+    // in the middle of a fight a button must not lie under the thumb
+    this.steer.arrive(!!this.again || !!this.confirm);
   }
 
   /** The boss somebody came for from his page: losing starts with him again. */
@@ -220,48 +234,92 @@ export class App {
 
   private showStart(): void {
     const go = () => {
-      this.started = true;
-      this.reshape();
       const code = readCode(location.hash.slice(1));
       if (code.kind === 'room') return void this.together(code.room);
-      void (this.link.has('crowd') ? this.play(true) : this.link.has('scenes') ? this.showScenes() : this.showTitle());
+      void (this.link.has('crowd') ? this.play(true) : this.link.has('scenes') ? this.front.levels() : this.front.title());
     };
-    this.resize();
-    this.show(startScreen(this.view.sheets, canTouch() ? 'Tap to start' : 'Click or press a key', go));
+    this.lay();
+    this.show(startScreen(canTouch() ? 'Tap to start' : 'Click or press a key', go));
   }
 
-  private async showTitle(): Promise<void> {
-    this.session = this.table = null;
-    this.hud.clear();
-    await this.view.enter('menu');
-    this.resize();
-    this.show(titleScreen({ play: () => this.showSeats(), together: () => void this.together(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), levels: () => void this.showScenes(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves(), this.speaker())); // prettier-ignore
+  /** What the menus may do with the app. */
+  private house(): House {
+    const { view, settings, choices, tune, controls } = this;
+    return {
+      sheets: view.sheets,
+      guide: controls.guide,
+      tune,
+      settings,
+      choices,
+      rates: this.link.has('scenes'),
+      show: (screen) => this.show(screen),
+      clear: async () => {
+        this.session = this.table = this.machine = null;
+        this.telling = false;
+        this.hud.clear();
+        holdSideways(false);
+        await view.enter('menu');
+        this.lay();
+      },
+      whole: () => view.whole,
+      ready: () => view.ready(),
+      speaker: () => this.speaker(),
+      changed: (key) => {
+        this.applySettings();
+        saveSettings(settings);
+        if (key === 'farts') this.synth.fart(choices.seats[0]?.hero ?? 0);
+        if (key === 'effects') this.synth.tone({ from: 440, seconds: 0.1 });
+        if (key === 'music') this.music.sample();
+      },
+      enough: () => this.music.enough(),
+      story: (scene, part) => void this.playScene(scene, part, !this.link.has('scenes')),
+      machine: (m) => void this.playMachine(m),
+      practice: () => void this.practice(),
+      face: (page) => void this.face(page),
+      together: () => void this.together(),
+      playing: () => {
+        const w = this.session?.world;
+        return w ? { hero: w.heroes[w.me]?.kind ?? 0, practice: w.room.practice } : null;
+      },
+    };
   }
 
-  private spice(): HTMLElement {
-    return spiceRow(this.settings.spice, (v) => {
-      this.settings.spice = v;
-      saveSettings(this.settings);
-    });
+  /** You alone in the Back Room. */
+  private async practice(): Promise<void> {
+    await this.playRoom(0, [this.choices.seats[0]!]);
   }
 
-  /** Last Call: who is playing, then straight to dinner. */
-  private showSeats(): void {
-    this.picked = false;
-    this.show(roomScreen(this.choices, this.view.sheets, () => void this.playScene(1), () => void this.showTitle(), this.spice(), false)); // prettier-ignore
+  private async playMachine(m: Machine): Promise<void> {
+    if (m.scene) await this.playScene(m.scene);
+    else await this.playRoom(m.room ?? 2);
+    this.machine = m;
   }
 
-  private async showScenes(): Promise<void> {
-    if (this.session) await this.showTitle();
-    this.picked = true;
-    this.show(sceneSelect(this.choices, this.view.sheets, (n, part) => void this.playScene(n, part), () => void this.showTitle(), this.spice(), this.link.has('scenes'))); // prettier-ignore
+  /** From his page, straight to him. */
+  private async face({ kind, scene, part }: StinkPage): Promise<void> {
+    if (!scene) {
+      await this.practice();
+      if (this.session) toggle(this.session.world, kind);
+      return this.training?.refresh();
+    }
+    await this.playScene(scene);
+    const w = this.session?.world;
+    if (!w) return;
+    const go = () => {
+      startScene(w, part);
+      // the Road Hog takes his time on the way to the truck. Not today
+      if (kind === FOE.hog) w.run.partT = HOG_AT - 90;
+    };
+    // Blue Moon keeps its own checkpoints
+    if (scene < SCENE_ROOMS.length) this.meet = { w, scene, go };
+    go();
   }
 
-  /** Starts Last Call at a scene, or somewhere in the middle of it. */
-  private async playScene(n: number, part = 0): Promise<void> {
-    this.choices.room = FIRST_SCENE + n - 1;
-    await this.play();
-    this.choices.room = 2;
+  /** Starts a scene, or somewhere in the middle of it. `telling`: it is the story, and the story goes on from here. */
+  private async playScene(n: number, part = 0, telling = false): Promise<void> {
+    await this.playRoom(FIRST_SCENE + n - 1);
+    this.telling = telling;
+    if (telling) saveStoryAt(n);
     if (part && this.session) {
       startScene(this.session.world, part);
       this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
@@ -298,6 +356,7 @@ export class App {
   /** Dinner, at last, and somebody across the water. */
   private showPayoff(s: Session, then: () => void): void {
     learnWay(ENDING);
+    if (this.telling) saveStoryAt(0);
     const story = storyScreen(
       (shot, beat) => {
         this.music.duck(0.6, 1.2);
@@ -352,7 +411,7 @@ export class App {
 
   private leave(): void {
     if (this.evening) return this.evening.home();
-    void (this.link.has('scenes') || this.picked ? this.showScenes() : this.showTitle());
+    this.front.home();
   }
 
   /** The same crew, with everything it has, in the next room. */
@@ -367,6 +426,7 @@ export class App {
     this.hud.clear();
     if (scene === STORM || scene === FRESH || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
     enterRoom(s.world, at);
+    if (this.telling && scene <= SCENE_ROOMS.length) saveStoryAt(scene);
     this.evening?.went(s.world);
     this.seenIt(s, scene);
     this.hurry = false;
@@ -395,7 +455,7 @@ export class App {
     const n = CHAPTERS.findIndex((c) => c.to === next - 1);
     const chapter = CHAPTERS[n];
     const last = next > SCENE_ROOMS.length;
-    const again = () => void (bonus ? this.goTo(s, bonus) : this.playScene(chapter?.from ?? 1));
+    const again = () => void (bonus ? this.goTo(s, bonus) : this.playScene(chapter?.from ?? 1, 0, this.telling));
     const w = s.world;
     const words = {
       title: bonus === STORM ? 'Sock Storm' : bonus ? 'Clear the Air' : (chapter?.name ?? ''),
@@ -411,6 +471,13 @@ export class App {
       crew: s.members,
     };
     this.evening?.show('results', words);
+    if (bonus && this.machine) {
+      const { machine } = this;
+      return this.results(words, [
+        { text: 'Again', go: () => void this.playMachine(machine) },
+        { text: 'Other machines', go: () => void this.front.arcade() },
+      ]);
+    }
     this.results(words, [
       { text: last ? 'Done' : 'Next', go: () => void (last ? this.leave() : this.goTo(s, next)) },
       ...(this.evening ? [{ text: 'To the booth', go: () => this.evening?.home() }] : [{ text: 'Play again', go: again }]),
@@ -471,86 +538,17 @@ export class App {
     );
   }
 
-  private showRooms(): void {
-    this.picked = false;
-    this.show(roomScreen(this.choices, this.view.sheets, () => void this.play(), () => void this.showTitle(), this.spice(), true, loadWaves())); // prettier-ignore
-  }
-
-  /** Pages full of pictures wait until all of them are here, and say so. */
-  private whole(then: () => void): void {
-    if (this.view.whole) return then();
-    const wait = wordScreen('One moment', 'The rest of the boys are still in the kitchen.', [], true);
-    this.show(wait);
-    void this.view.ready().then(() => this.screen === wait && then());
-  }
-
-  private showCrew(back: () => void): void {
-    if (!this.view.whole) return this.whole(() => this.showCrew(back));
-    const tryIt = (hero: number) => {
-      Object.assign(this.choices, firstChoices(hero));
-      void this.play();
-    };
-    const hero = this.session?.world.heroes[0]?.kind ?? this.choices.seats[0]?.hero ?? HERO.jarl;
-    this.show(
-      showcaseScreen({
-        sheets: this.view.sheets,
-        tune: this.tune,
-        guide: this.controls.guide,
-        hero,
-        tryIt,
-        back,
-        midRun: !!this.session && !this.session.world.room.practice,
-      }),
-    );
-  }
-
-  /** Everybody who wants your dinner. Try it opens the Back Room with that one already on his way. */
-  private showStink(first = 0): void {
-    if (!this.view.whole) return this.whole(() => this.showStink(first));
-    const back = () => void this.showTitle();
-    const tryIt = async ({ kind, scene, part }: StinkPage) => {
-      if (scene) {
-        await this.playScene(scene);
-        const w = this.session?.world;
-        if (!w) return;
-        const go = () => {
-          startScene(w, part);
-          // the Road Hog takes his time on the way to the truck. Not today
-          if (kind === FOE.hog) w.run.partT = HOG_AT - 90;
-        };
-        // Blue Moon keeps its own checkpoints
-        if (scene < SCENE_ROOMS.length) this.meet = { w, scene, go };
-        return go();
-      }
-      this.choices.room = 0;
-      await this.play();
-      if (this.session) toggle(this.session.world, kind);
-      this.training?.refresh();
-    };
-    this.show(stinkScreen({ sheets: this.view.sheets, tryIt: (page) => void tryIt(page), back, first }));
-  }
-
-  private showHow(back: () => void): void {
-    if (!this.view.whole) return this.whole(() => this.showHow(back));
-    this.show(howToScreen(this.view.sheets, this.controls.guide, back));
-  }
-
-  private showSettings(back: () => void): void {
-    const changed = (key: keyof Settings) => {
-      this.applySettings();
-      saveSettings(this.settings);
-      if (key === 'farts') this.synth.fart(this.choices.seats[0]?.hero ?? 0);
-      if (key === 'effects') this.synth.tone({ from: 440, seconds: 0.1 });
-      if (key === 'music') this.music.sample();
-    };
-    this.show(settingsScreen(this.settings, changed, () => (this.music.enough(), back())));
-  }
-
   /** `crowd` skips every menu and goes straight into the fullest street there is. */
   private async play(crowd = false): Promise<void> {
     if (crowd) crowdSeats(this.choices);
-    const { room, seats } = this.choices;
+    await this.playRoom(this.choices.room, undefined, crowd);
+  }
+
+  private async playRoom(room: number, seats: readonly Seat[] = this.choices.seats, crowd = false): Promise<void> {
+    this.machine = null;
+    this.telling = false;
     await this.view.enter(ROOMS[room]?.place ?? ROOMS[room]?.name ?? 'street', ROOMS[room]?.scene);
+    holdSideways(true);
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
     this.session = new Session(
@@ -568,7 +566,7 @@ export class App {
     this.toldBest = this.hurry = false;
     this.toBeat = -1;
     this.controls.deal(this.session.people.length);
-    this.resize();
+    this.lay();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
     this.seenIt(this.session, ROOMS[room]?.scene ?? 0);
     if (ROOMS[room]?.scene) this.session.opened();
@@ -580,7 +578,7 @@ export class App {
 
   /** Somebody walked to a button with the keyboard. Space then belongs to that button and is not a jump. */
   private onButton(): boolean {
-    return !!this.screen?.querySelector('button:focus-visible');
+    return this.steer.aims || !!this.screen?.querySelector('button:focus-visible');
   }
 
   private togglePause(): void {
@@ -593,7 +591,7 @@ export class App {
     if (this.screen && !this.paused && (run.phase === PHASE.over || (run.phase === PHASE.done && !!this.screen))) return;
     if (this.screen) return this.show(null);
     const again = () => (this.show(null), this.togglePause());
-    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showHow(again), () => this.showCrew(again), () => this.showSettings(again), () => this.leave(), this.speaker())); // prettier-ignore
+    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.front.how(again), () => this.front.crew(again), () => this.front.settings(again), () => this.leave(), this.speaker())); // prettier-ignore
     this.paused = true;
   }
 
@@ -648,7 +646,7 @@ export class App {
     const story = !!this.confirm && this.confirmBy === BTN.skip;
     const between = !!this.view.travels && !this.view.halfway;
     this.music.hush(!!w && !this.atHome && (story || between || isTold(w)));
-    if (!w) return this.music.play(HOME);
+    if (!w) return this.music.play(this.front.inArcade ? ROOFS : HOME);
     if (this.atHome) return this.music.play(HOME, this.after <= SCENE_ROOMS.length ? firstOf(this.after) : null);
     // on the way to the next scene the new song starts halfway
     if (between) return;
@@ -662,9 +660,18 @@ export class App {
 
   /** The page changed: a toolbar slid away, or the phone was turned. Play goes on. */
   private reshape(): void {
-    if (!fitPage(this.root, this.probe, this.started)) return;
+    if (!this.fit()) return;
     // a thumb that was down is now somewhere else
     this.controls.touch.clear();
+    this.resize();
+  }
+  /** Only a game asks for a turned phone. Every menu is made for both ways. */
+  private fit(): boolean {
+    this.root.classList.toggle('playing', !!this.session || !!this.table);
+    return fitPage(this.root, this.probe, !!this.session);
+  }
+  private lay(): void {
+    this.fit();
     this.resize();
   }
 
@@ -679,12 +686,7 @@ export class App {
           ? glass.height < 460
             ? BOOTH_RAISE.low
             : BOOTH_RAISE.tall
-          : // on the title the crew stands just above the bottom row of buttons
-            glass.height < 340
-            ? 24
-            : glass.height < 460
-              ? 10
-              : 0;
+          : 0;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
     const inset = safeArea(this.probe);
@@ -706,6 +708,8 @@ export class App {
     const held = people.some((bits) => bits & BTN.skip);
     const pressed = held && !this.skipHeld;
     this.skipHeld = held;
+    // a story only listens to Skip
+    if (this.screen && !(this.confirm && this.confirmBy === BTN.skip)) this.steer.pads(readPads().reduce((all, p) => all | p.bits, 0));
     if (this.evening) return this.stepTogether(this.evening, people, held, pressed);
     if (!this.session) {
       this.life.step(this.title);
@@ -800,19 +804,20 @@ export class App {
         this.evening = null;
         this.line?.remove();
         this.line = null;
-        void this.showTitle();
+        void this.front.title();
       },
       secret: (what) => {
         this.evening = null;
-        if (what.kind === 'survival') void this.showRooms();
-        else void this.showScenes();
+        if (what.kind === 'survival') this.front.machine(MACHINES[0]!);
+        else void this.front.levels();
       },
       booth: async (world) => {
         this.session = null;
         this.table = world;
         this.hud.clear();
+        holdSideways(false);
         await this.view.enter(ROOMS[FIRST_SCENE]?.place ?? 'kitchen', 1);
-        this.resize();
+        this.lay();
       },
       play: async (net, room, part, crew, made) => {
         const at = ROOMS[room];
@@ -849,7 +854,7 @@ export class App {
       },
       note: (text) => this.session && this.hud.say('', text, 2.4, '#8affb0', true),
       sound: (what, hero) => (what === 'farts' ? this.synth.fart(hero) : this.sits(hero)),
-      settings: (back) => this.showSettings(back),
+      settings: (back) => this.front.settings(back),
       test: (back) => this.show(connectionScreen(() => import('../net/checkup').then(({ checkup }) => checkup()), back)),
       hero: () => this.choices.seats[0]?.hero ?? HERO.jarl,
     };
@@ -867,8 +872,9 @@ export class App {
     this.toldBest = this.hurry = false;
     this.toBeat = -1;
     this.controls.deal(s.people.length);
+    holdSideways(true);
     this.show(null);
-    this.resize();
+    this.lay();
     if (s.world.room.scene) s.opened();
   }
 

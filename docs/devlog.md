@@ -832,3 +832,12 @@ turned down by its own number in `src/audio/vibes.ts`, and now it is 20 to 31. T
 
 The score used to name songs. Now it names places (home, street, roofs, truck, boss, climb, moon) and a vibe says which song that is. On the title every vibe has the
 same song, so choosing one there plays ten seconds of its street. Otherwise nobody would hear that anything happened.
+
+### A clean measurement of the wrong thing (2027-01-01)
+
+`node tools/menus.mjs` opens every menu at twelve sizes in Chromium, Firefox and WebKit, measures buttons, gaps, words and edges, and takes a picture of each. It said Firefox
+was perfect. The pictures said otherwise: half a page was missing. The game asks for a full screen on the first tap, Firefox really gave it one, and every
+"phone" was as large as the monitor. Now the tool refuses full screen and says so when the page is not the size it asked for. Firefox then had two real faults.
+
+Two more that only showed up when somebody pressed a key or looked at all four heroes: one Enter on the first screen also pressed Play behind it, and
+SPIDER had eight small cards on a large screen where everybody else had six, because every hero was measured by his own texts.

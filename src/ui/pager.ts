@@ -9,40 +9,42 @@ export function cardsPerPage(width: number, height: number, narrowest: number, t
   return { cols: count(width, narrowest), rows: count(height, tallest) };
 }
 
-/** Whole cards only, a page at a time: arrow buttons, dots, a swipe, or the left and right keys. */
-export function pager(cards: HTMLElement[]): HTMLElement {
+/**
+ * Whole cards only, a page at a time: arrow buttons, dots, or a swipe. `everybody` holds the cards of all heroes. They are measured
+ * and never seen, so every hero and every page has the same layout.
+ */
+export function pager(cards: HTMLElement[], everybody: HTMLElement[]): HTMLElement {
   const grid = el('div', 'moves', '', ...cards);
+  const ruler = el('div', 'moves ruler', '', ...everybody);
+  ruler.setAttribute('aria-hidden', 'true');
   const dots = el('span', 'dots');
   dots.setAttribute('role', 'status');
   const back = button('<', () => turn(-1));
   const next = button('>', () => turn(1));
   back.setAttribute('aria-label', 'Previous moves');
   next.setAttribute('aria-label', 'More moves');
-  const root = el('div', 'pager', '', grid, el('nav', 'pages', '', back, dots, next));
+  const root = el('div', 'pager', '', ruler, grid, el('nav', 'pages', '', back, dots, next));
   let first = 0;
   let size = 1;
-  let across = 1;
 
-  /** The largest picture that leaves room for these cards. Pixels stay whole on every screen. Returns the tallest card. */
-  const scale = (shown: HTMLElement[], cols: number, height: number): number => {
+  /** The largest picture that leaves room for everybody's cards. Pixels stay whole on every screen. */
+  const scale = (cols: number, height: number): { tallest: number; zoom: number } => {
     const dots = Math.max(1, Math.round(devicePixelRatio));
     const room = (grid.clientWidth - GAP * (cols - 1)) / cols;
     let tallest = 0;
-    for (let k = 2 * dots; k > 0; k--) {
+    for (let k = 4 * dots; k > 0; k--) {
       // the outer edge of a picture is empty, so a little of it may be cut
       if ((k / dots) * 130 > room && k > 1) continue;
-      grid.style.setProperty('--s', String(k / dots));
-      tallest = Math.max(...shown.map((c) => c.offsetHeight));
-      if (tallest <= height) break;
+      ruler.style.setProperty('--s', String(k / dots));
+      tallest = Math.max(...everybody.map((c) => c.offsetHeight));
+      if (tallest <= height || k === 1) return { tallest, zoom: k / dots };
     }
-    return tallest;
+    return { tallest, zoom: 1 };
   };
   const show = () => {
     const pages = Math.ceil(cards.length / size);
     const page = Math.floor(first / size);
     cards.forEach((c, i) => (c.hidden = Math.floor(i / size) !== page));
-    const rows = size / across;
-    scale(cards.filter((c) => !c.hidden), across, (grid.clientHeight - GAP * (rows - 1)) / rows); // prettier-ignore
     dots.setAttribute('aria-label', `Page ${page + 1} of ${pages}`);
     dots.dataset.at = `${page + 1}/${pages}`;
     dots.replaceChildren(...Array.from({ length: pages }, (_, i) => el('i', i === page ? 'on' : '')));
@@ -58,16 +60,32 @@ export function pager(cards: HTMLElement[]): HTMLElement {
   const fit = () => {
     const { clientWidth: width, clientHeight: height } = grid;
     if (!width || !height) return;
-    for (const c of cards) c.hidden = false;
-    across = cardsPerPage(width, height, width > 900 ? 288 : 168, 1).cols;
-    grid.style.gridTemplateColumns = `repeat(${across}, minmax(0, 1fr))`;
-    size = across * cardsPerPage(width, height, 1, scale(cards, across, height)).rows;
+    // a few large cards or many small ones: whatever leaves the least of the screen empty
+    let best = 0;
+    const unit = parseFloat(getComputedStyle(grid).getPropertyValue('--u')) || 1;
+    const most = cardsPerPage(width, height, width > 700 ? 230 * unit : 168, 1).cols;
+    let shown = 0;
+    // one wide card is only for a screen where two would have pictures of half a size
+    for (let cols = most; cols > 0 && (cols >= Math.min(2, most) || shown < 1); cols--) {
+      ruler.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      const { tallest, zoom } = scale(cols, height);
+      const { rows } = cardsPerPage(width, height, 1, tallest);
+      const full = Math.min(1, (rows * tallest) / height) + 0.02 * cols * rows;
+      const clearer = best > 0 && shown < 1 && zoom >= 1 && tallest <= height;
+      if (!clearer && (tallest > height ? best : full <= best)) continue;
+      best = full;
+      shown = zoom;
+      size = cols * rows;
+      grid.style.gridTemplateColumns = ruler.style.gridTemplateColumns;
+      grid.style.gridAutoRows = `${Math.min(tallest, height)}px`;
+      grid.style.setProperty('--s', String(zoom));
+    }
     show();
   };
 
   new ResizeObserver(fit).observe(grid);
   // button names change length when the player picks up something else
-  new MutationObserver(fit).observe(grid, { childList: true, subtree: true });
+  new MutationObserver(fit).observe(ruler, { childList: true, subtree: true });
   void document.fonts.ready.then(fit);
 
   let from: { x: number; y: number } | null = null;
@@ -78,12 +96,6 @@ export function pager(cards: HTMLElement[]): HTMLElement {
     const dx = from ? to.x - from.x : 0;
     if (from && Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(to.y - from.y)) turn(dx < 0 ? 1 : -1);
     from = null;
-  });
-  addEventListener('keydown', function press(e) {
-    if (!root.isConnected) return removeEventListener('keydown', press);
-    if (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight') return;
-    e.preventDefault();
-    turn(e.code === 'ArrowRight' ? 1 : -1);
   });
   return root;
 }

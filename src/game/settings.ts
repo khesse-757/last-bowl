@@ -46,6 +46,8 @@ interface Save {
   knowsBoost?: boolean;
   /** One bit for every scene somebody has walked to. */
   ways?: number;
+  /** The scene the story is in, 0 before the first and after the last. */
+  at?: number;
 }
 
 /** Private windows and full disks can refuse storage, so every touch of it is guarded. */
@@ -71,6 +73,15 @@ function store(change: Save): void {
 export const ENDING = 20;
 export const knowsWay = (scene: number): boolean => !!((loadSave().ways ?? 0) & (1 << scene));
 export const learnWay = (scene: number): void => (knowsWay(scene) ? undefined : store({ ways: (loadSave().ways ?? 0) | (1 << scene) }));
+
+/** Where the story goes on, 0 for the beginning. Older saves only know where somebody has been. */
+export function storyAt(): number {
+  const { at, ways = 0 } = loadSave();
+  if (typeof at === 'number') return at >= 1 && at <= 8 ? Math.floor(at) : 0;
+  if (ways & (1 << ENDING)) return 0;
+  return [8, 7, 6, 5, 4, 3, 2].find((n) => ways & (1 << n)) ?? 0;
+}
+export const saveStoryAt = (at: number): void => (loadSave().at === at ? undefined : store({ at }));
 
 export function loadSettings(): Settings {
   const out = { ...DEFAULTS };

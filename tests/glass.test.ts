@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fillScreen } from '../src/game/fullscreen';
+import { fillScreen, holdSideways } from '../src/game/fullscreen';
 import { layGlass, onGlass, turnEdges } from '../src/input/glass';
 
 describe('an upright phone', () => {
@@ -33,10 +33,13 @@ describe('filling the screen', () => {
   };
   const settle = () => new Promise((ok) => setTimeout(ok));
 
-  it('locks the screen sideways in the same tap', async () => {
+  it('locks the screen sideways in the same tap, but only for a game', async () => {
     const lock = vi.fn(() => Promise.resolve());
     phone({ requestFullscreen: () => Promise.resolve() }, { lock });
     fillScreen();
+    await settle();
+    expect(lock).not.toHaveBeenCalled();
+    fillScreen(true);
     await settle();
     expect(lock).toHaveBeenCalledWith('landscape');
   });
@@ -49,7 +52,9 @@ describe('filling the screen', () => {
     for (const page of [{}, { requestFullscreen: no }, { requestFullscreen: boom }, { webkitRequestFullscreen: () => undefined }])
       for (const way of [undefined, {}, { lock: no }, { lock: boom }]) {
         phone(page, way);
-        expect(fillScreen).not.toThrow();
+        expect(() => fillScreen(true)).not.toThrow();
+        expect(() => holdSideways(true)).not.toThrow();
+        expect(() => holdSideways(false)).not.toThrow();
         await settle();
       }
   });

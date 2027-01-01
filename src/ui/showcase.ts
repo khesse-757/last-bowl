@@ -16,7 +16,8 @@ export interface ShowcaseParts {
   /** Hero to open on. */
   hero: number;
   tryIt: (hero: number) => void;
-  back: () => void;
+  /** The way back, and the other tab. */
+  top: HTMLElement;
   /** A run is waiting behind this screen, so leaving it takes a second tap. */
   midRun: boolean;
 }
@@ -57,6 +58,7 @@ export function showcaseScreen(parts: ShowcaseParts): HTMLElement {
   };
   const body = el('div', 'crew-body');
   const tabs = el('nav', 'crew-tabs');
+  const everybody = PAGES.flatMap((p) => p.moves(tune).map(moveCard));
   const open = (page: Page) => {
     moving = [];
     const color = `#${(CLOUDS[page.kind] ?? 0xffffff).toString(16).padStart(6, '0')}`;
@@ -78,17 +80,16 @@ export function showcaseScreen(parts: ShowcaseParts): HTMLElement {
       go.textContent = 'End this run?';
     }, 'main'); // prettier-ignore
     about.append(go);
-    const moves = pager(page.moves(tune).map(moveCard));
+    const moves = pager(page.moves(tune).map(moveCard), everybody);
     body.replaceChildren(about, moves);
     draw(0);
   };
   for (const page of PAGES) {
     const b = button(page.name, () => open(page));
-    b.dataset.hero = String(page.kind);
+    Object.assign(b.dataset, { hero: String(page.kind), look: '' });
     tabs.append(b);
   }
-  tabs.append(button('Back', parts.back, 'back'));
-  const root = el('section', 'screen crew', '', tabs, body);
+  const root = el('section', 'screen menu crew', '', parts.top, tabs, body);
   root.setAttribute('aria-label', 'Meet the Crew');
 
   const draw = (steps: number) => {
