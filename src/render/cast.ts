@@ -30,6 +30,7 @@ import { BRIGHT } from '../sim/shots';
 import { ACT, FOE, FREE, HERO, MODE, PHASE, PICKUP, SHOT, ZONE, type Foe, type Hero, type Zone } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import { SHOVE } from '../sim/breakout';
 import { isBoss } from '../sim/combat';
 import { FOE_SIZE } from '../sim/body';
 import { pps } from '../sim/tuning';
@@ -251,6 +252,19 @@ export class Cast {
     return clip('wall', worn > 0 ? `crack${worn}` : 'loop').frames[0] ?? 0;
   }
 
+  /** When each boss last began to shine, by id. */
+  private readonly shone = new Map<number, number>();
+  /** Two steps bright, three steps less, and then a pause, however many people hit him. A crowd must not turn him into a lamp. */
+  private silver(f: Foe, now: number): number {
+    const t = now - (this.shone.get(f.id) ?? -99);
+    if (t >= 0 && t < 5) return t < 2 ? 2 : 1;
+    if (t >= 0 && t < 16) return 0;
+    if (f.flash < 1) return 0;
+    if (this.shone.size > 20) this.shone.clear();
+    this.shone.set(f.id, now);
+    return 2;
+  }
+
   private foe(f: Foe, w: World, put: Put, clip: ClipOf): void {
     const last = w.room.scene === 8;
     // while it splits, and once it fills the sky, it is drawn in `finaleSet.ts`
@@ -259,11 +273,14 @@ export class Cast {
     // a dying foe flickers out while it flies
     if (f.mode === MODE.dying && f.t > 6 && f.t % 4 < 2 && !isBoss(f)) return;
     const frame = foeFrame(f, w, (c) => clip(name, c));
-    const shiver = f.freeze > 0 ? (f.freeze % 2 ? 1 : -1) : 0;
+    const boss = isBoss(f);
+    // he braces: everybody can see that something is coming
+    const shiver = f.shove > 0 && f.shove < SHOVE.brace ? (f.shove % 4 < 2 ? 2 : -2) : f.freeze > 0 ? (f.freeze % 2 ? 1 : -1) : 0;
     put(name, frame, f.x + shiver, f.y, {
       face: f.face,
       // a white disc of that size hurts to look at, so the moon only blushes
-      flash: f.flash > 0 && !this.reduceFlash && f.kind !== FOE.moon,
+      flash: f.flash > 0 && !this.reduceFlash && !boss,
+      silver: boss && f.kind !== FOE.moon && !this.reduceFlash ? this.silver(f, w.run.tick) : 0,
       tint: f.kind === FOE.moon && f.flash > 0 ? 0xffb0c0 : calmAt(w, f.x, f.y) < 1 ? SLOW_TINT : undefined,
       rim: rimOf(f, w.run.tick),
     });
@@ -348,7 +365,7 @@ export type Put = (
   frame: number,
   x: number,
   y: number,
-  more?: { face?: number; flash?: boolean; tint?: number; alpha?: number; rim?: number },
+  more?: { face?: number; flash?: boolean; silver?: number; tint?: number; alpha?: number; rim?: number },
   /** Part of the place: gas floats in front of it. */
   back?: boolean,
 ) => void;

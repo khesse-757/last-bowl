@@ -15,6 +15,9 @@ export const fullBowls = (w: World): number => w.tune.bowls.start + Math.max(0, 
 export const APART = 16;
 export const isRobot = (w: World, i: number): boolean => ((w.run.robots >> i) & 1) === 1;
 
+/** Somebody can still pull him up in this life. Robots cost nothing, so they can always be helped. */
+export const mayHelp = (w: World, i: number): boolean => isRobot(w, i) || !w.heroes[i]?.helped;
+
 /** Fish cakes count for the whole crew. Enough of them fill a bowl. */
 export function addCakes(w: World, i: number, count: number): void {
   const { run } = w;
@@ -39,7 +42,7 @@ export function spendBowl(w: World, i: number): void {
     first(w, FIRST.bowl, i);
   }
   standUp(w, i, 'getup');
-  Object.assign(h, { hp: statsOf(w.tune, h.kind).health, safe: steps(w.tune.bowls.safeMs) });
+  Object.assign(h, { helped: 0, hp: statsOf(w.tune, h.kind).health, safe: steps(w.tune.bowls.safeMs) });
   sceneOf(w)?.rescue?.(w, h);
 }
 
@@ -69,7 +72,10 @@ export function tryAgain(w: World): void {
   w.emit('restart', 0, 0);
 }
 
-/** Friends help you up for free. Alone, or after ten seconds, a bowl does it. With three or four of you it is five: somebody is always close, if he hurries. */
+/**
+ * A friend can help you up for free, once in every life, and only while he does nothing else. The next time it costs a bowl, and so does waiting too long.
+ * Otherwise a crew that stands together never loses anything, and the bowls mean nothing.
+ */
 export function stepBowls(w: World): void {
   const t = w.tune.down;
   const { bowls: b } = w.tune;
@@ -77,14 +83,18 @@ export function stepBowls(w: World): void {
   w.heroes.forEach((h, i) => {
     if (!h.on || h.act !== ACT.down) return;
     const near = (o: (typeof standing)[number]) => standing.includes(o) && Math.hypot(o.x - h.x, o.y - h.y) < t.reach;
-    h.revive = standing.some(near) ? h.revive + 1 : Math.max(0, h.revive - 2);
+    const helps = (o: (typeof standing)[number]) => near(o) && o.act !== ACT.melee && o.act !== ACT.hurt && !o.shootT;
+    const may = mayHelp(w, i);
+    h.revive = may && standing.some(helps) ? h.revive + 1 : Math.max(0, h.revive - 2);
     if (h.revive >= steps(t.reviveMs)) {
       w.heroes.forEach((o, n) => near(o) && helped(w, n, i, 'revive'));
-      return standUp(w, i, 'revived');
+      standUp(w, i, 'revived');
+      h.helped = 1;
+      return;
     }
     // nobody can climb back down into the Stink for a friend. Robots alone are not worth waiting for
     const people = w.heroes.some((o, n) => standing.includes(o) && !isRobot(w, n));
     const wait = topOf(w) ? b.climbMs : people || !isRobot(w, i) ? (w.crew > 2 ? b.crowdMs : b.waitMs) : b.climbMs;
-    if (h.t >= steps(standing.length ? wait : b.aloneMs)) spendBowl(w, i);
+    if (h.t >= steps(standing.length && may ? wait : b.aloneMs)) spendBowl(w, i);
   });
 }

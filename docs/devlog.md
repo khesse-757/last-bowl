@@ -790,3 +790,27 @@ nothing happened. A host woke up after a friend had taken over, and one code mea
 
 The lesson: a fake network with loss and delay is not enough. It also has to stand still, and for the sure channel too. Ours skipped that, and
 that gap hid the blocker. `tools/stuck.mjs` now walks through these corners in real browsers.
+
+## The first live night
+
+Two people played the real thing, and six things were wrong that no robot had ever complained about.
+
+**The boss in the corner.** Every hit freezes a foe for a few steps. Good for one player. With four, somebody always hits, so the boss stood
+still for a quarter to 40 percent of the fight and was pushed into the wall on top. Now he can only be stopped now and then, and a crowd makes him jump out.
+Four robots, before and after:
+
+| Boss        | Frozen    | Attacks a minute | Seconds  |
+| ----------- | --------- | ---------------- | -------- |
+| Champ       | 33 to 4 % | 7.5 to 10.9      | 28 to 30 |
+| Big Coo     | 40 to 3 % | 9.4 to 21.1      | 18 to 60 |
+| Dishwasher  | 28 to 4 % | 13.5 to 13.9     | 13 to 26 |
+| Old Cheese  | 25 to 4 % | 12.3 to 15.4     | 45 to 71 |
+| Crop Duster | 23 to 4 % | 13.3 to 19.6     | 9 to 14  |
+| Road Hog    | 33 to 5 % | 5.0 to 8.9       | 18 to 20 |
+
+The first try made Big Coo win three fights of four. She is allowed to break out, but not to cut a dizzy spell short, and she needs a moment after it.
+
+**The broth.** The first page loaded every picture of every boss, 8 MB, before it showed anything. Now it loads the nine sheets it shows and brings the rest
+while you read the menu, and the build packs pictures as lossless WebP (8.6 to 4.1 MB). On a 10 Mbit line with a slow phone: 9.1 to 3.6 seconds.
+
+**COACH could not be picked.** On short phones the arrows of Meet the Crew lay on top of his name. The screenshot had shown it all along.

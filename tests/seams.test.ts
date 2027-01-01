@@ -26,7 +26,7 @@ function play(crew: number[], seed: number): { far: Map<string, number>; parts: 
   let lost = 0;
   for (let n = 0; n < 60 * 900 && w.run.phase !== PHASE.done; n++) {
     const { part, bowls } = w.run;
-    const before = w.heroes.map((h) => [h.x, h.y] as const);
+    const before = w.heroes.map((h) => [h.x, h.y, h.act] as const);
     w.step([0, 1, 2, 3].map((i) => bots[i]?.think(w) ?? 0) as [number, number, number, number]);
     parts.add(w.run.part);
     // a new bowl and Big Coo put somebody somewhere else on purpose
@@ -40,8 +40,8 @@ function play(crew: number[], seed: number): { far: Map<string, number>; parts: 
     if (part === w.run.part && !between.includes(part) && w.run.partT > 60) continue;
     const key = `${NAMES[part]} > ${NAMES[w.run.part]}`;
     w.heroes.forEach((h, i) => {
-      // SPIDER jumps on his board and everybody grabs a ledge. That is a move and not a cut
-      if (h.on && h.act !== ACT.ride && h.act !== ACT.ledge)
+      // SPIDER jumps on his board and everybody grabs a ledge. Hopping off again is the same. That is a move and not a cut
+      if (h.on && h.act !== ACT.ride && before[i]![2] !== ACT.ride && h.act !== ACT.ledge)
         far.set(key, Math.max(far.get(key) ?? 0, Math.hypot(h.x - before[i]![0], h.y - before[i]![1])));
     });
   }

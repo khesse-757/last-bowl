@@ -20,7 +20,7 @@ const FINER = 4;
 /** Heroes and what they stand on: a step that is done again must not miss a platform by a hair. */
 const EXACT = 128;
 const UP = 't boostT landT riseT airT turnT stopT freshT partT tick'.split(' ');
-const DOWN = 'safe comboT shootT coughT shieldT grabT hurtT drop reloadT godT jumpBuf smashBuf shootBuf supportBuf specialBuf stun freeze flash burn mark'.split(' '); // prettier-ignore
+const DOWN = 'safe comboT shootT coughT shieldT grabT hurtT drop reloadT godT jumpBuf smashBuf shootBuf supportBuf specialBuf stun freeze flash burn mark poise'.split(' '); // prettier-ignore
 const MOST: Partial<Record<Kind, number>> = { u8: 255, u16: 65535, u32: 2 ** 31 };
 const SHORT = ['boostT', 'landT', 'riseT', 'airT', 'turnT', 'stopT', 'freshT'];
 

@@ -38,6 +38,7 @@ export class Effects {
 
   clear(): void {
     this.bits = [];
+    this.plumes = [];
   }
 
   private add(sheet: string, clip: string, x: number, y: number, more: Partial<Bit> = {}): void {
@@ -62,6 +63,35 @@ export class Effects {
       const name = clip === 'brick' ? `brick${i % 4}` : clip;
       this.add('fx', name, x, y, { vx, vy: -speed * (0.6 + this.rng.next()), pull: 0.18, life: 34, loop: true });
     }
+  }
+
+  /** Somebody at this screen. A friend's hits stay small, so you never lose yourself. */
+  private own(who: number): boolean {
+    return who < 0 || !!((this.people >> who) & 1);
+  }
+
+  /** Where the last few plumes were. Only one at a time in the same place: more of them say nothing more. */
+  private plumes: { x: number; y: number; t: number }[] = [];
+  private free(x: number, y: number): boolean {
+    if (this.plumes.some((p) => Math.abs(p.x - x) < 90 && Math.abs(p.y - y) < 80)) return false;
+    this.plumes.push({ x, y, t: 26 });
+    return true;
+  }
+
+  private spark(x: number, y: number, dir: number): void {
+    this.add('fx', 'spark', x, y, { vx: dir * 0.4 });
+  }
+
+  private chunks(x: number, y: number, dir: number, count: number): void {
+    for (let i = 0; i < count; i++)
+      this.add('chunk', 'loop', x - dir * 14, y, {
+        vx: -dir * (0.6 + this.rng.next() * 2) + (this.rng.next() - 0.5) * 2,
+        vy: -2 - this.rng.next() * 2.4,
+        pull: 0.2,
+        life: 34,
+        loop: true,
+        t: i * 5,
+      });
   }
 
   on(e: SimEvent): void {
@@ -102,24 +132,17 @@ export class Effects {
               life: 20,
               loop: true,
             });
-        if (e.who >= 0 && !((this.people >> e.who) & 1)) return this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
-        if (n >= 20) this.add('burst', 'bang', x, y);
+        if (!this.own(e.who)) return this.spark(x + dir * 4, y, dir);
+        if (n >= 20 && this.free(x, y)) this.add('burst', 'bang', x, y);
         else this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
-        if (n >= 10) this.chips('dizzy', x, y, n >= 20 ? 5 : 2, 2.2, dir);
+        if (n >= 10) this.chips('dizzy', x, y, n >= 20 ? 4 : 1, 2.2, dir);
         return;
       case 'works':
-        // a crunch you can see from the other end of the room
-        this.add('boom', 'bang', x - dir * 8, y, { life: 14 });
-        for (let i = 0; i < 4; i++)
-          this.add('chunk', 'loop', x - dir * 8, y, {
-            vx: -dir * (0.6 + this.rng.next() * 2) + (this.rng.next() - 0.5) * 2,
-            vy: -2 - this.rng.next() * 2.4,
-            pull: 0.2,
-            life: 46,
-            loop: true,
-            t: i * 5,
-          });
-        return;
+        // a crunch on the side you hit, now and then a big one. With four of you on one boss he has to stay visible
+        if (!this.own(e.who)) return this.chunks(x, y, dir, 1);
+        if (!this.free(x, y)) return this.chunks(x, y, dir, 1);
+        this.add('burst', 'bang', x - dir * 26, y);
+        return this.chunks(x, y, dir, 3);
       case 'barely':
         return this.add('chip', 'loop', x - dir * 10, y, { vx: -dir * 1.2, vy: -1.6, pull: 0.18, life: 26, loop: true });
       case 'nope':
@@ -199,7 +222,8 @@ export class Effects {
         for (const s of [-1, 1]) this.add('ha', 'ha', x + s * 20, y - 14, { vx: s * 1.2, vy: -0.6, life: 26 });
         return;
       case 'divehit':
-        this.add('burst', 'bang', x, y);
+        if (!this.own(e.who)) return this.spark(x, y, dir);
+        if (this.free(x, y)) this.add('burst', 'bang', x, y);
         return this.chips('card', x, y, 5, 2.6, dir);
       case 'strike':
         return this.chips('dizzy', x, y, n * 2, 1.4 + n * 0.5, dir);
@@ -209,10 +233,13 @@ export class Effects {
       case 'heal':
         for (let i = 0; i < 3; i++) this.add('fx', 'plus', x + (i - 1) * 12, y - (i % 2) * 6, { vy: -0.6, life: 34, loop: true });
         return;
-      case 'cardhit':
-        this.add('fx', 'spark', x, y, { solid: true });
-        return this.chips('card', x, y, n === 20 ? 10 : 2, n === 20 ? 3.4 : 1.7, dir);
+      case 'cardhit': {
+        this.spark(x, y, 0);
+        const count = n === 20 ? 6 : this.rng.int(0, 2) ? 0 : 1;
+        return this.chips('card', x, y, this.own(e.who) ? count : 0, n === 20 ? 3.4 : 1.7, dir);
+      }
       case 'nat20':
+        if (!this.own(e.who)) return this.add('burst', 'pop', x, y + 6);
         this.add('burst', 'pop', x, y + 6);
         this.add('burst', 'bang', x, y);
         return this.chips('dizzy', x, y, 14, 3.4);
@@ -233,6 +260,7 @@ export class Effects {
         this.dust(x - dir * 34, y + 22, n * 3, n * 1.1);
         return this.chips('petal', x, y, n * 5, 1.4 + n, dir);
       case 'boomhit':
+        if (!this.own(e.who) || !this.free(x, y)) return this.chips('petal', x, y, n * 2, 1.6, dir);
         this.add('burst', n === 2 ? 'bang' : 'pop', x, y + (n === 2 ? 0 : 18));
         if (n === 2) this.add('burst', 'poof', x + dir * 16, y);
         return this.chips('petal', x, y, n * 6, 1.6 + n, dir);
@@ -246,7 +274,8 @@ export class Effects {
         this.dust(x - dir * 14, y + 24, 8, 2.4);
         return this.chips('dizzy', x, y, 6, 2.6, dir);
       case 'punthit':
-        this.add('burst', 'bang', x, y);
+        if (!this.own(e.who)) return this.chips('dizzy', x, y, 3, 2.6, dir);
+        if (this.free(x, y)) this.add('burst', 'bang', x, y);
         return this.chips('dizzy', x, y, n ? 10 : 4, n ? 4 : 2.6, dir);
       case 'meteor':
         return this.add('burst', 'pop', x, y + 20);
@@ -320,7 +349,7 @@ export class Effects {
         if (this.bits.some((b) => b.sheet === 'moldhint')) return;
         return this.add('moldhint', 'loop', x, Math.max(70, y - 26), { life: 110, loop: true });
       case 'inkhit':
-        return this.chips('petal', x, y, 4, 1.8, dir);
+        return this.chips('petal', x, y, this.own(e.who) ? 3 : 1, 1.8, dir);
       case 'wallhit':
         return this.chips('brick', x, y, 2, 1.4);
       case 'fullrun':
@@ -401,6 +430,11 @@ export class Effects {
         return this.chips('dizzy', x, y, 4 + n * 3, 2.8);
       case 'finish':
         return this.dust(x, y, 10, 2.4);
+      case 'brace':
+        return this.dust(x, y + 38, 6, 1.2);
+      case 'getsout':
+        this.add('shock', 'shock', x, y + 20);
+        return this.dust(x, y + 20, 12, 3.4);
       case 'blocked':
         return this.add('fx', 'spark', x, y);
       case 'wallbreak':
@@ -422,6 +456,8 @@ export class Effects {
   }
 
   step(): void {
+    for (const p of this.plumes) p.t--;
+    this.plumes = this.plumes.filter((p) => p.t > 0);
     this.bits = this.bits.filter((b) => {
       b.t++;
       b.x += b.vx;

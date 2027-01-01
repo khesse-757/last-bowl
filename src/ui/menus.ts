@@ -28,24 +28,19 @@ export function titleScreen(
   const late = button('Late Night', night);
   // the best wave there ever was, right where you can go and beat it
   late.append(waves.all ? el('small', 'best', `Best wave ${waves.all}`) : el('small', 'early', 'early'));
-  // two ways to play, big. Everything to look at, small, below
-  const row = el(
+  // the ways to play in one column on the left, everything to look at along the bottom. The shop and the crew stay free
+  const big = el('div', 'ways', '', button('Play', play, 'main'), button('Play Together', together), late);
+  const small = el(
     'div',
-    'ways',
+    'looks',
     '',
-    el('div', 'row', '', button('Play', play, 'main'), button('Play Together', together), late),
-    el(
-      'div',
-      'row small',
-      '',
-      button('Level Select', levels),
-      button('How to Play', how),
-      button('Meet the Crew', crew),
-      button('Meet the Stink', stink),
-      button('Settings', settings),
-    ),
+    button('Level Select', levels),
+    button('How to Play', how),
+    button('Meet the Crew', crew),
+    button('Meet the Stink', stink),
+    button('Settings', settings),
   );
-  return el('section', 'screen title', '', logo(), row, speaker);
+  return el('section', 'screen title', '', logo(), big, small, speaker);
 }
 
 const BLURBS = [

@@ -193,6 +193,8 @@ export interface Hero {
   passiveT: number;
   shieldT: number;
   revive: number;
+  /** 1 once a friend has helped him up in this life. The next time costs a bowl. */
+  helped: number;
   /** The last good place he stood, for coming back after a fall, and what hurt him last. */
   homeX: number;
   homeY: number;
@@ -253,6 +255,10 @@ export interface Foe {
   bounces: number;
   /** Which one of its kind it is, for the scene that made it. */
   tag: number;
+  /** Bosses with a crew around them: how fed up he is, how long nothing stops him, and how far he is in getting out. */
+  press: number;
+  poise: number;
+  shove: number;
 }
 
 export interface Shot {

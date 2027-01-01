@@ -1,5 +1,6 @@
 import { answer, answers } from './answers';
 import { FOE_SIZE, HERO_SIZE } from './body';
+import { crowds, stops } from './breakout';
 import { kickCan } from './enemies/can';
 import { splitCheese } from './enemies/cheese';
 import { cropSoak } from './enemies/crop';
@@ -91,7 +92,8 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   const dull = big && share <= 0;
   if (!dull) f.flash = hit.from === 'gas' || hit.from === 'burn' ? 1 : 3;
   const freeze = steps(hit.freezeMs ?? 0);
-  f.freeze = Math.max(f.freeze, freeze);
+  f.freeze = Math.max(f.freeze, isBoss(f) ? stops(w, f, freeze) : freeze);
+  if (isBoss(f)) crowds(w, f, hit);
   if (hero && (hit.from === 'melee' || (hit.from === 'sky' && !hero.grounded))) hero.freeze = Math.max(hero.freeze, freeze);
   if (hero && hit.from !== 'gas' && hit.from !== 'burn') {
     const { perHit, perBrick, perCard } = t.gas;
@@ -113,14 +115,14 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   const high = (FOE_SIZE[f.kind] ?? FOE_SIZE[1]).high;
   if (hit.from !== 'burn' && !dull)
     w.emit(hit.from === 'gas' ? 'gasbite' : 'hit', f.x - hit.dir * 4, f.y - high * 0.55, hit.who, damage, hit.dir);
-  throwFoe(t, f, hit);
+  throwFoe(t, f, hit, w.crew);
   if (f.kind === FOE.flies && hit.from === 'gas') cough(w, f);
   // whoever only guesses leaves everything big standing until the host says it fell
   if (w.guess && (isBoss(f) || f.kind >= FOE.lever)) f.hp = Math.max(0.1, f.hp);
   if (f.hp <= 0) kill(w, f, hit);
 }
 
-function throwFoe(t: Tuning, f: Foe, hit: Hit): void {
+function throwFoe(t: Tuning, f: Foe, hit: Hit, crew: number): void {
   const weight = weightOf(t, f);
   if (f.kind === FOE.dummy) {
     f.vx = 0;
@@ -141,7 +143,7 @@ function throwFoe(t: Tuning, f: Foe, hit: Hit): void {
   }
   // bosses do not flinch, but they do rock a little when nothing else is going on
   if (isBoss(f)) {
-    if (f.mode === MODE.calm || f.mode === MODE.dazed) f.vx += (hit.dir * pps(hit.push)) / weight;
+    if (f.mode === MODE.calm || f.mode === MODE.dazed) f.vx += (hit.dir * pps(hit.push)) / weight / (crew * crew);
     return;
   }
   if (!hit.push && !hit.lift) return;

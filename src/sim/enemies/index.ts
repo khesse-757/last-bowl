@@ -1,5 +1,6 @@
 import { holdsFoe } from '../fair';
 import { blast } from '../blast';
+import { breaksOut } from '../breakout';
 import { FOE_SIZE, groundBelow, moveBody, toward } from '../body';
 import { alive, FOE_KEYS, hitFoe, isBoss, spiceOf } from '../combat';
 import { sceneBrain } from '../scenes';
@@ -54,7 +55,7 @@ export function spawnFoe(w: World, kind: number, x: number, y: number): Foe {
   const hp = kind === FOE.dummy ? 60 : w.tune[FOE_KEYS[kind] ?? 'sock'].health;
   const f: Foe = {
     id: w.id(), kind, mode: MODE.calm, t: 0, x, y, vx: 0, vy: 0, face: -1, grounded: 1, hp, max: hp, freeze: 0, flash: 0, stun: 0,
-    hits: 0, signs: 0, burn: 0, burnBy: 0, mark: 0, cling: 0, gasT: 0, rest: w.rng.int(20, 60), speed: 1, bounces: 0, tag: 0,
+    hits: 0, signs: 0, burn: 0, burnBy: 0, mark: 0, cling: 0, gasT: 0, rest: w.rng.int(20, 60), speed: 1, bounces: 0, tag: 0, press: 0, poise: 0, shove: 0,
   }; // prettier-ignore
   w.foes.push(f);
   return f;
@@ -71,6 +72,7 @@ export function stepFoe(w: World, f: Foe): void {
   if (f.mode === MODE.dying) return dying(w, f);
   burn(w, f);
   if (!alive(f)) return;
+  if (isBoss(f) && breaksOut(w, f)) return;
   if (w.room.scene && sceneBrain(w, f)) {
     if (f.kind === FOE.topping) physics(w, f);
     return;
