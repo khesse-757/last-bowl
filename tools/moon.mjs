@@ -26,6 +26,7 @@ await Promise.all([
   c.join('firefox', { kind: 'firefox', net }),
   c.join('safari', { kind: 'webkit', phone: true, net }),
 ]);
+await host.page.locator('.dinner').click();
 await host.page.getByLabel('What we play').selectOption({ label: 'Blue Moon' });
 await host.page.getByRole('button', { name: 'Mild' }).click();
 await c.ready();

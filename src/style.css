@@ -125,12 +125,12 @@ button.main {
 .title {
   /* everything to press on the left, everybody to look at on the right */
   --side: calc(var(--w) * 0.44 - max(16px, var(--in-left)));
+  --press: clamp(15px, min(calc(var(--w) * 0.0215), calc(var(--h) * 0.044)), 34px);
   align-items: flex-start;
-  justify-content: center;
-  gap: clamp(8px, calc(var(--h) * 0.045), 34px);
+  justify-content: flex-start;
+  gap: clamp(12px, calc(var(--h) * 0.045), 44px);
 }
-.title > h1,
-.title > .ways {
+.title > h1 {
   width: var(--side);
 }
 .title h1 {
@@ -626,17 +626,28 @@ kbd {
 .short .about .main {
   margin: 4px;
 }
+/* the arrows go under the hero on the left. Up there they lay on top of the names, and COACH could not be picked */
 .short .pages {
   position: absolute;
-  top: max(6px, var(--in-top));
-  right: calc(max(14px, var(--in-right)) + 74px);
-  gap: 8px;
+  bottom: max(8px, var(--in-bottom));
+  left: max(14px, var(--in-left));
+  width: 170px;
+  gap: 10px;
 }
 .short .pages button {
-  min-width: 48px;
+  min-width: 52px;
 }
-.short .dots {
-  gap: 5px;
+.short .dots i {
+  display: none;
+}
+.short .dots::after {
+  content: attr(data-at);
+  min-width: 42px;
+  text-align: center;
+  font-size: 15px;
+}
+.short .crew-tabs button {
+  min-width: 62px;
 }
 .short .dots i {
   width: 8px;
@@ -1445,84 +1456,56 @@ small.best {
   line-height: 15px;
 }
 
-/* ---- the main screen */
+/* ---- the main screen: how to play on the left, things to look at along the bottom, and the shop with the crew in between */
 .ways {
   display: grid;
-  gap: 10px;
+  gap: calc(var(--press) * 0.75);
+  width: calc(var(--press) * 11.5);
 }
-.title .ways > .row {
-  flex-wrap: nowrap;
-}
-.title .ways button {
+.title .ways button,
+.looks button {
+  margin: 0;
   white-space: nowrap;
 }
-.title .ways > .small {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  width: min(100%, 350px);
-  justify-self: center;
-}
-.title .ways .small button {
-  margin: 0;
-  padding: 8px 4px;
-  font-size: 16px;
-}
-.title .ways .small button:first-child {
-  grid-column: 1 / -1;
-}
-/* on a large window everything to press grows with the picture */
-.big .title .ways {
-  --press: clamp(18px, calc(var(--w) * 0.0145), 32px);
-  gap: calc(var(--press) * 1.1);
-}
-.big .title .ways > .small {
-  width: min(100%, calc(var(--press) * 21));
-  gap: calc(var(--press) * 0.8);
-}
-.big .title .ways .small button,
-.big .title .ways .row:first-child button {
-  padding: calc(var(--press) * 0.6) var(--press);
+.title .ways button {
+  min-height: 44px;
+  padding: calc(var(--press) * 0.45) 8px;
   font-size: var(--press);
+  line-height: 1.05;
+}
+.title .ways .main {
+  padding-block: calc(var(--press) * 0.55);
+  font-size: calc(var(--press) * 1.35);
+}
+.title .ways small {
+  margin: 0 0 0 8px;
+  display: inline;
+  font-size: calc(var(--press) * 0.7);
+}
+.looks {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-top: auto;
+}
+.looks button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 4px;
+  font-size: calc(var(--press) * 0.85);
   line-height: 1.1;
 }
-.big .title .ways .row:first-child button.main {
-  padding: calc(var(--press) * 0.75) calc(var(--press) * 1.8);
-  font-size: calc(var(--press) * 1.6);
+.upright .looks {
+  flex-wrap: wrap;
 }
-.big .title .ways small {
-  font-size: calc(var(--press) * 0.7);
-  line-height: 1;
+.short .looks {
+  gap: 7px;
 }
-.short .title {
-  gap: 12px;
-}
-.short .title .ways > .small {
-  gap: 9px;
-}
-.short .title .ways .small button {
-  padding: 8px 2px;
+.short .looks button {
   font-size: 13.5px;
-  line-height: 16px;
 }
-.short .title .ways .row:first-child button {
-  margin: 0 3px;
-  padding: 8px 14px;
-}
-.short .title .ways .main {
-  padding: 13px 24px;
-}
-.tiny .title .ways .small button {
-  min-height: 36px;
-  padding: 7px 0;
+.tiny .looks button {
   font-size: 12px;
-  line-height: 14px;
-}
-.tiny .title .ways .row:first-child button {
-  min-height: 40px;
-  padding: 5px 10px;
-  font-size: 15px;
-  line-height: 17px;
 }
 
 /* ---- how to play */
@@ -1733,16 +1716,6 @@ small.best {
   align-items: start;
   gap: 10px;
 }
-.lobby-top .news {
-  justify-self: center;
-  margin: 6px 0;
-  padding: 4px 10px;
-  text-align: center;
-  background: rgba(18, 10, 32, 0.8);
-}
-.lobby-top .news:empty {
-  display: none;
-}
 .tonight {
   display: flex;
   align-items: stretch;
@@ -1777,44 +1750,52 @@ small.best {
   padding: 6px 14px;
 }
 .lobby-panel {
+  position: relative;
   width: min(900px, 100%);
-  padding: 8px 12px;
-  background: rgba(28, 18, 48, 0.93);
-  border: 4px solid var(--line);
+}
+.lobby-panel .news {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 3px 10px;
+  text-align: center;
+  font-size: 13.5px;
+  background: rgba(18, 10, 32, 0.8);
+}
+.lobby-panel .news:empty,
+.order[hidden] {
+  display: none;
 }
 .chips {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  gap: 4px;
 }
 .chip {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 2px 6px;
-  background: var(--ink);
-  border-bottom: 4px solid var(--line);
-}
-.chip canvas {
-  position: static;
-  width: 40px;
-  height: 34px;
-  flex: none;
+  justify-content: center;
+  align-items: baseline;
+  gap: 7px;
+  padding: 2px 4px 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  background: rgba(18, 10, 32, 0.88);
+  border-bottom: 3px solid var(--line);
 }
 .chip b {
-  display: block;
   font-weight: 400;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 17px;
 }
 .chip small {
-  display: block;
   font-size: 12px;
-  line-height: 13px;
   color: #c9b8e8;
 }
-.chip.me b {
+.chip.me small {
   color: var(--gold);
 }
 .chip.ready {
@@ -1826,43 +1807,83 @@ small.best {
 .chip.off {
   opacity: 0.55;
 }
+.lobby-go {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: rgba(28, 18, 48, 0.93);
+}
+.lobby-go button {
+  margin: 0;
+}
+.dinner {
+  min-height: 44px;
+  padding: 4px 10px;
+  text-align: left;
+}
+.dinner:disabled {
+  color: var(--cream);
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+}
+.dinner b,
+.dinner small {
+  display: block;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+.dinner small {
+  font-size: 12px;
+  line-height: 14px;
+  color: #c9b8e8;
+}
+.mine {
+  display: grid;
+  gap: 6px;
+}
 .heroes {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 4px;
-  margin-top: 6px;
+  gap: 7px;
   font-size: 13.5px;
 }
 .heroes button {
-  display: flex;
-  align-items: center;
-  gap: 4px;
   min-height: 44px;
-  padding: 2px 8px;
+  padding: 2px 4px;
   font-size: 14px;
+}
+.heroes .emote {
+  padding: 2px 12px;
 }
 .heroes canvas {
   position: static;
+  display: block;
   width: 44px;
   height: 36px;
 }
-.heroes small {
-  font-size: 13.5px;
-}
-.lobby-go {
-  flex-wrap: nowrap;
-  justify-content: space-between;
-}
 .order {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  z-index: 1;
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px 8px;
+  gap: 4px 8px;
+  padding: 8px;
+  background: #1c1230;
+  border: 4px solid var(--line);
 }
 .order button,
 .order select {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 10px;
   font-size: 14px;
 }
@@ -1876,10 +1897,6 @@ small.best {
   box-shadow:
     0 -4px 0 var(--line),
     0 4px 0 var(--ink);
-}
-.order p {
-  margin: 4px;
-  font-size: 15px;
 }
 /* chopsticks: two come together over the table, three times */
 .sticks {
@@ -1942,18 +1959,33 @@ small.best {
   font-size: 29px;
   line-height: 30px;
 }
-.low .lobby-panel {
-  padding: 4px 8px;
-}
-.low .heroes {
-  margin-top: 2px;
-}
-.low .heroes button {
-  min-height: 40px;
-}
 .low .lobby-go .main {
-  padding: 8px 26px;
+  padding: 8px 20px;
   min-height: 44px;
+}
+.short .lobby-go {
+  gap: 6px;
+  padding: 5px 6px;
+}
+.tiny .qr {
+  width: 66px;
+  height: 66px;
+}
+.tiny .code-card {
+  padding: 0 8px;
+}
+.tiny .code-card small {
+  display: none;
+}
+.tiny .heroes {
+  gap: 6px;
+}
+.tiny .heroes canvas {
+  width: 36px;
+  height: 30px;
+}
+.tiny .lobby-go .main {
+  padding: 8px 12px;
 }
 .lobby-go .main[aria-pressed='true'] {
   background: #3bd671;

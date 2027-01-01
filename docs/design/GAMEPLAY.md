@@ -205,10 +205,20 @@ On the fire escape, Mild also slows the rising Stink to seven tenths, lets it si
 | Spicy, the default | 1, in the journey 1.18 | 1, in the journey 1.1 | rare |
 | Ring of Fire | 1.3 | 1.2 | almost none |
 
+## Bosses and a crew
+
+- Alone, every hit stops a boss for a moment. With two or more he takes such a pause only about twice a second, so nobody can hold him still.
+- Crowd him and he gets fed up. He shakes for 0.4 seconds, throws everybody close by a few steps away, which does not hurt, and jumps to where there
+  is room. Whoever flies or drives (Crop Duster, Big Coo, Road Hog) gets away in his own way. Then he goes on with his moves.
+- Dizzy is your turn: the first 1.3 seconds of it nobody can cut short.
+- A boss who is hit turns to silver for a blink, with a pause after it. One plume at a time in one place. Hits of friends on other screens are small sparks.
+- The numbers are in `src/sim/breakout.ts`. `node tools/bosses.mjs` plays every boss with one, two and four robots.
+
 ## Going down, and bowls
 
-At zero health you sit down, dazed. A friend standing close revives you for free in two seconds. After ten seconds down, or alone,
-getting up costs a bowl. With three or four in the crew it is five seconds. Bowls are lives and the crew shares them.
+At zero health you sit down, dazed. A friend who stands close and does nothing else gets you up for free in 2.4 seconds, **once in every
+life**. The next fall costs a bowl at once. So does waiting too long for the first help: six seconds, or 4.5 with three or four in the crew.
+Alone, every fall costs a bowl. A new bowl or a new scene gives you your one free help back. Bowls are lives and the crew shares them.
 
 - **Start** with three, plus one for each friend. At the top of the screen: one big ramen bowl and a big number, x3. It shakes and counts down when one is
   lost, and counts up with a jingle when one is won. The ember of the old pot glows beside it.

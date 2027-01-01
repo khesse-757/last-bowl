@@ -560,6 +560,12 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
   hop: (s, e) => s.tone({ from: 160, to: 420 / e.n, seconds: 0.12, gain: 0.08 * e.n }),
   cling: (s) => s.tone({ from: 700, to: 300, seconds: 0.09, gain: 0.12 }),
   spray: (s) => s.hiss({ from: 5200, to: 3200, seconds: 0.45, gain: 0.24, type: 'highpass' }),
+  /** A boss has had enough, and says so before everybody flies. */
+  brace: (s) => s.tone({ wave: 'triangle', from: 90, to: 260, seconds: 0.38, gain: 0.26 }),
+  getsout: (s) => {
+    s.tone({ wave: 'sine', from: 210, to: 48, seconds: 0.28, gain: 0.5 });
+    s.hiss({ from: 300, to: 1900, seconds: 0.22, gain: 0.26 });
+  },
   slam: (s, e) => {
     s.tone({ wave: 'sine', from: 120, to: 30, seconds: 0.2 + e.n * 0.1, gain: 0.5 + e.n * 0.1 });
     s.hiss({ from: 700, to: 90, seconds: 0.2 + e.n * 0.05, gain: 0.3, type: 'lowpass' });

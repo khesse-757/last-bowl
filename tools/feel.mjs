@@ -6,6 +6,7 @@ const [level = 'Late Night', seconds = '30', net = '150,40,5'] = process.argv.sl
 const c = new Crowd(Number(process.env.PORT ?? 9030));
 const host = await c.host('host');
 await c.join('guest', { phone: (process.env.KIND ?? 'chromium') !== 'firefox', kind: process.env.KIND ?? 'chromium', net });
+await host.page.locator('.dinner').click();
 await host.page.getByLabel('What we play').selectOption({ label: level });
 await c.ready();
 await c.until('the game', () => window.bowl.evening.runs || window.document.querySelector('.story'));

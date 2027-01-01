@@ -133,6 +133,7 @@ export class App {
     const app = new App(root, view);
     await app.view.enter('menu');
     app.showStart();
+    view.fetchRest();
     runLoop({
       step: () => app.step(),
       draw: () => app.draw(),
@@ -474,7 +475,16 @@ export class App {
     this.show(roomScreen(this.choices, this.view.sheets, () => void this.play(), () => void this.showTitle(), this.spice(), true, loadWaves())); // prettier-ignore
   }
 
+  /** Pages full of pictures wait until all of them are here, and say so. */
+  private whole(then: () => void): void {
+    if (this.view.whole) return then();
+    const wait = wordScreen('One moment', 'The rest of the boys are still in the kitchen.', [], true);
+    this.show(wait);
+    void this.view.ready().then(() => this.screen === wait && then());
+  }
+
   private showCrew(back: () => void): void {
+    if (!this.view.whole) return this.whole(() => this.showCrew(back));
     const tryIt = (hero: number) => {
       Object.assign(this.choices, firstChoices(hero));
       void this.play();
@@ -495,6 +505,7 @@ export class App {
 
   /** Everybody who wants your dinner. Try it opens the Back Room with that one already on his way. */
   private showStink(first = 0): void {
+    if (!this.view.whole) return this.whole(() => this.showStink(first));
     const back = () => void this.showTitle();
     const tryIt = async ({ kind, scene, part }: StinkPage) => {
       if (scene) {
@@ -519,6 +530,7 @@ export class App {
   }
 
   private showHow(back: () => void): void {
+    if (!this.view.whole) return this.whole(() => this.showHow(back));
     this.show(howToScreen(this.view.sheets, this.controls.guide, back));
   }
 
@@ -655,7 +667,12 @@ export class App {
           ? glass.height < 460
             ? BOOTH_RAISE.low
             : BOOTH_RAISE.tall
-          : 0;
+          : // on the title the crew stands just above the bottom row of buttons
+            glass.height < 340
+            ? 24
+            : glass.height < 460
+              ? 10
+              : 0;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
     const inset = safeArea(this.probe);

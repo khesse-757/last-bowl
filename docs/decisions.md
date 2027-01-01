@@ -502,3 +502,9 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 3: a guest who presses Ready on and off can hold up the start. Left as it is: you only share the code with friends.
 - 2026-12-31, Gate 3: the relay gives out at most 60 passwords an hour for everybody together, each good for six hours.
 - 2026-12-31, Gate 3: the season words open Level Select for now.
+- 2027-01-01, first live night, the owner's words: bosses get out of the corner, calmer hits, less help and more lives lost, the boys visible in the menus, a faster first page. Merged with his approval given in advance.
+- 2027-01-01, first live night: one free help in every life, then a fall costs a bowl. It also holds for somebody who plays with robots. Extra bowls for friends stay, because falls cost more now.
+- 2027-01-01, first live night: bosses behave exactly as before for somebody alone. Breaking out needs a crew of two.
+- 2027-01-01, first live night: Big Coo has a little less health with a crew, because she now gets to fight back (the share for friends went from 1.1 to 0.85).
+- 2027-01-01, first live night: the lobby is one row. What is for dinner opens from its own button, and names replace the second set of portraits.
+- 2027-01-01, first live night: `sharp` turns every picture into lossless WebP during the build. In the repo they stay PNG.

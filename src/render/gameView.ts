@@ -50,7 +50,11 @@ export class GameView {
   view!: View;
   effects!: Effects;
   cast!: Cast;
-  sheets!: Record<string, Sheet>;
+  readonly sheets: Record<string, Sheet> = {};
+  /** True once every picture of the game is here. */
+  whole = false;
+  /** Everything that is not on the first screen. */
+  private rest: Promise<void> = Promise.resolve();
   /** 0 turns shake off. */
   shakeScale = 1;
   /** World pixels the lane is raised by, for thumbs. */
@@ -92,10 +96,22 @@ export class GameView {
     // Pixi quietly falls back to WebGL 1, where our shader cannot compile
     if (renderer.context.webGLVersion !== 2) throw new NoWebGL2();
     const view = new GameView(renderer);
-    [view.sheets, view.bits] = await Promise.all([Sheet.loadAll(), loadBits()]);
+    const [first, bits] = await Promise.all([Sheet.loadFirst(view.sheets), loadBits()]);
+    view.bits = bits;
     view.effects = new Effects(view.sheets);
     view.cast = new Cast(view.sheets);
+    view.more = first.rest;
     return view;
+  }
+
+  private more: () => Promise<void> = async () => undefined;
+  /** Brings the rest. The first screen comes before that, so nothing stands in its way. */
+  fetchRest(): void {
+    this.rest = this.more().then(() => void (this.whole = true));
+  }
+  /** Resolves when every picture is here. */
+  ready(): Promise<void> {
+    return this.rest;
   }
 
   /** One last look at a place without anybody in it. */
@@ -132,7 +148,7 @@ export class GameView {
     // whoever leaves in the middle of a passage has left it
     this.passage.stop();
     const turn = ++this.turn;
-    const next = await Backdrop.load(room, far);
+    const [next] = await Promise.all([Backdrop.load(room, far), room === 'menu' ? undefined : this.rest]);
     // somebody wants to be somewhere else by now
     if (turn !== this.turn) return;
     const { scene, normals, gas } = this.pipeline;

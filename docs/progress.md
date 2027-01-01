@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** version 0.7.1. Gate 3, online, is finished on `gate-3/online` (PR 14) and waits for the owner to play it. Not merged.
+**Now:** version 0.7.1. Gate 3, online, is merged (PR 14) and live. The fixes from the first live night are in `fix/first-live-night`: bosses get out of corners, calmer hits, fewer free lives, slimmer menus, faster first page.
 
 ## Roadmap
 
@@ -79,7 +79,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-1. Gate 3, online: the owner plays it. After a yes: VERSION, merge, and the relay if he wants it.
+1. Gate 3, online, is live. Open: VERSION when the owner approves the release, and the relay if he wants it.
 
 Known and left alone:
 

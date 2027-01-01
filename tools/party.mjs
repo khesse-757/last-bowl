@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { createServer } from 'vite';
 
-const PLACES = { street: [2], shop: [4], climb: [5], roofs: [6], truck: [7], machines: [8], siege: [10, 8], breath: [10, 9], ascent: [10, 10], moon: [10, 12], inside: [10, 14], stand: [10, 16] }; // prettier-ignore
+const PLACES = { street: [2], shop: [4], climb: [5], roofs: [6], truck: [7], machines: [8], siege: [10, 8], breath: [10, 9], ascent: [10, 10], moon: [10, 12], inside: [10, 14], stand: [10, 16], washer: [4, 4], crop: [5, 3], coo: [6, 4], champ: [8, 2] }; // prettier-ignore
 const [name = 'all', seconds = '300', weather = '150,40,5', seed = '5'] = process.argv.slice(2);
 
 if (name === 'all' || name.includes(',')) {

@@ -236,7 +236,7 @@ function after(w: World): void {
   }
 }
 
-const health = (w: World): number => w.tune.coo.health * (1 + (might(w) - 1) * 1.1);
+const health = (w: World): number => w.tune.coo.health * (1 + (might(w) - 1) * 0.85);
 
 /** Straight into the fight, for whoever lost it. */
 function arrive(w: World): void {

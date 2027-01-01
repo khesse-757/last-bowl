@@ -256,6 +256,9 @@ export const EVENTS = [
   'sea',
   /** The light in the sky goes blue. */
   'bluelight',
+  /** A boss has had enough of all of you: he braces, and then everybody flies. */
+  'brace',
+  'getsout',
 ] as const;
 /** Its place in the list is its number on the wire, so two versions never talk to each other. */
 export type EventType = (typeof EVENTS)[number];

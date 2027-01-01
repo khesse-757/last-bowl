@@ -31,7 +31,7 @@ export function newHero(kind: number, tune: Tuning): Hero {
     hp: s.health, gas: tune.gas.start, held: 0, ledge: 0, jumpBuf: 0, smashBuf: 0, shootBuf: 0, freshT: 255, runT: 0, supportBuf: 0, special: 0, specialBuf: 0, canCut: 0, freeze: 0, safe: 0,
     combo: 0, comboT: 0, shootT: 0, charge: 0, beat: 0, ride: 0, aimX: 1, aimY: 0, boostT: 255, landT: 255, coughT: 0, crouch: 0, riseT: 255,
     airUsed: 0, airT: 255, airMove: 0, dashX: 0, dashY: 0, grabT: 0, ledgeY: 0, turnT: 255, stopT: 255, passiveT: 0, shieldT: 0,
-    revive: 0, homeX: 0, homeY: 0, hitBy: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
+    revive: 0, helped: 0, homeX: 0, homeY: 0, hitBy: 0, chili: 0, egg: 0, eggReady: 0, eggT: 0, garlic: 0, hurtT: 0,
     ammo: kind === HERO.jarl ? tune.bricks.shells : kind === HERO.spider ? 1 : 0, reloadT: 0, heat: 0, fly: 0, fuel: steps(tune.fly.lastMs), dives: 0, jumpT: 0, tapT: 0, godT: 0,
   }; // prettier-ignore
 }

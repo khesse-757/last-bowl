@@ -37,11 +37,35 @@ describe('bowls', () => {
     expect(w.run.bowls).toBe(4);
   });
 
-  it('out of reach, it costs a bowl after ten seconds and not before', () => {
+  it('but only once in a life: the next time it costs a bowl at once, and then he may be helped again', () => {
+    const w = kitchen(0, 1);
+    const fall = () => {
+      w.heroes[1]!.x = w.heroes[0]!.x + 10;
+      drop(w, 0);
+      idle(w, 60 * 3);
+      expect(w.heroes[0]!.act).not.toBe(ACT.down);
+      return w.run.bowls;
+    };
+    expect([fall(), fall(), fall(), fall()]).toEqual([4, 3, 3, 2]);
+  });
+
+  it('a friend who is busy fighting does not help', () => {
+    const w = kitchen(0, 1);
+    w.heroes[1]!.x = w.heroes[0]!.x + 10;
+    drop(w, 0);
+    for (let i = 0; i < 60 * 3; i++) {
+      w.heroes[1]!.shootT = 5;
+      w.step([0, 0, 0, 0]);
+    }
+    expect(w.heroes[0]!.act).toBe(ACT.down);
+    expect(w.heroes[0]!.revive).toBe(0);
+  });
+
+  it('out of reach, it costs a bowl after six seconds and not before', () => {
     const w = kitchen(0, 1);
     w.heroes[1]!.x = w.heroes[0]!.x + 110;
     drop(w, 0);
-    idle(w, 60 * 9);
+    idle(w, 60 * 5);
     expect(w.run.bowls).toBe(4);
     idle(w, 60 * 2);
     expect(w.run.bowls).toBe(3);

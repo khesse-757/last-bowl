@@ -1,3 +1,4 @@
+import { mayHelp } from '../sim/bowls';
 import { plate } from './plate';
 import { ROOFS_PART } from '../sim/scenes/rooftops';
 import { keyFor, type Guide } from '../input/layouts';
@@ -278,7 +279,8 @@ export class Hud {
       if (w.mine && !((w.mine >> i) & 1) && atEdge(h.x - cx, y, this.canvas.width, this.canvas.height, 0)) return;
       // friends off screen leave their number at the edge
       const x = Math.max(16, Math.min(this.canvas.width - 16, h.x - cx));
-      if (h.act === ACT.down && w.crew > 1) {
+      // whoever was helped up once already gets up by himself, and a bowl goes with it
+      if (h.act === ACT.down && w.crew > 1 && mayHelp(w, i)) {
         drawText(g, 'HELP!', x, y - 68, w.run.tick % 40 < 20 ? '#fff6d8' : (COLORS[h.kind] ?? '#fff'), 1, 'center');
         if (h.revive) this.paint.bar(x - 16, y - 58, 32, 5, h.revive / steps(down.reviveMs), '#8affb0', '#2f9a5c');
       } else if (w.crew > 1) drawText(g, String(i + 1), x, y - (h.kind === 0 ? 68 : 62), COLORS[h.kind] ?? '#fff', 1, 'center');

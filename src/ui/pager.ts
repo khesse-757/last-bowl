@@ -44,6 +44,7 @@ export function pager(cards: HTMLElement[]): HTMLElement {
     const rows = size / across;
     scale(cards.filter((c) => !c.hidden), across, (grid.clientHeight - GAP * (rows - 1)) / rows); // prettier-ignore
     dots.setAttribute('aria-label', `Page ${page + 1} of ${pages}`);
+    dots.dataset.at = `${page + 1}/${pages}`;
     dots.replaceChildren(...Array.from({ length: pages }, (_, i) => el('i', i === page ? 'on' : '')));
     back.disabled = page === 0;
     next.disabled = page === pages - 1;

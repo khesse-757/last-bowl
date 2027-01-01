@@ -32,9 +32,13 @@ export class Sheet {
     readonly info: SheetInfo,
     readonly color: Texture[],
     readonly normal: Texture[],
-    /** The same drawings in plain white, for a colored rim around them. */
-    readonly shape: Texture[],
   ) {}
+
+  private white: Texture[] | null = null;
+  /** The same drawings in plain white, for a colored rim around them. Painted the first time somebody needs one. */
+  get shape(): Texture[] {
+    return (this.white ??= shapes(this.color));
+  }
 
   static async load(folder: 'heroes' | 'things', name: string): Promise<Sheet> {
     const info = books[folder]?.[name];
@@ -48,16 +52,31 @@ export class Sheet {
       });
     };
     const [color, normal] = await Promise.all([cut(''), cut('-n')]);
-    return new Sheet(info, color, normal, shapes(color));
+    return new Sheet(info, color, normal);
   }
 
-  static async loadAll(): Promise<Record<string, Sheet>> {
-    const jobs = Object.entries(books).flatMap(([folder, book]) =>
-      Object.keys(book).map(async (name) => [name, await Sheet.load(folder as 'heroes' | 'things', name)] as const),
+  /**
+   * Fills `into` with what the first screen shows, and then, while somebody reads the menu, with everything else.
+   * Every boss of the game used to come before the first picture.
+   */
+  static async loadFirst(into: Record<string, Sheet>): Promise<{ rest: () => Promise<void> }> {
+    const all = Object.entries(books).flatMap(([folder, book]) =>
+      Object.keys(book).map((name) => ({ folder: folder as 'heroes' | 'things', name })),
     );
-    return Object.fromEntries(await Promise.all(jobs));
+    const load = async ({ folder, name }: (typeof all)[number]) => void (into[name] = await Sheet.load(folder, name));
+    await Promise.all(all.filter((s) => FIRST.includes(s.name)).map(load));
+    return {
+      rest: async () => {
+        for (let tries = 0; tries < 3; tries++) await Promise.allSettled(all.filter((s) => !into[s.name]).map(load));
+        const lost = all.filter((s) => !into[s.name]);
+        if (lost.length) console.warn('No pictures:', lost.map((s) => s.name).join());
+      },
+    };
   }
 }
+
+/** What the first screen and the title need. `tests/loading.test.ts` keeps this honest. */
+export const FIRST: readonly string[] = ['jarl', 'spider', 'ink', 'coach', 'fx', 'aim', 'noodles', 'table', 'stinkface'];
 
 /** Paints a sheet white wherever it has a pixel. */
 function shapes(color: readonly Texture[]): Texture[] {
@@ -84,6 +103,8 @@ export interface Look {
   face?: number;
   /** Solid white, for the moment of a hit. */
   flash?: boolean;
+  /** A boss that was hit turns to silver instead: 1 a little, 2 bright. */
+  silver?: number;
   alpha?: number;
   tint?: number;
   /** Two pixels of this color all around it. */
@@ -96,6 +117,8 @@ export interface Easel {
   turn?: { by: number; x: number; y: number };
   draw(look: Look, solid?: boolean): void;
 }
+
+const SILVER = [0xffffff, 0x080808, 0x141414];
 
 /** Hands out sprites each frame in drawing order, and hides the ones nobody asked for. */
 export class Stage implements Easel {
@@ -150,8 +173,8 @@ export class Stage implements Easel {
       s.rotation = by;
       s.scale.x = left ? -1 : 1;
       s.alpha = i ? 1 : (look.alpha ?? 1);
-      // the shader reads a black normal as "draw this pixel white"
-      s.tint = i ? (look.flash ? 0x000000 : 0xffffff) : (look.tint ?? 0xffffff);
+      // the shader reads a black normal as "draw this pixel white", and a nearly black one as silver
+      s.tint = i ? (look.flash ? 0x000000 : (SILVER[look.silver ?? 0] ?? 0xffffff)) : (look.tint ?? 0xffffff);
     });
   }
 

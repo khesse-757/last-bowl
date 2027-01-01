@@ -38,6 +38,7 @@ await shot(lost, 'wrong');
 await lost.page.context().close();
 gone(lost);
 
+await host.page.locator('.dinner').click();
 await host.page.getByLabel('What we play').selectOption({ label: 'Blue Moon' });
 await c.ready();
 await c.until('the boss', () => window.bowl.evening.runs && window.bowl.session.world.run.tick > 200);

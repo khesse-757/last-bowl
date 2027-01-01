@@ -51,9 +51,17 @@ void main() {
   if (normal.a < 0.5) normal = vec4(0.5, 0.5, 1.0, 0.0);
 
   // a black normal means this sprite was just hit
-  if (normal.a > 0.5 && normal.r + normal.g + normal.b < 0.02) {
+  float told = normal.r + normal.g + normal.b;
+  if (normal.a > 0.5 && told < 0.02) {
     finalColor = vec4(1.0, 0.98, 0.9, 1.0);
     return;
+  }
+  // a nearly black one is a boss: he turns to silver for a moment, and every line of the drawing stays
+  if (normal.a > 0.5 && told < 0.2) {
+    float grey = dot(color, vec3(0.3, 0.59, 0.11));
+    vec3 silver = vec3(0.86, 0.9, 1.0) * (0.3 + floor(grey * 5.0 + 0.5) / 5.0 * 0.85);
+    color = mix(color, silver, told < 0.1 ? 0.5 : 0.82);
+    normal = vec4(0.5, 0.5, 1.0, 1.0);
   }
 
   vec3 light = lighting(p, world.y, normal, dither);
