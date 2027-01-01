@@ -463,3 +463,4 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, 0.7.1: the big button on phones moves one step to the edge, or it would sit on COACH. A thumb that already rests there has to press again.
 - 2026-12-31, 0.7.1: alone the key stands between the eyes of the moon. With several people each key hangs over the head of its hero.
 - 2026-12-31, owner: the words on the first screen stand still and glow slowly. In 0.7.1 they jumped, because two animations had the same name.
+- 2026-12-31, owner: Play must always start. A picture of the scenery that is lost or takes over six seconds is left out, and the game goes on. Go says Loading while it waits. Before, one lost picture made Go do nothing at all.

@@ -1,7 +1,7 @@
 import { Container, Graphics, Rectangle, Sprite, Texture, TilingSprite } from 'pixi.js';
 import type { Room } from '../sim/rooms';
 import type { Light } from './pipeline';
-import { loadNearest } from './sheet';
+import { loadNearest, scenery } from './sheet';
 import { WORLD } from './view';
 import fall from '../assets/scene/fall.json';
 
@@ -176,7 +176,8 @@ export class Backdrop {
     const place = PLACES[name] ?? (PLACES.street as Place);
     const b = new Backdrop(place);
     const add = async (to: Container, { art, speed, tint, leg }: Layer, y = 0, rows = 1) => {
-      const texture = await loadNearest(file(art));
+      const texture = await scenery(file(art));
+      if (!texture) return () => undefined;
       const sprite = new TilingSprite({ texture, width: WORLD.widest, height: texture.height * rows });
       sprite.y = y;
       sprite.tint = tint ?? 0xffffff;
@@ -210,7 +211,7 @@ export class Backdrop {
   }
 
   private async distant(art: string, x: number, foot: number, speed: number): Promise<Sprite> {
-    const s = new Sprite(await loadNearest(file(art)));
+    const s = new Sprite((await scenery(file(art))) ?? Texture.EMPTY);
     s.y = foot - s.height;
     this.distantThings.push({ sprite: s, x, speed });
     return s;
