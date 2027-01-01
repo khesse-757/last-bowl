@@ -1,3 +1,4 @@
+import { answer, answers } from './answers';
 import { FOE_SIZE, HERO_SIZE } from './body';
 import { kickCan } from './enemies/can';
 import { splitCheese } from './enemies/cheese';
@@ -62,9 +63,13 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   let damage = hit.damage;
   if (f.mark > 0) damage *= t.whistle.times;
   if (f.mode === MODE.dazed) damage *= 1.5;
+  const before = damage;
   damage *= sceneOf(w)?.soak?.(w, f, hit.from, hit.who) ?? 1;
   if (f.kind === FOE.crop) damage *= cropSoak(f, hit);
   damage *= washerSoak(w, f, hit);
+  const share = before ? damage / before : 0;
+  const big = answers(f);
+  if (big) answer(w, f, hit, share);
   if (hero && campAt(w, hero)) damage *= t.camp.harder;
   // a robot leaves the levers and the last hit on anything big to people
   if ((w.run.robots >> hit.who) & 1 && hit.who >= 0) {
@@ -82,7 +87,9 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   // what it really cost him, for the results. Pots, lamps and the dummy do not count
   if (f.hp > 0 && counts(f)) w.emit('dealt', f.x, f.y, hit.who, Math.min(damage, f.hp));
   f.hp -= damage;
-  f.flash = hit.from === 'gas' || hit.from === 'burn' ? 1 : 3;
+  // what does nothing does not light up either
+  const dull = big && share <= 0;
+  if (!dull) f.flash = hit.from === 'gas' || hit.from === 'burn' ? 1 : 3;
   const freeze = steps(hit.freezeMs ?? 0);
   f.freeze = Math.max(f.freeze, freeze);
   if (hero && (hit.from === 'melee' || (hit.from === 'sky' && !hero.grounded))) hero.freeze = Math.max(hero.freeze, freeze);
@@ -104,7 +111,8 @@ export function hitFoe(w: World, f: Foe, hit: Hit): void {
   }
   if (hit.shake) w.emit('shake', f.x, f.y, hit.who, hit.shake, hit.dir);
   const high = (FOE_SIZE[f.kind] ?? FOE_SIZE[1]).high;
-  if (hit.from !== 'burn') w.emit(hit.from === 'gas' ? 'gasbite' : 'hit', f.x - hit.dir * 4, f.y - high * 0.55, hit.who, damage, hit.dir);
+  if (hit.from !== 'burn' && !dull)
+    w.emit(hit.from === 'gas' ? 'gasbite' : 'hit', f.x - hit.dir * 4, f.y - high * 0.55, hit.who, damage, hit.dir);
   throwFoe(t, f, hit);
   if (f.kind === FOE.flies && hit.from === 'gas') cough(w, f);
   if (f.hp <= 0) kill(w, f, hit);

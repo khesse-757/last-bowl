@@ -18,7 +18,7 @@ export const BOSSES: readonly StinkPage[] = [
     great: [jarl, spider],
     scene: 4,
     part: ROOFS_PART.fight,
-    watching: { hero: spider, foe: FOE.coo, gap: 0, look: 40, last: 240, wide: 1.4, at: { scene: 4, part: ROOFS_PART.fight, seed: 2, skip: 1370 } },
+    watching: { hero: jarl, foe: FOE.coo, gap: 0, look: 40, last: 240, wide: 1.4, at: { scene: 4, part: ROOFS_PART.fight, seed: 5, skip: 1720 } },
     beating: { hero: jarl, foe: FOE.coo, gap: 0, look: 40, last: 240, wide: 1.4, at: { scene: 4, part: ROOFS_PART.fight, seed: 1, skip: 150 } },
   },
   {

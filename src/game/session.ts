@@ -82,7 +82,7 @@ export class Session {
     this.tally.step(w);
     for (const e of w.events) {
       if (e.type === 'lasthit') this.slow = SLOW;
-      this.view.on(e);
+      this.view.on(e, w);
       this.hud.on(e, w);
     }
     playEvents(this.synth, w);

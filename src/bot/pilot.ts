@@ -15,6 +15,16 @@ export class Pilot {
   private lastX = 0;
 
   steer(me: Hero, goal: Goal, tick: number): Steer {
+    const way = this.way(me, goal, tick);
+    if (goal.punt === undefined || !me.ammo) return way;
+    // SPIDER keeps it glowing on his knee until he stands right, and then he lets go
+    const off = (goal.punt - me.x) * me.face;
+    const right = me.grounded && off > 40 && off < 190 && me.charge >= 49;
+    const turn = me.grounded && Math.abs(goal.x - me.x) < 60 && off < 0 ? (me.face > 0 ? BTN.left : BTN.right) : 0;
+    return { ...way, bits: (turn || way.bits & ~BTN.smash) | (right ? 0 : BTN.shoot) };
+  }
+
+  private way(me: Hero, goal: Goal, tick: number): Steer {
     const dx = goal.x - me.x;
     const high = me.y - goal.y;
     const near = goal.hit ? 20 : 7;

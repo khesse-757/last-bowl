@@ -11,6 +11,10 @@ export type EventType =
   | 'toot'
   | 'swing'
   | 'hit'
+  /** What a hit on something big did: a lot (`n` is who), nearly nothing, or nothing at all (`n` is what it needs, see NEED). */
+  | 'works'
+  | 'barely'
+  | 'nope'
   | 'kill'
   | 'shoot'
   | 'roll'

@@ -592,6 +592,14 @@ const PLAYERS: Partial<Record<EventType, Player>> = {
     s.tone({ wave: 'sine', from: 2100, to: 2300, seconds: 0.09, gain: 0.08 });
     s.tone({ wave: 'sine', from: 2300, to: 2050, seconds: 0.14, gain: 0.08, delay: 0.1 });
   },
+  // what a hit on something big did: a bite into a hard cheese, a knuckle on a door, and an empty pot
+  works: (s) => {
+    s.tone({ wave: 'sine', from: 190, to: 42, seconds: 0.2, gain: 0.55 });
+    s.hiss({ from: 2600, to: 500, seconds: 0.11, gain: 0.34 });
+    s.hiss({ from: 4200, to: 1800, seconds: 0.05, gain: 0.2, delay: 0.06, q: 3 });
+  },
+  barely: (s) => s.tone({ wave: 'triangle', from: 150, to: 96, seconds: 0.07, gain: 0.26 }),
+  nope: (s) => [523, 831, 1244].forEach((f, i) => s.tone({ wave: 'sine', from: f, to: f * 0.97, seconds: 0.26 - i * 0.06, gain: 0.14 })),
   blocked: (s) => s.hiss({ from: 1500, seconds: 0.04, gain: 0.12 }),
   wave: (s) => chord(s, [330, 440], 0.12, 0.12),
   cleared: (s) => chord(s, [392, 494, 587, 784, 988], 0.1),

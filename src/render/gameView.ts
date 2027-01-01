@@ -140,6 +140,7 @@ export class GameView {
     normals.addChild(this.stage.normal);
     gas.addChild(this.gas.view);
     this.effects.clear();
+    this.cast.answers.clear();
   }
 
   resize(width: number, height: number): void {
@@ -152,7 +153,8 @@ export class GameView {
     return this.fixedQuality ?? this.auto.tier;
   }
 
-  on(e: SimEvent): void {
+  on(e: SimEvent, w: World): void {
+    this.cast.answers.on(e, w);
     this.effects.on(e);
     this.screenShow.on(e);
     this.thunder.on(e);
@@ -206,6 +208,7 @@ export class GameView {
     this.effects.people = w.run.people || 1;
     this.effects.hot = w.heroes.map((h) => h.chili > 0);
     this.effects.step();
+    this.cast.answers.step();
     this.thunder.step();
     this.screenShow.step();
     this.drift?.update(
@@ -266,6 +269,7 @@ export class GameView {
     this.over.begin(x, lift);
     this.dim(w);
     this.thunder.draw(this.over, w);
+    if (!travels) this.cast.answers.marks(this.over, w);
     if (!travels) aimMarks(this.over, w);
     melted(this.over, w);
     if (isBlue(w)) blueLight(this.over, w, x, width, lift);

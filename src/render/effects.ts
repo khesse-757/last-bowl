@@ -107,6 +107,23 @@ export class Effects {
         else this.add('fx', 'spark', x + dir * 4, y, { vx: dir * 0.4 });
         if (n >= 10) this.chips('dizzy', x, y, n >= 20 ? 5 : 2, 2.2, dir);
         return;
+      case 'works':
+        // a crunch you can see from the other end of the room
+        this.add('boom', 'bang', x - dir * 8, y, { life: 14 });
+        for (let i = 0; i < 4; i++)
+          this.add('chunk', 'loop', x - dir * 8, y, {
+            vx: -dir * (0.6 + this.rng.next() * 2) + (this.rng.next() - 0.5) * 2,
+            vy: -2 - this.rng.next() * 2.4,
+            pull: 0.2,
+            life: 46,
+            loop: true,
+            t: i * 5,
+          });
+        return;
+      case 'barely':
+        return this.add('chip', 'loop', x - dir * 10, y, { vx: -dir * 1.2, vy: -1.6, pull: 0.18, life: 26, loop: true });
+      case 'nope':
+        return this.add('clang', 'pop', x - dir * 10, y);
       case 'blast': {
         const a = (n * Math.PI) / 180;
         const mine = (this.people >> e.who) & 1;

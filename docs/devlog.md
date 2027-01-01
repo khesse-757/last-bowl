@@ -741,3 +741,13 @@ Then the owner missed the beeps. Four instruments in 90 lines had more charm tha
 
 The game asked for the Special right after everybody had spent it. The button was dark, the words named no button, and it only worked because Smash and Jump did it too. Now the bar fills in one
 gulp and the real key is on the screen. The pictures found what the tests could not: our pixel font had no semicolon, so one of the two keyboard layouts got an empty key.
+
+## Gate 3: noodle night, from anywhere
+
+### First, three small things
+
+- "I hit it and nothing happens" had two reasons. The rules gave nothing, and the picture said the opposite: it still flashed and crunched. Now one function looks
+  at how much of a hit came through, and the picture, the sound and a small sign all say the same.
+- The second half inside the moon was long because of a bug nobody had seen. The Champ's bar lies two pixels above the floor. Whoever stood on the floor between his hands
+  was not on it, so it went up right through him, and then he waited for the next ride. Robots stand very still, so they showed it.
+- `node tools/alone.mjs <other checkout>` plays 56 solo games in two versions and compares every byte, except how white somebody flashes, which is only a picture.

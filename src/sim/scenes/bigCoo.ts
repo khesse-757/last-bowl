@@ -1,6 +1,7 @@
-import { hurtHero } from '../combat';
+import { hitFoe, hurtHero } from '../combat';
 import { FLOOR } from '../rooms';
-import { FOE, MODE, ZONE, type Foe, type Hero } from '../state';
+import { goesOut } from '../ball';
+import { FOE, HERO, MODE, SHOT, ZONE, type Foe, type Hero } from '../state';
 import type { World } from '../world';
 import { say, thing, things, up, zone, zonesOf, type Goal } from './kit';
 
@@ -9,6 +10,8 @@ export const GAP = { from: 1546, to: 1766 } as const;
 export const NEST = { from: 1786, to: 2384, mid: 2085 } as const;
 /** The bell she sleeps next to. Somebody will ring it. */
 export const HERS = { x: 2085, y: 176, tag: 15, rest: 400, near: 210 } as const;
+/** What a bell rung by a Punt does to her, from any distance. */
+const LOUD = { rest: 230, damage: 90 } as const;
 /** What she does, in `bounces`. */
 export const COO = { low: 0, high: 1, drops: 2, peck: 3, gust: 4 } as const;
 /** The owner of what pigeons drop. */
@@ -21,6 +24,7 @@ export const theCoo = (w: World): Foe | undefined => things(w, FOE.coo)[0];
 const calm = (f: Foe, rest: number): void => void Object.assign(f, { mode: MODE.calm, t: 0, rest, vx: 0, cling: 0 });
 const angry = (f: Foe): boolean => f.hp < f.max * 0.55;
 
+export const bell = (w: World): Foe | undefined => things(w, FOE.lever).find((f) => f.tag === HERS.tag);
 export function hangBell(w: World): void {
   thing(w, FOE.lever, HERS.x, HERS.y, 1, HERS.tag);
 }
@@ -35,13 +39,22 @@ export function nestStep(w: World): void {
   hangBell(w);
 }
 
-/** Right in her ear. From far away it only makes her look. */
-export function rungHers(w: World): void {
+/** Right in her ear. From far away it only makes her look, unless SPIDER rings it with a Punt. That one everybody hears. */
+export function rungHers(w: World, hers: Foe): void {
   const f = theCoo(w);
   if (!f) return;
   w.emit('shake', HERS.x, HERS.y, -1, 4, 0);
-  if (Math.abs(f.x - HERS.x) > HERS.near) return void (f.face = Math.sign(HERS.x - f.x) || 1);
-  daze(w, f, 170);
+  const ball = w.shots.find((s) => s.kind === SHOT.ball && Math.abs(s.x - hers.x) < 34 && Math.abs(s.y - hers.y + 12) < 44);
+  const loud = ball && ball.left && goesOut(ball) ? ball : undefined;
+  if (!loud && Math.abs(f.x - HERS.x) > HERS.near) {
+    // a ball that only bounced off it does not use it up
+    if (ball) w.run.d = HERS.rest - 30;
+    return void (f.face = Math.sign(HERS.x - f.x) || 1);
+  }
+  daze(w, f, loud ? LOUD.rest : 170);
+  // her whole head rings, and that hurts
+  if (loud)
+    hitFoe(w, f, { damage: LOUD.damage, dir: Math.sign(f.x - HERS.x) || 1, push: 0, lift: 0, stunMs: 0, who: loud.owner, from: 'punt' });
 }
 
 function daze(w: World, f: Foe, rest: number): void {
@@ -146,7 +159,14 @@ function hits(w: World, f: Foe, damage: number, half: number, there: (h: Hero) =
 /** Feathers take most of it until she is dizzy. */
 export const cooSoak = (f: Foe): number => (f.mode === MODE.dazed ? 1 : 0.4);
 
+/** SPIDER gets his ball ready for her bell all the while, whatever else he has to do. */
 export function cooGuide(w: World, i: number, h: Hero): Goal | null {
+  const goal = cooPlan(w, i, h);
+  const hangs = bell(w);
+  return goal && hangs && h.kind === HERO.spider && theCoo(w)?.mode !== MODE.dazed ? { ...goal, punt: hangs.x } : goal;
+}
+
+function cooPlan(w: World, i: number, h: Hero): Goal | null {
   const f = theCoo(w);
   if (!f) return null;
   const gap = f.x - h.x;
@@ -157,7 +177,9 @@ export function cooGuide(w: World, i: number, h: Hero): Goal | null {
   if ((f.mode === MODE.warnSlam || f.mode === MODE.slam) && Math.abs(gap) < 50)
     return { x: h.x + (h.x > NEST.mid ? -100 : 100), y: h.y, hurry: true };
   if (f.mode === MODE.dazed) return { x: f.x - (Math.sign(gap) || 1) * 40, y: FLOOR, hit: true };
-  const bell = things(w, FOE.lever)[0];
-  if (bell && i === 0 && Math.abs(f.x - HERS.x) < HERS.near - 30) return { x: bell.x - 16, y: HERS.y, hit: true, hurry: true };
+  const hangs = bell(w);
+  // his ball rings it from anywhere
+  if (hangs && h.kind === HERO.spider) return { x: hangs.x + (h.x > hangs.x ? 84 : -84), y: FLOOR };
+  if (hangs && i === 0 && Math.abs(f.x - HERS.x) < HERS.near - 30) return { x: hangs.x - 16, y: HERS.y, hit: true, hurry: true };
   return { x: f.x - (Math.sign(gap) || 1) * 70, y: FLOOR };
 }

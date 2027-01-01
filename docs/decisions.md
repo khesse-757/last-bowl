@@ -475,3 +475,9 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 3, owner: music is never sent. Each device plays what it sees, with its own sound settings.
 - 2026-12-31, Gate 3, owner: a snapshot is 1,100 bytes at most.
 - 2026-12-31, Gate 3, owner: direct connections first, with our own `iceServers`. The relay is prepared in `relay/` and the owner switches it on himself. Claude never makes accounts or keys.
+- 2026-12-31, Gate 3: the three answers are one rule (`src/sim/answers.ts`). Under a quarter of a normal hit counts as barely. Gas and fire only speak up through what they do, because a cloud hangs around.
+- 2026-12-31, Gate 3: machines and cheese crack, whoever is alive gets plasters. An eye has no health, so its bar shows how close it is to popping open.
+- 2026-12-31, Gate 3: a bell rung by a Punt also hurts Big Coo. An ordinary ball that rings it from far away does not use it up. SPIDER robots need about 54 seconds for her now, 89 before.
+- 2026-12-31, Gate 3: inside the moon the Champ waits for you and comes back for whoever missed him. His bar used to go up right through whoever stood on the floor there.
+- 2026-12-31, Gate 3: inside the moon the sky lifts as soon as it has landed, an empty tank fills up next to the big mold, and a string that hangs for a long time gets thinner. Robots need 22 to 27 seconds on average for the second half, 28 to 46 before, and never more than 52 in 480 games.
+- 2026-12-31, Gate 3: Playwright is a dev dependency now, for tests in real browsers. It never ships.

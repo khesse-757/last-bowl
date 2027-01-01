@@ -191,7 +191,7 @@ export class Bot {
     if (food && me.hp < 70) return this.walk(w, me, { x: food.x, y: food.y });
     if (!goal) return foe ? null : 0;
     const close = foe && Math.abs(foe.x - me.x) < (goal.hurry ? 46 : 170) && Math.abs(foe.y - me.y) < 40;
-    const danger = close && !goal.duck;
+    const danger = close && !goal.duck && goal.punt === undefined;
     if (danger && !goal.hurry) return null;
     const bits = this.walk(w, me, goal);
     // COACH's dive goes all the way down, and down there is the Stink

@@ -1,3 +1,4 @@
+import { Answers } from './answers';
 import { onRoad } from '../sim/openRoad';
 import { saddleOf } from './road';
 import { FRESH } from '../sim/scenes/rooms';
@@ -73,6 +74,8 @@ const SHOTS = ['', 'card', 'ball'] as const;
 /** Draws everyone from the sim's state alone. Back to front: scenery props, foes, heroes, shots. */
 export class Cast {
   reduceFlash = false;
+  /** What the last hits did. */
+  readonly answers = new Answers();
   /** While the crew travels it is drawn somewhere else. */
   empty = false;
   /** How much of the world is on screen. */
@@ -179,6 +182,7 @@ export class Cast {
       else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     }
     inFrontSigns(w, put, clip);
+    if (!this.empty) this.answers.sprites(w, put, clip);
     tales(w, put, clip, camera, this.width);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     drawMissiles(w, put, clip);
