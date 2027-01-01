@@ -81,7 +81,7 @@ export class HostRoom {
   ) {
     const me = (this.me = seenAs(own));
     const empty = (hero: number) => ({ hero, who: '', ready: false, away: false });
-    this.state = { phase: 'booth', level: 0, spice: 1, robots: true, seats: [0, 1, 2, 3].map(empty), epoch: 0, room: 0, how: 'new', running: false, show: null, pause: -1, hostAway: false, skip: [0, 0] }; // prettier-ignore
+    this.state = { host: me, phase: 'booth', level: 0, spice: 1, robots: true, seats: [0, 1, 2, 3].map(empty), epoch: 0, room: 0, how: 'new', running: false, show: null, pause: -1, hostAway: false, skip: [0, 0] }; // prettier-ignore
     const mine = Array.from({ length: people }, (_, i) => i);
     for (const i of mine) Object.assign(this.state.seats[i]!, { who: me, hero: heroes[i] ?? i });
     this.devices.set(me, { id: me, own, line: null, seats: mine, heard: 0, gone: false, here: 0, lastBreak: -NEXT_BREAK, far: null, fast: 0, sure: 0 }); // prettier-ignore
@@ -260,9 +260,12 @@ export class HostRoom {
     // nothing piles up for somebody who does not listen
     if (d.far) this.game?.far.delete(d.far);
     this.votes.delete(d.id);
+    // he had a break, and now he is not here to end it
+    if (d.seats.includes(this.state.pause)) this.state.pause = -1;
     for (const i of d.seats) Object.assign(this.state.seats[i]!, { away: true, ready: false });
     this.note('left', this.state.seats[d.seats[0]!]!.hero);
     this.recount();
+    this.recall();
     this.tell();
   }
 
@@ -382,15 +385,18 @@ export class HostRoom {
   vote(id: string, force = false): void {
     if (this.state.phase !== 'play') return;
     this.votes.set(id, this.now);
+    this.recall(force);
+    this.tell();
+  }
+  /** Counts the votes. Also when somebody has left: the others may have been waiting only for him. */
+  private recall(force = false): void {
     this.count();
     const [have, need] = this.state.skip;
-    if (force || have >= need) {
-      this.votes.clear();
-      this.count();
-      this.all({ t: 'skipped' });
-      this.hooks.skipped();
-    }
-    this.tell();
+    if (!force && (!have || have < need)) return;
+    this.votes.clear();
+    this.count();
+    this.all({ t: 'skipped' });
+    this.hooks.skipped();
   }
   /** Ten seconds, once a minute. Whoever asked can also end it. */
   pause(on: boolean, id: string): void {

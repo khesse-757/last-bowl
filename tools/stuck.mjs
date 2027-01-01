@@ -85,9 +85,8 @@ check('out of bowls on both', (await sees(a, 'Again', 15000)) || (await text(a))
 const over = await a.page.evaluate(() => window.bowl.session.world.run.phase);
 await h.page.close();
 c.pages = c.pages.filter((p) => p !== h);
-check('Keep going? is offered', await sees(a, 'Keep going?', 15000), `phase ${over}`);
-await press(a, 'Keep going');
-check('and the night goes on', (await runs(a)) && (await a.page.evaluate(() => window.bowl.session.world.run.bowls)) > 0);
+await a.page.waitForFunction(() => window.bowl.evening.host && window.bowl.evening.runs, null, { timeout: 25000 });
+check('the night goes on by itself', (await runs(a)) && (await a.page.evaluate(() => window.bowl.session.world.run.bowls)) > 0);
 await a.page.screenshot({ path: `${out}/night.png` });
 
 // the new host sleeps, a friend takes over, and he comes back: one table
@@ -98,9 +97,8 @@ await a.page.evaluate(() => {
   // what a sleeping page does: nothing at all
   window.bowl.stepTogether = () => undefined;
 });
-check('the friend may go on', await sees(b, 'Keep going?', 15000), `seat ${bOwn}`);
-await press(b, 'Keep going');
-await b.page.waitForFunction(() => window.bowl.evening.host && window.bowl.evening.runs, null, { timeout: 20000 });
+await b.page.waitForFunction(() => window.bowl.evening.host && window.bowl.evening.runs, null, { timeout: 25000 });
+check('the friend goes on by himself', true, `seat ${bOwn}, phase before ${over}`);
 await a.page.evaluate(() => delete window.bowl.stepTogether);
 check('the old host sits down at the new table', await a.page.waitForFunction(() => !window.bowl.evening.host && window.bowl.evening.runs, null, { timeout: 20000 }).then(() => true, () => false)); // prettier-ignore
 check('and both play the same game', await b.page.evaluate(() => window.bowl.evening.state.seats.filter((s) => s.who && !s.away).length === 2)); // prettier-ignore

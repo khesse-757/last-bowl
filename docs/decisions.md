@@ -508,3 +508,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, first live night: Big Coo has a little less health with a crew, because she now gets to fight back (the share for friends went from 1.1 to 0.85).
 - 2027-01-01, first live night: the lobby is one row. What is for dinner opens from its own button, and names replace the second set of portraits.
 - 2027-01-01, first live night: `sharp` turns every picture into lossless WebP during the build. In the repo they stay PNG.
+- 2027-01-01, owner: whoever disconnects becomes a robot until he returns, and the game never waits forever. This replaces the "Keep going?" button for a host who is gone.
+- 2027-01-01: after a host is gone the game goes on right where it was, not from the last checkpoint. Measured in every scene: robots finish from a guest's copy as well as from the host's own world.
+- 2027-01-01: a host who locks his phone gives the table away after six seconds in a game. He gets his hero back, but somebody else stays the host.
+- 2027-01-01: on the title the three big buttons stand in the middle under the name, and the best wave has a line of its own inside Late Night.

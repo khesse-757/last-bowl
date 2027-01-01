@@ -1460,7 +1460,9 @@ small.best {
 .ways {
   display: grid;
   gap: calc(var(--press) * 0.75);
-  width: calc(var(--press) * 11.5);
+  width: calc(var(--press) * 12);
+  /* in the middle under the title */
+  margin-left: calc((var(--side) - var(--press) * 12) / 2);
 }
 .title .ways button,
 .looks button {
@@ -1478,9 +1480,10 @@ small.best {
   font-size: calc(var(--press) * 1.35);
 }
 .title .ways small {
-  margin: 0 0 0 8px;
-  display: inline;
-  font-size: calc(var(--press) * 0.7);
+  display: block;
+  margin: 2px 0 0;
+  font-size: calc(var(--press) * 0.72);
+  line-height: 1.05;
 }
 .looks {
   display: flex;

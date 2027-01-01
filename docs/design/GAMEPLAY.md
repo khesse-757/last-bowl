@@ -249,7 +249,9 @@ run everybody is back in the booth with the same code.
 
 - Everybody has his own camera. A friend outside of it looks in from the edge, red when he needs help.
 - Two people can share one device. Only those two stay on one screen together.
-- Anybody can take a break: ten seconds, once a minute. If the host looks away, everybody waits.
+- Anybody can take a break: ten seconds, once a minute. If the host looks away, everybody waits for six seconds at most.
+- Whoever drops out becomes a robot until he is back, the host as well. Then a friend is the host by himself, nobody presses anything, and the game goes on
+  right where it was.
 - Skip needs everybody, and shows how many want it. The host can hold it for two seconds.
 - The last fart waits for everybody, or five seconds after the first one.
 - Boss warnings are a third of a second longer than alone, so they stay fair for somebody far away.

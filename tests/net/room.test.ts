@@ -204,6 +204,96 @@ describe('an evening on a bad network', () => {
   });
 });
 
+describe('somebody is gone, and the others play on', () => {
+  it('everybody agrees who becomes the host, without asking anybody', () => {
+    const h = new House(ROUGH);
+    const gs = [A, B, C].map((id) => h.join(id));
+    h.pass(1500);
+    h.play();
+    expect(gs.map((g) => g.room.rank)).toEqual([0, 1, 2]);
+    // the first in line is gone as well
+    gs[0]!.asleep = true;
+    h.pass(4000);
+    expect(gs.slice(1).map((g) => g.room.rank)).toEqual([0, 1]);
+  });
+
+  it('a silent host counts as gone after four seconds, one who looks away after six, and in the booth he gets half a minute', () => {
+    const h = new House(CALM);
+    const g = h.join(A);
+    h.pass(1500);
+    h.host.away(true);
+    h.pass(20000);
+    expect(g.room.deserted).toBe(false);
+    h.pass(11000);
+    expect(g.room.deserted).toBe(true);
+    h.host.away(false);
+    h.pass(300);
+    expect(g.room.deserted).toBe(false);
+    h.play();
+    h.host.away(true);
+    h.pass(5000);
+    expect(g.room.deserted).toBe(false);
+    h.pass(1500);
+    expect(g.room.deserted).toBe(true);
+    h.host.away(false);
+    h.pass(300);
+    h.hostSleeps = true;
+    h.pass(3500);
+    expect(g.room.deserted).toBe(false);
+    h.pass(1000);
+    expect(g.room.deserted).toBe(true);
+  });
+
+  it('whoever leaves takes his break and his missing vote along', () => {
+    const h = new House(CALM);
+    const [a, b] = [h.join(A), h.join(B)];
+    h.pass(1500);
+    h.play();
+    a.room.say({ t: 'pause', on: true });
+    h.pass(200);
+    expect(h.host.state.pause).toBe(1);
+    h.host.vote(h.host.me);
+    b.room.say({ t: 'skip' });
+    h.pass(200);
+    expect(h.log).not.toContain('skipped');
+    a.room.say({ t: 'bye' });
+    h.pass(200);
+    expect(h.host.state.pause).toBe(-1);
+    expect(h.log).toContain('skipped');
+    expect(h.host.runs).toBe(true);
+  });
+
+  it('a host who opens the door but sends no game does not wipe out the one we have', () => {
+    const h = new House(CALM);
+    const g = h.join(A);
+    h.pass(1500);
+    h.play();
+    h.pass(1000);
+    g.room.keep();
+    const { tick } = g.room.saved!.run;
+    h.hostSleeps = true;
+    h.join(A, 1, 'v1', g.room);
+    h.pass(1000);
+    expect(g.room.state?.phase).toBe('play');
+    expect(g.room.guest!.world()).toBeNull();
+    g.room.keep();
+    expect(g.room.saved?.run.tick).toBe(tick);
+  });
+
+  it('the game of a guest is whole enough to go on with', () => {
+    const h = new House(ROUGH);
+    const g = h.join(A);
+    h.pass(1500);
+    h.play();
+    h.pass(3000);
+    const w = g.room.guest!.world()!;
+    expect(w.run.room).toBe(h.world!.run.room);
+    expect(w.foes.length).toBeGreaterThanOrEqual(h.world!.foes.length - 1);
+    for (let n = 0; n < 300; n++) w.step([0, 0, 0, 0]);
+    expect(w.run.tick).toBeGreaterThan(300);
+  });
+});
+
 describe('what the review found', () => {
   it('a network that stands still while a level starts does not take the level away', () => {
     for (const ms of [1000, 1500, 2500]) {

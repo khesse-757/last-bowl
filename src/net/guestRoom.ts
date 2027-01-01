@@ -2,11 +2,15 @@ import { defaultTuning } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { Guest } from './guest';
 import type { Line } from './line';
-import { moves, readDown, type Note, type Refusal, type RoomState, type Up } from './talk';
+import { heirs, moves, readDown, seenAs, type Note, type Refusal, type RoomState, type Up } from './talk';
 
-/** Milliseconds without a word before the picture says so, and before somebody else may take over. */
+/** Milliseconds without a word before the picture says so, and before the host counts as gone. */
 export const HOST_QUIET = 1500;
-export const HOST_GONE = 7000;
+export const HOST_GONE = 4000;
+/** A host who looks at something else gets this long in a game, and longer in the booth: there he may be sending the code to a friend. */
+export const AWAY = { play: 6000, booth: 30000 } as const;
+/** If the first in line does not become the host either, the next one tries after this long. */
+export const NEXT_HEIR = 9000;
 const PING = 500;
 const MOST_TRIP = 700;
 
@@ -32,6 +36,7 @@ export class GuestRoom {
   /** There and back, in milliseconds, for the overlay. */
   trip = 0;
   private line: Line | null = null;
+  private awayAt = 0;
   private now = 0;
   private heard = 0;
   private pinged = 0;
@@ -89,6 +94,7 @@ export class GuestRoom {
         return;
       case 'state': {
         const was = this.state;
+        if (m.state.hostAway && !was?.hostAway) this.awayAt = this.now;
         this.state = m.state;
         if (m.state.phase !== 'play') this.guest = null;
         else if (!this.guest || was?.epoch !== m.state.epoch) this.enter(m.state);
@@ -115,7 +121,12 @@ export class GuestRoom {
 
   /** Everything somebody needs to go on without the host. */
   keep(): void {
-    if (this.state) [this.before, this.saved] = [this.state, this.guest?.world() ?? null];
+    const { state, before, guest } = this;
+    if (!state) return;
+    // a host who opens the door and sends nothing must not wipe out the game we still have
+    const same = state.phase === 'play' && before?.phase === 'play' && before.room === state.room;
+    this.saved = guest?.world() ?? (same ? this.saved : null) ?? null;
+    this.before = state;
   }
 
   private enter(state: RoomState): void {
@@ -137,6 +148,20 @@ export class GuestRoom {
     const s = this.state;
     return !!s && moves(s) && this.quiet < HOST_QUIET;
   }
+  /** The host is gone: he says nothing, or he has been looking at something else for too long. */
+  get deserted(): boolean {
+    const { state } = this;
+    // somebody opened his door, and then said nothing
+    if (!state) return !!this.before && this.quiet > HOST_GONE;
+    return state.hostAway ? this.now - this.awayAt > (state.phase === 'play' ? AWAY.play : AWAY.booth) : this.quiet > HOST_GONE;
+  }
+  /** How many others become the host before this device does. */
+  get rank(): number {
+    const s = this.state ?? this.before;
+    const line = s ? heirs(s) : [];
+    const at = line.indexOf(seenAs(this.me));
+    return at < 0 ? line.length : at;
+  }
   /** How long the host has said nothing. */
   get quiet(): number {
     return this.now - this.heard;
@@ -144,7 +169,10 @@ export class GuestRoom {
 
   tick(now: number): void {
     // this page slept, so it is not the host who was quiet
-    if (now - this.now > 1000) this.heard = now;
+    if (now - this.now > 1000) {
+      this.awayAt += now - this.now;
+      this.heard = now;
+    }
     this.now = now;
     if (now - this.pinged < PING) return;
     this.pinged = now;

@@ -40,10 +40,14 @@ export const TROUBLE: Record<Trouble | Refusal, [string, string]> = {
   version: ['There is a newer bowl', 'You and your friend have different versions. Tap to refresh. The host sees the same button.'],
   twin: ['You sit here already', 'This game is open in another tab. Close one of them, then try again.'],
 };
-export const NOTES: Record<Note, string> = { joined: 'sits down', left: 'dropped out. A robot helps', back: 'is back' };
+export const NOTES: Record<Note, string> = { joined: 'sits down', left: 'dropped out. A robot plays until he is back', back: 'is back' };
 const KEY = 'lastbowl.seat';
-/** A host who looks away gets this long before somebody else may take over. */
-export const AWAY_LONG = 20000;
+/** How long a ring may take when the others were here a moment ago. */
+export const QUICK = 4500;
+/** A host who says goodbye may only be loading the page again. In the booth he gets this long. */
+export const BYE = { play: 600, booth: 10000 } as const;
+/** Whoever opens the page again, while his friends are still finding a new host, rings for this long. */
+export const KNOWN = 25000;
 /** How long between two tries to find the others again. */
 export const RETRY = 700;
 
@@ -58,6 +62,17 @@ export function myself(): string {
     return id;
   } catch {
     return fresh();
+  }
+}
+
+const SAT = 'lastbowl.sat';
+/** The table this tab sat at last. */
+export function satAt(code?: string): string {
+  try {
+    if (code) sessionStorage.setItem(SAT, code);
+    return sessionStorage.getItem(SAT) ?? '';
+  } catch {
+    return '';
   }
 }
 

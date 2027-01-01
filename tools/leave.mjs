@@ -88,14 +88,13 @@ check('a break, and back', true);
 const part = await host.page.evaluate(() => window.bowl.session.world.run.part);
 await host.page.context().close();
 gone(host);
-await a.page.getByText('Keep going?').waitFor({ timeout: 15000 });
-await shot(a, 'keep-going');
 t = Date.now();
-await a.page.getByRole('button', { name: 'Keep going' }).click();
+await a.page.getByText('The host dropped out').waitFor({ timeout: 15000 });
+await shot(a, 'host-gone');
 await c.until('a new host', () => window.bowl.evening.runs && window.bowl.session.world.run.tick > 30, null, 40000);
 const now = await state(a);
-check('somebody else goes on, both are there, robots for the two who left', now.seats[2].who && !now.seats[2].away && !now.seats[3].away && now.seats[0].away && now.seats[1].away, `${Date.now() - t} ms`); // prettier-ignore
-check('at the last checkpoint', (await a.page.evaluate(() => window.bowl.session.world.run.part)) <= part);
+check('nobody pressed anything: a friend is the host, both are there, robots for the two who left', now.seats[2].who && !now.seats[2].away && !now.seats[3].away && now.seats[0].away && now.seats[1].away, `${Date.now() - t} ms`); // prettier-ignore
+check('right where it was', (await a.page.evaluate(() => window.bowl.session.world.run.part)) >= part);
 await a.page.waitForTimeout(1500);
 await c.shots(out, 'new-host');
 console.log(JSON.stringify((await c.see()).map(({ name, x, stats }) => ({ name, x, stats }))));

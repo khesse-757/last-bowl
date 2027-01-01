@@ -1,5 +1,5 @@
 import { DOORS, VERSION } from '../net/config';
-import { GuestRoom, HOST_GONE, HOST_QUIET } from '../net/guestRoom';
+import { GuestRoom, HOST_GONE, HOST_QUIET, NEXT_HEIR } from '../net/guestRoom';
 import { HostRoom } from '../net/hostRoom';
 import { LATE_NIGHT, LEVELS } from '../net/levels';
 import type { Line } from '../net/line';
@@ -11,7 +11,7 @@ import { togetherScreen, wordScreen } from '../ui/together';
 import type { World } from '../sim/world';
 import { BoothLife } from './boothLife';
 import { readCode, ROOM_ALPHABET, ROOM_LENGTH } from './codes';
-import { AWAY_LONG, keepTable, myself, myTable, NOTES, RETRY, TROUBLE, type Stage } from './eveningParts';
+import { BYE, keepTable, KNOWN, myself, myTable, NOTES, QUICK, RETRY, satAt, TROUBLE, type Stage } from './eveningParts';
 import type { NetGame } from './session';
 import { hereWith, linkTo, newCode, qrOf, share } from './share';
 
@@ -32,6 +32,14 @@ export class Evening {
   private lost = 0;
   private retry = 0;
   private ringing = false;
+  /** The host said himself that he is gone, or looks away. Then nobody has to ring at his door first. */
+  private sure = false;
+  /** Doors where nobody can be any more. */
+  private shut: number[] = [];
+  /** When this device found the host again after a break in the line. */
+  private cameBack = -Infinity;
+  /** Somebody rang everywhere since the line broke, and nobody was there. */
+  private rang = false;
   private still = 0;
   private over = false;
   private loading = false;
@@ -41,7 +49,6 @@ export class Evening {
   /** When this device last had a break, and when it asked for one. */
   private broke = -Infinity;
   private asked = 0;
-  private awayAt = 0;
   private ticked = 0;
   /** This host may have been gone for so long that the others sit somewhere else. */
   private seeks = false;
@@ -104,7 +111,7 @@ export class Evening {
   async hostIt(same = ''): Promise<void> {
     this.wait('Setting the table', 'One moment.');
     for (let tries = 0; tries < 6; tries++) {
-      const again = same && tries < 3;
+      const again = !!same && tries < 3;
       this.code = again ? same : newCode(ROOM_ALPHABET, ROOM_LENGTH);
       try {
         const door = await openDoor(this.code, 0, (line) => this.host?.accept(line));
@@ -115,6 +122,9 @@ export class Evening {
         this.host = new HostRoom(this.me, this.people, VERSION, this.hostHooks(), [first, (first + 1) % 4]);
         this.host.tick(performance.now());
         history.replaceState(null, '', hereWith(this.code));
+        satAt(this.code);
+        // his friends may have opened another table while he was gone
+        this.seeks = again;
         return void this.toBooth();
       } catch (e) {
         if (this.over) return;
@@ -134,11 +144,18 @@ export class Evening {
     }
     this.code = code;
     this.wait(code, 'Looking for your friends.');
+    const known = satAt() === code ? performance.now() + KNOWN : 0;
     try {
       // two networks sometimes miss each other the first time. Once more, before anybody hears that it does not work
-      const found = await ring(code).catch((e: unknown) => {
-        if (this.over || !(e instanceof NoWay) || e.why !== 'blocked') throw e;
-        return ring(code);
+      const found = await ring(code).catch(async (e: unknown) => {
+        if (this.over || !(e instanceof NoWay) || e.why === 'offline') throw e;
+        if (e.why === 'blocked') return ring(code);
+        // he was the host a moment ago, and his friends are just finding a new one
+        for (;;) {
+          if (this.over || performance.now() > known) throw e;
+          const again = await ring(code).catch(() => null);
+          if (again) return again;
+        }
       });
       if (this.over) return found.hangUp();
       this.comeIn(found);
@@ -151,7 +168,10 @@ export class Evening {
     this.hangUp?.();
     this.hangUp = hangUp;
     this.doorAt = door;
+    if (this.lost) this.cameBack = performance.now();
     this.lost = 0;
+    this.shut = [];
+    satAt(this.code);
     this.guest ??= new GuestRoom(this.me, this.people, VERSION, {
       changed: (was) => this.changed(was),
       note: (what, hero) => this.note(what, hero),
@@ -163,7 +183,7 @@ export class Evening {
         this.stage.veil(null);
         this.trouble(why);
       },
-      lost: () => this.losing(),
+      lost: (goodbye) => this.losing(goodbye || !!this.guest?.state?.hostAway),
     });
     this.guest.tick(performance.now());
     this.guest.connect(line);
@@ -364,20 +384,44 @@ export class Evening {
 
   // ---- when somebody is gone
 
-  private losing(): void {
-    this.lost ||= performance.now();
+  /** The line is dead. `sure` when the host himself is gone, and not only the way to him. */
+  private losing(sure = false): void {
+    if (this.lost) return;
+    this.lost = performance.now();
+    // he opened the door and went silent again: his page is half asleep, and ringing there once more would never end
+    const sleeps = this.lost - this.cameBack < 15000;
+    this.sure = sure || sleeps;
+    this.rang = false;
+    // his door may still look open, with nobody behind it
+    const g = this.guest;
+    const plays = (g?.state ?? g?.before)?.phase === 'play';
+    // in the booth he may be back behind it in a moment, after a refresh
+    this.shut = sleeps || (sure && plays) ? [this.doorAt] : [];
     this.retry = this.lost + 300;
   }
-  /** Ring at every door until somebody opens. */
+  /** When it is this device's turn to cook. The first in line goes at once, the others only if he does not. */
+  private get turn(): boolean {
+    const g = this.guest;
+    const state = g?.state ?? g?.before;
+    if (!g || !state) return false;
+    const plays = state.phase === 'play';
+    const wait = this.sure ? BYE[plays ? 'play' : 'booth'] : 0;
+    return (this.shut.length > 0 || this.rang) && performance.now() - this.lost > wait + g.rank * NEXT_HEIR;
+  }
+  /** Ring at every door until somebody opens, or until somebody has to be the host. */
   private async find(): Promise<void> {
     if (this.ringing) return;
     this.ringing = true;
     try {
-      const found = await ring(this.code);
+      if (this.turn) return await this.takeOver();
+      // the first in line has nobody to look for
+      if (this.shut.length && this.guest?.rank === 0) return void (this.retry = performance.now() + 200);
+      const found = await ring(this.code, DOORS.filter((d) => !this.shut.includes(d)), QUICK); // prettier-ignore
       if (this.over || this.host) found.hangUp();
       else this.comeIn(found);
     } catch {
-      this.retry = performance.now() + RETRY;
+      this.rang = true;
+      this.retry = performance.now() + (this.turn ? 0 : RETRY);
     } finally {
       this.ringing = false;
     }
@@ -388,7 +432,7 @@ export class Evening {
     if (this.ringing || !host) return;
     this.ringing = true;
     try {
-      const doors = DOORS.filter((d) => d !== this.doorAt);
+      const doors = DOORS.filter((d) => !this.door || d !== this.doorAt);
       const found = await ring(this.code, doors);
       if (this.over || this.host !== host) return found.hangUp();
       host.bye();
@@ -399,9 +443,22 @@ export class Evening {
       this.comeIn(found);
     } catch (e) {
       this.seekAt = performance.now() + 10000;
-      if (e instanceof NoWay && e.why === 'nobody') this.seeks = false;
+      if (!(e instanceof NoWay) || e.why !== 'nobody') return;
+      // nobody sits anywhere else, so this is the table. Without internet it had no door until now
+      if (this.door) this.seeks = false;
+      else await this.reopen(host);
     } finally {
       this.ringing = false;
+    }
+  }
+  /** The internet is back: open a door, so the others find this table again. */
+  private async reopen(host: HostRoom): Promise<void> {
+    for (const d of DOORS) {
+      const door = await openDoor(this.code, d, (line) => this.host?.accept(line)).catch(() => null);
+      if (!door) continue;
+      if (this.over || this.host !== host) return door.close();
+      [this.door, this.doorAt, this.seeks] = [door, d, false];
+      return;
     }
   }
   /** Somebody has to cook. If a friend was faster, sit down at his table. */
@@ -411,7 +468,15 @@ export class Evening {
     const state = g?.state ?? g?.before;
     const world = g?.saved ?? null;
     if (!g || !state || this.host) return this.leave();
-    this.veil('wait', 'One moment', 'You are the host now.', []);
+    const sit = (): void => {
+      g.close();
+      this.guest = null;
+      this.lost = 0;
+      this.host = HostRoom.after(state, this.me, this.people, VERSION, this.hostHooks(), performance.now());
+      this.veil('');
+      if (state.phase === 'play' && world) return void this.start(world);
+      return void this.toBooth();
+    };
     const doors = DOORS.filter((d) => d !== this.doorAt);
     for (const d of [...doors, this.doorAt]) {
       try {
@@ -419,27 +484,25 @@ export class Evening {
         if (this.over) return door.close();
         this.door = door;
         this.doorAt = d;
-        g.close();
-        this.guest = null;
-        this.lost = 0;
-        this.host = HostRoom.after(state, this.me, this.people, VERSION, this.hostHooks(), performance.now());
-        this.veil('');
-        if (state.phase === 'play' && world) return void this.start(world);
-        return void this.toBooth();
+        return sit();
       } catch (e) {
         if (this.over) return;
         // a friend was faster. Then it is dinner at his place
         if (e instanceof NoWay && e.why === 'taken') {
           try {
-            return this.comeIn(await ring(this.code, [d]));
+            return this.comeIn(await ring(this.code, [d], QUICK));
           } catch {
             // an old door that has not shut yet: take the next one
           }
         }
       }
     }
-    this.veil('');
-    this.trouble('offline');
+    // no internet here. He plays on with robots, and looks for the others until he finds them
+    this.door = null;
+    this.seeks = true;
+    this.seekAt = performance.now() + 5000;
+    sit();
+    this.stage.note('No internet. Robots play for the others until it is back.');
   }
 
   /** What lies over the game right now. The same one is not laid twice. */
@@ -452,22 +515,15 @@ export class Evening {
   private look(now: number): void {
     const { state, guest } = this;
     const leave = { text: 'Leave', go: () => this.leave() };
-    const goOn = { text: 'Keep going', go: () => void this.takeOver() };
-    if (this.lost || (guest && !state?.hostAway && guest.quiet > HOST_GONE)) {
+    if (this.lost) {
       if (this.veiled === 'wait') return;
-      // give the line a moment to come back by itself
-      const gone = (!this.lost || now - this.lost > 2500) && !!(state ?? guest?.before);
-      if (!gone) return this.veil('lost', 'Looking for the others', 'The line went quiet.', [leave]);
-      return this.veil('gone', 'Keep going?', 'The host is gone. One of you can take over, and everybody starts at the last checkpoint.', [goOn, leave]); // prettier-ignore
+      return this.veil('lost', 'The host dropped out', 'The game goes on in a moment, right where you are.', [leave]);
     }
     if (!state) return;
     const name = (i: number) => HERO_NAMES[state.seats[i]?.hero ?? 0] ?? '';
     if (guest && (state.hostAway || guest.quiet > HOST_QUIET)) {
-      if (state.hostAway) this.awayAt ||= now;
-      const long = guest.quiet > AWAY_LONG || (!!this.awayAt && now - this.awayAt > AWAY_LONG);
-      return this.veil(long ? 'away long' : 'away', 'Waiting for the host', 'The host looked away for a moment. It goes on right here afterwards.', long ? [goOn, leave] : [leave]); // prettier-ignore
+      return this.veil('away', 'Waiting for the host', 'If the host stays away, a robot takes over and you play on.', [leave]);
     }
-    this.awayAt = 0;
     if (this.differs === 1 && this.inBooth) {
       const refresh = () => {
         keepTable(this.code, this.people);
@@ -520,7 +576,11 @@ export class Evening {
       this.host.game.still();
     }
     if (this.guest?.guest && !this.runs) this.guest.guest.wait();
-    if (this.guest && !this.lost && !this.guest.connected && state) this.losing();
+    if (this.guest && !this.lost && (state ?? this.guest.before) && (!this.guest.connected || this.guest.deserted)) {
+      this.guest.keep();
+      this.losing(!!state?.hostAway);
+      this.guest.close();
+    }
     if (this.lost && now > this.retry && !this.ringing && !this.host) void this.find();
     if (this.host && (this.seeks || this.host.alone) && now > this.seekAt && !this.loading) void this.elsewhere();
     this.look(now);
