@@ -688,7 +688,7 @@ small.best {
 .big .results header,
 .big .results .result-cards,
 .big .results .row {
-  zoom: 1.45;
+  zoom: calc(var(--u, 1) * 1.25);
 }
 .big .results .result-cards {
   width: min(860px, 69%);
@@ -828,7 +828,7 @@ small.best {
   color: var(--gold);
 }
 .code-card button {
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 14px;
 }
 .lobby-panel {
@@ -932,7 +932,7 @@ small.best {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: 13.5px;
 }
 .heroes button {
@@ -1058,9 +1058,6 @@ small.best {
 }
 .tiny .code-card small {
   display: none;
-}
-.tiny .heroes {
-  gap: 6px;
 }
 .tiny .heroes canvas {
   width: 36px;

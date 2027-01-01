@@ -40,8 +40,9 @@ function guest(w: World, me: Hero, kind: number): boolean {
   }
   if (w.run.c) return !w.foes.some((o) => o.kind === kind);
   w.run.c = 1;
-  const side = me.x < w.room.width / 2 ? 1 : -1;
-  const n = spawnFoe(w, kind, side > 0 ? w.room.width - 30 : 30, FLOOR);
+  // from the right if there is room, the cook stands on the left
+  const side = me.x < w.room.width - 170 ? 1 : -1;
+  const n = spawnFoe(w, kind, side > 0 ? w.room.width - 40 : 90, FLOOR);
   Object.assign(n, { face: -side, speed: 0.6 });
   if (kind === FOE.sock) n.hp = n.max = 16;
   w.emit('rustle', n.x, n.y - 10);
@@ -217,7 +218,8 @@ export const school: Scene = {
   parts: true,
   start(w, part) {
     const me = w.heroes[0] as Hero;
-    Object.assign(me, { gas: part >= 6 ? 100 : 0, special: 0 });
+    // and he does not blink: this is the first time somebody sees who he is
+    Object.assign(me, { gas: part >= 6 ? 100 : 0, special: 0, safe: 0 });
     // where this course began, for whoever wants to know which one it was
     w.run.mark = part;
     taskOf(w)?.start?.(w, me);

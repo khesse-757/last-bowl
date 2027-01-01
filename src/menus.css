@@ -857,7 +857,7 @@
   font-size: 15px;
 }
 .big .results .clocks {
-  zoom: 1.45;
+  zoom: calc(var(--u, 1) * 1.25);
 }
 @keyframes best {
   to {
@@ -1699,6 +1699,7 @@
   color: inherit;
 }
 .call-foot {
+  padding-top: 8px;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -1754,4 +1755,129 @@
 .tiny .results .row .main {
   padding-inline: 14px;
   font-size: 21px;
+}
+
+/* ---- what hangs over the game grows with the screen as well */
+.big .shade > .panel {
+  zoom: var(--u, 1);
+}
+.big .diploma {
+  zoom: calc(0.35 + 0.65 * var(--u, 1));
+}
+.big .code-box {
+  width: calc(150px * var(--u, 1));
+  font-size: calc(27px * var(--u, 1));
+}
+.school-foot > .main {
+  white-space: nowrap;
+}
+/* the smallest phone: everything of a page that fits is worth more than air */
+.low .field {
+  margin: 0;
+}
+.tiny .menu .pick-card .pick {
+  padding: 2px 4px 4px;
+}
+.tiny .pick-card canvas {
+  width: 62px;
+}
+.tiny .two-ways {
+  gap: 8px 14px;
+}
+.tiny .two-ways .row {
+  flex-wrap: nowrap;
+}
+.tiny .two-ways .code-box {
+  width: 116px;
+  font-size: 22px;
+}
+.tiny .two-ways p {
+  font-size: 13px;
+}
+/* the cabinet has just said it */
+.low .start-page .lead,
+.low .start-page .news:empty {
+  display: none;
+}
+.speaker {
+  padding-inline: 4px;
+}
+/* two rows, and nothing to scroll */
+.short .guests {
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+}
+
+/* ---- the table: as large as the other menus, and on an upright phone in rows */
+#app:not(.low) .lobby-top > button,
+#app:not(.low) .tonight,
+#app:not(.low) .lobby-panel {
+  zoom: var(--u, 1);
+}
+.code-card button {
+  margin-top: 2px;
+}
+.low .code-card small {
+  display: none;
+}
+.lobby-top > button {
+  white-space: nowrap;
+}
+.slim .lobby-top {
+  grid-template-columns: auto 1fr;
+}
+.slim .tonight {
+  grid-column: 2;
+  justify-self: end;
+}
+.slim .code-card small {
+  display: none;
+}
+.slim .chips {
+  grid-template-columns: 1fr 1fr;
+}
+.slim .chip {
+  padding-block: 5px 4px;
+}
+.slim .lobby-go {
+  flex-wrap: wrap;
+  gap: 14px 12px;
+  padding: 10px 10px 12px;
+}
+.slim .lobby-go .mine {
+  order: -1;
+  flex: 1 0 100%;
+}
+.slim .lobby-go .main {
+  flex: 1;
+}
+.slim .heroes button {
+  flex: 1 1 44px;
+}
+.slim .heroes canvas {
+  margin: auto;
+}
+.slim .qr {
+  width: 84px;
+  height: 84px;
+}
+.slim .room-code {
+  font-size: 32px;
+  line-height: 36px;
+}
+.slim .heroes .emote {
+  flex: 1 0 auto;
+  padding-inline: 8px;
+}
+#app.upright:not(.low) .lobby-panel {
+  zoom: 1;
+}
+.tiny .results {
+  gap: 4px;
+  padding-block: 2px;
+}
+.tiny .result {
+  padding-block: 2px;
+}
+.tiny .result canvas {
+  margin-block: -3px;
 }

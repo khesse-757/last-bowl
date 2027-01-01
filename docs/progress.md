@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** version 0.7.1. Gate 3, online, is merged (PR 14) and live. The fixes from the first live night are live as well (PR 15). On `fix/drops-and-menu`: a host who drops out becomes a robot and the game goes on by itself, and the title menu is centered. From PR 15: bosses get out of corners, calmer hits, fewer free lives, slimmer menus, faster first page.
+**Now:** Gate 3.5, the front door, is on `gate-3.5/front-door` (PR 17) and waits for the owner. The brief is `prompts/gate-3.5.md`. Version 0.7.x is live.
 
 ## Roadmap
 
@@ -13,7 +13,8 @@
 | 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Approved |
 | 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Approved |
 | 2.9 Music         | Six songs from the owner in the right places, sound settings, the jukebox                                    | Approved |
-| 3 Online          | Room codes and four devices                                                                                  | To play  |
+| 3 Online          | Room codes and four devices                                                                                  | Approved |
+| 3.5 Front door    | Vibes, a menu for every screen, the noodle school, an arcade, drills, level times                            | To play  |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
 | 6 Release         | Finale, Late Night, polish                                                                                   |          |
@@ -35,7 +36,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - Scenes 1 to 3 with drawn sprites: the booth goes wrong, the kitchen with the Dishwasher, and a 66 floor fire escape with the Crop Duster.
   The climb is a list in `src/sim/scenes/escapeMap.ts`. The helpers are `escapeParts.ts` and `doors.ts`
 - Late Night: waves with an idea each (`waves.ts`), roofs, doors that rattle, both small bosses
-- The training room has a button for every enemy. Keys 1 and up do the same, 0 clears
+- The Back Room: Call somebody opens a page with every enemy (`src/ui/training.ts`). Keys 1 and up do the same, 0 clears
 - `?scenes` plays any scene with any hero and any mix of robots. A card after each scene asks how fun it was, and one button copies the scores
 - `node tools/journey.mjs 1-8 8` has robots play it all, `node tools/shares.mjs` shows who does the damage
 - `tests/review.test.ts` and `tests/review26.test.ts` hold what the reviewers found
@@ -88,3 +89,13 @@ Known and left alone:
 - Big Coo was hard for SPIDER when a slow hand played him: at least eight lives and seven minutes in one run. That was before his ball came home faster.
 - On Spicy a robot alone loses 1 to 5 lives in Blue Moon, not always the 2 the brief asks for.
 - A few files are longer than 200 lines.
+
+## Gate 3.5, where things are
+
+- Vibes: `src/audio/vibes.ts` is the list, `score.ts` says what plays where in each. A new vibe is one more entry and its songs
+- Menus: `src/game/front.ts` is the way through them, `src/ui/page.ts` their bones, `src/game/page.ts` sets `low`, `tiny`, `upright` and `big`, `src/menus.css` uses them. `src/ui/steer.ts` moves with keys and a gamepad
+- `node tools/menus.mjs <out> [browsers] [sizes] [menus]` taps through every menu at twelve sizes, measures it and takes a picture
+- The classroom is one scene: `scenes/school.ts` runs it, `courses.ts` has the hero lessons and the drills, `ui/lessonBoard.ts` has every line. `run.mark` is where a course began
+- The arcade: `src/game/machines.ts` is the list. A new machine is one entry, with its picture in `src/ui/arcadeScreens.ts`. Scores in `scores.ts`, drill times in `drills.ts`
+- Rooftop Rush is `scenes/rush.ts`, Clear the Air is `scenes/fresh.ts` with its own robot in `src/bot/air.ts`, Sock Storm is `scenes/storm.ts`
+- Times: `src/game/clock.ts` counts steps for each level, keeps the run of the story with the save, and the best by crew size

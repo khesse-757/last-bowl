@@ -29,6 +29,39 @@ const MENUS = {
   settings: [tap('Settings')],
   together: [tap('Play Together'), here('.two-ways')],
 };
+/** What only comes after playing. They are put up from inside, with the same code the game uses. */
+const from = (what) => async (page) => page.evaluate(what);
+const INNER = {
+  diploma: [from(() => globalThis.bowl.passed({ world: { run: { mark: 0, c: 0 } } }, 2)), here('.passed')],
+  belt: [from(() => globalThis.bowl.passed({ world: { run: { mark: 20, c: 0 } } }, 0)), here('.belt')],
+  results: [
+    from(async () => {
+      const a = globalThis.bowl;
+      a.choices.seats.forEach((s, i) => (s.who = i ? 'robot' : 'me'));
+      a.clock.begin(1, true);
+      await a.playScene(7, 0, true);
+      a.clock.laps = [4321, 9876, 12000, 15555, 8000, 13333, 9000, 0];
+      a.clock.run = true;
+      a.showResults(a.session, 8);
+    }),
+    here('.results'),
+  ],
+  score: [
+    from(async () => {
+      const a = globalThis.bowl;
+      a.choices.seats.forEach((s, i) => (s.who = i ? 'off' : 'me'));
+      a.show(null);
+      await a.playMachine({ id: 'air', scene: 10 });
+      const w = a.session.world;
+      Object.assign(w.run, { d: 123450, c: 41, wave: 7 });
+      a.machine = null;
+      a.showResults(a.session, 0, 10);
+    }),
+    here('.results'),
+  ],
+  call: [from(async () => (await globalThis.bowl.practice(), globalThis.bowl.callSomebody())), here('.guests')],
+  pause: [from(() => (globalThis.bowl.show(null), globalThis.bowl.togglePause())), here('.paused')],
+};
 const measure = (page) =>
   page.evaluate(() => {
     const bad = [];
@@ -65,6 +98,12 @@ const measure = (page) =>
       if (px < 12) bad.push(`words ${px}: ${t.data.slice(0, 20)}`);
       const r = e.getBoundingClientRect();
       if (r.right > w + 2 || r.left < -2) bad.push(`words outside: ${t.data.slice(0, 20)}`);
+      // and words stay on the card they belong to
+      const card = e.closest('button, .result, .diploma');
+      if (card && card !== e) {
+        const k = card.getBoundingClientRect();
+        if (r.right > k.right + 1 || r.left < k.left - 1 || r.bottom > k.bottom + 1 || r.top < k.top - 1) bad.push(`words off their card: ${t.data.slice(0, 20)}`);
+      }
     }
     if (screen.scrollHeight > screen.clientHeight + 1) bad.push(`the screen itself is ${screen.scrollHeight - screen.clientHeight} too tall`);
     for (const list of screen.querySelectorAll('.page-body, .crew-body, .crew-tabs, .answers'))
@@ -73,7 +112,7 @@ const measure = (page) =>
   }); // prettier-ignore
 
 const kinds = { chromium, firefox, webkit };
-const wanted = Object.entries(MENUS).filter(([n]) => !which || which.split(',').includes(n));
+const wanted = Object.entries({ ...MENUS, ...INNER }).filter(([n]) => !which || which.split(',').includes(n));
 const sizes = SIZES.filter(([w, h]) => !only || only.split(',').includes(`${w}x${h}`));
 let wrong = 0;
 for (const engine of engines.split(',')) {
@@ -87,23 +126,30 @@ for (const engine of engines.split(',')) {
       for (const way of ['requestFullscreen', 'webkitRequestFullscreen', 'webkitRequestFullScreen', 'mozRequestFullScreen']) delete globalThis.Element.prototype[way];
     });
     page.on('pageerror', (e) => console.log(`${engine} ${width}x${height} page: ${e.message}`));
-    await page.goto('http://localhost:5190/');
+    await page.goto('http://localhost:5190/?debug');
+    await page.addStyleTag({ content: '.debug, .tune, [class*=debug] { display: none !important }' });
     await page.locator('.anywhere').click({ timeout: 30000 });
     await page.locator('.plank').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     for (const [menu, steps] of wanted) {
       try {
         for (const step of steps) await step(page);
-        await page.waitForTimeout(menu === 'crew' || menu === 'stink' || menu === 'how' ? 700 : 250);
+        await page.waitForTimeout(menu === 'results' || menu === 'score' ? 2600 : menu === 'diploma' || menu === 'belt' ? 900 : menu === 'crew' || menu === 'stink' || menu === 'how' ? 700 : 250);
         const bad = await measure(page);
         const size = await page.evaluate(() => `${document.querySelector('#app').clientWidth}x${document.querySelector('#app').clientHeight}`);
-        if (size !== `${width}x${height}`) bad.unshift(`WRONG SIZE ${size}, nothing here counts`);
+        // what belongs to the game turns with it on an upright phone
+        const turned = INNER[menu] && size === `${height}x${width}`;
+        if (size !== `${width}x${height}` && !turned) bad.unshift(`WRONG SIZE ${size}, nothing here counts`);
         wrong += bad.length;
         if (bad.length) console.log(`${engine} ${width}x${height} ${menu}: ${bad.slice(0, 6).join(' | ')}${bad.length > 6 ? ` and ${bad.length - 6} more` : ''}`);
         await page.screenshot({ path: `${out}/${menu}-${width}x${height}-${engine}.png` });
       } catch (e) {
         wrong++;
         console.log(`${engine} ${width}x${height} ${menu}: ${e.message.split('\n')[0]}`);
+      }
+      if (INNER[menu]) {
+        if (menu !== 'call') await page.evaluate(() => globalThis.bowl.front.title());
+        continue;
       }
       for (let n = 0; n < 4 && !(await page.locator('.plank').count()); n++) await back(page);
     }

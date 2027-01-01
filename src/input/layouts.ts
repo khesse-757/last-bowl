@@ -37,8 +37,8 @@ export const LAYOUTS: readonly KeyLayout[] = [
 ];
 
 const TOUCH: KeyLayout['labels'] = {
-  move: 'Stick', up: 'Up', down: 'Down', jump: 'Jump', smash: 'Smash', shoot: 'Shoot', support: 'Support',
-  emote: 'Tap portrait', special: 'Special',
+  move: 'Stick', up: 'Stick up', down: 'Stick down', jump: 'Jump', smash: 'Smash', shoot: 'Shoot', support: 'Support',
+  emote: 'Tap your face', special: 'Special',
 }; // prettier-ignore
 const PAD: KeyLayout['labels'] = {
   move: 'Left stick', up: 'Stick up', down: 'Stick down', jump: 'A', smash: 'X', shoot: 'Y', support: 'B',

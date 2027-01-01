@@ -545,3 +545,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5: Try it for one of the big four still goes to his own level. Everybody else has a drill.
 - 2027-01-01, Gate 3.5: Call somebody is a page and the game waits behind it. So it works with a finger, keys and a gamepad, and nothing lies over the health bars. The pause menu of the Back Room has it too. The number keys still work.
 - 2027-01-01, Gate 3.5: the list of moves shows the next three you have not done, and how many there are.
+- 2027-01-01, Gate 3.5: the waiting room follows the menu rules too. On an upright phone it stands in rows, because Ready was outside of the screen.
+- 2027-01-01, Gate 3.5: on a low screen the page of a machine does not repeat its line, so the spice level fits without scrolling.
+- 2027-01-01, Gate 3.5: on glass the lessons say "Stick down" and "Tap your face", and the third lesson says that gas fills by itself. A fresh reader did not get it before.

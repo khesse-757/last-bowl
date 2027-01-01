@@ -34,7 +34,7 @@ export function pauseScreen(
       hint.textContent =
         news() ||
         (guide.device === 'touch'
-          ? 'Stick down crouches. Tap your portrait to emote.'
+          ? 'Stick down crouches. Tap your face to emote.'
           : keyText(
               guide,
               '{jump} jump, {smash} smash, {shoot} shoot, {support} support, {special} special, {down} crouch, {emote} emote',

@@ -865,3 +865,19 @@ In the first version standing filled it up again at once, and the owner saw that
 Stinkers split like rocks in an old space game, so a good blast makes more trouble before it makes less. My own script with two thumbs got 29,300 with INK and 42,400 with SPIDER.
 
 The arcade cards put words next to a picture in a card that was too narrow for both, and the words ran into the next card. My sweep did not see it, because it measures buttons and not words.
+
+### The last look: what a stranger and a ruler found
+
+The sweep now also puts up what only comes after playing: diploma, belt, results, a score, Call somebody, pause. And a second script opened the waiting room with a friend in it, at
+all twelve sizes. That one paid off at once: **on an upright phone the Ready button was outside of the screen**. Nobody had looked, because the room belongs to the online gate. It
+stands in rows now. Results and pause were tiny on a large desk, and they grow like the menus.
+
+Five models that had never seen the game got only the title. All five tapped Training to learn, Play Together for a friend and Arcade for a score. All five also said the food words
+are charming and explain nothing. They are the owner's, so they stay, and it is a question for him.
+
+One more model read the school from seventeen pictures. It got the lessons, and it stumbled over things I no longer saw: in the first picture there was no hero, because he blinks
+when he arrives. The pink cloud was called stink and is perfume. The Stink Bug stood right on top of the cook. "Down" is no button on a phone. Nobody said that gas comes back by
+itself. All of it is fixed, and only four words changed for that.
+
+From the first tap through six lessons, dinner and the theft to "Clear the shop", nothing skipped: 88 to 95 seconds with each hero, by real touches and keys. That is a script that
+knows the answers. A person will need longer, and there are two and a half minutes left for that.
