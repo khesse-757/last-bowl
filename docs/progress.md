@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** version 0.7.1, the last fart waits for a real press of Special. Next is Gate 3, online, on `gate-3/online`.
+**Now:** version 0.7.1, the last fart waits for a real press of Special. Gate 3, online, is being built on `gate-3/online`.
 
 ## Roadmap
 
@@ -13,7 +13,7 @@
 | 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Approved |
 | 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Approved |
 | 2.9 Music         | Six songs from the owner in the right places, sound settings, the jukebox                                    | Approved |
-| 3 Online          | Room codes and four devices                                                                                  |          |
+| 3 Online          | Room codes and four devices                                                                                  | Building |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
 | 6 Release         | Finale, Late Night, polish                                                                                   |          |
@@ -75,7 +75,7 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 
 ## Next actions
 
-1. Gate 3, online: room codes and four devices. It waits for its brief.
+1. Gate 3, online: `prompts/gate-3-online.md`, in its order of work.
 
 Known and left alone:
 

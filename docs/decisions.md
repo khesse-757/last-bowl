@@ -464,3 +464,14 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, 0.7.1: alone the key stands between the eyes of the moon. With several people each key hangs over the head of its hero.
 - 2026-12-31, owner: the words on the first screen stand still and glow slowly. In 0.7.1 they jumped, because two animations had the same name.
 - 2026-12-31, owner: Play must always start. A picture of the scenery that is lost or takes over six seconds is left out, and the game goes on. Go says Loading while it waits. Before, one lost picture made Go do nothing at all.
+- 2026-12-31, Gate 3, owner: `prompts/gate-3-online.md` is the brief for online play. It wins over `prompts/gate-3.md` and older parts of TECH.md. Blue Moon is fun and good and is not redesigned.
+- 2026-12-31, Gate 3, owner: every hit on a gun, an eye, a clamp or a boss says one of three things: it works, it barely works, it does nothing and here is what it needs.
+- 2026-12-31, Gate 3, owner: a Punt that hits a bell dazes Big Coo. The second half inside the moon takes a robot sixty seconds at most, by taking away waiting and not tricks.
+- 2026-12-31, Gate 3, owner: Play Together sits beside Play. A code of four letters, a share link and a QR code. The code stays for the evening. Nobody types a name and nothing about anybody is stored.
+- 2026-12-31, Gate 3, owner: every device has its own camera. The leash is only for people who share a screen. Two people can have the same hero.
+- 2026-12-31, Gate 3, owner: a robot takes over for whoever drops out, within three seconds. This replaces the statue of 30 seconds. He gets his hero back through the same link, and a late friend takes over a robot at once.
+- 2026-12-31, Gate 3, owner: when the host hides the game everybody pauses. When the host is gone for good one tap makes somebody else the host, from the last checkpoint. This replaces "host leaving ends the run".
+- 2026-12-31, Gate 3, owner: Skip online needs everybody, or the host holding it for two seconds. Anybody may pause for ten seconds, once a minute.
+- 2026-12-31, Gate 3, owner: music is never sent. Each device plays what it sees, with its own sound settings.
+- 2026-12-31, Gate 3, owner: a snapshot is 1,100 bytes at most.
+- 2026-12-31, Gate 3, owner: direct connections first, with our own `iceServers`. The relay is prepared in `relay/` and the owner switches it on himself. Claude never makes accounts or keys.

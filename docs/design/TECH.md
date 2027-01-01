@@ -59,20 +59,33 @@ not need identical floats: the host's snapshot always wins.
 
 ## Online play
 
-- Room code: four letters from `ROOM_ALPHABET`. Peer id is `lastbowl-v1-` plus the code. Also a link and a QR code.
-- Host runs the sim. Clients send inputs 60 times a second, repeating the last eight frames so a lost packet is harmless.
-  Use an unreliable channel for inputs and snapshots, and a reliable one for lobby, stage changes and picks.
-- Snapshots 20 times a second, binary, under 1.5 KB each. Clients predict their own hero and interpolate the rest 100 ms
-  behind. Correct errors smoothly over 100 ms, and snap beyond 48 pixels.
-- Version check on join, with a clear "refresh to update" message.
-- Joining between sections. A dropped player becomes a statue for 30 seconds and can rejoin with the same code.
-- Host leaving ends the run. Save section progress on every device so any of them can host the restart.
-- Suggest hosting on a laptop. Handle a hidden tab by pausing for everyone with a message.
-- Some networks block direct connections. Detect it, say so plainly, and suggest the same Wi-Fi or another host.
-  A relay needs an outside service, so it is an owner decision.
-- One screen for several people works without a network. `input/seats.ts` decides which device plays which seat. The sim keeps
-  people who share a screen within `share.leash` pixels of each other.
-- Test with simulated delay (150 ms), jitter (40 ms) and 5 percent loss.
+The brief is `prompts/gate-3-online.md`. Playing alone connects to nothing and loads none of this.
+
+**Who decides.** The host runs the sim, everybody else sends inputs. The host's picture always wins. Two browsers never have to calculate the same.
+
+**Rooms.** Four letters from `ROOM_ALPHABET`, peer id `lastbowl-v1-` plus the code, a link and a QR code. The code stays for the evening.
+
+**Two channels.**
+
+- One that may lose things: inputs 60 times a second, each with the last eight repeated, and snapshots 20 times a second.
+- One that may not: lobby, level changes, results and important events. Every message has a number, so nothing is played twice or missed.
+
+**Snapshots** fit into one packet: 1,100 bytes at most. Positions and speeds are whole numbers in eighths of a pixel. Only what changed
+since the last one the other side confirmed is sent, and a full one now and then. Gas and fog are regrown on each device from events.
+
+**What a guest sees.** His own hero is predicted and corrected softly over 100 ms. Everything else is shown about 100 ms late and smooth. Damage,
+deaths and pickups come from the host. A hit he lands plays its sound and spark at once.
+
+**Coming and going.** A robot takes over within three seconds, and the hero goes back to whoever returns. The host hiding the page pauses everybody.
+If the host is gone, one tap makes another device the host, from the last checkpoint. A different version says so and refreshes with one tap.
+
+**Cameras.** One for each device. `share.leash` is only for people on one screen. `input/seats.ts` decides which device plays which seat.
+
+**Connecting.** Direct first, with `iceServers` of our own choice. A relay is optional: `relay/` holds a small Worker that the owner can switch on.
+The game reads one public address from its config and works without it.
+
+**Proof.** A fake network in the tests and behind `?net`: delay, jitter, loss and a dead second. Everything is tested at 150 ms, 40 ms and 5 percent loss.
+Browser tests use a meeting server of their own on this machine.
 
 ## Saves
 
