@@ -77,12 +77,15 @@ export function roomScreen(
   const start = () => {
     if (seatsReady(now.seats, readPads().length)) {
       quiet();
+      // the pictures may take a moment: say so
+      goButton.textContent = 'Loading';
       go();
     } else {
       blurb.classList.add('news');
       blurb.textContent = 'Press a button on the gamepad, or give that seat to a robot.';
     }
   };
+  const goButton = button('Go', start, 'main');
   // both ways out sit beside the title, so four seats fit on the smallest phone
   const top = el(
     'div',
@@ -90,7 +93,7 @@ export function roomScreen(
     '',
     button('Back', () => (quiet(), back())),
     heading,
-    button('Go', start, 'main'),
+    goButton,
   );
   const panel = el('div', 'panel rooms', '', top);
   panel.append(

@@ -13,6 +13,19 @@ export async function loadNearest(url: string): Promise<Texture> {
   return t;
 }
 
+/** How long a piece of scenery may keep everybody waiting, in ms. */
+const PATIENCE = 6000;
+
+/** Scenery is nice to have. If a picture is lost or never comes, the game goes on without it: Go always goes. */
+export async function scenery(url: string, patience = PATIENCE, load = loadNearest): Promise<Texture | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((done) => (timer = setTimeout(() => done(null), patience)));
+  const t = await Promise.race([load(url).catch(() => null), late]);
+  clearTimeout(timer);
+  if (!t) console.warn('No picture:', url);
+  return t;
+}
+
 /** A sprite sheet: color drawings and a matching set that tells the lights which way each pixel faces. */
 export class Sheet {
   private constructor(
