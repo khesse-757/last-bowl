@@ -6,7 +6,8 @@ import { chromium } from 'playwright';
 
 const [out = 'artifacts/duo'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const meet = 9011;
+const meet = Number(process.env.PORT ?? 9011);
+const site = process.env.SITE ?? 'http://localhost:5190/';
 const server = PeerServer({ port: meet, path: '/' });
 const browser = await chromium.launch();
 const open = async (name, size, hash = '') => {
@@ -14,7 +15,7 @@ const open = async (name, size, hash = '') => {
   page.setDefaultTimeout(8000);
   page.on('pageerror', (e) => console.error(`${name}:`, e.message));
   page.on('console', (m) => m.type() === 'error' && console.error(`${name} console:`, m.text()));
-  await page.goto(`http://localhost:5190/?debug&meet=${meet}${process.env.NET && hash ? `&net=${process.env.NET}` : ''}${hash}`);
+  await page.goto(`${site}?debug&meet=${meet}${process.env.NET && hash ? `&net=${process.env.NET}` : ''}${hash}`);
   await page.waitForSelector('.start, .screen', { timeout: 30000 });
   await page.waitForTimeout(500);
   await page.mouse.click(300, 200);

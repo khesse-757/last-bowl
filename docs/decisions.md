@@ -493,6 +493,11 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 3: PeerJS and the whole online part load only when somebody opens Play Together or a link with a code. Before that nothing connects to anything.
 - 2026-12-31, Gate 3: with friends on other devices every boss warning takes 20 steps longer. Measured: most warnings reach a player 150 ms away on time, but one that somebody else set off came up to 19 steps late. Alone nothing changes.
 - 2026-12-31, Gate 3: a page that closes says goodbye, so the others see "Keep going?" after about three seconds. A host who only looks away gets 20 seconds before somebody else may take over.
-- 2026-12-31, Gate 3: whoever comes late gets the seat of somebody who left first, then a free one.
+- 2026-12-31, Gate 3: whoever comes late gets a robot's seat. The seat of a friend who dropped out is only given away when there is no other. This replaces an earlier choice, after the review.
+- 2026-12-31, Gate 3: a host who slept looks for his friends. If one of them is the host by now, he sits down there, so a code never means two tables.
+- 2026-12-31, Gate 3: the same seat in two tabs: the newer tab plays and the older one says why it stopped.
+- 2026-12-31, Gate 3: within a minute of a break the pause button opens a small menu instead, with Settings and the way out, while the game goes on.
+- 2026-12-31, Gate 3: two versions in one room: both the friend and the host get a Refresh button, and the host keeps his code.
+- 2026-12-31, Gate 3: a guest who presses Ready on and off can hold up the start. Left as it is: you only share the code with friends.
 - 2026-12-31, Gate 3: the relay gives out at most 60 passwords an hour for everybody together, each good for six hours.
 - 2026-12-31, Gate 3: the season words open Level Select for now.

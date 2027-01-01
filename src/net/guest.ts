@@ -115,6 +115,8 @@ export class Guest {
   private hearEvents(from: Reader): void {
     let seq = from.num();
     let after = from.num();
+    // the host starts with the oldest one that counts. What came before is gone for good
+    if (seq > this.heard + 1) this.heard = seq - 1;
     while (from.left > 0) {
       const e = readEvent(from, after);
       after = e.tick;
@@ -159,7 +161,9 @@ export class Guest {
     this.tick = f.tick;
     this.ready = true;
     this.guess.guess = 2;
-    for (let n = 0; n < this.pace.lead; n++) this.forward(this.seats.map(() => 0));
+    // never so far ahead that the next snapshot is out of reach
+    const lead = Math.max(1, Math.min(MOST_AGAIN - 15, this.pace.lead || 1));
+    for (let n = 0; n < lead; n++) this.forward(this.seats.map(() => 0));
     this.guess.guess = 1;
     this.show.events = [];
   }

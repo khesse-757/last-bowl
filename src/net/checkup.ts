@@ -12,7 +12,7 @@ export interface Found {
   /** Our own relay works from here. Null when there is none. */
   relay: boolean | null;
 }
-export type Verdict = 'offline' | 'nothing' | 'wifi' | 'anywhere' | 'relay';
+export type Verdict = 'offline' | 'nothing' | 'anywhere' | 'relay';
 
 /** Kind, protocol, address and port of a candidate line. */
 function read(line: string): { kind: string; udp: boolean; ip: string; port: string } {

@@ -20,13 +20,11 @@ class End implements Line {
   }
   sure(text: string): void {
     if (!this.open) return;
-    let wait = this.net.trip();
+    // lost means again, one way there and back later. While nothing gets through at all it waits for the end of that
+    const dead = Math.max(0, this.net.deadUntil - this.net.now);
     let tries = 0;
-    // lost means again, one way there and back later
-    while (wait === null) {
-      tries++;
-      wait = this.net.trip();
-    }
+    while (this.net.lost()) tries++;
+    const wait = dead + this.net.way();
     this.last = Math.max(this.last, this.net.now + wait + tries * this.net.weather.delay * 2);
     this.net.at(this.last - this.net.now, () => this.other.open && this.other.onSure(text));
   }
@@ -66,10 +64,15 @@ export class FakeNet {
 
   /** How long a message takes, or null when it is lost. */
   trip(): number | null {
-    const { delay, jitter, loss } = this.weather;
-    if (this.rng.next() < loss) return null;
+    if (this.lost()) return null;
     if (this.now < this.deadUntil) return null;
-    return delay + this.rng.next() * jitter;
+    return this.way();
+  }
+  lost(): boolean {
+    return this.rng.next() < this.weather.loss;
+  }
+  way(): number {
+    return this.weather.delay + this.rng.next() * this.weather.jitter;
   }
 
   at(wait: number, run: () => unknown): void {

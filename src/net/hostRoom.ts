@@ -2,7 +2,7 @@ import type { World } from '../sim/world';
 import { Host, type Far } from './host';
 import { LEVELS } from './levels';
 import type { Line } from './line';
-import { moves, readUp, seenAs, type Down, type Note, type RoomState, type Show, type Up } from './talk';
+import { moves, readUp, seenAs, type Down, type Note, type Refusal, type RoomState, type Show, type Up } from './talk';
 
 /** Milliseconds. Somebody who says nothing for this long has dropped out. */
 export const SILENT = 2500;
@@ -18,6 +18,8 @@ const VOTE = 8000;
 /** More than this in one second is not a person playing. */
 const MOST_FAST = 240;
 const MOST_SURE = 40;
+/** People who sit down within one second. More is not a noodle night. */
+const MOST_HI = 6;
 
 interface Device {
   /** What the others see of it, and its own letters. Without letters it has not been back since the last host left. */
@@ -33,6 +35,8 @@ interface Device {
   far: Far | null;
   fast: number;
   sure: number;
+  /** His last ping. Answered by `tick`, so a game that stands still does not look alive. */
+  ping?: number;
 }
 export interface HostHooks {
   /** Something in `state` is different. */
@@ -45,6 +49,8 @@ export interface HostHooks {
   go: () => void;
   /** A guest wants another try after the last bowl. */
   again: () => void;
+  /** Somebody with another version was at the door. */
+  otherVersion: () => void;
   /** Somebody sits down in the middle of a game: put his hero next to the others. */
   arrives: (seat: number, hero: number) => void;
 }
@@ -61,6 +67,7 @@ export class HostRoom {
   private breakEnds = 0;
   private second = 0;
   private shows = 0;
+  private his = 0;
 
   /** This device, as the others see it. */
   readonly me: string;
@@ -141,16 +148,18 @@ export class HostRoom {
       const m = readUp(raw);
       if (!m) return;
       if (!device) {
-        if (m.t === 'hi') device = this.arrive(line, m);
+        if (m.t !== 'hi') return;
+        // too many at once: whoever means it rings again
+        if (++this.his > MOST_HI) return line.close();
+        device = this.arrive(line, m);
         return;
       }
-      // he has come back through another door
-      if (device.line !== line || ++device.sure > MOST_SURE) return;
+      if (!this.knows(device, line) || ++device.sure > MOST_SURE) return;
       this.hear(device);
       this.on(device, m);
     };
     line.onFast = (bytes) => {
-      if (!device || device.line !== line || ++device.fast > MOST_FAST) return;
+      if (!device || !this.knows(device, line) || ++device.fast > MOST_FAST) return;
       this.hear(device);
       if (!device.far || !this.game || bytes[0] !== (this.state.epoch & 255)) return;
       try {
@@ -160,23 +169,40 @@ export class HostRoom {
       }
     };
     line.onGone = () => {
-      if (device?.line === line) this.drop(device);
+      if (device && this.knows(device, line)) this.drop(device);
     };
+  }
+  /** False when he has come back through another door, or when his seat is somebody else's by now. Then he has to ring again. */
+  private knows(d: Device, line: Line): boolean {
+    if (d.line !== line) return false;
+    if (this.devices.get(d.id) === d) return true;
+    line.close();
+    return false;
   }
 
   private arrive(line: Line, m: Extract<Up, { t: 'hi' }>): Device | null {
-    const no = (why: 'full' | 'version') => {
+    const no = (why: Refusal) => {
       line.sure(JSON.stringify({ t: 'no', why }));
       return null;
     };
-    if (m.v !== this.version) return no('version');
+    if (m.v !== this.version) {
+      this.hooks.otherVersion();
+      return no('version');
+    }
     // nobody else can be the host
     const id = seenAs(m.id);
     const old = this.devices.get(id);
-    if (id === this.me || (old?.own && old.own !== m.id)) return null;
+    if (id === this.me || (old?.own && old.own !== m.id)) return no('twin');
+    // he is one person more or less than last time: he gives his seats back first
+    if (old && old.line !== line) {
+      // the same tab twice: the newer one plays, and the other one hears why, so they do not fight over the seat
+      if (old.line) old.line.sure(JSON.stringify({ t: 'no', why: 'twin' }));
+      old.line?.close();
+    }
+    if (old && old.seats.length !== m.people) this.free(old);
     const seats = old && old.seats.length === m.people ? old.seats : this.seatsFor(m.people);
     if (seats.length < m.people) return no('full');
-    if (old && old.line !== line) old.line?.close();
+    if (old) this.cut(old);
     const device: Device = { id, own: m.id, line, seats, heard: this.now, gone: false, here: 0, lastBreak: old?.lastBreak ?? -NEXT_BREAK, far: null, fast: 0, sure: 0 }; // prettier-ignore
     this.devices.set(id, device);
     const back = seats.some((i) => this.state.seats[i]!.away);
@@ -189,25 +215,27 @@ export class HostRoom {
     if (this.game) this.join(device);
     this.send(device, { t: 'you', seats: [...seats] });
     this.note(back ? 'back' : 'joined', this.state.seats[seats[0]!]!.hero);
+    this.recount();
     this.tell();
     return device;
   }
 
-  /** First the seats of somebody who is gone and was as many, then free ones, then whatever the gone have left. */
+  /** Free ones and those of robots first. The seat of somebody who dropped out waits for him as long as there is another one. */
   private seatsFor(people: number): number[] {
     const gone = [...this.devices.values()].filter((d) => d.gone);
-    const same = gone.find((d) => d.seats.length === people);
-    if (same) {
-      this.devices.delete(same.id);
-      return same.seats;
-    }
     const free = this.state.seats.flatMap((s, i) => (s.who ? [] : [i]));
     const left = [...free, ...gone.flatMap((d) => d.seats)];
     if (left.length < people) return [];
     const mine = left.slice(0, people);
     for (const d of gone) {
-      d.seats = d.seats.filter((i) => !mine.includes(i));
-      if (!d.seats.length) this.devices.delete(d.id);
+      const rest = d.seats.filter((i) => !mine.includes(i));
+      if (rest.length === d.seats.length) continue;
+      // one of two: they ring again when they are back, and get what is free then
+      d.seats = rest;
+      this.cut(d);
+      d.line?.close();
+      d.line = null;
+      if (!rest.length) this.devices.delete(d.id);
     }
     return mine.sort((a, b) => a - b);
   }
@@ -216,6 +244,10 @@ export class HostRoom {
     d.heard = this.now;
     if (!d.gone) return;
     d.gone = false;
+    if (d.far && this.game) {
+      d.far.fresh();
+      this.game.far.add(d.far);
+    }
     for (const i of d.seats) this.state.seats[i]!.away = false;
     this.note('back', this.state.seats[d.seats[0]!]!.hero);
     this.tell();
@@ -225,9 +257,12 @@ export class HostRoom {
   private drop(d: Device): void {
     if (d.gone || d.id === this.me) return;
     d.gone = true;
+    // nothing piles up for somebody who does not listen
+    if (d.far) this.game?.far.delete(d.far);
     this.votes.delete(d.id);
     for (const i of d.seats) Object.assign(this.state.seats[i]!, { away: true, ready: false });
     this.note('left', this.state.seats[d.seats[0]!]!.hero);
+    this.recount();
     this.tell();
   }
 
@@ -250,7 +285,8 @@ export class HostRoom {
       case 'again':
         return state.show?.what === 'over' ? this.hooks.again() : undefined;
       case 'ping':
-        return this.send(d, { t: 'pong', at: m.at });
+        d.ping = m.at;
+        return;
       case 'bye':
         return this.drop(d);
     }
@@ -275,10 +311,16 @@ export class HostRoom {
   ready(id: string, on: boolean): void {
     if (this.state.phase === 'play') return;
     for (const i of this.devices.get(id)?.seats ?? []) this.state.seats[i]!.ready = on;
-    const all = this.state.seats.every((s) => !s.who || s.away || s.ready);
-    this.state.phase = all ? 'count' : 'booth';
-    if (all) this.counted = this.now;
+    this.recount();
     this.tell();
+  }
+  /** Whoever is at the table is ready: then it starts. Also when the last one who was not ready has left. */
+  private recount(): void {
+    const { state } = this;
+    if (state.phase === 'play') return;
+    const all = state.seats.every((s) => !s.who || s.away || s.ready) && state.seats.some((s) => s.ready);
+    if (all && state.phase === 'booth') this.counted = this.now;
+    state.phase = all ? 'count' : 'booth';
   }
 
   // ---- the game
@@ -318,7 +360,8 @@ export class HostRoom {
   }
   /** Back to the booth, all of them. */
   home(): void {
-    Object.assign(this.state, { phase: 'booth', running: false, show: null, pause: -1, skip: [0, 0] });
+    // a new number, so whoever is still loading the old place knows that it is over
+    Object.assign(this.state, { phase: 'booth', epoch: this.state.epoch + 1, running: false, show: null, pause: -1, skip: [0, 0] });
     for (const s of this.state.seats) s.ready = false;
     this.game = null;
     for (const d of this.devices.values()) d.far = null;
@@ -377,6 +420,13 @@ export class HostRoom {
     for (const d of this.devices.values()) d.line?.close();
   }
 
+  /** There were friends, and now there is nobody. Perhaps they are somewhere else. */
+  get alone(): boolean {
+    // without letters he was never at this door, so he is not missed here
+    const others = [...this.devices.values()].filter((d) => d.id !== this.me && d.own);
+    return others.length > 0 && others.every((d) => d.gone);
+  }
+
   /** The world may move. */
   get runs(): boolean {
     return moves(this.state);
@@ -395,10 +445,13 @@ export class HostRoom {
     if (now - this.second >= 1000) {
       this.second = now;
       for (const d of this.devices.values()) d.fast = d.sure = 0;
+      this.his = 0;
     }
     const { state } = this;
     for (const d of this.devices.values()) {
       if (d.id === this.me) continue;
+      if (d.ping !== undefined) this.send(d, { t: 'pong', at: d.ping });
+      d.ping = undefined;
       if (!d.gone && now - d.heard > SILENT) this.drop(d);
       if (d.gone && state.phase === 'booth' && now - d.heard > SEAT_KEPT) this.free(d);
     }
@@ -416,9 +469,15 @@ export class HostRoom {
         this.tell();
       }
   }
+  private cut(d: Device): void {
+    if (d.far) this.game?.far.delete(d.far);
+    d.far = null;
+  }
   private free(d: Device): void {
+    this.cut(d);
     this.devices.delete(d.id);
     for (const i of d.seats) Object.assign(this.state.seats[i]!, { who: '', away: false, ready: false });
+    this.recount();
     this.tell();
   }
   /** Until all are there. Nobody waits forever for a slow phone: he comes in later. */

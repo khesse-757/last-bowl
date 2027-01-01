@@ -5,7 +5,7 @@ import { Crowd } from './crowd.mjs';
 
 const [out = 'artifacts/chapter'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const c = new Crowd(9012);
+const c = new Crowd(Number(process.env.PORT ?? 9012));
 const net = process.env.NET ?? '150,40,5';
 const host = await c.host('host');
 await Promise.all([

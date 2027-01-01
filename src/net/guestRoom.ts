@@ -2,12 +2,13 @@ import { defaultTuning } from '../sim/tuning';
 import type { World } from '../sim/world';
 import { Guest } from './guest';
 import type { Line } from './line';
-import { moves, readDown, type Note, type RoomState, type Up } from './talk';
+import { moves, readDown, type Note, type Refusal, type RoomState, type Up } from './talk';
 
 /** Milliseconds without a word before the picture says so, and before somebody else may take over. */
 export const HOST_QUIET = 1500;
 export const HOST_GONE = 7000;
 const PING = 500;
+const MOST_TRIP = 700;
 
 export interface GuestHooks {
   changed: (was: RoomState | null) => void;
@@ -15,8 +16,7 @@ export interface GuestHooks {
   emote: (seat: number) => void;
   skipped: () => void;
   best: (wave: number, crew: number[]) => void;
-  /** The room is full, or the other side has another version. */
-  refused: (why: 'full' | 'version') => void;
+  refused: (why: Refusal) => void;
   /** The line is dead, or the host said goodbye. */
   lost: (goodbye: boolean) => void;
 }
@@ -103,7 +103,8 @@ export class GuestRoom {
       case 'best':
         return this.hooks.best(m.wave, m.crew);
       case 'pong':
-        this.trip = this.now - m.at;
+        // one slow answer says nothing about the next level, and a made up one says nothing at all
+        this.trip = Math.max(0, Math.min(MOST_TRIP, this.now - m.at));
         return;
       case 'bye':
         this.keep();

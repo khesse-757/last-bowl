@@ -127,10 +127,14 @@ export class GameView {
     return this.passage.step();
   }
 
+  private turn = 0;
   async enter(room: Room['name'] | NonNullable<Room['place']>, far = 0): Promise<void> {
     // whoever leaves in the middle of a passage has left it
     this.passage.stop();
+    const turn = ++this.turn;
     const next = await Backdrop.load(room, far);
+    // somebody wants to be somewhere else by now
+    if (turn !== this.turn) return;
     const { scene, normals, gas } = this.pipeline;
     scene.removeChildren();
     this.backdrop = next;

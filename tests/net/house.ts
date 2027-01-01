@@ -27,6 +27,7 @@ export class House {
       emote: (seat: number) => this.log.push(`emote ${seat}`),
       skipped: () => this.log.push('skipped'),
       go: () => this.start(),
+      otherVersion: () => this.log.push('other version'),
       again: () => this.log.push('again'),
       arrives: (seat: number) => this.log.push(`arrives ${seat}`),
     };

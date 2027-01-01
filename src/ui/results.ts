@@ -42,6 +42,8 @@ export interface ResultParts {
   /** Called with every number that lands. */
   tick: () => void;
   ways: readonly { text: string; go: () => void }[];
+  /** More buttons, but Jump and Smash never press them. */
+  aside?: ResultParts['ways'];
 }
 
 /** A chapter is over: the crew poses, the numbers roll up, and everybody gets something silly. */
@@ -64,6 +66,7 @@ export function resultsScreen(p: ResultParts): { root: HTMLElement; press: () =>
   const head = el('header', '', '', el('i', 'shop-sign', 'Dandelion'), el('h2', '', p.title), el('p', '', p.small));
   if (p.big) head.append(el('strong', 'huge', p.big));
   const buttons = p.ways.map((o, i) => button(o.text, o.go, i ? '' : 'main'));
+  buttons.push(...(p.aside ?? []).map((o) => button(o.text, o.go)));
   const root = el('section', 'screen shade results early', '', head, el('div', 'result-cards', '', ...cards.map((o) => o.card)), el('div', 'row', '', ...buttons)); // prettier-ignore
   let t = 0;
   let landed = 0;

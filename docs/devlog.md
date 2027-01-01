@@ -780,3 +780,13 @@ gulp and the real key is on the screen. The pictures found what the tests could 
 - The meeting place takes five seconds to say that nobody is there. Three doors one after the other made that fifteen. Now everybody rings at all of them at once.
 - "Are warnings shorter for somebody far away?" had a nice answer and an ugly one. Nice: most are not one step shorter. Ugly: the ones a friend sets off
   are. Online, boss warnings now take a third of a second longer, which covers the worst that was measured.
+
+### The review found the quiet corners
+
+The review played the evening in every wrong order and found one blocker and nine majors. None of them was in the fighting. They were all
+in the moments between: a slow answer just before a level starts put a guest so far ahead that he could not move for the whole level. The host
+went back to the booth while a friend was loading, and the friend stood in a frozen kitchen. Everybody was ready, the last one left, and
+nothing happened. A host woke up after a friend had taken over, and one code meant two tables.
+
+The lesson: a fake network with loss and delay is not enough. It also has to stand still, and for the sure channel too. Ours skipped that, and
+that gap hid the blocker. `tools/stuck.mjs` now walks through these corners in real browsers.

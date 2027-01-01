@@ -53,7 +53,7 @@ export type Up =
   | { t: 'ping'; at: number }
   | { t: 'bye' };
 export type Down =
-  | { t: 'no'; why: 'full' | 'version' }
+  | { t: 'no'; why: Refusal }
   | { t: 'you'; seats: number[] }
   | { t: 'state'; state: RoomState }
   | { t: 'emote'; seat: number }
@@ -62,6 +62,8 @@ export type Down =
   | { t: 'best'; wave: number; crew: number[] }
   | { t: 'pong'; at: number }
   | { t: 'bye' };
+/** The room is full, the other side has another version, or this device sits here already, in another tab. */
+export type Refusal = 'full' | 'version' | 'twin';
 export type Note = 'joined' | 'left' | 'back';
 
 /** What the others get to see of a device. Nobody can work out the letters from it. */
@@ -157,14 +159,14 @@ const isState = (v: unknown): v is RoomState => {
   );
 };
 const DOWN: Record<Down['t'], (m: Any) => boolean> = {
-  no: (m) => m.why === 'full' || m.why === 'version',
+  no: (m) => m.why === 'full' || m.why === 'version' || m.why === 'twin',
   you: (m) => Array.isArray(m.seats) && m.seats.length > 0 && m.seats.length < 3 && m.seats.every((s) => int(s, 0, 3)),
   state: (m) => isState(m.state),
   emote: (m) => int(m.seat, 0, 3),
   note: (m) => ['joined', 'left', 'back'].includes(m.what as string) && int(m.hero, 0, 3),
   skipped: () => true,
   best: (m) => int(m.wave, 1, 9999) && Array.isArray(m.crew) && m.crew.length > 0 && m.crew.length < 5 && m.crew.every((k) => int(k, 0, 3)),
-  pong: (m) => typeof m.at === 'number',
+  pong: (m) => Number.isFinite(m.at),
   bye: () => true,
 };
 /** A message from the host, or null if it makes no sense. */

@@ -90,6 +90,7 @@ describe('an evening on a bad network', () => {
     h.pass(1000);
     const one = h.join(C);
     h.pass(1500);
+    // COACH's robot seat is taken already, so it is one of theirs
     expect(one.room.seats).toEqual([1]);
     expect(h.host.robots).toEqual([2]);
     // one of the two comes back alone
@@ -200,6 +201,149 @@ describe('an evening on a bad network', () => {
     expect(g.room.seats).toEqual([2]);
     expect(next.host.robots).toEqual([0, 3]);
     expect(g.room.runs).toBe(true);
+  });
+});
+
+describe('what the review found', () => {
+  it('a network that stands still while a level starts does not take the level away', () => {
+    for (const ms of [1000, 1500, 2500]) {
+      const h = new House(ROUGH);
+      // the street: at dinner nobody can walk
+      h.host.order({ level: 9 });
+      const g = h.join(A);
+      h.pass(1500);
+      h.host.ready(h.host.me, true);
+      g.room.say({ t: 'ready', on: true });
+      h.pass(2600);
+      h.net.deadUntil = h.net.now + ms;
+      h.pass(9000);
+      const x = h.world!.heroes[1]!.x;
+      g.holds = BTN.right;
+      h.pass(1500);
+      expect(h.world!.heroes[1]!.x - x).toBeGreaterThan(60);
+    }
+  });
+  it('the last one who was not ready leaves, and it starts', () => {
+    const h = new House(CALM);
+    const [a, b] = [h.join(A), h.join(B)];
+    h.pass(200);
+    h.host.ready(h.host.me, true);
+    a.room.say({ t: 'ready', on: true });
+    h.pass(200);
+    expect(h.host.state.phase).toBe('booth');
+    b.room.close();
+    h.pass(200);
+    expect(h.host.state.phase).toBe('count');
+  });
+  it('pressing Ready again and again does not hold the countdown up', () => {
+    const h = new House(CALM);
+    const g = h.join(A);
+    h.pass(200);
+    h.host.ready(h.host.me, true);
+    for (let n = 0; n < 6; n++) {
+      g.room.say({ t: 'ready', on: true });
+      h.pass(1000);
+    }
+    expect(h.host.state.phase).toBe('play');
+  });
+  it('the same device as one person, then as two, then as one again: no seat is lost', () => {
+    const h = new House(CALM);
+    h.join(A);
+    h.pass(200);
+    h.join(A, 2);
+    h.pass(200);
+    expect(h.host.state.seats.filter((s) => s.who)).toHaveLength(3);
+    h.join(A, 1);
+    h.pass(200);
+    expect(h.host.state.seats.filter((s) => s.who)).toHaveLength(2);
+    expect(h.host.state.seats.filter((s) => s.away)).toHaveLength(0);
+  });
+  it('a newcomer leaves the seat of somebody who dropped out alone, while a robot has one', () => {
+    const h = new House(ROUGH);
+    const a = h.join(A);
+    h.pass(1000);
+    h.play();
+    a.room.close();
+    h.pass(1000);
+    const b = h.join(B);
+    h.pass(1000);
+    expect(b.room.seats).toEqual([2]);
+    const back = h.join(A);
+    h.pass(1000);
+    expect(back.room.seats).toEqual([1]);
+  });
+  it('hundreds of reconnects leave nothing behind', () => {
+    const h = new House(CALM);
+    h.join(A);
+    h.pass(100);
+    h.play();
+    for (let n = 0; n < 200; n++) {
+      h.join(A);
+      h.pass(200);
+      h.guests.shift();
+    }
+    expect(h.host.game!.far.size).toBe(1);
+  });
+  it('everybody goes home while somebody loads: another number, so he can tell', () => {
+    const h = new House(CALM);
+    const g = h.join(A);
+    h.pass(100);
+    h.play();
+    const { epoch } = h.host.state;
+    h.host.home();
+    h.pass(100);
+    expect(g.room.state!.epoch).toBeGreaterThan(epoch);
+    expect(g.room.state!.phase).toBe('booth');
+  });
+  it('a made up answer to a ping changes nothing', () => {
+    const h = new House(CALM);
+    const g = h.join(A);
+    h.pass(100);
+    for (const at of ['-1000000', '-1e999', '1e999', '"x"']) g.line.onSure(`{"t":"pong","at":${at}}`);
+    expect(g.room.trip).toBeLessThanOrEqual(700);
+    h.play();
+    expect(g.room.guest!.ready).toBe(true);
+  });
+  it('a host whose game stands still does not look alive', () => {
+    const h = new House(CALM);
+    const g = h.join(A);
+    h.pass(200);
+    h.hostSleeps = true;
+    h.pass(8000);
+    expect(g.room.quiet).toBeGreaterThan(7000);
+  });
+  it('the same tab twice: the older one hears why and stops', () => {
+    const h = new House(CALM);
+    const a = h.join(A);
+    h.pass(200);
+    h.join(A);
+    h.pass(200);
+    expect(a.log).toContain('no twin');
+    expect(h.host.state.seats.filter((s) => s.who)).toHaveLength(2);
+    const host = h.join('hosthost');
+    h.pass(200);
+    expect(host.log).toContain('no twin');
+  });
+  it('a phone that lost its seat while it slept cannot touch the one who has it now', () => {
+    const h = new House(CALM);
+    const a = h.join(A);
+    h.pass(200);
+    a.asleep = true;
+    h.pass(20000);
+    expect(h.host.state.seats[1]!.who).toBe('');
+    h.join(B);
+    h.pass(200);
+    a.asleep = false;
+    a.room.say({ t: 'bye' });
+    h.pass(500);
+    expect(h.host.state.seats[1]!.who).not.toBe('');
+    expect(h.host.state.seats[1]!.away).toBe(false);
+  });
+  it('the host hears about another version as well', () => {
+    const h = new House(CALM);
+    h.join(A, 1, 'v2');
+    h.pass(100);
+    expect(h.log).toContain('other version');
   });
 });
 

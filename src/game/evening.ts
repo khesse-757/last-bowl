@@ -4,71 +4,16 @@ import { HostRoom } from '../net/hostRoom';
 import { LATE_NIGHT, LEVELS } from '../net/levels';
 import type { Line } from '../net/line';
 import { NoWay, openDoor, ring, type Door, type Trouble } from '../net/peer';
-import type { Note, RoomState, Show } from '../net/talk';
+import type { Note, Refusal, RoomState, Show } from '../net/talk';
 import { HERO_NAMES } from '../ui/playerCard';
 import { lobbyScreen } from '../ui/lobby';
 import { togetherScreen, wordScreen } from '../ui/together';
 import type { World } from '../sim/world';
 import { BoothLife } from './boothLife';
-import { readCode, ROOM_ALPHABET, ROOM_LENGTH, type CodeResult } from './codes';
+import { readCode, ROOM_ALPHABET, ROOM_LENGTH } from './codes';
+import { AWAY_LONG, keepTable, myself, myTable, NOTES, RETRY, TROUBLE, type Stage } from './eveningParts';
 import type { NetGame } from './session';
 import { hereWith, linkTo, newCode, qrOf, share } from './share';
-import type { Sheet } from '../render/sheet';
-
-/** What the evening needs from the app. Everything else is its own business. */
-export interface Stage {
-  readonly sheets: Readonly<Record<string, Sheet>>;
-  show: (screen: HTMLElement | null) => void;
-  /** Lies over everything else: a break, a host who is away, a lost friend. */
-  veil: (screen: HTMLElement | null) => void;
-  title: () => void;
-  secret: (what: CodeResult) => void;
-  /** Looks at the booth. */
-  booth: (world: World) => Promise<void>;
-  /** The host starts a game. `made` is called as soon as its world is there, before the pictures have loaded. */
-  play: (net: NetGame, room: number, part: number, crew: { heroes: number[]; robots: number[]; spice: number; from?: World }, made: (w: World) => void) => Promise<void>; // prettier-ignore
-  /** A guest goes where the host is. */
-  follow: (net: NetGame, room: number, how: 'new' | 'walk') => Promise<void>;
-  present: (show: Show, host: boolean) => void;
-  skipped: () => void;
-  again: () => void;
-  arrives: (seat: number, hero: number) => void;
-  best: (wave: number, crew: number[]) => void;
-  note: (text: string) => void;
-  sound: (what: 'sits' | 'farts', hero: number) => void;
-  settings: (back: () => void) => void;
-  test: (back: () => void) => void;
-  hero: () => number;
-}
-
-const TROUBLE: Record<Trouble | 'full' | 'version', [string, string]> = {
-  nobody: ['Nobody at that table', 'No room has this code right now. Check the four letters with your friend.'],
-  offline: ['No way to the shop', 'This device cannot reach the meeting place. Check your internet, then try again.'],
-  blocked: ['So close', 'Your two networks cannot reach each other. Join the same Wi-Fi as your friend, then try again.'],
-  taken: ['That table is taken', 'Somebody else has this code. Try again and you get a new one.'],
-  full: ['The booth is full', 'Four people already sit here. Ask somebody to make room, then try again.'],
-  version: ['There is a newer bowl', 'You and your friend have different versions. Tap to refresh.'],
-};
-const NOTES: Record<Note, string> = { joined: 'sits down', left: 'dropped out. A robot helps', back: 'is back' };
-const KEY = 'lastbowl.seat';
-/** A host who said that he looks away gets this long before somebody else may take over. */
-const AWAY_LONG = 20000;
-/** How long between two tries to find the others again. */
-const RETRY = 700;
-
-/** A few random letters, good for this tab only. They say which seat is yours when you come back, and nothing about you. */
-function myself(): string {
-  const fresh = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (n) => (n % 36).toString(36)).join('');
-  try {
-    const old = sessionStorage.getItem(KEY);
-    if (old) return old;
-    const id = fresh();
-    sessionStorage.setItem(KEY, id);
-    return id;
-  } catch {
-    return fresh();
-  }
-}
 
 /** Playing together, from Host or Join until somebody leaves. Loaded only when somebody asks for it. */
 export class Evening {
@@ -91,6 +36,18 @@ export class Evening {
   private over = false;
   private loading = false;
   private showed = 0;
+  /** Settings lie open during a break. */
+  private aside = false;
+  /** When this device last had a break, and when it asked for one. */
+  private broke = -Infinity;
+  private asked = 0;
+  private awayAt = 0;
+  private ticked = 0;
+  /** This host may have been gone for so long that the others sit somewhere else. */
+  private seeks = false;
+  private seekAt = 0;
+  /** Somebody with another version was at the door: 1 is to be said, 2 was said. */
+  private differs = 0;
   /** Said once in an evening, not at every dinner. */
   private hinted = false;
 
@@ -131,7 +88,7 @@ export class Evening {
     this.stage.show(wordScreen(title, text, [{ text: 'Cancel', go: () => this.leave() }], true));
   }
   /** One sentence, and one button that helps. */
-  private trouble(why: Trouble | 'full' | 'version'): void {
+  private trouble(why: Trouble | Refusal): void {
     const [title, text] = TROUBLE[why];
     const menu = () => this.menu(this.code);
     const way =
@@ -143,14 +100,17 @@ export class Evening {
     this.stage.show(wordScreen(title, text, [way]));
   }
 
-  async hostIt(): Promise<void> {
+  /** `same` is the code from before a refresh. His old door may need a moment to shut. */
+  async hostIt(same = ''): Promise<void> {
     this.wait('Setting the table', 'One moment.');
-    for (let tries = 0; tries < 4; tries++) {
-      this.code = newCode(ROOM_ALPHABET, ROOM_LENGTH);
+    for (let tries = 0; tries < 6; tries++) {
+      const again = same && tries < 3;
+      this.code = again ? same : newCode(ROOM_ALPHABET, ROOM_LENGTH);
       try {
         const door = await openDoor(this.code, 0, (line) => this.host?.accept(line));
         if (this.over) return door.close();
         this.door = door;
+        this.doorAt = 0;
         const first = this.stage.hero();
         this.host = new HostRoom(this.me, this.people, VERSION, this.hostHooks(), [first, (first + 1) % 4]);
         this.host.tick(performance.now());
@@ -159,12 +119,19 @@ export class Evening {
       } catch (e) {
         if (this.over) return;
         if (!(e instanceof NoWay) || e.why !== 'taken') return this.trouble('offline');
+        if (again) await new Promise((go) => setTimeout(go, 1500));
+        if (this.over) return;
       }
     }
     this.trouble('taken');
   }
 
   async joinIt(code: string): Promise<void> {
+    const people = myTable(code);
+    if (people) {
+      this.people = people;
+      return this.hostIt(code);
+    }
     this.code = code;
     this.wait(code, 'Looking for your friends.');
     try {
@@ -240,7 +207,7 @@ export class Evening {
   // ---- the booth
 
   private async toBooth(): Promise<void> {
-    this.loading = false;
+    this.loading = this.aside = false;
     this.veil('');
     const s = this.state!;
     this.booth.seat(s.seats, s.robots);
@@ -279,6 +246,10 @@ export class Evening {
       go: () => void this.start(),
       again: () => this.stage.again(),
       arrives: (seat: number, hero: number) => this.stage.arrives(seat, hero),
+      otherVersion: () => {
+        if (!this.differs) this.stage.note('A friend has another version. Refresh at the booth.');
+        this.differs ||= 1;
+      },
     };
   }
   /** Everybody was ready. `from` is the game of a host who is gone. */
@@ -307,6 +278,7 @@ export class Evening {
     else if (this.guest?.state) this.guest.say({ t: 'here', epoch: this.guest.state.epoch });
   }
   show(what: Show['what'] | null, data?: unknown): void {
+    this.aside = false;
     this.host?.show(what, data);
     if (what && what !== 'story') this.showed = this.host?.state.show?.n ?? 0;
   }
@@ -332,6 +304,7 @@ export class Evening {
   private async load(s: RoomState, how: 'new' | 'walk'): Promise<void> {
     this.lobby = null;
     this.loading = true;
+    this.aside = false;
     this.showed = 0;
     const { epoch } = s;
     await this.stage.follow(this.net, s.room, how);
@@ -344,6 +317,7 @@ export class Evening {
   private present(s: RoomState): void {
     if ((s.show?.n ?? 0) === this.showed) return;
     const old = this.showed;
+    this.aside = false;
     this.showed = s.show?.n ?? 0;
     if (s.show) this.stage.present(s.show, false);
     else if (old) this.stage.show(null);
@@ -359,9 +333,24 @@ export class Evening {
     if (this.host) this.stage.again();
     else this.guest?.say({ t: 'again' });
   }
+  /** The pause button. Ten seconds for everybody, or only a small menu when this device just had them. */
   pause(on: boolean): void {
+    const now = performance.now();
+    if (on && now - this.broke < 60000) return this.small();
+    if (on) this.asked = now;
     if (this.host) this.host.pause(on, this.host.me);
     else this.guest?.say({ t: 'pause', on });
+  }
+  /** Settings and the way out, while the others play on. */
+  private small(): void {
+    this.asked = 0;
+    const back = () => this.stage.show(null);
+    this.stage.show(wordScreen('The game goes on', 'One break a minute, and you had yours. Your hero waits.', [{ text: 'Back', go: back }, { text: 'Settings', go: () => this.stage.settings(back) }, ...this.out()])); // prettier-ignore
+  }
+  /** Ways out of a game. Only the host can take everybody back to the table. */
+  private out(): { text: string; go: () => void }[] {
+    const leave = { text: 'Leave', go: () => this.leave() };
+    return this.host ? [{ text: 'To the booth', go: () => this.home() }, leave] : [leave];
   }
   /** The page closes. Whoever says so saves his friends the waiting. */
   closing(): void {
@@ -389,6 +378,28 @@ export class Evening {
       else this.comeIn(found);
     } catch {
       this.retry = performance.now() + RETRY;
+    } finally {
+      this.ringing = false;
+    }
+  }
+  /** This host slept, or all his friends are gone. If one of them opened another door, sit down there: one code, one table. */
+  private async elsewhere(): Promise<void> {
+    const { host } = this;
+    if (this.ringing || !host) return;
+    this.ringing = true;
+    try {
+      const doors = DOORS.filter((d) => d !== this.doorAt);
+      const found = await ring(this.code, doors);
+      if (this.over || this.host !== host) return found.hangUp();
+      host.bye();
+      this.door?.close();
+      this.host = this.door = this.lobby = null;
+      this.seeks = false;
+      this.veil('wait', 'One moment', 'Your friends play on at another table. You sit down with them.');
+      this.comeIn(found);
+    } catch (e) {
+      this.seekAt = performance.now() + 10000;
+      if (e instanceof NoWay && e.why === 'nobody') this.seeks = false;
     } finally {
       this.ringing = false;
     }
@@ -452,22 +463,50 @@ export class Evening {
     if (!state) return;
     const name = (i: number) => HERO_NAMES[state.seats[i]?.hero ?? 0] ?? '';
     if (guest && (state.hostAway || guest.quiet > HOST_QUIET)) {
-      const long = guest.quiet > AWAY_LONG;
+      if (state.hostAway) this.awayAt ||= now;
+      const long = guest.quiet > AWAY_LONG || (!!this.awayAt && now - this.awayAt > AWAY_LONG);
       return this.veil(long ? 'away long' : 'away', 'Waiting for the host', 'The host looked away for a moment. It goes on right here afterwards.', long ? [goOn, leave] : [leave]); // prettier-ignore
+    }
+    this.awayAt = 0;
+    if (this.differs === 1 && this.inBooth) {
+      const refresh = () => {
+        keepTable(this.code, this.people);
+        location.reload();
+      };
+      return this.veil('version', 'There is a newer bowl', 'A friend has another version. Tap to refresh. Your code stays the same.', [{ text: 'Refresh', go: refresh }, { text: 'Not now', go: () => (this.differs = 2) }]); // prettier-ignore
+    }
+    if (this.aside) {
+      if (state.pause >= 0) return this.veil('');
+      // the break is over, so the settings are as well
+      this.aside = false;
+      this.stage.show(null);
     }
     if (state.pause >= 0) {
       const mine = this.seats.includes(state.pause);
-      const ways = [...(mine ? [{ text: 'Go on', go: () => this.pause(false) }] : []), { text: 'Settings', go: () => this.stage.settings(() => this.stage.show(null)) }, leave]; // prettier-ignore
+      if (mine && this.veiled !== `pause${state.pause}`) this.broke = this.broke > now - 12000 ? this.broke : now;
+      this.asked = 0;
+      const settings = () => {
+        this.aside = true;
+        this.stage.settings(() => {
+          this.aside = false;
+          this.stage.show(null);
+        });
+      };
+      const ways = [...(mine ? [{ text: 'Go on', go: () => this.pause(false) }] : []), { text: 'Settings', go: settings }, ...this.out()]; // prettier-ignore
       return this.veil(`pause${state.pause}`, mine ? 'Ten seconds for you' : `${name(state.pause)} needs ten seconds`, 'It goes on by itself.', ways); // prettier-ignore
     }
     if (state.phase === 'play' && !state.running && !this.loading && !state.show) return this.veil('load', 'Almost there', 'Waiting for your friends.', []); // prettier-ignore
     this.veil('');
+    // asked for a break, and the host did not give one
+    if (this.asked && now - this.asked > 1200) this.small();
   }
 
   /** Once per step of the page, whatever is on the screen. */
   tick(): void {
     if (this.over) return;
     const now = performance.now();
+    if (this.host && this.ticked && now - this.ticked > HOST_GONE) this.seeks = true;
+    this.ticked = now;
     this.host?.tick(now);
     this.guest?.tick(now);
     const { state } = this;
@@ -483,6 +522,7 @@ export class Evening {
     if (this.guest?.guest && !this.runs) this.guest.guest.wait();
     if (this.guest && !this.lost && !this.guest.connected && state) this.losing();
     if (this.lost && now > this.retry && !this.ringing && !this.host) void this.find();
+    if (this.host && (this.seeks || this.host.alone) && now > this.seekAt && !this.loading) void this.elsewhere();
     this.look(now);
   }
   get boothEvents(): World {

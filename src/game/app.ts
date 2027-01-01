@@ -51,7 +51,8 @@ import { Tally } from './tally';
 import { bestFor, crewOf } from './waves';
 import { CHAPTERS, FIRST_SCENE, FRESH, SCENE_ROOMS, STORM } from '../sim/scenes/rooms';
 import { Session, type NetGame } from './session';
-import type { Evening, Stage } from './evening';
+import type { Evening } from './evening';
+import type { Stage } from './eveningParts';
 import type { Show } from '../net/talk';
 import { readCode } from './codes';
 import { sitDown } from './sitDown';
@@ -420,12 +421,17 @@ export class App {
     ]);
   }
   /** The same numbers and the same awards on every device. Only the host has ways on. */
-  private results(words: Pick<ResultParts, 'title' | 'small' | 'big' | 'crew'>, ways: ResultParts['ways']): void {
+  private results(
+    words: Pick<ResultParts, 'title' | 'small' | 'big' | 'crew'>,
+    ways: ResultParts['ways'],
+    aside: ResultParts['ways'] = [],
+  ): void {
     const { root, press } = resultsScreen({
       ...words,
       sheets: this.view.sheets,
       tick: () => this.synth.tone({ wave: 'triangle', from: 660, to: 880, seconds: 0.06, gain: 0.2 }),
       ways,
+      aside,
     });
     this.show(root);
     this.atHome = true;
@@ -783,10 +789,13 @@ export class App {
         const at = ROOMS[room];
         const seed = Math.floor(performance.now() * 1000) >>> 0;
         const s = new Session(seed, room, crew, this.tune, this.view, this.hud, this.synth, this.music, crew.spice, this.settings.aimHelp, { ...net, world: crew.from }); // prettier-ignore
-        if (crew.from && at?.scene) tryAgain(s.world);
+        // Late Night goes on where it was, unless the last bowl was gone already
+        if (crew.from && (at?.scene || s.world.run.phase === PHASE.over)) tryAgain(s.world);
         else if (part) startScene(s.world, part);
         made(s.world);
         await this.view.enter(at?.place ?? at?.name ?? 'street', at?.scene);
+        // he left while it was loading
+        if (!this.evening || this.evening.host !== net.host) return;
         this.begin(s);
         this.seenIt(s, at?.scene ?? 0);
       },
@@ -840,10 +849,10 @@ export class App {
     const old = how === 'walk' ? this.session : null;
     if (old) this.view.leave(old.world);
     await this.view.enter(at?.place ?? at?.name ?? 'street', at?.scene);
-    while (net.guest && !net.guest.last) {
-      if (!this.evening || this.evening.net.guest !== net.guest) return;
-      await new Promise((go) => setTimeout(go, 30));
-    }
+    // the host may be somewhere else by now, or back at the table
+    const stale = () => !this.evening || !net.guest || this.evening.net.guest !== net.guest;
+    while (!stale() && !net.guest?.last) await new Promise((go) => setTimeout(go, 30));
+    if (stale()) return;
     net.guest?.wait();
     if (!old) return this.begin(new Session(0, room, { heroes: [], robots: [] }, this.tune, this.view, this.hud, this.synth, this.music, 1, true, net)); // prettier-ignore
     old.follow(net);
@@ -858,7 +867,7 @@ export class App {
     const s = this.session;
     if (!s) return;
     if (show.what === 'over') return this.overTogether(false);
-    if (show.what === 'results') return this.results(show.data as ResultParts, []);
+    if (show.what === 'results') return this.results(show.data as ResultParts, [], [{ text: 'Leave', go: () => this.evening?.leave() }]);
     if (show.what === 'story') this.showStory(s);
     else this.showPayoff(s, () => undefined);
   }

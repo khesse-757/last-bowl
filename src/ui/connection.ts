@@ -10,7 +10,6 @@ const WORDS: Record<Verdict, readonly [works: boolean, line: string, next: strin
     [true, 'You can play with friends on this Wi-Fi.', ''],
     [false, 'This network needs the relay.', 'For friends far away, try another Wi-Fi. Mobile data is often like this.'],
   ],
-  wifi: [[true, 'You can play with friends on this Wi-Fi.', '']],
   offline: [[false, 'The meeting place does not answer.', 'Check your internet, then test again.']],
   nothing: [[false, 'This browser does not let devices talk to each other.', 'Try another browser, or switch off what blocks it.']],
 };

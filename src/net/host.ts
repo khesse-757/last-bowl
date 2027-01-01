@@ -14,6 +14,8 @@ const KEEPS = 40;
 /** A full snapshot, no matter what, every ten seconds. */
 const FULL = 600;
 const FAR = 240;
+/** Events that wait for somebody who does not answer. Older ones are old news. */
+const MOST_EVENTS = 400;
 
 /** One device that plays along, as the host sees it. */
 export class Far {
@@ -92,6 +94,7 @@ export class Far {
   tell(w: World | null, frame: Frame | null): void {
     this.quiet++;
     if (w) for (const e of w.events) if (travels(e)) this.events.push({ ...e, tick: w.run.tick, seq: ++this.seq });
+    if (this.events.length > MOST_EVENTS) this.events = this.events.slice(-MOST_EVENTS);
     if (!frame) return;
     if (frame.tick === this.told) {
       // the game waits. Two different frames with one number would mix both sides up, so the same one goes again
