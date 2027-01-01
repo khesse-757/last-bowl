@@ -18,6 +18,8 @@ export interface Show {
 }
 /** The whole evening. The host sends all of it whenever something changes, so nobody can miss a part of it. */
 export interface RoomState {
+  /** Which device is the host, as in `SeatState.who`. */
+  host: string;
   phase: 'booth' | 'count' | 'play';
   level: number;
   spice: number;
@@ -36,6 +38,11 @@ export interface RoomState {
   hostAway: boolean;
   skip: [have: number, need: number];
 }
+
+/** Who becomes the host when this one is gone, first in line first. Everybody works it out alone and gets the same answer. */
+export const heirs = (s: RoomState): string[] => [
+  ...new Set(s.seats.filter((o) => o.who && o.who !== s.host && !o.away).map((o) => o.who)),
+];
 
 /** The world moves: everybody is there, nobody has a break, and no picture covers it. */
 export const moves = (s: RoomState): boolean =>
@@ -139,6 +146,7 @@ const isState = (v: unknown): v is RoomState => {
   return (
     !!s &&
     typeof s === 'object' &&
+    text(s.host, 16) &&
     ['booth', 'count', 'play'].includes(s.phase) &&
     int(s.level, 0, LEVELS.length - 1) &&
     int(s.spice, 0, 2) &&

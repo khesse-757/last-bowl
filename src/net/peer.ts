@@ -132,9 +132,13 @@ export async function openDoor(code: string, door: number, arrives: (line: Line)
 }
 
 /** Rings at every door at once. The meeting place takes five seconds to say that nobody is there, and nobody wants to hear that three times. */
-export async function ring(code: string, doors: readonly number[] = DOORS): Promise<{ line: Line; door: number; hangUp: () => void }> {
+export async function ring(
+  code: string,
+  doors: readonly number[] = DOORS,
+  patience = CONNECTS,
+): Promise<{ line: Line; door: number; hangUp: () => void }> {
   const peer = await open(null, await options());
-  const calls = doors.map((door) => ({ door, ...call(peer, peerId(code, door)) }));
+  const calls = doors.map((door) => ({ door, ...call(peer, peerId(code, door), patience) }));
   try {
     const first = await Promise.any(calls.map(async ({ door, conn }) => ({ door, conn: await conn })));
     for (const c of calls) if (c.door !== first.door) c.stop();
@@ -148,7 +152,7 @@ export async function ring(code: string, doors: readonly number[] = DOORS): Prom
   }
 }
 
-function call(peer: Peer, id: string): { conn: Promise<DataConnection>; stop: () => void } {
+function call(peer: Peer, id: string, patience: number): { conn: Promise<DataConnection>; stop: () => void } {
   const conn = peer.connect(id, { reliable: true, serialization: 'raw' });
   let stop = (): void => undefined;
   const opened = new Promise<DataConnection>((done, fail) => {
@@ -166,7 +170,7 @@ function call(peer: Peer, id: string): { conn: Promise<DataConnection>; stop: ()
       if (e.type !== 'peer-unavailable') no('offline');
       else if (e.message.endsWith(id)) no('nobody');
     };
-    const timer = setTimeout(() => no('blocked'), CONNECTS);
+    const timer = setTimeout(() => no('blocked'), patience);
     stop = () => no('nobody');
     peer.on('error', onError);
     conn.on('open', () => {

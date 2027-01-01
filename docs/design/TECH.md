@@ -88,8 +88,11 @@ he lands plays its sound and spark at once.
 **Fair warnings.** A warning that somebody else set off arrives late. So with friends far away every boss warning takes 20 steps longer
 (`src/sim/fair.ts`), and nobody gets less of it than somebody who plays alone. `APART` in `run.robots` says that friends are on other devices.
 
-**Coming and going.** A robot takes over after 2.5 seconds, and the hero goes back to whoever returns. The host hiding the page pauses everybody.
-If the host is gone, one tap makes another device the host, from the last checkpoint. A different version says so and refreshes with one tap.
+**Coming and going.** A robot takes over after 2.5 seconds, and the hero goes back to whoever returns. The host hiding the page pauses everybody
+for six seconds (half a minute in the booth, where he may be sending the code). After that, or after four silent seconds, he counts as gone. Everybody
+rings at his doors once more, in case only his own line broke. Then the first in `heirs()` opens the next door and plays on from his own copy of the
+game, which is the last frame he got. If he does not, the next one does after nine seconds. Without internet he plays on with robots and keeps looking.
+A host who comes back finds the new table and gets his hero back. `node tools/dies.mjs` tries all of it in real browsers. A different version says so and refreshes with one tap.
 
 **Who is who.** A device is a few random letters in `sessionStorage`. Friends only see a scrambled form, so nobody can take a seat that is not his.
 No names, nothing stored about anybody.

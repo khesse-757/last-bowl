@@ -806,8 +806,8 @@ export class App {
         const at = ROOMS[room];
         const seed = Math.floor(performance.now() * 1000) >>> 0;
         const s = new Session(seed, room, crew, this.tune, this.view, this.hud, this.synth, this.music, crew.spice, this.settings.aimHelp, { ...net, world: crew.from }); // prettier-ignore
-        // Late Night goes on where it was, unless the last bowl was gone already
-        if (crew.from && (at?.scene || s.world.run.phase === PHASE.over)) tryAgain(s.world);
+        // the game of a host who is gone goes on right where it was, unless the last bowl was gone already
+        if (crew.from && s.world.run.phase === PHASE.over) tryAgain(s.world);
         else if (part) startScene(s.world, part);
         made(s.world);
         await this.view.enter(at?.place ?? at?.name ?? 'street', at?.scene);

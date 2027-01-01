@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** version 0.7.1. Gate 3, online, is merged (PR 14) and live. The fixes from the first live night are in `fix/first-live-night`: bosses get out of corners, calmer hits, fewer free lives, slimmer menus, faster first page.
+**Now:** version 0.7.1. Gate 3, online, is merged (PR 14) and live. The fixes from the first live night are live as well (PR 15). On `fix/drops-and-menu`: a host who drops out becomes a robot and the game goes on by itself, and the title menu is centered. From PR 15: bosses get out of corners, calmer hits, fewer free lives, slimmer menus, faster first page.
 
 ## Roadmap
 

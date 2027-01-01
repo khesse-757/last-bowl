@@ -814,3 +814,9 @@ The first try made Big Coo win three fights of four. She is allowed to break out
 while you read the menu, and the build packs pictures as lossless WebP (8.6 to 4.1 MB). On a 10 Mbit line with a slow phone: 9.1 to 3.6 seconds.
 
 **COACH could not be picked.** On short phones the arrows of Meet the Crew lay on top of his name. The screenshot had shown it all along.
+
+### The host's battery
+
+A guest who dropped out was a robot after 2.5 seconds. A host who dropped out was a sign that said "Waiting for the host", until somebody found a button.
+Now the next friend in line takes over alone. The rule for who is next comes from the seats, so nobody has to ask anybody. Killing browsers in the
+middle of a fight: about 10 seconds until it goes on, 16 when the next in line died as well, and the fight is where it was.
