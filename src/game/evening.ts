@@ -91,6 +91,8 @@ export class Evening {
   private over = false;
   private loading = false;
   private showed = 0;
+  /** Said once in an evening, not at every dinner. */
+  private hinted = false;
 
   constructor(private readonly stage: Stage) {
     this.booth = new BoothLife((what, hero) => this.inBooth && stage.sound(what, hero));
@@ -166,7 +168,11 @@ export class Evening {
     this.code = code;
     this.wait(code, 'Looking for your friends.');
     try {
-      const found = await ring(code);
+      // two networks sometimes miss each other the first time. Once more, before anybody hears that it does not work
+      const found = await ring(code).catch((e: unknown) => {
+        if (this.over || !(e instanceof NoWay) || e.why !== 'blocked') throw e;
+        return ring(code);
+      });
       if (this.over) return found.hangUp();
       this.comeIn(found);
     } catch (e) {
@@ -219,7 +225,7 @@ export class Evening {
   /** One line for the overlay behind `?net` and `?debug`. */
   get stats(): string {
     const g = this.guest?.guest;
-    if (g) return `${Math.round(this.guest!.trip)} ms there and back, ${g.pace.early} early, ${g.size} bytes (most ${g.biggest}), last fix ${g.fix.toFixed(1)} px, ${g.bigFixes} big`; // prettier-ignore
+    if (g) return `${Math.round(this.guest!.trip)} ms there and back, ${Math.round(g.loss * 100)}% lost, ${g.pace.early} early, ${g.size} bytes (most ${g.biggest}), last fix ${g.fix.toFixed(1)} px, ${g.bigFixes} big`; // prettier-ignore
     return this.host
       ? this.host.fars.map((f) => `${f.size} bytes (most ${f.biggest}), ${f.waited} waited`).join(' | ') || 'nobody here yet'
       : '';
@@ -250,8 +256,9 @@ export class Evening {
       leave: () => this.leave(),
     });
     this.stage.show(this.lobby.root);
-    if (host && matchMedia('(pointer: coarse)').matches)
+    if (host && !this.hinted && matchMedia('(pointer: coarse)').matches)
       this.lobby.news('A laptop is the best host. A phone that locks holds everybody up.');
+    this.hinted = true;
     this.paint();
   }
   private paint(): void {

@@ -11,7 +11,7 @@ export class NoWay extends Error {
   }
 }
 const OPENS = 8000;
-const CONNECTS = 12000;
+const CONNECTS = 9000;
 /** More than this waiting to go out means the network is full. New pictures are better than old ones. */
 const FULL = 24000;
 

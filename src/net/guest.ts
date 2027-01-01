@@ -12,7 +12,7 @@ import { Friends } from './friends';
 import type { Line } from './line';
 import { Pace } from './pace';
 import { LIST_TABLES, type Row } from './shape';
-import { atOnce, FAST, REPEATS } from './wire';
+import { atOnce, EVERY, FAST, REPEATS } from './wire';
 
 /** Steps a device may go over again. More than a second behind is not a guess any more. */
 const MOST_AGAIN = 75;
@@ -39,6 +39,8 @@ export class Guest {
   /** Big ones because the host put him somewhere else: he fell, he got up, or the scene went on. */
   told = 0;
   size = 0;
+  /** How much of what the host sent got lost lately, 0 to 1. */
+  loss = 0;
   biggest = 0;
   /** Steps since the host said anything. */
   quiet = 0;
@@ -103,6 +105,9 @@ export class Guest {
     for (const t of this.frames.keys()) if (this.frames.size > KEEPS) this.frames.delete(t);
     this.friends.add(f);
     if (this.newest && f.tick <= this.newest.tick) return;
+    // one that comes late counts as lost: it is no use any more
+    const gaps = this.newest ? Math.min(60, (f.tick - this.newest.tick) / EVERY) : 1;
+    for (let n = 1; n <= gaps; n++) this.loss += ((n < gaps ? 1 : 0) - this.loss) * 0.02;
     this.newest = f;
     this.fresh = true;
   }

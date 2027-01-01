@@ -317,7 +317,7 @@ export class App {
   }
 
   /** The pictures that are up, for when everybody has voted them away. */
-  private stories: { skip: () => void } | null = null;
+  private stories: { skip: () => void; button: HTMLElement } | null = null;
   private askSkip(): (() => void) | undefined {
     const { evening } = this;
     return evening ? () => evening.skip() : undefined;
@@ -903,6 +903,7 @@ export class App {
     }
     if (this.confirm && this.screen) {
       if (++this.waited > 20 && fresh & this.confirmBy && !this.onButton()) this.confirm();
+      if (this.confirmBy === BTN.skip) this.countSkips(e, this.stories?.button);
       return this.holdsSkip(e, held);
     }
     if (this.again && ++this.waited > 60 && fresh & (BTN.jump | BTN.smash) && !this.onButton()) this.again();
@@ -916,8 +917,7 @@ export class App {
     const busy = !!this.screen;
     s.step(people.map((bits) => (busy ? 0 : bits & ~BTN.skip) | (skip ? BTN.skip : 0)));
     this.skipButton.hidden = busy || !canSkip(s.world);
-    const [have, need] = e.state?.skip ?? [0, 0];
-    this.skipButton.textContent = have ? `Skip ${have}/${need}` : 'Skip';
+    this.countSkips(e, this.skipButton);
     this.afterStep(s, skip);
   }
   /** Behind `?net` and `?debug`: how the connection is doing. */
@@ -927,9 +927,15 @@ export class App {
     if (++this.lineT % 20 === 0) this.line.textContent = e.stats;
   }
 
+  /** How many want to skip this. */
+  private countSkips(e: Evening, on?: HTMLElement): void {
+    const [have, need] = e.state?.skip ?? [0, 0];
+    const text = have ? `Skip ${have}/${need}` : 'Skip';
+    if (on && on.textContent !== text) on.textContent = text;
+  }
   /** The host can skip alone, if he means it: two seconds. */
   private holdsSkip(e: Evening, held: boolean): void {
-    this.skipSince = held || this.skipButton.matches(':active') ? this.skipSince + 1 : 0;
+    this.skipSince = held || this.root.querySelector('button.skip:active') ? this.skipSince + 1 : 0;
     if (this.skipSince === 120) e.host?.vote(e.host.me, true);
   }
 }
