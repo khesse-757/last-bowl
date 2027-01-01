@@ -49,7 +49,7 @@ export class Answers {
     const f = w.foes.find((o) => answers(o) && o.x === e.x && o.y - 24 === e.y) ?? nearest(w, e.x, e.y + 24);
     if (!f) return;
     if (e.type !== 'nope') this.bars.set(f.id, BAR);
-    const mine = e.who < 0 || ((w.run.people || 1) >> e.who) & 1;
+    const mine = e.who < 0 || (w.screen >> e.who) & 1;
     if (!mine) return;
     // what works needs no advice
     if (e.type === 'works') this.signs = this.signs.filter((s) => s.id !== f.id);

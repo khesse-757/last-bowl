@@ -32,10 +32,10 @@ export class ScreenShow {
   /** The flash of a full charge or a cannon. Short, and only yours. */
   private flash = { t: 99, x: 0, y: 0, ink: 1 };
 
-  on(e: SimEvent): void {
+  on(e: SimEvent, me = 0): void {
     if (e.type === 'bigone') this.big = { t: 0, x: e.x };
     if (e.type === 'restart') this.big.t = 99;
-    if ((e.type === 'boom' && e.n === 2 && e.who === 0) || (e.type === 'crater' && e.who === 0))
+    if ((e.type === 'boom' && e.n === 2 && e.who === me) || (e.type === 'crater' && e.who === me))
       this.flash = { t: 0, x: e.x, y: e.y, ink: e.type === 'boom' ? 1 : 0 };
   }
 
@@ -66,7 +66,7 @@ export class ScreenShow {
     const boyz = w.zones.find((z) => z.kind === ZONE.boyz);
     if (boyz) return cameoShow(w, boyz, camera, lift, most);
     const acting = w.heroes.filter((h) => h.on && h.act === ACT.signature && h.t > 1);
-    const own = w.heroes[0];
+    const own = w.heroes[w.me];
     const h = own && acting.includes(own) ? own : acting.sort((p, q) => p.t - q.t)[0];
     if (!h) return this.short(camera, lift, most);
     const { hit, last } = clockOf(h);

@@ -156,7 +156,7 @@ export class GameView {
   on(e: SimEvent, w: World): void {
     this.cast.answers.on(e, w);
     this.effects.on(e);
-    this.screenShow.on(e);
+    this.screenShow.on(e, w.me);
     this.thunder.on(e);
     const { type, n, dir } = e;
     if (type === 'shake' || type === 'boost' || type === 'bigone') this.camera.shake(n * this.shakeScale, type === 'shake' ? dir : 0);
@@ -205,7 +205,7 @@ export class GameView {
     // the moon needs the top of the picture for its eye, so there the street sits a little lower
     this.camera.follow(w, width, this.raise * (overStreet(w) ? 0.55 : 1));
     this.effects.share = this.quality === 0 ? 0.5 : 1;
-    this.effects.people = w.run.people || 1;
+    this.effects.people = w.screen;
     this.effects.hot = w.heroes.map((h) => h.chili > 0);
     this.effects.step();
     this.cast.answers.step();
@@ -276,7 +276,7 @@ export class GameView {
     // the light of the last fart is still in everybody's eyes
     if (w.room.scene === 8 && w.run.part === STEP.dinner && w.run.partT < 76)
       this.over.box(x - 4, lift - 10, width + 8, 300, 0xffffff, Math.min(1, 1 - (w.run.partT - 12) / 64));
-    this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
+    this.gas.update(w.gas.puffs, x, lift, low, w.screen);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     if (w.room.scene === 8) lights.unshift(...finaleLights(w, x, lift));
     lights.unshift(...tinLight(w, x, lift), ...stoopLights(w, x, lift, this.view.width));

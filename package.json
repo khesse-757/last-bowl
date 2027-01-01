@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "peerjs": "^1.5.5",
-    "pixi.js": "^8.24.0"
+    "pixi.js": "^8.24.0",
+    "qrcode-generator": "^2.0.4"
   },
   "lint-staged": {
     "*.{ts,mjs,js}": [
@@ -39,6 +40,7 @@
     "globals": "^17.15.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
+    "peer": "^1.0.2",
     "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "typescript": "^6.0.3",

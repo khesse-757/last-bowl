@@ -760,3 +760,11 @@ gulp and the real key is on the screen. The pictures found what the tests could 
   First try: up to nine big corrections a minute. After finer numbers for heroes, more of a head start, and two bugs: 0.26.
 - The best bug: every ten seconds everybody fell through the floor of the climb for three steps. A full snapshot goes out every ten seconds, and the platform was what did not fit.
 - Dead end: not guessing hits. It sounds safer, but then every hit that lands is a surprise, and there were twice as many jumps.
+
+### Two windows, one street (2026-12-31)
+
+- The first time two real browsers met, the guest stood in an empty street with four heroes at the left edge and then fell over. Every test had passed.
+  Tick 0 meant two things: "the very first frame" and "I have nothing yet". In the tests the host never sent frame 0. In a browser he does, because he
+  waits for everybody to load. Now "nothing" has its own number, and a waiting host repeats the same frame instead of making a new one with an old number.
+- The lobby is the booth from the first scene. Nobody had to draw anything: friends fall onto their cushions, and every nine seconds or so somebody farts.
+- With the bad network on both pages a press took 750 ms there and back. It still played. The brief asks for half of that.

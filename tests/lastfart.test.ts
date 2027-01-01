@@ -3,9 +3,9 @@ import { Bot } from '../src/bot/bot';
 import { arrange } from '../src/input/touch';
 import { TouchReader } from '../src/input/touchReader';
 import { DEFAULTS } from '../src/game/settings';
-import { tryAgain } from '../src/sim/bowls';
+import { APART, tryAgain } from '../src/sim/bowls';
 import { startScene } from '../src/sim/scenes';
-import { lastCall, PLACES } from '../src/sim/scenes/blue/last';
+import { FRIENDS, lastCall, PLACES } from '../src/sim/scenes/blue/last';
 import { BOWL } from '../src/sim/scenes/blue/plan';
 import { STEP } from '../src/sim/scenes/finale';
 import { FIRST_SCENE } from '../src/sim/scenes/rooms';
@@ -67,6 +67,40 @@ describe('the last fart', () => {
     run(w, 60, [BTN.special, BTN.special]);
     expect(seen).not.toContain('sign');
     expect(seen).toContain('lastfart');
+  });
+
+  it('with friends on many devices it waits for everybody, and for the last one five seconds', () => {
+    const w = at(STEP.last, [0, 1, 2, 3], 8);
+    w.run.robots |= APART;
+    toCall(w);
+    run(w, 30, [BTN.special]);
+    expect(w.run.a).toBe(0);
+    run(w, 5, [0, BTN.special]);
+    expect(w.run.a).toBe(0);
+    // the fourth is a robot, and a robot does not count
+    run(w, 1, [0, 0, BTN.special]);
+    expect(w.run.a).toBe(1);
+
+    const slow = at(STEP.last, [0, 1, 2, 3]);
+    slow.run.robots = APART;
+    toCall(slow);
+    run(slow, 1, [BTN.special]);
+    run(slow, FRIENDS - 2);
+    expect(slow.run.a).toBe(0);
+    run(slow, 6);
+    expect(slow.run.a).toBeGreaterThan(0);
+  });
+
+  it('every device shows the button of its own people only', () => {
+    const w = at(STEP.last, [0, 1, 2, 3], 8);
+    const guide = { device: 'keys', layout: 'arrows' } as unknown as Parameters<typeof lastKeys>[1];
+    w.mine = 0b0100;
+    expect(lastKeys(w, guide).map((k) => [k.seat, k.touch])).toEqual([[2, false]]);
+    expect(lastKeys(w, { ...guide, device: 'touch' }).map((k) => [k.seat, k.touch])).toEqual([[2, true]]);
+    w.mine = 0b0011;
+    expect(lastKeys(w, guide).map((k) => k.seat)).toEqual([0, 1]);
+    w.mine = 0;
+    expect(lastKeys(w, guide).map((k) => k.seat)).toEqual([0, 1, 2]);
   });
 
   it('a button held from the fight does not count, a new press does', () => {

@@ -486,3 +486,8 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, Gate 3: a snapshot is never bigger than one packet, by rule. What does not fit waits for the next one: platforms go first, things on the ground last.
 - 2026-12-31, Gate 3: events also go over the fast channel, numbered, and are repeated until the other side has them. Nothing is lost or played twice, and one lost packet does not hold up the rest. Lobby, levels and results use the sure channel.
 - 2026-12-31, Gate 3: "150 ms" is measured one way in all tests, so there and back is 300 to 380 ms. That is harder than the brief asks.
+- 2026-12-31, Gate 3: a link is the address with the code behind a `#`. A browser never sends that part to any server.
+- 2026-12-31, Gate 3: a device is a few random letters that live as long as the tab. Friends only see a scrambled form of them, so nobody can take a seat that is not his.
+- 2026-12-31, Gate 3: the host sends the whole evening again whenever something changes, instead of single changes. It is about 600 bytes, and nobody can miss a part.
+- 2026-12-31, Gate 3: a code has three doors. When a host vanishes, his door stays shut for a while, so the next host opens the next one and the same code still works.
+- 2026-12-31, Gate 3: PeerJS and the whole online part load only when somebody opens Play Together or a link with a code. Before that nothing connects to anything.

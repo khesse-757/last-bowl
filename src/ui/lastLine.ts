@@ -5,9 +5,9 @@ import { BOWL } from '../sim/scenes/blue/plan';
 import type { World } from '../sim/world';
 import { drawText, textWidth } from './text';
 
-/** What each person has to press for the last one. The keyboard and the glass belong to the first, everybody else has a gamepad. */
+/** What each person at this screen has to press for the last one. The keyboard and the glass belong to the first, everybody else has a gamepad. */
 export function lastKeys(w: World, guide: Guide): { seat: number; key: string; touch: boolean }[] {
-  const people = w.heroes.flatMap((h, i) => (h.on && !isRobot(w, i) ? [i] : []));
+  const people = w.heroes.flatMap((h, i) => (h.on && !isRobot(w, i) && (!w.mine || (w.mine >> i) & 1) ? [i] : []));
   return people.map((seat, n) => {
     const mine: Guide = n ? { ...guide, device: 'pad' } : guide;
     return { seat, key: keyFor(mine, 'special'), touch: mine.device === 'touch' };
@@ -43,10 +43,15 @@ export function lastLine(g: CanvasRenderingContext2D, w: World, guide: Guide, cx
   const middle = Math.round(BOWL.x - cx);
   const top = Math.round(WORDS - cy);
   drawText(g, 'ALL TOGETHER NOW', middle, top, '#ffd34d', 2, 'center');
-  drawText(g, 'Special', middle, top + 18, '#fff6d8', 2, 'center');
+  // whoever has pressed waits for his friends, and sees how many are still holding it in
+  const people = w.heroes.flatMap((h, i) => (h.on && !isRobot(w, i) ? [i] : []));
+  const done = people.filter((i) => (w.run.b >> i) & 1);
+  const waits = w.run.b > 0 && done.some((i) => (w.mine >> i) & 1);
+  drawText(g, waits ? `${done.length} of ${people.length}` : 'Special', middle, top + 18, '#fff6d8', 2, 'center');
   const down = w.run.tick % 40 < 12 ? 3 : 0;
   const keys = lastKeys(w, guide);
   for (const k of keys) {
+    if ((w.run.b >> k.seat) & 1) continue;
     // with a thumb on the glass the button itself is the picture
     if (k.touch) continue;
     if (keys.length === 1) cap(g, k.key, EYES.x - cx, Math.round(EYES.y - cy), k.key.length < 3 ? 4 : 2, 42, down);

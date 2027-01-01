@@ -1,4 +1,4 @@
-import { isRobot } from '../../bowls';
+import { APART, isRobot } from '../../bowls';
 import { FLOOR } from '../../rooms';
 import { ACT, type Hero } from '../../state';
 import type { World } from '../../world';
@@ -14,6 +14,8 @@ export const PLACES = [-78, 78, -126, 126] as const;
 const GULP = 26;
 /** Nobody has to walk longer than this, whatever is in the way. */
 const WALK = 260;
+/** How long the first one waits for the others. Five seconds. */
+export const FRIENDS = 300;
 /** After this long it goes by itself. */
 const PATIENCE = 1200;
 
@@ -52,7 +54,12 @@ export function lastStep(w: World, gone: () => void): void {
     if (!lastCall(w)) for (const h of crew) h.specialBuf = 0;
     // a robot does not take this one away from you
     const people = w.heroes.filter((h, i) => h.on && !isRobot(w, i));
-    const lets = (people.length ? people : crew).some((h) => h.specialBuf);
+    const all = people.length ? people : crew;
+    // `b` is who has pressed, one bit each, and `c` when the first one did. At one screen one press is enough, on many devices it waits for all
+    w.heroes.forEach((h, i) => all.includes(h) && h.specialBuf && (run.b |= 1 << i));
+    if (run.b && !run.c) run.c = run.partT;
+    const lets =
+      run.b > 0 && (!(run.robots & APART) || w.heroes.every((h, i) => !all.includes(h) || (run.b >> i) & 1) || run.partT - run.c > FRIENDS);
     // whoever stands and looks for twenty seconds gets it anyway
     if (lets || run.partT > PATIENCE) {
       run.a = 1;

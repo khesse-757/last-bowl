@@ -12,6 +12,7 @@ import type { Choices } from './choices';
 
 export interface TitleWays {
   play: () => void;
+  together: () => void;
   night: () => void;
   how: () => void;
   crew: () => void;
@@ -20,7 +21,7 @@ export interface TitleWays {
   settings: () => void;
 }
 export function titleScreen(
-  { play, night, how, crew, stink, levels, settings }: TitleWays,
+  { play, together, night, how, crew, stink, levels, settings }: TitleWays,
   waves: Waves,
   speaker: HTMLElement,
 ): HTMLElement {
@@ -32,7 +33,7 @@ export function titleScreen(
     'div',
     'ways',
     '',
-    el('div', 'row', '', button('Play', play, 'main'), late),
+    el('div', 'row', '', button('Play', play, 'main'), button('Play Together', together), late),
     el(
       'div',
       'row small',

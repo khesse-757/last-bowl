@@ -8,7 +8,7 @@ import { CLOUDS } from './gasView';
 /** Four small corners around whoever the next shot goes to. Only for the people at this screen. */
 export function aimMarks(to: Flat, w: World): void {
   w.heroes.forEach((h, i) => {
-    if (!h.on || !(((w.run.people || 1) >> i) & 1) || (h.act !== ACT.free && h.act !== ACT.melee)) return;
+    if (!h.on || !((w.screen >> i) & 1) || (h.act !== ACT.free && h.act !== ACT.melee)) return;
     const f = aimedAt(w, i, h.held);
     if (!f) return;
     const { half, high } = FOE_SIZE[f.kind] ?? FOE_SIZE[1];

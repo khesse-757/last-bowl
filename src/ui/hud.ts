@@ -176,7 +176,7 @@ export class Hud {
     const cards = this.inset.left + cardAt(w, w.crew);
     // the cards step aside for anyone flying behind them
     const screen: Screen = { width: this.canvas.width, x: camX, y: camY };
-    const flown = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === 0) && h.y - camY < 100 && h.x - camX < cards + 16);
+    const flown = w.heroes.some((h, i) => h.on && (w.crew < 3 || i === w.me) && h.y - camY < 100 && h.x - camX < cards + 16);
     const behind = covers(w, screen, { x: 0, y: 0, w: cards, h: 40 + this.inset.top });
     // a story, or the thief at work: nobody has to count his health now
     const watches = !!taleOf(w) || (w.room.scene === 1 && w.run.part === 1);
@@ -184,8 +184,8 @@ export class Hud {
     const quiet = w.room.scene === 8 && w.run.part === STEP.dinner;
     w.heroes.forEach((h, i) => {
       // your own you can always read. Those of your friends make room
-      g.globalAlpha = watches ? 0 : behind ? (i === 0 ? 0.75 : VEIL) : flown ? (i === 0 ? 0.55 : 0.35) : 1;
-      if (h.on && !quiet) playerCard(this.paint, w, h, i, slot++, this.inset, i === 0 ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
+      g.globalAlpha = watches ? 0 : behind ? (i === w.me ? 0.75 : VEIL) : flown ? (i === w.me ? 0.55 : 0.35) : 1;
+      if (h.on && !quiet) playerCard(this.paint, w, h, i, slot++, this.inset, i === w.me ? `${keyFor(this.guide, 'special')}!` : 'Ready!');
     });
     g.globalAlpha = 1;
     if (!this.view.travels) {
@@ -271,7 +271,7 @@ export class Hud {
     w.heroes.forEach((h, i) => {
       if (!h.on) return;
       const y = h.y - cy;
-      if (((w.run.people || 1) >> i) & 1) heroMarks(g, w, h, h.x - cx, y);
+      if ((w.screen >> i) & 1) heroMarks(g, w, h, h.x - cx, y);
       // friends off screen leave their number at the edge
       const x = Math.max(16, Math.min(this.canvas.width - 16, h.x - cx));
       if (h.act === ACT.down && w.crew > 1) {

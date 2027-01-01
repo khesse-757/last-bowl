@@ -320,7 +320,7 @@ const FRIEND_TINT = 0xd0c8e4;
 const FRIEND_SHOT = 0.4;
 const BACK = [-2, 3, 6, 1] as const;
 
-const plays = (w: World, i: number): boolean => ((w.run.people || 1) >> i) % 2 === 1;
+const plays = (w: World, i: number): boolean => (w.screen >> i) % 2 === 1;
 const shotAlpha = (w: World, owner: number): number => (plays(w, owner) ? 1 : FRIEND_SHOT);
 
 /** Heroes from back to front, each on his own strip of the lane, so four of them never become one blob. */

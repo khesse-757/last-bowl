@@ -59,7 +59,7 @@ export class Guest {
   private tick = 0;
 
   constructor(
-    private readonly line: Line,
+    private readonly line: Pick<Line, 'fast'>,
     readonly seats: readonly number[],
     tune: Tuning,
     room = 0,
@@ -74,6 +74,14 @@ export class Guest {
   /** The newest word of the host. */
   get last(): Frame | null {
     return this.newest;
+  }
+
+  /** A game of its own from the last word of the host, for when there is no host any more. */
+  world(): World | null {
+    if (!this.newest) return null;
+    const w = new World(1, this.guess.run.room, [-1, -1, -1, -1], this.guess.tune);
+    load(w, this.newest);
+    return w;
   }
 
   /** A message from the host. Anything odd in it throws, and whoever called throws it away. */
@@ -128,6 +136,15 @@ export class Guest {
     this.foes.step();
     this.friends.step();
     this.look();
+  }
+
+  /** The others are not there yet: stand in the new place and look at it. */
+  wait(): void {
+    if (this.ready || !this.newest) return;
+    load(this.guess, this.newest);
+    this.friends.step();
+    this.look();
+    this.show.events = [];
   }
 
   private start(f: Frame): void {
@@ -202,7 +219,7 @@ export class Guest {
   private say(people: number): void {
     const out = new Writer();
     out.u8(FAST.input);
-    out.num(this.newest?.tick ?? 0);
+    out.num(this.newest ? this.newest.tick + 1 : 0);
     out.num(this.heard);
     out.num(this.tick);
     for (let s = 0; s < people; s++) for (let back = 0; back < REPEATS; back++) out.u16(this.pressed.get(this.tick - back)?.[s] ?? 0);

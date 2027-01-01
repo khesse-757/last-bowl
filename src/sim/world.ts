@@ -107,7 +107,12 @@ export class World {
 
   /** The people this picture is for, one bit each. */
   get screen(): number {
-    return this.mine || this.run.people || 1;
+    return this.mine || this.run.people & 15 || 1;
+  }
+
+  /** The first of them: whose card is never in the way, and who the screen shakes for. */
+  get me(): number {
+    return 31 - Math.clz32(this.screen & -this.screen);
   }
 
   /** Players in the run, standing or not. */

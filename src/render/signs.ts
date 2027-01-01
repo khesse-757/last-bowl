@@ -14,7 +14,7 @@ const FRIEND = 0.4;
 const GAP = 44;
 
 function each(w: World, draw: (h: Hero, alpha: number) => void): void {
-  w.heroes.forEach((h, i) => h.on && h.act === ACT.signature && h.t > 1 && draw(h, ((w.run.people || 1) >> i) % 2 ? 1 : FRIEND));
+  w.heroes.forEach((h, i) => h.on && h.act === ACT.signature && h.t > 1 && draw(h, (w.screen >> i) % 2 ? 1 : FRIEND));
 }
 
 /** Things under and behind the fighters: the seal, the light in the lane, the bolt. All read from the hero's clock. */

@@ -24,7 +24,8 @@ export class Far {
   biggest = 0;
   /** How often something had to wait for the next snapshot. */
   waited = 0;
-  private acked = 0;
+  /** The newest frame it has for sure. -1 is none: 0 is a real one. */
+  private acked = -1;
   private heard = 0;
   private early = 0;
   private full = 0;
@@ -36,9 +37,12 @@ export class Far {
   private newest = 0;
   private events: (TickEvent & { seq: number })[] = [];
   private seq = 0;
+  /** The last frame that went out, as it went out. */
+  private told = -1;
+  private bytes: Uint8Array = new Uint8Array();
 
   constructor(
-    readonly line: Line,
+    readonly line: Pick<Line, 'fast'>,
     public seats: readonly number[],
   ) {}
 
@@ -46,7 +50,7 @@ export class Far {
   hear(bytes: Uint8Array, now: number): void {
     const from = new Reader(bytes);
     if (from.u8() !== FAST.input) return;
-    const [acked, heard, newest] = [from.num(), from.num(), from.num()];
+    const [acked, heard, newest] = [from.num() - 1, from.num(), from.num()];
     const rows = this.seats.map(() => Array.from({ length: REPEATS }, () => from.u16() & ALL_BUTTONS));
     this.quiet = 0;
     if (acked > this.acked && this.sent.has(acked)) {
@@ -85,10 +89,15 @@ export class Far {
     return held | late;
   }
 
-  tell(w: World, frame: Frame | null): void {
+  tell(w: World | null, frame: Frame | null): void {
     this.quiet++;
-    for (const e of w.events) if (travels(e)) this.events.push({ ...e, tick: w.run.tick, seq: ++this.seq });
+    if (w) for (const e of w.events) if (travels(e)) this.events.push({ ...e, tick: w.run.tick, seq: ++this.seq });
     if (!frame) return;
+    if (frame.tick === this.told) {
+      // the game waits. Two different frames with one number would mix both sides up, so the same one goes again
+      this.line.fast(this.bytes);
+      return this.tellEvents();
+    }
     const base = this.sent.get(this.acked) ?? null;
     let packed = packFrame(frame, base);
     if (base && frame.tick - this.full >= FULL) {
@@ -106,6 +115,8 @@ export class Far {
     out.int(this.early);
     out.add(packed.bytes);
     const bytes = out.done();
+    this.told = frame.tick;
+    this.bytes = bytes;
     this.size = bytes.length;
     this.biggest = Math.max(this.biggest, this.size);
     this.line.fast(bytes);
@@ -136,7 +147,8 @@ export class Far {
     this.held.clear();
     this.late.clear();
     this.events = [];
-    this.acked = this.newest = this.full = this.early = 0;
+    this.acked = this.told = -1;
+    this.newest = this.full = this.early = 0;
     this.heard = this.seq;
   }
 }
@@ -146,7 +158,7 @@ export class Host {
   readonly far = new Set<Far>();
   constructor(public world: World) {}
 
-  add(line: Line, seats: readonly number[]): Far {
+  add(line: Pick<Line, 'fast'>, seats: readonly number[]): Far {
     const f = new Far(line, seats);
     this.far.add(f);
     return f;
@@ -158,6 +170,12 @@ export class Host {
     const all = [0, 1, 2, 3].map((i) => here[i] ?? 0);
     for (const f of this.far) for (const seat of f.seats) all[seat] = f.buttons(seat, next);
     return all as unknown as Inputs;
+  }
+
+  /** Nothing moves yet, but everybody should see where he is. */
+  still(): void {
+    const frame = frameOf(this.world);
+    for (const f of this.far) f.tell(null, frame);
   }
 
   /** After every step. */
