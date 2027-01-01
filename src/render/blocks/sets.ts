@@ -7,7 +7,7 @@ import type { Paint } from './setKit';
 /** The back of a brick building at night. */
 const escape: Paint = (to, w) => {
   // only the rows near somebody, the rest is off the screen anyway
-  const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) & 1).map((h) => h.y);
+  const mine = w.heroes.filter((h, i) => h.on && (w.screen >> i) & 1).map((h) => h.y);
   const eye = mine.reduce((a, b) => a + b, 0) / Math.max(1, mine.length);
   to.box(-200, eye - 400, 890, 900, 0x1a1230);
   to.box(0, Math.max(ROOF, eye - 400), 490, 900, 0x4a2c4e);

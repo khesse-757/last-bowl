@@ -127,10 +127,14 @@ export class GameView {
     return this.passage.step();
   }
 
+  private turn = 0;
   async enter(room: Room['name'] | NonNullable<Room['place']>, far = 0): Promise<void> {
     // whoever leaves in the middle of a passage has left it
     this.passage.stop();
+    const turn = ++this.turn;
     const next = await Backdrop.load(room, far);
+    // somebody wants to be somewhere else by now
+    if (turn !== this.turn) return;
     const { scene, normals, gas } = this.pipeline;
     scene.removeChildren();
     this.backdrop = next;
@@ -140,6 +144,7 @@ export class GameView {
     normals.addChild(this.stage.normal);
     gas.addChild(this.gas.view);
     this.effects.clear();
+    this.cast.answers.clear();
   }
 
   resize(width: number, height: number): void {
@@ -152,9 +157,10 @@ export class GameView {
     return this.fixedQuality ?? this.auto.tier;
   }
 
-  on(e: SimEvent): void {
+  on(e: SimEvent, w: World): void {
+    this.cast.answers.on(e, w);
     this.effects.on(e);
-    this.screenShow.on(e);
+    this.screenShow.on(e, w.me);
     this.thunder.on(e);
     const { type, n, dir } = e;
     if (type === 'shake' || type === 'boost' || type === 'bigone') this.camera.shake(n * this.shakeScale, type === 'shake' ? dir : 0);
@@ -203,9 +209,10 @@ export class GameView {
     // the moon needs the top of the picture for its eye, so there the street sits a little lower
     this.camera.follow(w, width, this.raise * (overStreet(w) ? 0.55 : 1));
     this.effects.share = this.quality === 0 ? 0.5 : 1;
-    this.effects.people = w.run.people || 1;
+    this.effects.people = w.screen;
     this.effects.hot = w.heroes.map((h) => h.chili > 0);
     this.effects.step();
+    this.cast.answers.step();
     this.thunder.step();
     this.screenShow.step();
     this.drift?.update(
@@ -266,13 +273,14 @@ export class GameView {
     this.over.begin(x, lift);
     this.dim(w);
     this.thunder.draw(this.over, w);
+    if (!travels) this.cast.answers.marks(this.over, w);
     if (!travels) aimMarks(this.over, w);
     melted(this.over, w);
     if (isBlue(w)) blueLight(this.over, w, x, width, lift);
     // the light of the last fart is still in everybody's eyes
     if (w.room.scene === 8 && w.run.part === STEP.dinner && w.run.partT < 76)
       this.over.box(x - 4, lift - 10, width + 8, 300, 0xffffff, Math.min(1, 1 - (w.run.partT - 12) / 64));
-    this.gas.update(w.gas.puffs, x, lift, low, w.run.people || 1);
+    this.gas.update(w.gas.puffs, x, lift, low, w.screen);
     const lights = this.backdrop.lights(x, lift, this.view.width, this.time, this.cast.reduceFlash).slice(0, low ? 4 : 12);
     if (w.room.scene === 8) lights.unshift(...finaleLights(w, x, lift));
     lights.unshift(...tinLight(w, x, lift), ...stoopLights(w, x, lift, this.view.width));

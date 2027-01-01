@@ -32,7 +32,7 @@ export class Camera {
   private limit(x: number, w: World, width: number): number {
     // the menu has its buttons on the left
     if (w.room.place === 'menu') return middle(w) - width * 0.71;
-    const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.x);
+    const mine = w.heroes.filter((h, i) => h.on && (w.screen >> i) % 2).map((h) => h.x);
     const [left, right] = [Math.min(...mine), Math.max(...mine)];
     // a pair that stands far apart gets less room at the edges
     const edge = Math.min(width * 0.32, (width - (right - left)) / 2);
@@ -53,7 +53,7 @@ export class Camera {
   /** In a tower the picture climbs along, with more room above than below. */
   private height(w: World, raise: number): number {
     if (!topOf(w)) return raise;
-    const mine = w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y);
+    const mine = w.heroes.filter((h, i) => h.on && (w.screen >> i) % 2).map((h) => h.y);
     const { part, partT } = w.run;
     // a jump that knows where it goes takes the picture along
     if (w.room.scene === 8 && part === STEP.leap) {
@@ -76,7 +76,7 @@ export class Camera {
     const goal = this.limit(middle(w) + this.ahead - width / 2, w, width);
     this.x += (goal - this.x) * 0.12;
     // up on the platforms the picture comes back down, so nobody at this screen loses his head
-    const top = Math.min(FLOOR + baseOf(w), ...w.heroes.filter((h, i) => h.on && ((w.run.people || 1) >> i) % 2).map((h) => h.y));
+    const top = Math.min(FLOOR + baseOf(w), ...w.heroes.filter((h, i) => h.on && (w.screen >> i) % 2).map((h) => h.y));
     // on the moon the street is somewhere else
     const base = baseOf(w);
     const goalY = base + Math.max(0, Math.min(raise, raise - (FLOOR + base - 70 - top)));

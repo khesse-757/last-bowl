@@ -17,7 +17,7 @@ import { defaultTuning, type Tuning } from '../sim/tuning';
 import { ROOMS } from '../sim/rooms';
 import type { World } from '../sim/world';
 import { debugPanel, savedTuning } from '../ui/debugPanel';
-import { button } from '../ui/dom';
+import { button, el } from '../ui/dom';
 import { Hud } from '../ui/hud';
 import { pauseScreen, roomScreen, settingsScreen, spiceRow, titleScreen } from '../ui/menus';
 import { relabel } from '../ui/keycaps';
@@ -37,6 +37,7 @@ import { howToScreen } from '../ui/howTo';
 import { stinkScreen } from '../ui/stink';
 import { facing, metAs } from '../ui/bossPages';
 import type { StinkPage } from '../ui/stinkPages';
+import { connectionScreen } from '../ui/connection';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
 import { sceneSelect } from '../ui/sceneSelect';
@@ -45,14 +46,22 @@ import { atLastBowl, canSkip as canSkipChange, KNOWS } from '../sim/scenes/final
 import { lastCall } from '../sim/scenes/blue/last';
 import { enterRoom, startScene } from '../sim/scenes';
 import { OUTRO, outroOver } from '../sim/scenes/outro';
-import { resultsScreen } from '../ui/results';
+import { resultsScreen, type ResultParts } from '../ui/results';
 import { Tally } from './tally';
 import { bestFor, crewOf } from './waves';
 import { CHAPTERS, FIRST_SCENE, FRESH, SCENE_ROOMS, STORM } from '../sim/scenes/rooms';
-import { Session } from './session';
+import { Session, type NetGame } from './session';
+import type { Evening } from './evening';
+import type { Stage } from './eveningParts';
+import type { Show } from '../net/talk';
+import { readCode } from './codes';
+import { sitDown } from './sitDown';
+import { wordScreen } from '../ui/together';
 import { TitleLife } from './titleLife';
 
 const TOUCH_RAISE = 46;
+/** The booth sits above the lobby, so everybody can see who came. */
+const BOOTH_RAISE = { tall: 62, low: 92 } as const;
 /** A bit more on very short screens, where the Special button would sit on the lane. */
 const SHORT_RAISE = 82;
 
@@ -81,6 +90,8 @@ export class App {
   private readonly link = new URLSearchParams(location.search);
   private session: Session | null = null;
   private title: World;
+  /** The booth, while friends arrive. */
+  private table: World | null = null;
   private readonly life = new TitleLife();
   private screen: HTMLElement | null = null;
   /** The first tap has happened. Until then an upright phone shows an upright poster. */
@@ -110,6 +121,12 @@ export class App {
   /** True while the next scene loads. */
   private moving = false;
   private was = 0;
+  /** Playing together. Nothing of it is loaded, and nothing connects to anything, until somebody opens it. */
+  private evening: Evening | null = null;
+  private veil: HTMLElement | null = null;
+  private skipSince = 0;
+  private line: HTMLElement | null = null;
+  private lineT = 0;
 
   static async start(root: HTMLElement): Promise<App> {
     const view = await GameView.create();
@@ -131,7 +148,7 @@ export class App {
     const wantsDebug = this.link.has('debug');
     this.view.wide = this.link.has('wide');
     onPads((gone) => {
-      if (gone && this.session && this.session.people.length > 1 && !this.screen) this.togglePause();
+      if (gone && !this.evening && this.session && this.session.people.length > 1 && !this.screen) this.togglePause();
       relabel();
     });
     this.tune = wantsDebug ? savedTuning() : defaultTuning();
@@ -153,10 +170,14 @@ export class App {
       tapped: () => this.synth.unlock(),
       hidden: () => {
         this.synth.sleep();
-        if (this.session && !this.screen) this.togglePause();
+        if (this.evening) this.evening.hidden(true);
+        else if (this.session && !this.screen) this.togglePause();
       },
-      shown: () => this.synth.wake(),
-      left: () => this.session && !this.screen && this.togglePause(),
+      shown: () => {
+        this.synth.wake();
+        this.evening?.hidden(false);
+      },
+      left: () => !this.evening && this.session && !this.screen && this.togglePause(),
     });
     addEventListener('keydown', (e) => {
       const w = this.session?.world;
@@ -199,6 +220,8 @@ export class App {
     const go = () => {
       this.started = true;
       this.reshape();
+      const code = readCode(location.hash.slice(1));
+      if (code.kind === 'room') return void this.together(code.room);
       void (this.link.has('crowd') ? this.play(true) : this.link.has('scenes') ? this.showScenes() : this.showTitle());
     };
     this.resize();
@@ -206,11 +229,11 @@ export class App {
   }
 
   private async showTitle(): Promise<void> {
-    this.session = null;
+    this.session = this.table = null;
     this.hud.clear();
     await this.view.enter('menu');
     this.resize();
-    this.show(titleScreen({ play: () => this.showSeats(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), levels: () => void this.showScenes(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves(), this.speaker())); // prettier-ignore
+    this.show(titleScreen({ play: () => this.showSeats(), together: () => void this.together(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), levels: () => void this.showScenes(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves(), this.speaker())); // prettier-ignore
   }
 
   private spice(): HTMLElement {
@@ -256,13 +279,17 @@ export class App {
         this.confirm = null;
         if (skipped) toFight(s.world);
         this.show(null);
+        this.evening?.show(null);
         s.opened();
       },
+      undefined,
+      this.askSkip(),
     );
+    this.stories = story;
     this.show(story.root);
-    onSecondFinger(story.button, story.skip);
+    onSecondFinger(story.button, this.askSkip() ?? story.skip);
     this.waited = 0;
-    this.confirm = story.skip;
+    this.confirm = this.askSkip() ?? story.skip;
     this.confirmBy = BTN.skip;
   }
 
@@ -280,12 +307,21 @@ export class App {
         then();
       },
       PAYOFF,
+      this.askSkip(),
     );
+    this.stories = story;
     this.show(story.root);
-    onSecondFinger(story.button, story.skip);
+    onSecondFinger(story.button, this.askSkip() ?? story.skip);
     this.waited = 0;
-    this.confirm = story.skip;
+    this.confirm = this.askSkip() ?? story.skip;
     this.confirmBy = BTN.skip;
+  }
+
+  /** The pictures that are up, for when everybody has voted them away. */
+  private stories: { skip: () => void; button: HTMLElement } | null = null;
+  private askSkip(): (() => void) | undefined {
+    const { evening } = this;
+    return evening ? () => evening.skip() : undefined;
   }
 
   /** The scene is over and the picture is shut: how was it, and on, or first the results of a chapter. */
@@ -296,9 +332,14 @@ export class App {
     if (scene === STORM || scene === FRESH) return this.showResults(s, this.after, scene);
     const chapter = CHAPTERS.find((c) => c.to === scene);
     const results = () => this.showResults(s, scene + 1);
-    const on = () => (scene === SCENE_ROOMS.length ? this.showPayoff(s, results) : chapter ? results() : void this.goTo(s, scene + 1));
+    const on = () =>
+      scene === SCENE_ROOMS.length
+        ? (this.evening?.show('payoff'), this.showPayoff(s, results))
+        : chapter
+          ? results()
+          : void this.goTo(s, scene + 1);
     // the real game never stops to ask: the crew runs right on into the next place
-    if (!this.link.has('scenes')) return on();
+    if (!this.link.has('scenes') || this.evening) return on();
     this.show(ratingScreen(scene, s.crew, scene === SCENE_ROOMS.length, on));
   }
 
@@ -308,6 +349,7 @@ export class App {
   }
 
   private leave(): void {
+    if (this.evening) return this.evening.home();
     void (this.link.has('scenes') || this.picked ? this.showScenes() : this.showTitle());
   }
 
@@ -323,6 +365,7 @@ export class App {
     this.hud.clear();
     if (scene === STORM || scene === FRESH || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
     enterRoom(s.world, at);
+    this.evening?.went(s.world);
     this.seenIt(s, scene);
     this.hurry = false;
     this.view.camera.snap(s.world, this.view.view.width, this.view.raise);
@@ -333,12 +376,14 @@ export class App {
   /** Between two scenes. Whoever has seen this way before may skip it. */
   private walk(s: Session, skip: boolean): void {
     const scene = s.world.room.scene ?? 0;
+    this.skipButton.textContent = 'Skip';
     this.skipButton.hidden = !knowsWay(scene);
     if (!s.walk() && !(skip && knowsWay(scene))) return;
     this.skipButton.hidden = true;
     this.view.arrive();
     learnWay(scene);
     this.hud.walked = true;
+    this.evening?.arrived();
     s.opened();
   }
 
@@ -350,7 +395,7 @@ export class App {
     const last = next > SCENE_ROOMS.length;
     const again = () => void (bonus ? this.goTo(s, bonus) : this.playScene(chapter?.from ?? 1));
     const w = s.world;
-    const { root, press } = resultsScreen({
+    const words = {
       title: bonus === STORM ? 'Sock Storm' : bonus ? 'Clear the Air' : (chapter?.name ?? ''),
       small:
         bonus === STORM
@@ -362,18 +407,31 @@ export class App {
               : `Chapter ${n + 1} of ${CHAPTERS.length}`,
       big: bonus === STORM ? `${w.run.c} hits in a row` : bonus ? (MEDAL_WORDS[medalOf(w.run.c)] ?? '') + `${w.run.c} in a row` : undefined,
       crew: s.members,
+    };
+    this.evening?.show('results', words);
+    this.results(words, [
+      { text: last ? 'Done' : 'Next', go: () => void (last ? this.leave() : this.goTo(s, next)) },
+      ...(this.evening ? [{ text: 'To the booth', go: () => this.evening?.home() }] : [{ text: 'Play again', go: again }]),
+      ...(bonus
+        ? []
+        : [
+            { text: 'Sock Storm', go: () => void this.goTo(s, STORM) },
+            { text: 'Clear the Air', go: () => void this.goTo(s, FRESH) },
+          ]),
+    ]);
+  }
+  /** The same numbers and the same awards on every device. Only the host has ways on. */
+  private results(
+    words: Pick<ResultParts, 'title' | 'small' | 'big' | 'crew'>,
+    ways: ResultParts['ways'],
+    aside: ResultParts['ways'] = [],
+  ): void {
+    const { root, press } = resultsScreen({
+      ...words,
       sheets: this.view.sheets,
       tick: () => this.synth.tone({ wave: 'triangle', from: 660, to: 880, seconds: 0.06, gain: 0.2 }),
-      ways: [
-        { text: last ? 'Done' : 'Next', go: () => void (last ? this.leave() : this.goTo(s, next)) },
-        { text: 'Play again', go: again },
-        ...(bonus
-          ? []
-          : [
-              { text: 'Sock Storm', go: () => void this.goTo(s, STORM) },
-              { text: 'Clear the Air', go: () => void this.goTo(s, FRESH) },
-            ]),
-      ],
+      ways,
+      aside,
     });
     this.show(root);
     this.atHome = true;
@@ -513,6 +571,7 @@ export class App {
   }
 
   private togglePause(): void {
+    if (this.evening) return this.session && !this.screen ? this.evening.pause(true) : undefined;
     if (!this.session) return;
     // closing the pictures would be a skip, and only Skip skips
     if (this.confirm && this.confirmBy === BTN.skip) return;
@@ -587,19 +646,28 @@ export class App {
 
   private resize(): void {
     this.view.resize(glass.width, glass.height);
-    this.view.raise = this.session && canTouch() ? (glass.height < 340 ? SHORT_RAISE : TOUCH_RAISE) : 0;
+    this.view.raise =
+      this.session && canTouch()
+        ? glass.height < 340
+          ? SHORT_RAISE
+          : TOUCH_RAISE
+        : this.table
+          ? glass.height < 460
+            ? BOOTH_RAISE.low
+            : BOOTH_RAISE.tall
+          : 0;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
     const inset = safeArea(this.probe);
     const world = (css: number, bar: number) => Math.max(0, Math.ceil((css * resolution - bar) / scale));
     this.hud.inset = { left: world(inset.left, x), right: world(inset.right, x), top: world(inset.top, y) };
     this.placeTouch();
-    this.view.camera.snap(this.session?.world ?? this.title, this.view.view.width, this.view.raise);
+    this.view.camera.snap(this.session?.world ?? this.table ?? this.title, this.view.view.width, this.view.raise);
   }
 
   private draw(): void {
     if (this.session) this.session.draw();
-    else this.view.draw(this.title);
+    else this.view.draw(this.table ?? this.title);
   }
 
   private step(): void {
@@ -609,6 +677,7 @@ export class App {
     const held = people.some((bits) => bits & BTN.skip);
     const pressed = held && !this.skipHeld;
     this.skipHeld = held;
+    if (this.evening) return this.stepTogether(this.evening, people, held, pressed);
     if (!this.session) {
       this.life.step(this.title);
       this.view.step(this.title);
@@ -634,28 +703,248 @@ export class App {
     this.session.step(people.map((bits) => (skip ? bits | BTN.skip : bits & ~BTN.skip)));
     this.skipButton.hidden = !canSkip(this.session.world);
     if (this.link.has('crowd')) keepCrowd(this.session.world);
-    const { world } = this.session;
+    this.afterStep(this.session, skip);
+  }
+
+  /** What a step means for the buttons, the records and the next screen. */
+  private afterStep(s: Session, skip: boolean): void {
+    const { world } = s;
+    const host = !this.evening || !!this.evening.host;
     const boss = world.run.tick % 30 ? -1 : facing(world);
     if (boss >= 0) learnWay(metAs(boss));
-    const [me] = world.heroes;
+    const me = world.heroes[world.me];
     const last = atLastBowl(world);
-    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : last ? (world.run.a ? 0 : BTN.special) : ~0);
-    this.controls.touch.call(lastCall(world));
+    // his part is done, now it is up to his friends
+    const letGo = last && !!((world.run.b >> world.me) & 1);
+    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : last ? (world.run.a || letGo ? 0 : BTN.special) : ~0);
+    this.controls.touch.call(lastCall(world) && !letGo);
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
+    if (!host) return;
     if (world.run.phase === PHASE.done) {
       // once everybody posed and said his line, anybody in a hurry may skip the way out
       if (world.run.t > OUTRO.fart && skip) this.hurry = true;
       return outroOver(world) || this.hurry ? this.sceneDone() : undefined;
     }
-    if (world.run.phase === PHASE.over && world.run.t === 50) return this.gameOver();
+    if (world.run.phase === PHASE.over && world.run.t === 50) return this.evening ? this.overTogether(true) : this.gameOver();
     // every new wave and every ending starts a fresh count
     if (world.run.t !== 1 || world.room.scene) return;
     const crew = crewOf(world);
     if (this.toBeat < 0) this.toBeat = bestFor(loadWaves(), crew);
     // the first run ever has nothing to beat
-    if (!saveWave(world.run.bestWave, crew) || !this.toBeat || world.run.bestWave <= this.toBeat || this.toldBest) return;
+    const best = saveWave(world.run.bestWave, crew);
+    if (this.evening && world.run.bestWave) this.evening.host?.best(world.run.bestWave, crew);
+    if (!best || !this.toBeat || world.run.bestWave <= this.toBeat || this.toldBest) return;
     this.toldBest = true;
     this.hud.big.record(`Wave ${world.run.wave}`);
     storyCue(this.synth, 4, 2);
+  }
+
+  // ---- playing together
+
+  private async together(code?: string): Promise<void> {
+    this.session = null;
+    this.hud.clear();
+    this.show(el('section', 'screen shade', '', el('p', 'note', 'One moment')));
+    try {
+      const { Evening } = await import('./evening');
+      const evening = (this.evening = new Evening(this.stage()));
+      addEventListener('pagehide', () => evening.closing(), { once: true });
+    } catch {
+      // no internet, or a newer version is online and this one's files are gone
+      return this.show(wordScreen('That did not load', 'Check your internet, then open the page again.', [{ text: 'Refresh', go: () => location.reload() }])); // prettier-ignore
+    }
+    if (code) return void this.evening.joinIt(code);
+    this.evening.menu();
+  }
+
+  /** What an evening may do with the app. */
+  private stage(): Stage {
+    return {
+      sheets: this.view.sheets,
+      show: (screen) => this.show(screen),
+      veil: (screen) => {
+        this.veil?.remove();
+        this.veil = screen;
+        if (screen) this.root.append(screen);
+      },
+      title: () => {
+        this.evening = null;
+        this.line?.remove();
+        this.line = null;
+        void this.showTitle();
+      },
+      secret: (what) => {
+        this.evening = null;
+        if (what.kind === 'survival') void this.showRooms();
+        else void this.showScenes();
+      },
+      booth: async (world) => {
+        this.session = null;
+        this.table = world;
+        this.hud.clear();
+        await this.view.enter(ROOMS[FIRST_SCENE]?.place ?? 'kitchen', 1);
+        this.resize();
+      },
+      play: async (net, room, part, crew, made) => {
+        const at = ROOMS[room];
+        const seed = Math.floor(performance.now() * 1000) >>> 0;
+        const s = new Session(seed, room, crew, this.tune, this.view, this.hud, this.synth, this.music, crew.spice, this.settings.aimHelp, { ...net, world: crew.from }); // prettier-ignore
+        // Late Night goes on where it was, unless the last bowl was gone already
+        if (crew.from && (at?.scene || s.world.run.phase === PHASE.over)) tryAgain(s.world);
+        else if (part) startScene(s.world, part);
+        made(s.world);
+        await this.view.enter(at?.place ?? at?.name ?? 'street', at?.scene);
+        // he left while it was loading
+        if (!this.evening || this.evening.host !== net.host) return;
+        this.begin(s);
+        this.seenIt(s, at?.scene ?? 0);
+      },
+      follow: (net, room, how) => this.follow(net, room, how),
+      present: (show) => this.present(show),
+      skipped: () => this.skipped(),
+      again: () => {
+        const s = this.session;
+        if (!s || s.world.run.phase !== PHASE.over) return;
+        tryAgain(s.world);
+        this.evening?.show(null);
+        this.toldBest = false;
+        this.toBeat = -1;
+        this.show(null);
+      },
+      arrives: (seat, hero) => {
+        const w = this.session?.world;
+        if (w) sitDown(w, seat, hero);
+      },
+      best: (wave, crew) => {
+        if (saveWave(wave, crew)) this.hud.big.record(`Wave ${wave}`);
+      },
+      note: (text) => this.session && this.hud.say('', text, 2.4, '#8affb0', true),
+      sound: (what, hero) => (what === 'farts' ? this.synth.fart(hero) : this.sits(hero)),
+      settings: (back) => this.showSettings(back),
+      test: (back) => this.show(connectionScreen(() => import('../net/checkup').then(({ checkup }) => checkup()), back)),
+      hero: () => this.choices.seats[0]?.hero ?? HERO.jarl,
+    };
+  }
+  /** A cushion, and something only he sounds like. */
+  private sits(hero: number): void {
+    this.synth.hiss({ from: 700, to: 160, seconds: 0.12, gain: 0.3 });
+    this.synth.fart(hero, 0.8);
+  }
+
+  private begin(s: Session): void {
+    this.table = null;
+    this.hud.clear();
+    this.session = s;
+    this.toldBest = this.hurry = false;
+    this.toBeat = -1;
+    this.controls.deal(s.people.length);
+    this.show(null);
+    this.resize();
+    if (s.world.room.scene) s.opened();
+  }
+
+  /** A guest goes where the host is, and waits at the door until he has seen it once. */
+  private async follow(net: NetGame, room: number, how: 'new' | 'walk'): Promise<void> {
+    const at = ROOMS[room];
+    const old = how === 'walk' ? this.session : null;
+    if (old) this.view.leave(old.world);
+    await this.view.enter(at?.place ?? at?.name ?? 'street', at?.scene);
+    // the host may be somewhere else by now, or back at the table
+    const stale = () => !this.evening || !net.guest || this.evening.net.guest !== net.guest;
+    while (!stale() && !net.guest?.last) await new Promise((go) => setTimeout(go, 30));
+    if (stale()) return;
+    net.guest?.wait();
+    if (!old) return this.begin(new Session(0, room, { heroes: [], robots: [] }, this.tune, this.view, this.hud, this.synth, this.music, 1, true, net)); // prettier-ignore
+    old.follow(net);
+    this.hud.clear();
+    this.view.camera.snap(old.world, this.view.view.width, this.view.raise);
+    this.view.travel(old.world);
+    this.show(null);
+  }
+
+  /** The host put a picture up. */
+  private present(show: Show): void {
+    const s = this.session;
+    if (!s) return;
+    if (show.what === 'over') return this.overTogether(false);
+    if (show.what === 'results') return this.results(show.data as ResultParts, [], [{ text: 'Leave', go: () => this.evening?.leave() }]);
+    if (show.what === 'story') this.showStory(s);
+    else this.showPayoff(s, () => undefined);
+  }
+
+  /** No bowls left. The game behind it waits for one press, whoever it comes from. */
+  private overTogether(host: boolean): void {
+    const s = this.session;
+    if (!s || !this.evening) return;
+    if (host) this.evening.show('over');
+    this.waited = 0;
+    this.again = () => this.evening?.again();
+    const waves = loadWaves();
+    this.show(overScreen(s.world, this.view.sheets, { best: bestFor(waves, crewOf(s.world)), ever: waves.all, fresh: this.toldBest }, () => this.evening?.again(), () => (host ? this.evening?.home() : this.evening?.leave()))); // prettier-ignore
+  }
+
+  /** Everybody has pressed Skip. */
+  private skipped(): void {
+    const s = this.session;
+    if (!s) return;
+    if (this.confirm && this.confirmBy === BTN.skip) this.stories?.skip();
+    else if (this.evening?.host) this.skips = true;
+  }
+
+  private stepTogether(e: Evening, people: readonly number[], held: boolean, pressed: boolean): void {
+    e.tick();
+    if (this.evening !== e) return;
+    this.netLine(e);
+    const s = this.session;
+    if (!s) {
+      const w = this.table ?? this.title;
+      if (!this.table) this.life.step(w);
+      this.view.step(w);
+      return;
+    }
+    const all = people.reduce((n, bits) => n | bits, 0);
+    const fresh = all & ~this.was;
+    this.was = all;
+    if (this.view.travels) {
+      this.walk(s, this.skips || pressed);
+      this.skips = false;
+      return;
+    }
+    if (this.confirm && this.screen) {
+      if (++this.waited > 20 && fresh & this.confirmBy && !this.onButton()) this.confirm();
+      if (this.confirmBy === BTN.skip) this.countSkips(e, this.stories?.button);
+      return this.holdsSkip(e, held);
+    }
+    if (this.again && ++this.waited > 60 && fresh & (BTN.jump | BTN.smash) && !this.onButton()) this.again();
+    if (!e.runs) return;
+    // a press of mine is a vote. What all of us want comes back as `skips`, and only the host's game listens to it
+    const skip = this.skips && !!e.host;
+    const taps = pressed || (this.skips && !e.host);
+    this.skips = false;
+    if (taps && canSkip(s.world)) e.skip();
+    this.holdsSkip(e, held);
+    const busy = !!this.screen;
+    s.step(people.map((bits) => (busy ? 0 : bits & ~BTN.skip) | (skip ? BTN.skip : 0)));
+    this.skipButton.hidden = busy || !canSkip(s.world);
+    this.countSkips(e, this.skipButton);
+    this.afterStep(s, skip);
+  }
+  /** Behind `?net` and `?debug`: how the connection is doing. */
+  private netLine(e: Evening): void {
+    if (!this.link.has('net') && !this.link.has('debug')) return;
+    this.line ??= this.root.appendChild(el('p', 'net-line'));
+    if (++this.lineT % 20 === 0) this.line.textContent = e.stats;
+  }
+
+  /** How many want to skip this. */
+  private countSkips(e: Evening, on?: HTMLElement): void {
+    const [have, need] = e.state?.skip ?? [0, 0];
+    const text = have ? `Skip ${have}/${need}` : 'Skip';
+    if (on && on.textContent !== text) on.textContent = text;
+  }
+  /** The host can skip alone, if he means it: two seconds. */
+  private holdsSkip(e: Evening, held: boolean): void {
+    this.skipSince = held || this.root.querySelector('button.skip:active') ? this.skipSince + 1 : 0;
+    if (this.skipSince === 120) e.host?.vote(e.host.me, true);
   }
 }

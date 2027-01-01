@@ -228,9 +228,22 @@ Each hero has a favorite bowl that heals them double. Any food heals anyone.
 1. **Play**: Last Call, the first stage. Later: pick any cleared stage.
 2. **Late Night**: survival. The old street of waves for now, marked early.
    `?scenes` opens any scene directly, with any crew, and asks how fun it was afterwards. Only there. In the real game scenes flow into each other.
-3. **Play Together**: host or join a room.
-4. **Enter Code**: one box for room codes and secret words.
-5. **Settings**
+3. **Play Together**: Host gives a code, a link and a QR code. Join takes the code, and every secret word in the same box.
+4. **Settings**
+
+### Play Together
+
+The lobby is the booth at the shop. Whoever joins drops into his seat with his own sound, picks a hero, and can show off. The same hero twice is
+fine. The host picks the level, the spice and whether robots take empty seats. When everybody has pressed Ready, chopsticks count down. After a
+run everybody is back in the booth with the same code.
+
+- Everybody has his own camera. A friend outside of it looks in from the edge, red when he needs help.
+- Two people can share one device. Only those two stay on one screen together.
+- Anybody can take a break: ten seconds, once a minute. If the host looks away, everybody waits.
+- Skip needs everybody, and shows how many want it. The host can hold it for two seconds.
+- The last fart waits for everybody, or five seconds after the first one.
+- Boss warnings are a third of a second longer than alone, so they stay fair for somebody far away.
+- A best wave counts for every device that was there, in the list for that many people.
 
 ### Codes
 

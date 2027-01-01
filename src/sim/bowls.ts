@@ -11,6 +11,8 @@ import type { World } from './world';
 
 /** What the crew starts with, and gets back when it tries again. */
 export const fullBowls = (w: World): number => w.tune.bowls.start + Math.max(0, w.crew - 1);
+/** In `run.robots`, above the four seats: friends play on many devices. */
+export const APART = 16;
 export const isRobot = (w: World, i: number): boolean => ((w.run.robots >> i) & 1) === 1;
 
 /** Fish cakes count for the whole crew. Enough of them fill a bowl. */
@@ -28,7 +30,7 @@ export function addCakes(w: World, i: number, count: number): void {
 /** A bowl breaks and he is back on his feet. The last one ends the run. Robots never cost anybody a bowl. */
 export function spendBowl(w: World, i: number): void {
   const h = w.heroes[i];
-  if (!h || w.run.phase === PHASE.over || w.run.phase === PHASE.done) return;
+  if (w.guess || !h || w.run.phase === PHASE.over || w.run.phase === PHASE.done) return;
   if (!isRobot(w, i)) {
     w.run.last = h.hitBy;
     w.run.bowls--;

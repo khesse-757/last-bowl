@@ -1,3 +1,4 @@
+import { holdsFoe } from '../fair';
 import { blast } from '../blast';
 import { FOE_SIZE, groundBelow, moveBody, toward } from '../body';
 import { alive, FOE_KEYS, hitFoe, isBoss, spiceOf } from '../combat';
@@ -65,7 +66,7 @@ export function stepFoe(w: World, f: Foe): void {
     f.freeze--;
     return;
   }
-  f.t = (f.t + 1) % 52000;
+  if (!holdsFoe(w, f)) f.t = (f.t + 1) % 52000;
   if (f.mark > 0) f.mark--;
   if (f.mode === MODE.dying) return dying(w, f);
   burn(w, f);

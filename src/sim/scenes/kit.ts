@@ -15,6 +15,8 @@ export interface Goal {
   hurry?: boolean;
   /** It opens with a fart: jump again right under it. */
   fart?: boolean;
+  /** Stand here and send a Punt to whatever hangs over this spot. */
+  punt?: number;
   /** Get low. */
   duck?: boolean;
 }

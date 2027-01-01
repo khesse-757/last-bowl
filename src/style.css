@@ -1660,3 +1660,344 @@ small.best {
 .juke-card button {
   min-width: 96px;
 }
+
+/* ---- playing together */
+.veil {
+  z-index: 5;
+}
+.word {
+  width: min(520px, 100%);
+}
+.word p {
+  text-wrap: balance;
+}
+.noodle {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px;
+}
+.noodle i {
+  width: 12px;
+  height: 12px;
+  background: var(--gold);
+  animation: noodle 1.2s steps(2) infinite;
+}
+.noodle i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.noodle i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes noodle {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.news {
+  min-height: 1.35em;
+  color: var(--gold);
+}
+.two-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  text-align: center;
+}
+.code-box {
+  width: 150px;
+  min-height: 52px;
+  margin: 4px;
+  padding: 6px 10px;
+  border: 4px solid var(--line);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--gold);
+  font: inherit;
+  font-size: 27px;
+  letter-spacing: 0.12em;
+  text-align: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.code-box::placeholder {
+  color: var(--line);
+}
+.lobby {
+  justify-content: space-between;
+}
+.lobby-top {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 10px;
+}
+.lobby-top .news {
+  justify-self: center;
+  margin: 6px 0;
+  padding: 4px 10px;
+  text-align: center;
+  background: rgba(18, 10, 32, 0.8);
+}
+.lobby-top .news:empty {
+  display: none;
+}
+.tonight {
+  display: flex;
+  align-items: stretch;
+  background: #1c1230;
+  border: 4px solid var(--line);
+  grid-column: 3;
+}
+.qr {
+  position: static;
+  width: 104px;
+  height: 104px;
+}
+.code-card {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 4px 12px 6px;
+}
+.code-card small {
+  font-size: 13.5px;
+  color: #c9b8e8;
+}
+.room-code {
+  font-weight: 400;
+  font-size: 40px;
+  line-height: 44px;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+}
+.code-card button {
+  min-height: 36px;
+  padding: 6px 14px;
+}
+.lobby-panel {
+  width: min(900px, 100%);
+  padding: 8px 12px;
+  background: rgba(28, 18, 48, 0.93);
+  border: 4px solid var(--line);
+}
+.chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 2px 6px;
+  background: var(--ink);
+  border-bottom: 4px solid var(--line);
+}
+.chip canvas {
+  position: static;
+  width: 40px;
+  height: 34px;
+  flex: none;
+}
+.chip b {
+  display: block;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 17px;
+}
+.chip small {
+  display: block;
+  font-size: 12px;
+  line-height: 13px;
+  color: #c9b8e8;
+}
+.chip.me b {
+  color: var(--gold);
+}
+.chip.ready {
+  border-color: #3bd671;
+}
+.chip.ready small {
+  color: #8affb0;
+}
+.chip.off {
+  opacity: 0.55;
+}
+.heroes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 13.5px;
+}
+.heroes button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 2px 8px;
+  font-size: 14px;
+}
+.heroes canvas {
+  position: static;
+  width: 44px;
+  height: 36px;
+}
+.heroes small {
+  font-size: 13.5px;
+}
+.lobby-go {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+.order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.order button,
+.order select {
+  min-height: 40px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+.order select {
+  margin: 4px;
+  border: 0;
+  border-radius: 0;
+  font-family: inherit;
+  color: var(--cream);
+  background: var(--plum);
+  box-shadow:
+    0 -4px 0 var(--line),
+    0 4px 0 var(--ink);
+}
+.order p {
+  margin: 4px;
+  font-size: 15px;
+}
+/* chopsticks: two come together over the table, three times */
+.sticks {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sticks.on {
+  display: block;
+}
+.sticks i {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  width: 12px;
+  height: 46%;
+  background: linear-gradient(90deg, #8a4a16 0 4px, #d8862a 4px 8px, #ffc145 8px);
+  border: 3px solid var(--ink);
+  transform-origin: 50% 0;
+  animation: stick 1s steps(4) infinite;
+}
+.sticks i:nth-child(2) {
+  animation-name: stick-back;
+}
+.sticks b {
+  position: absolute;
+  top: 34%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: 400;
+  font-size: 72px;
+  color: var(--gold);
+  text-shadow: 0 6px 0 var(--ink);
+}
+@keyframes stick {
+  0%,
+  100% {
+    transform: translateX(-60px) rotate(-16deg);
+  }
+  50% {
+    transform: translateX(-16px) rotate(-3deg);
+  }
+}
+@keyframes stick-back {
+  0%,
+  100% {
+    transform: translateX(48px) rotate(16deg);
+  }
+  50% {
+    transform: translateX(4px) rotate(3deg);
+  }
+}
+.low .qr {
+  width: 84px;
+  height: 84px;
+}
+.low .room-code {
+  font-size: 29px;
+  line-height: 30px;
+}
+.low .lobby-panel {
+  padding: 4px 8px;
+}
+.low .heroes {
+  margin-top: 2px;
+}
+.low .heroes button {
+  min-height: 40px;
+}
+.low .lobby-go .main {
+  padding: 8px 26px;
+  min-height: 44px;
+}
+.lobby-go .main[aria-pressed='true'] {
+  background: #3bd671;
+  box-shadow:
+    0 -4px 0 #a6ffc4,
+    0 4px 0 #146b3a,
+    -4px 0 0 #a6ffc4,
+    4px 0 0 #146b3a;
+}
+.verdict {
+  display: grid;
+  gap: 8px;
+  min-height: 110px;
+  align-content: center;
+}
+.verdict > div:not(.noodle) {
+  padding: 8px 12px;
+  background: var(--ink);
+  border-left: 8px solid #3bd671;
+}
+.verdict > .no:not(.noodle) {
+  border-color: var(--ember);
+}
+.verdict b {
+  display: block;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.verdict small {
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  color: #c9b8e8;
+}
+.net-line {
+  position: absolute;
+  z-index: 6;
+  left: max(8px, var(--in-left));
+  bottom: 4px;
+  margin: 0;
+  padding: 2px 6px;
+  font-size: 12px;
+  background: rgba(18, 10, 32, 0.8);
+  color: #8affb0;
+  pointer-events: none;
+}

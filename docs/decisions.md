@@ -464,3 +464,41 @@ Newest first: date, choice, reason, how to undo it.
 - 2026-12-31, 0.7.1: alone the key stands between the eyes of the moon. With several people each key hangs over the head of its hero.
 - 2026-12-31, owner: the words on the first screen stand still and glow slowly. In 0.7.1 they jumped, because two animations had the same name.
 - 2026-12-31, owner: Play must always start. A picture of the scenery that is lost or takes over six seconds is left out, and the game goes on. Go says Loading while it waits. Before, one lost picture made Go do nothing at all.
+- 2026-12-31, Gate 3, owner: `prompts/gate-3-online.md` is the brief for online play. It wins over `prompts/gate-3.md` and older parts of TECH.md. Blue Moon is fun and good and is not redesigned.
+- 2026-12-31, Gate 3, owner: every hit on a gun, an eye, a clamp or a boss says one of three things: it works, it barely works, it does nothing and here is what it needs.
+- 2026-12-31, Gate 3, owner: a Punt that hits a bell dazes Big Coo. The second half inside the moon takes a robot sixty seconds at most, by taking away waiting and not tricks.
+- 2026-12-31, Gate 3, owner: Play Together sits beside Play. A code of four letters, a share link and a QR code. The code stays for the evening. Nobody types a name and nothing about anybody is stored.
+- 2026-12-31, Gate 3, owner: every device has its own camera. The leash is only for people who share a screen. Two people can have the same hero.
+- 2026-12-31, Gate 3, owner: a robot takes over for whoever drops out, within three seconds. This replaces the statue of 30 seconds. He gets his hero back through the same link, and a late friend takes over a robot at once.
+- 2026-12-31, Gate 3, owner: when the host hides the game everybody pauses. When the host is gone for good one tap makes somebody else the host, from the last checkpoint. This replaces "host leaving ends the run".
+- 2026-12-31, Gate 3, owner: Skip online needs everybody, or the host holding it for two seconds. Anybody may pause for ten seconds, once a minute.
+- 2026-12-31, Gate 3, owner: music is never sent. Each device plays what it sees, with its own sound settings.
+- 2026-12-31, Gate 3, owner: a snapshot is 1,100 bytes at most.
+- 2026-12-31, Gate 3, owner: direct connections first, with our own `iceServers`. The relay is prepared in `relay/` and the owner switches it on himself. Claude never makes accounts or keys.
+- 2026-12-31, Gate 3: the three answers are one rule (`src/sim/answers.ts`). Under a quarter of a normal hit counts as barely. Gas and fire only speak up through what they do, because a cloud hangs around.
+- 2026-12-31, Gate 3: machines and cheese crack, whoever is alive gets plasters. An eye has no health, so its bar shows how close it is to popping open.
+- 2026-12-31, Gate 3: a bell rung by a Punt also hurts Big Coo. An ordinary ball that rings it from far away does not use it up. SPIDER robots need about 54 seconds for her now, 89 before.
+- 2026-12-31, Gate 3: inside the moon the Champ waits for you and comes back for whoever missed him. His bar used to go up right through whoever stood on the floor there.
+- 2026-12-31, Gate 3: inside the moon the sky lifts as soon as it has landed, an empty tank fills up next to the big mold, and a string that hangs for a long time gets thinner. Robots need 22 to 27 seconds on average for the second half, 28 to 46 before, and never more than 52 in 480 games.
+- 2026-12-31, Gate 3: Playwright is a dev dependency now, for tests in real browsers. It never ships.
+- 2026-12-31, Gate 3: a guest runs the same game a little ahead of the host and goes back over the last steps whenever the host speaks. So everything that can hit him is shown in the time his buttons count, and a warning is as long as on the host. Only friends and what they shoot are shown about 100 ms late.
+- 2026-12-31, Gate 3: heroes and platforms travel in parts of 128 of a pixel, everything else in eighths. In eighths a hero sometimes missed his platform by a hair. Snapshots still fit.
+- 2026-12-31, Gate 3: a snapshot is never bigger than one packet, by rule. What does not fit waits for the next one: platforms go first, things on the ground last.
+- 2026-12-31, Gate 3: events also go over the fast channel, numbered, and are repeated until the other side has them. Nothing is lost or played twice, and one lost packet does not hold up the rest. Lobby, levels and results use the sure channel.
+- 2026-12-31, Gate 3: "150 ms" is measured one way in all tests, so there and back is 300 to 380 ms. That is harder than the brief asks.
+- 2026-12-31, Gate 3: a link is the address with the code behind a `#`. A browser never sends that part to any server.
+- 2026-12-31, Gate 3: a device is a few random letters that live as long as the tab. Friends only see a scrambled form of them, so nobody can take a seat that is not his.
+- 2026-12-31, Gate 3: the host sends the whole evening again whenever something changes, instead of single changes. It is about 600 bytes, and nobody can miss a part.
+- 2026-12-31, Gate 3: a code has three doors. When a host vanishes, his door stays shut for a while, so the next host opens the next one and the same code still works.
+- 2026-12-31, Gate 3: PeerJS and the whole online part load only when somebody opens Play Together or a link with a code. Before that nothing connects to anything.
+- 2026-12-31, Gate 3: with friends on other devices every boss warning takes 20 steps longer. Measured: most warnings reach a player 150 ms away on time, but one that somebody else set off came up to 19 steps late. Alone nothing changes.
+- 2026-12-31, Gate 3: a page that closes says goodbye, so the others see "Keep going?" after about three seconds. A host who only looks away gets 20 seconds before somebody else may take over.
+- 2026-12-31, Gate 3: whoever comes late gets a robot's seat. The seat of a friend who dropped out is only given away when there is no other. This replaces an earlier choice, after the review.
+- 2026-12-31, Gate 3: a host who slept looks for his friends. If one of them is the host by now, he sits down there, so a code never means two tables.
+- 2026-12-31, Gate 3: the same seat in two tabs: the newer tab plays and the older one says why it stopped.
+- 2026-12-31, Gate 3: within a minute of a break the pause button opens a small menu instead, with Settings and the way out, while the game goes on.
+- 2026-12-31, Gate 3: two versions in one room: both the friend and the host get a Refresh button, and the host keeps his code.
+- 2026-12-31, Gate 3: big corrections are counted in two groups. A jump because the host put the hero somewhere (he fell, got up, or the crew started again) also happens alone. Only the others are wrong guesses, and those are what the limit of one a minute is about. `tools/party.mjs` prints both.
+- 2026-12-31, Gate 3: a guest who presses Ready on and off can hold up the start. Left as it is: you only share the code with friends.
+- 2026-12-31, Gate 3: the relay gives out at most 60 passwords an hour for everybody together, each good for six hours.
+- 2026-12-31, Gate 3: the season words open Level Select for now.

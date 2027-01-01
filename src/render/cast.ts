@@ -1,3 +1,4 @@
+import { Answers } from './answers';
 import { onRoad } from '../sim/openRoad';
 import { saddleOf } from './road';
 import { FRESH } from '../sim/scenes/rooms';
@@ -73,6 +74,8 @@ const SHOTS = ['', 'card', 'ball'] as const;
 /** Draws everyone from the sim's state alone. Back to front: scenery props, foes, heroes, shots. */
 export class Cast {
   reduceFlash = false;
+  /** What the last hits did. */
+  readonly answers = new Answers();
   /** While the crew travels it is drawn somewhere else. */
   empty = false;
   /** How much of the world is on screen. */
@@ -179,6 +182,7 @@ export class Cast {
       else if (FRONT.includes(z.kind)) this.zone(z, w, put, clip);
     }
     inFrontSigns(w, put, clip);
+    if (!this.empty) this.answers.sprites(w, put, clip);
     tales(w, put, clip, camera, this.width);
     campMarks(w, put, (sheet, name, t) => frameAt(clip(sheet, name), t));
     drawMissiles(w, put, clip);
@@ -316,7 +320,7 @@ const FRIEND_TINT = 0xd0c8e4;
 const FRIEND_SHOT = 0.4;
 const BACK = [-2, 3, 6, 1] as const;
 
-const plays = (w: World, i: number): boolean => ((w.run.people || 1) >> i) % 2 === 1;
+const plays = (w: World, i: number): boolean => (w.screen >> i) % 2 === 1;
 const shotAlpha = (w: World, owner: number): number => (plays(w, owner) ? 1 : FRIEND_SHOT);
 
 /** Heroes from back to front, each on his own strip of the lane, so four of them never become one blob. */

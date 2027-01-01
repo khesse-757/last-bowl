@@ -24,8 +24,8 @@ export class Teacher {
   }
 
   on(e: SimEvent, w: World): void {
-    if (e.who !== 0 && e.type !== 'feast') return;
-    const me = w.heroes[0];
+    if (e.who !== w.me && e.type !== 'feast') return;
+    const me = w.heroes[w.me];
     if (!me) return;
     const introduced = e.type === 'boost' && !this.knowsBoost && !(w.room.scene === 8 && w.run.part >= STEP.stand);
     if (introduced) {
@@ -51,7 +51,7 @@ export class Teacher {
   }
 
   draw(g: CanvasRenderingContext2D, w: World, camX: number, camY: number, right: number): void {
-    const me = w.heroes[0];
+    const me = w.heroes[w.me];
     if (!me || w.room.name !== 'kitchen') return;
     if (this.t > 0) {
       const half = textWidth(this.name, 2) / 2 + 4;

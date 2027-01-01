@@ -2,11 +2,11 @@ import type { Puff } from './gas';
 import type { Foe, Hero, Missile, Pickup, Run, Shot, Zone } from './state';
 import type { World } from './world';
 
-type Kind = 'f32' | 'u8' | 'i8' | 'u16' | 'u32';
+export type Kind = 'f32' | 'u8' | 'i8' | 'u16' | 'u32';
 type Schema<T> = { readonly [K in keyof T]-?: Kind };
 type Row = Record<string, number>;
 
-const HERO_SCHEMA: Schema<Hero> = {
+export const HERO_SCHEMA: Schema<Hero> = {
   on: 'u8', kind: 'u8', act: 'u8', t: 'u16', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', face: 'i8', grounded: 'u8', drop: 'u8',
   hp: 'f32', gas: 'f32', held: 'u16', ledge: 'u8', jumpBuf: 'u8', smashBuf: 'u8', shootBuf: 'u8', freshT: 'u8', runT: 'u8', supportBuf: 'u8', special: 'f32', specialBuf: 'u8', canCut: 'u8', freeze: 'u8',
   safe: 'u8', combo: 'u8', comboT: 'u8', shootT: 'u8', charge: 'u8', beat: 'u8', ride: 'u16', aimX: 'i8', aimY: 'i8', boostT: 'u8', landT: 'u8', coughT: 'u8', crouch: 'u8', riseT: 'u8',
@@ -40,13 +40,13 @@ const PICKUP_SCHEMA: Schema<Pickup> = { id: 'u16', kind: 'u8', sub: 'u8', x: 'f3
 const PUFF_SCHEMA: Schema<Puff> = {
   id: 'u16', x: 'f32', y: 'f32', vx: 'f32', vy: 'f32', radius: 'f32', age: 'u16', life: 'u16', color: 'u8', owner: 'u8', bite: 'f32',
 }; // prettier-ignore
-const RUN_SCHEMA: Schema<Run> = {
+export const RUN_SCHEMA: Schema<Run> = {
   tick: 'u32', room: 'u8', phase: 'u8', t: 'u32', wave: 'u16', spawned: 'u8', spawnT: 'f32', picked: 'u8', kills: 'u16',
   made: 'u16', bestWave: 'u16', linkMask: 'u8', people: 'u8', linkT: 'u8', bigT: 'u8', robots: 'u8', aim: 'u8', bowls: 'u8', cakes: 'u16', spice: 'u8', mark: 'u8', last: 'u8', firsts: 'u32',
   part: 'u8', partT: 'u32', a: 'f32', b: 'f32', c: 'f32', d: 'f32',
 }; // prettier-ignore
 
-const LISTS = [
+export const LISTS = [
   ['foes', FOE_SCHEMA],
   ['shots', SHOT_SCHEMA],
   ['missiles', MISSILE_SCHEMA],

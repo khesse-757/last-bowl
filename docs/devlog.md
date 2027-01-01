@@ -741,3 +741,52 @@ Then the owner missed the beeps. Four instruments in 90 lines had more charm tha
 
 The game asked for the Special right after everybody had spent it. The button was dark, the words named no button, and it only worked because Smash and Jump did it too. Now the bar fills in one
 gulp and the real key is on the screen. The pictures found what the tests could not: our pixel font had no semicolon, so one of the two keyboard layouts got an empty key.
+
+## Gate 3: noodle night, from anywhere
+
+### First, three small things
+
+- "I hit it and nothing happens" had two reasons. The rules gave nothing, and the picture said the opposite: it still flashed and crunched. Now one function looks
+  at how much of a hit came through, and the picture, the sound and a small sign all say the same.
+- The second half inside the moon was long because of a bug nobody had seen. The Champ's bar lies two pixels above the floor. Whoever stood on the floor between his hands
+  was not on it, so it went up right through him, and then he waited for the next ride. Robots stand very still, so they showed it.
+- `node tools/alone.mjs <other checkout>` plays 56 solo games in two versions and compares every byte, except how white somebody flashes, which is only a picture.
+
+### The network in a box
+
+- The old snapshot needed up to 3,220 bytes with four robots. Now both sides work out what everything will look like in a moment, and only surprises are sent: 80 to 530 bytes
+  on average, never more than 1,076.
+- `node tools/party.mjs all 300` plays five minutes with four players in twelve places, 150 ms late each way, 40 ms jitter, 5 percent lost.
+  First try: up to nine big corrections a minute. After finer numbers for heroes, more of a head start, and two bugs: 0.26.
+- The best bug: every ten seconds everybody fell through the floor of the climb for three steps. A full snapshot goes out every ten seconds, and the platform was what did not fit.
+- Dead end: not guessing hits. It sounds safer, but then every hit that lands is a surprise, and there were twice as many jumps.
+
+### Two windows, one street (2026-12-31)
+
+- The first time two real browsers met, the guest stood in an empty street with four heroes at the left edge and then fell over. Every test had passed.
+  Tick 0 meant two things: "the very first frame" and "I have nothing yet". In the tests the host never sent frame 0. In a browser he does, because he
+  waits for everybody to load. Now "nothing" has its own number, and a waiting host repeats the same frame instead of making a new one with an old number.
+- The lobby is the booth from the first scene. Nobody had to draw anything: friends fall onto their cushions, and every nine seconds or so somebody farts.
+- With the bad network on both pages a press took 750 ms there and back. It still played. The brief asks for half of that.
+
+### Four browsers on the moon (2026-12-31)
+
+- Chromium, a Chromium phone, Firefox and a WebKit phone played Blue Moon from the siege to the last fart in 3 minutes 45, with bots on the buttons and
+  150 ms, 40 ms and 5 percent on three of them. Every one of them showed its own button for the last fart, and the first one who pressed read "1 of 4".
+- WebKit looked as if it could not connect at all: inside one page it never finds itself. I had already built a detour for it, and then saw that it
+  reaches another browser just fine. The detour is gone again.
+- The first numbers from real browsers were awful, up to 18 big corrections in a few minutes. It was the Mac drawing four games without its graphics chip.
+  With one guest at a time: 60 frames a second, 333 to 351 ms there and back, no big correction in 20 to 25 seconds, in all three browsers.
+- The meeting place takes five seconds to say that nobody is there. Three doors one after the other made that fifteen. Now everybody rings at all of them at once.
+- "Are warnings shorter for somebody far away?" had a nice answer and an ugly one. Nice: most are not one step shorter. Ugly: the ones a friend sets off
+  are. Online, boss warnings now take a third of a second longer, which covers the worst that was measured.
+
+### The review found the quiet corners
+
+The review played the evening in every wrong order and found one blocker and nine majors. None of them was in the fighting. They were all
+in the moments between: a slow answer just before a level starts put a guest so far ahead that he could not move for the whole level. The host
+went back to the booth while a friend was loading, and the friend stood in a frozen kitchen. Everybody was ready, the last one left, and
+nothing happened. A host woke up after a friend had taken over, and one code meant two tables.
+
+The lesson: a fake network with loss and delay is not enough. It also has to stand still, and for the sure channel too. Ours skipped that, and
+that gap hid the blocker. `tools/stuck.mjs` now walks through these corners in real browsers.

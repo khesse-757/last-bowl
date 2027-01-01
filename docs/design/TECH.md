@@ -59,20 +59,50 @@ not need identical floats: the host's snapshot always wins.
 
 ## Online play
 
-- Room code: four letters from `ROOM_ALPHABET`. Peer id is `lastbowl-v1-` plus the code. Also a link and a QR code.
-- Host runs the sim. Clients send inputs 60 times a second, repeating the last eight frames so a lost packet is harmless.
-  Use an unreliable channel for inputs and snapshots, and a reliable one for lobby, stage changes and picks.
-- Snapshots 20 times a second, binary, under 1.5 KB each. Clients predict their own hero and interpolate the rest 100 ms
-  behind. Correct errors smoothly over 100 ms, and snap beyond 48 pixels.
-- Version check on join, with a clear "refresh to update" message.
-- Joining between sections. A dropped player becomes a statue for 30 seconds and can rejoin with the same code.
-- Host leaving ends the run. Save section progress on every device so any of them can host the restart.
-- Suggest hosting on a laptop. Handle a hidden tab by pausing for everyone with a message.
-- Some networks block direct connections. Detect it, say so plainly, and suggest the same Wi-Fi or another host.
-  A relay needs an outside service, so it is an owner decision.
-- One screen for several people works without a network. `input/seats.ts` decides which device plays which seat. The sim keeps
-  people who share a screen within `share.leash` pixels of each other.
-- Test with simulated delay (150 ms), jitter (40 ms) and 5 percent loss.
+The brief is `prompts/gate-3-online.md`. Playing alone connects to nothing and loads none of this.
+
+**Who decides.** The host runs the sim, everybody else sends inputs. The host's picture always wins. Two browsers never have to calculate the same.
+
+**Files.** `src/net/`: `peer.ts` (PeerJS, both channels), `hostRoom.ts` and `guestRoom.ts` (who sits where, what is played), `host.ts` and `guest.ts`
+(the game itself), `delta.ts`, `frame.ts` and `shape.ts` (snapshots), `talk.ts` (every message of the sure channel, checked), `checkup.ts` (Test my
+connection), `weather.ts` and `fakeNet.ts` (bad networks). `src/game/evening.ts` ties them to the screens. It loads with the first tap on Play Together.
+
+**Rooms.** Four letters from `ROOM_ALPHABET`, a link with the code behind a `#`, and a QR code. The code stays for the evening. Each code has three
+doors, peer ids `lastbowl-v1-CODE`, `-2` and `-3`: a new host opens the next one, and everybody rings at all three at once.
+
+**Two channels.**
+
+- One that may lose things: inputs 60 times a second, each with the last eight repeated, snapshots 20 times a second, and events, numbered and
+  repeated until the other side has them. A data channel without order and without second tries, next to the one PeerJS makes.
+- One that may not: the lobby, level changes, results. The host sends the whole state of the evening again whenever something changes.
+
+**Snapshots** fit into one packet: 1,080 bytes at most. Heroes are in 1/128 of a pixel, the rest in 1/8. Both sides work out where everything should
+be by now, and only what is different is sent. What does not fit waits for the next one. Gas and fog grow on each device by themselves.
+
+**What a guest sees.** He runs the same game a little ahead of the host, by about one way through the network, so his buttons arrive in time. With
+every snapshot he goes back to what the host said and plays his own buttons again up to now. A step costs 20 to 90 microseconds, so this is cheap.
+Everything that can hit him is shown in the time in which his buttons count. That is why gold rings and warnings are right without any special rule.
+Friends are shown about 100 ms late and smooth. Corrections of his own hero spread over 100 ms. Damage, deaths and pickups come from the host. A hit
+he lands plays its sound and spark at once.
+
+**Fair warnings.** A warning that somebody else set off arrives late. So with friends far away every boss warning takes 20 steps longer
+(`src/sim/fair.ts`), and nobody gets less of it than somebody who plays alone. `APART` in `run.robots` says that friends are on other devices.
+
+**Coming and going.** A robot takes over after 2.5 seconds, and the hero goes back to whoever returns. The host hiding the page pauses everybody.
+If the host is gone, one tap makes another device the host, from the last checkpoint. A different version says so and refreshes with one tap.
+
+**Who is who.** A device is a few random letters in `sessionStorage`. Friends only see a scrambled form, so nobody can take a seat that is not his.
+No names, nothing stored about anybody.
+
+**Cameras.** One for each device. `World.mine` says whose picture this is. The leash is only for two people on one screen, at most two pairs.
+
+**Connecting.** Direct first, with `iceServers` of our own choice, never the library's public relay. A relay is optional: `relay/` holds a small
+Worker that the owner can switch on. The game reads one public address from `src/net/config.ts` and works without it.
+
+**Proof.** `?net=150,40,5` makes this device's network that bad and shows how it is doing. `tests/net/` uses a fake network. With real browsers and a
+meeting server of their own, each needs `npm run dev`: `tools/duo.mjs`, `tools/chapter.mjs` (lobby to results with four), `tools/moon.mjs` (siege to
+last fart with four), `tools/leave.mjs` (everything that can go wrong), `tools/feel.mjs` (frames and corrections). `tools/party.mjs all 300` has four
+simulated players in every place, `tools/quiet.mjs` proves that playing alone asks nobody for anything.
 
 ## Saves
 

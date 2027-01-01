@@ -2,18 +2,19 @@ import { hitFoe, hurtHero, spiceOf } from '../../combat';
 import { FLOOR } from '../../rooms';
 import { ACT, CAUSE, FOE, MODE, ZONE, type Foe, type Zone } from '../../state';
 import type { World } from '../../world';
-import { glide, thing, things, zone, zonesOf } from '../kit';
+import { glide, thing, things, up, zone, zonesOf } from '../kit';
 import { fire, putWok, stepBeams } from './beam';
 import { cheered, flying, thick } from './guns';
 import { dizzy, EYES, eyesOf, FROM, nerve, putEyes } from './eyes';
-import { BOWL, CLAMPS, KIND, OWN, POOL, ROOM, TOLL, WORTH } from './plan';
+import { BOWL, CLAMPS, KIND, OWN, POOL, ROOM, SLAM, TOLL, WORTH } from './plan';
 import { dropIn } from './flights';
 import { invite, regulars, WHO, WOK_AT } from './regulars';
 import { chat, OUCH, talk, TALK, warns } from './voice';
+import { STEP } from '../finale';
 import { curds, pods, puff, skyOf, slam, stepMold, stepSky, swat } from './weapons';
 
 /** How much each clamp takes. The last one is only within reach while the Champ lifts, so it takes less. */
-const CLAMP_HP = [1, 2.6, 2.6, 1.3] as const;
+const CLAMP_HP = [1, 2.6, 2, 1.1] as const;
 
 export const clampsOf = (w: World): Foe[] => things(w, FOE.clamp);
 export const cut = (w: World): number => 4 - clampsOf(w).length;
@@ -62,6 +63,7 @@ export function inside(w: World, done: () => void): void {
   regulars(w);
   stepBeams(w, (z, who, how) => sendBack(w, z, who, how));
   stepSky(w, () => undefined);
+  hurryUp(w);
   ride(w);
   changes(w, n);
   swat(w);
@@ -80,7 +82,7 @@ function attack(w: World, n: number): void {
   const mouth = { id: 0, x: BOWL.x, y: 96 };
   // for the first string it has to look at you, or nobody ever gets it down
   if (now.includes(KIND.beam) && k !== 2) fire(w, eye, FROM + (w.run.a % 2));
-  else if (now.includes(KIND.slam) && k === 1 && !skyOf(w)) slam(w, 200 + ((w.run.a * 131) % 330), 140);
+  else if (now.includes(KIND.slam) && k === 1 && !skyOf(w) && tired(w)) slam(w, 200 + ((w.run.a * 131) % 330), 140);
   else if (k === 0) fire(w, eye, FROM);
   else if (k === 1) curds(w, mouth, 2 + (w.crew > 2 ? 2 : 0) + (n > 1 ? 1 : 0));
   else if (k === 2) pods(w, mouth, w.run.a, w.crew > 2 ? 2 : 1);
@@ -100,22 +102,46 @@ function sendBack(w: World, z: Zone, who: number, how: number): void {
   hitFoe(w, f, { damage: f.max * share, dir: 1, push: 0, lift: 0, stunMs: 0, shake: 6, who, from: 'beam' });
 }
 
+/** Cheese that hangs for a minute gets long and thin. Nobody is in here forever. */
+const sag = (w: World): number => (w.run.part === STEP.deeper ? 1 + Math.max(0, w.run.partT - 2700) / 900 : 1);
+
 /** The ways that work: a beam for the first, fists for the second and the last, and no mold around the third. */
 export function clampSoak(w: World, f: Foe, from: string): number {
   if (!isOpen(w, f)) return 0;
-  if (from === 'beam') return 1;
+  if (from === 'beam') return sag(w);
   if (f.tag === KIND.beam)
     return from === 'back' ? (f.max * TOLL.curd) / w.tune.missiles.damage : from === 'signature' ? TOLL.big : TOLL.fist;
   if (f.tag === KIND.mold && zonesOf(w, ZONE.mold).some((z) => z.hp === 9)) return 0;
-  return from === 'signature' ? 0.5 : 1;
+  return (from === 'signature' ? 0.5 : 1) * sag(w);
 }
 
-/** The Champ holds the ceiling and pushes. Stand on it and you are up there. */
+/** Over the street the sky stays down, because its guns hang low then. In here there is nothing to hit meanwhile, so it goes right back up. */
+function hurryUp(w: World): void {
+  const z = skyOf(w);
+  if (z && z.t > SLAM.sits && z.t < SLAM.up) z.t = SLAM.up;
+  // the mold needs one good cloud. Nobody stands around with an empty tank for that
+  if (zonesOf(w, ZONE.mold).some((m) => m.hp === 9 && m.t > 120)) for (const h of up(w)) if (h.gas < 40) h.gas += 0.3;
+}
+
+/** The sky comes down while he rests, never while somebody stands up there and hits the string. */
+const tired = (w: World): boolean =>
+  zonesOf(w, ZONE.plat, OWN.chin).every((z) => z.t % LIFTS.all > LIFTS.down - 110 || z.t % LIFTS.all < LIFTS.up);
+
+/** His way up and down, in steps. `top` is when he is up there, for about four seconds. */
+const LIFTS = { up: 50, top: 150, down: 340, all: 440 } as const;
+/** The Champ holds the ceiling and pushes. Stand on it and you are up there. He waits for you, and he comes back for whoever missed him. */
 function ride(w: World): void {
   for (const z of zonesOf(w, ZONE.plat, OWN.chin)) {
-    const t = z.t % 560;
-    const to = t < 90 ? FLOOR - 2 : t < 380 ? 82 : FLOOR - 2;
-    if (t === 60) w.emit('grunt', z.x, z.y);
+    // his bar lies two pixels above the floor. Whoever stands there comes along, or it goes up right through him
+    if (z.y > FLOOR - 4)
+      for (const h of w.heroes) if (h.on && h.grounded && !h.drop && h.y > z.y && Math.abs(h.x - z.x) < z.w / 2) h.y = z.y;
+    const on = up(w).some((h) => Math.abs(h.x - z.x) < z.w / 2 + 8 && h.y > z.y - 70 && h.y < z.y + 4);
+    const now = z.t % LIFTS.all;
+    if (now < LIFTS.up - 24 && now > 12) z.t += on ? LIFTS.up - 24 - now : -1;
+    else if (now > LIFTS.top && now < LIFTS.down && !on) z.t += LIFTS.down - now;
+    const t = z.t % LIFTS.all;
+    const to = t < LIFTS.up || t >= LIFTS.down ? FLOOR - 2 : 82;
+    if (t === LIFTS.up - 24) w.emit('grunt', z.x, z.y);
     glide(w, z, 0, Math.max(-1.7, Math.min(1.7, to - z.y)));
   }
 }

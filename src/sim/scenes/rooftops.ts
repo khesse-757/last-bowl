@@ -117,7 +117,7 @@ export const rooftops: Scene = {
   far: (w) => (w.run.part >= P.comes ? 0.8 : (lead(w) / GAP.from) * 0.7),
   killed(w, f, who) {
     if (f.kind === FOE.lever) {
-      if (f.tag === HERS.tag) return rungHers(w);
+      if (f.tag === HERS.tag) return rungHers(w, f);
       if (f.tag !== 16) open(w, f.tag);
       first(w, FIRST.lever, Math.max(0, who));
     }

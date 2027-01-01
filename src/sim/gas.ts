@@ -32,10 +32,13 @@ export const GAS = {
 export class GasField {
   readonly puffs: Puff[] = [];
   made = 0;
+  /** Going over old steps again: no new clouds. */
+  still = false;
 
   constructor(private readonly rng: Rng) {}
 
   emit(x: number, y: number, vx: number, vy: number, color: number, size = 1, owner = 0, bite = 1): void {
+    if (this.still) return;
     if (this.puffs.length >= GAS.maxPuffs) this.puffs.shift();
     const { radius, life } = GAS;
     this.puffs.push({

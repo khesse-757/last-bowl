@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** version 0.7.1, the last fart waits for a real press of Special. Next is Gate 3, online, on `gate-3/online`.
+**Now:** version 0.7.1. Gate 3, online, is finished on `gate-3/online` (PR 14) and waits for the owner to play it. Not merged.
 
 ## Roadmap
 
@@ -13,7 +13,7 @@
 | 2.7 Blue Moon     | The final boss of the first chapter, why the bowl was stolen, the regulars, the bikers, six more Stink pages | Approved |
 | 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Approved |
 | 2.9 Music         | Six songs from the owner in the right places, sound settings, the jukebox                                    | Approved |
-| 3 Online          | Room codes and four devices                                                                                  |          |
+| 3 Online          | Room codes and four devices                                                                                  | To play  |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
 | 6 Release         | Finale, Late Night, polish                                                                                   |          |
@@ -68,14 +68,18 @@ The briefs replace anything older that disagrees. Design files are updated to ma
 - A full crew: bigger groups (`doors.ts`, `guards.ts`, `limitOf`), more attackers (`turns.ts`), socks that chase and jump (`sock.ts`), crumbs on fliers (`crumbs.ts`). Only in the journey. `tests/crowd.test.ts`
 - Clear the Air, the second bonus room: `fresh.ts`, `src/render/freshSet.ts`, `tools/sprites/fresh.py`, from every results screen. `tests/fresh.test.ts`
 
+- Gate 3, online: Play Together, the lobby in the booth, four devices, two people on one of them, coming back, a new host, Test my connection, and
+  a relay that is ready but not switched on (`relay/README.md`). The map of it is "Online play" in `docs/design/TECH.md`
+
 ## Not there yet
 
-- No code entry screen. No online play.
+- The words for the seasons open Level Select, because their stages do not exist yet.
+
 - One touch passes for SPIDER. They wait for a later gate.
 
 ## Next actions
 
-1. Gate 3, online: room codes and four devices. It waits for its brief.
+1. Gate 3, online: the owner plays it. After a yes: VERSION, merge, and the relay if he wants it.
 
 Known and left alone:
 

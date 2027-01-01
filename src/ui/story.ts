@@ -77,10 +77,12 @@ export function storyScreen(
   cue: (shot: number, beat: number) => void,
   done: (skipped: boolean) => void,
   shots = SHOTS,
+  /** With friends one person cannot skip it. Then this asks the others. */
+  ask?: () => void,
 ): { root: HTMLElement; button: HTMLElement; skip: () => void } {
   const canvas = el('canvas', 'story-pic');
   Object.assign(canvas, { width: W, height: H });
-  const way = button('Skip', () => skip(), 'skip');
+  const way = button('Skip', () => press(), 'skip');
   const root = el('section', 'screen story', '', canvas, way);
   const g = canvas.getContext('2d') as CanvasRenderingContext2D;
   const art = new Map<string, CanvasImageSource>();
@@ -95,7 +97,8 @@ export function storyScreen(
     if (root.isConnected) done(skipped);
   };
   const skip = () => end(true);
-  const key = (e: KeyboardEvent) => e.code === 'Enter' && !e.repeat && skip();
+  const press = ask ?? skip;
+  const key = (e: KeyboardEvent) => e.code === 'Enter' && !e.repeat && press();
   addEventListener('keydown', key);
   void Promise.all(
     [...new Set(shots.map((s) => s.art))].map(async (name) => {

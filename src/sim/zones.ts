@@ -1,5 +1,6 @@
 import { HERO_SIZE, heroHigh, standBelow } from './body';
 import { hurtHero } from './combat';
+import { holdsZone } from './fair';
 import { stepLiving } from './ink';
 import { stepProp } from './props';
 import { stepQuake } from './skyhammer';
@@ -14,7 +15,7 @@ import type { World } from './world';
 /** Things that sit in the lane for a while: scent, camps and printed walls. */
 export function stepZones(w: World): void {
   for (const z of w.zones) {
-    z.t++;
+    if (!holdsZone(w, z)) z.t++;
     if (PLACED.includes(z.kind)) settle(w, z);
     if (z.kind === ZONE.scent) scent(w, z);
     else if (z.kind === ZONE.camp) camp(w, z);
