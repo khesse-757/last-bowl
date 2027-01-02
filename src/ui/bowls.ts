@@ -3,6 +3,7 @@ import type { SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
 import type { Painter } from './painter';
 import { LIVES } from './clear';
+import type { Desk } from './desk';
 import { drawText, textWidth } from './text';
 
 interface Flying {
@@ -18,6 +19,8 @@ const BREAKS = 26;
 /** A life won: forty slices jump in, it slams down, and the words fill the screen. */
 const WON = 124;
 const SLAMS = 44;
+/** Right under the cards of a full crew. */
+const WIN_TOP = 47;
 /** Room the lives need at the top right. */
 export const LIVES_WIDE = 92;
 
@@ -89,35 +92,30 @@ export class BowlShow {
       const u = (f.t / FLY) ** 2;
       this.slice(f.t * 3, f.x + (to.x - f.x) * u - 12, f.y + (to.y - f.y) * u - Math.sin(u * Math.PI) * 26 - 14);
     }
-    if (this.bump) drawText(g, `${cakes}/${w.tune.bowls.cakes}`, right, y + 11, '#ffd34d', 1, 'right');
+    if (this.bump) drawText(g, `${cakes}/${w.tune.bowls.cakes}`, right, y > 220 ? y - 11 : y + 11, '#ffd34d', 1, 'right');
   }
 
   /** `right` is the free edge of the screen, `y` the top of the row. */
-  draw(w: World, right: number, y: number, middle: number, small = false, alpha = 1): void {
+  draw(desk: Desk, w: World, right: number, y: number, middle: number, small = false, alpha = 1): void {
     const { g } = this.paint;
     g.globalAlpha = alpha;
     if (small) this.line(w, right, y + 6);
     else this.corner(w, right, y);
     g.globalAlpha = 1;
     // the moon has an eye in the middle of the screen, and nothing may ever hide it
-    if (small && w.room.scene === 8) return this.news(right, y + 6);
-    if (this.lost) this.loss(middle, this.shown(w).lives);
+    if (small && w.room.scene === 8) return this.news(desk, right, y + 6);
+    if (this.lost) this.loss(desk, middle, this.shown(w).lives);
     // in a Sock Storm the counter is the loudest thing there is
-    if (this.won && !w.room.safe && !w.room.freeLives) this.win(middle);
+    if (this.won && !w.room.safe && !w.room.freeLives) this.win(desk, middle);
   }
 
   /** A life more or less, said right beside the number. */
-  private news(right: number, y: number): void {
+  private news(desk: Desk, right: number, y: number): void {
     const t = this.won || this.lost;
     if (!t || t % 12 < 3) return;
-    drawText(
-      this.paint.g,
-      this.won ? 'A LIFE!' : 'LOST ONE',
-      this.view.raise > 0 ? right - 46 : right + 8,
-      this.view.raise > 0 ? y + 12 : y,
-      this.won ? '#ffd34d' : '#ff5f6b',
-      1,
-    );
+    const text = this.won ? 'A LIFE!' : 'LOST ONE';
+    const at = desk.words('news', text, this.view.raise > 0 ? right - 24 : right + 34, this.view.raise > 0 ? y + 20 : y);
+    if (at) drawText(this.paint.g, text, at.x, at.y, this.won ? '#ffd34d' : '#ff5f6b', 1, 'center');
   }
 
   private corner(w: World, right: number, y: number): void {
@@ -147,7 +145,8 @@ export class BowlShow {
     }
   }
 
-  private loss(middle: number, lives: number): void {
+  private loss(desk: Desk, middle: number, lives: number): void {
+    desk.put('life', { x: middle - 64, y: WIN_TOP, w: 128, h: 112 });
     const t = LOST - this.lost;
     const x = middle - 66;
     if (t < BREAKS) return this.blit('hugebowl', 'full', 0, x + (t > 6 ? (t % 4 < 2 ? 3 : -3) : 0), 48);
@@ -157,12 +156,13 @@ export class BowlShow {
     if (lives > 0) drawText(this.paint.g, `x${lives}`, middle, 52, t < BREAKS + 6 ? '#ffffff' : '#ff5f6b', 6, 'center');
   }
 
-  private win(middle: number): void {
+  private win(desk: Desk, middle: number): void {
+    desk.put('life', { x: middle - 64, y: WIN_TOP, w: 128, h: 112 });
     const t = WON - this.won;
     const x = middle - 66;
     if (t < SLAMS) {
       // from both sides, one after the other, into the bowl
-      this.blit('hugebowl', 'full', 0, x, 40 - (t % 6 < 3 ? 2 : 0));
+      this.blit('hugebowl', 'full', 0, x, WIN_TOP + 6 - (t % 6 < 3 ? 2 : 0));
       for (let i = 0; i < 40; i++) {
         const u = (t - i * 0.6) / 20;
         if (u <= 0 || u >= 1) continue;
@@ -179,8 +179,9 @@ export class BowlShow {
     const s = t - SLAMS;
     const drop = s < 5 ? -40 + s * 10 : s < 10 ? (s % 2 ? 4 : 0) : 0;
     if (t > WON - 14 && t % 4 < 2) return;
-    this.blit('hugebowl', 'full', t, x, 26 + drop);
-    if (s >= 5) drawText(this.paint.g, '+1 LIFE', middle, 158, s % 10 < 5 ? '#ffffff' : '#ffd34d', s < 9 ? 7 : 6, 'center');
+    this.blit('hugebowl', 'full', t, x, WIN_TOP + drop);
+    // across the front of the bowl, so it fits between two thumbs as well
+    if (s >= 5) drawText(this.paint.g, '+1 LIFE', middle, WIN_TOP + 80, s % 10 < 5 ? '#ffffff' : '#ffd34d', 3, 'center');
   }
 
   private slice(t: number, x: number, y: number): void {

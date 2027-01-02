@@ -184,7 +184,7 @@ input[type='range'] {
 .skip {
   position: absolute;
   /* between the counters above and the thumb below */
-  top: calc(var(--h) * 0.5 - 26px);
+  top: calc(var(--h) * 0.5 - 16px);
   right: max(8px, var(--in-right));
 }
 .story .skip {

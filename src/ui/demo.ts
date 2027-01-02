@@ -12,6 +12,7 @@ import { FIRST_SCENE } from '../sim/scenes/rooms';
 import { ACT, type Foe, type Hero } from '../sim/state';
 import { defaultTuning } from '../sim/tuning';
 import { World } from '../sim/world';
+import { Desk } from './desk';
 import { Words } from './words';
 
 /** A tiny fight that plays itself, always the same way. It is the real game, so it can never show something that is not true. */
@@ -112,6 +113,7 @@ export class DemoShow implements Show {
   private readonly cast: Cast;
   private readonly effects: Effects;
   private readonly words = new Words();
+  private readonly desk = new Desk();
   /** Where the picture looks. It follows the two of them, slowly. */
   private middle = 0;
   private lift = 0;
@@ -188,7 +190,8 @@ export class DemoShow implements Show {
       disc(g, x - Math.round(r * 0.25), y - Math.round(r * 0.3), Math.round(r * 0.55), '#ffffff');
     }
     g.globalAlpha = 1;
-    this.words.draw(g, w, camera, lift);
+    this.desk.begin(width, height, []);
+    this.words.draw(this.desk, g, w, camera, lift);
     this.fight.demo.over?.(g, w, this.fight.t);
   }
 }

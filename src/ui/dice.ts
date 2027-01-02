@@ -1,6 +1,7 @@
 import type { Sheet } from '../render/sheet';
 import type { SimEvent } from '../sim/state';
 import type { Painter } from './painter';
+import type { Desk } from './desk';
 import { drawText, textWidth } from './text';
 
 interface Pop {
@@ -38,15 +39,21 @@ export class Dice {
     this.pops = this.pops.filter((p) => p.t < life(p));
   }
 
-  draw(g: CanvasRenderingContext2D, paint: Painter, sheet: Sheet | undefined, cx: number, cy: number): void {
+  draw(desk: Desk, g: CanvasRenderingContext2D, paint: Painter, sheet: Sheet | undefined, cx: number, cy: number): void {
     if (!sheet) return;
     for (const p of this.pops) {
       const gold = p.roll === 20;
       const scale = gold ? 2 : 1;
       const edge = gold ? textWidth('NATURAL 20!', 2) / 2 + 6 : 0;
       const x = Math.max(edge, Math.min(g.canvas.width - edge, p.x - cx));
-      const y = Math.max(gold ? GOLD_TOP : 20, p.y - cy - Math.min(1, p.t / 8) * (gold ? 22 : 12));
+      const top = Math.max(gold ? GOLD_TOP : 20, p.y - cy - Math.min(1, p.t / 8) * (gold ? 22 : 12));
       const { w, h, footX, footY, clips } = sheet.info;
+      // a number that would lie on other words is better not there
+      const [half, above, below] = gold ? [edge, 50, 34] : [9, 10, 9];
+      const box = { x: Math.round(x - half), y: Math.round(top - above), w: half * 2, h: above + below };
+      const at = gold ? desk.near('dice', box, 90) : desk.ask('dice', box);
+      if (!at) continue;
+      const y = at.y + above;
       if (gold) {
         // rays turn behind the die in four steps
         g.fillStyle = p.t % 16 < 8 ? '#ffe27a' : '#ff9a4a';

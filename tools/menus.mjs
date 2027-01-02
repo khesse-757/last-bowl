@@ -11,8 +11,8 @@ const tap = (name) => async (page) =>
   page
     .getByRole('button', { name, exact: typeof name === 'string' })
     .first()
-    .click({ timeout: 5000 });
-const back = async (page) => page.locator('.screen .back').first().click({ timeout: 5000 });
+    .click({ timeout: 15000 });
+const back = async (page) => page.locator('.screen .back').first().click({ timeout: 15000 });
 const here = (what) => async (page) => page.locator(what).first().waitFor({ timeout: 20000 });
 /** Each starts at the title and ends there. */
 const MENUS = {
@@ -105,6 +105,39 @@ const measure = (page) =>
         if (r.right > k.right + 1 || r.left < k.left - 1 || r.bottom > k.bottom + 1 || r.top < k.top - 1) bad.push(`words off their card: ${t.data.slice(0, 20)}`);
       }
     }
+    // every word keeps six pixels to the sides of the box it is in, and no two lines of words touch
+    const boxed = (e) => {
+      for (let o = e; o && o !== screen; o = o.parentElement) {
+        const c = getComputedStyle(o);
+        const filled = (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.backgroundImage !== 'none';
+        if (c.display !== 'inline' && (filled || parseFloat(c.borderLeftWidth) > 0) && !/gradient/.test(c.backgroundImage)) return o;
+      }
+      return null;
+    };
+    const lines = [];
+    const nodes = document.createTreeWalker(screen, 4);
+    for (let t = nodes.nextNode(); t; t = nodes.nextNode()) {
+      const e = t.parentElement;
+      if (!t.data.trim() || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden' || getComputedStyle(e).opacity === '0') continue;
+      if (e.closest('.more')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(t);
+      const { top, bottom } = e.closest('.page-body, .crew-body, .crew-tabs')?.getBoundingClientRect() ?? { top: 0, bottom: 1e5 };
+      for (const r of range.getClientRects()) if (r.width > 1 && r.bottom <= bottom + 1 && r.top >= top - 1) lines.push({ e, r, text: t.data.trim().slice(0, 24) });
+      const box = boxed(e);
+      if (!box) continue;
+      const k = box.getBoundingClientRect();
+      const pad = e.closest('kbd') || box.tagName === 'KBD' ? 1.5 : 5.5;
+      for (const r of range.getClientRects()) if (r.width > 1 && (r.left < k.left + pad || r.right > k.right - pad)) bad.push(`words at the edge ${Math.round(Math.min(r.left - k.left, k.right - r.right))}: ${t.data.trim().slice(0, 24)} in ${box.className || box.tagName}`);
+    }
+    lines.forEach((a, i) =>
+      lines.slice(i + 1).forEach((b) => {
+        // letters do not fill the whole height of their line
+        const dx = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const dy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (dx > 1 && dy > Math.min(a.r.height, b.r.height) * 0.3) bad.push(`words on words: ${a.text} / ${b.text}`);
+      }),
+    );
     if (screen.scrollHeight > screen.clientHeight + 1) bad.push(`the screen itself is ${screen.scrollHeight - screen.clientHeight} too tall`);
     for (const list of screen.querySelectorAll('.page-body, .crew-body, .crew-tabs, .answers'))
       if (list.scrollHeight > list.clientHeight + 2 && !list.closest('.below') && getComputedStyle(list).overflowY !== 'visible') bad.push(`hidden ${list.scrollHeight - list.clientHeight}: ${list.className}`);

@@ -1,6 +1,7 @@
 import { statsOf } from '../sim/stats';
 import { ACT, PHASE, TOPPING, type Hero } from '../sim/state';
 import type { World } from '../sim/world';
+import type { Box } from './clear';
 import { COLORS, FACE, type Painter } from './painter';
 import { drawText, textWidth } from './text';
 
@@ -12,6 +13,14 @@ const SLIM = 82;
 const slim = (w: World, slot: number): boolean => w.crew > 2 && slot > 0;
 /** Where a card starts, from the left edge. */
 export const cardAt = (w: World, slot: number): number => 6 + (slot && WIDE) + Math.max(0, slot - 1) * (w.crew > 2 ? SLIM : WIDE);
+
+/** Everything one card needs, with a pixel or two for the jolt. */
+export const cardBox = (w: World, slot: number, inset: { left: number; top: number }): Box => ({
+  x: inset.left + cardAt(w, slot) - 2,
+  y: inset.top + 3,
+  w: slim(w, slot) ? SLIM - 1 : WIDE - 2,
+  h: 43,
+});
 
 const before = [1, 1, 1, 1];
 /** Health a moment ago, sliding down to what is left. */
@@ -79,15 +88,13 @@ export function playerCard(
   if (label) drawText(g, label, bx, y + 25, full ? '#fff3b8' : color);
   if (small) return;
   let tx = bx + (label ? Math.max(textWidth(label) + 5, w.crew > 1 ? 50 : 0) : 0);
-  for (const [n, sub] of [
-    [h.chili, TOPPING.chili],
-    [h.egg, TOPPING.egg],
-    [h.garlic, TOPPING.garlic],
-  ] as const) {
-    // prettier-ignore
-    if (!n) continue;
-    p.item(`topping${sub}`, tx, y + 23, 0.75);
-    if (n > 1) drawText(g, String(n), tx + 17, y + 30, '#fff6d8');
-    tx += n > 1 ? 27 : 20;
+  const has = ([[h.chili, TOPPING.chili], [h.egg, TOPPING.egg], [h.garlic, TOPPING.garlic]] as const).filter(([n]) => n > 0); // prettier-ignore
+  // next to a name there is less room, so they get smaller before they leave the card
+  const wide = has.reduce((sum, [n]) => sum + (n > 1 ? 27 : 20), 0);
+  const size = tx + wide > x + WIDE - 4 ? 0.5 : 0.75;
+  for (const [n, sub] of has) {
+    p.item(`topping${sub}`, tx, y + (size < 0.6 ? 25 : 23), size);
+    if (n > 1) drawText(g, String(n), tx + 21 * size + 1, y + 29, '#fff6d8');
+    tx += 21 * size + (n > 1 ? 9 : 2);
   }
 }

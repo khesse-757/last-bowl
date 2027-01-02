@@ -4,6 +4,7 @@ import { cheers, LADLE, taskOf } from '../sim/scenes/school';
 import { courseTask, drillTime, OF_DRILL, OF_HERO, roundOf } from '../sim/scenes/courses';
 import { FOE, HERO } from '../sim/state';
 import type { World } from '../sim/world';
+import type { Desk } from './desk';
 import { drawText, textWidth } from './text';
 
 interface Says {
@@ -86,7 +87,15 @@ export const pointsAt = (w: World): number => (cheers(w) ? 0 : (saysOf(w)?.keys.
 const CAP = 20;
 
 /** The cook's board: one line, the real button, and six bowls for the six lessons. */
-export function lessonBoard(g: CanvasRenderingContext2D, w: World, guide: Guide, left: number, right: number, top: number): void {
+export function lessonBoard(
+  desk: Desk,
+  g: CanvasRenderingContext2D,
+  w: World,
+  guide: Guide,
+  left: number,
+  right: number,
+  top: number,
+): void {
   const says = saysOf(w);
   const task = taskOf(w);
   if (!says || !task) return;
@@ -99,6 +108,7 @@ export function lessonBoard(g: CanvasRenderingContext2D, w: World, guide: Guide,
   const high = says.keys.length ? 66 : 40;
   const mid = Math.round(Math.max(left + wide / 2, Math.min(right - wide / 2, (left + right) / 2)));
   const x = Math.round(mid - wide / 2);
+  desk.put('board', { x: x - 2, y: top - 2, w: wide + 4, h: high + 4 });
   g.fillStyle = '#120a20';
   g.fillRect(x - 2, top - 2, wide + 4, high + 4);
   g.fillStyle = done ? '#2f9a5c' : '#6b3620';

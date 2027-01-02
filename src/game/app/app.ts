@@ -98,6 +98,8 @@ export class App {
   skipSince = 0;
   line: HTMLElement | null = null;
   lineT = 0;
+  /** What the page's buttons looked like when somebody last measured them. */
+  takes = '';
 
   static async start(root: HTMLElement): Promise<App> {
     const view = await GameView.create();

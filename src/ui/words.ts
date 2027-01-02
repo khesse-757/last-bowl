@@ -1,5 +1,6 @@
 import type { SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
+import type { Desk } from './desk';
 import { drawText, textWidth } from './text';
 
 const LAST = 78;
@@ -54,14 +55,15 @@ export class Words {
     this.list = this.list.filter((o) => o.t < LAST);
   }
 
-  draw(g: CanvasRenderingContext2D, w: World, cx: number, cy: number): void {
+  draw(desk: Desk, g: CanvasRenderingContext2D, w: World, cx: number, cy: number): void {
     for (const o of this.list) {
       const h = o.who < 0 ? undefined : w.heroes[o.who];
       if ((o.who >= 0 && !h?.on) || (o.t > LAST - 18 && o.t % 6 < 3)) continue;
       const half = textWidth(o.text, o.scale) / 2 + 4;
       const x = Math.max(half, Math.min(g.canvas.width - half, (h?.x ?? o.x) - cx));
       const y = h ? h.y - cy - 76 - Math.min(10, o.t) : o.y - cy - 34 - (o.t - LAST + 44) * 0.4;
-      drawText(g, o.text, x, Math.max(44, y), o.t < 8 && o.t % 4 < 2 ? '#ffffff' : o.color, o.scale, 'center');
+      const at = desk.words('word', o.text, x, Math.max(44, y), o.scale);
+      if (at) drawText(g, o.text, at.x, at.y, o.t < 8 && o.t % 4 < 2 ? '#ffffff' : o.color, o.scale, 'center');
     }
   }
 }

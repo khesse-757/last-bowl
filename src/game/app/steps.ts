@@ -96,7 +96,8 @@ export function afterStep(app: App, s: Session, skip: boolean): void {
   app.controls.touch.call(lastCall(world) && !letGo);
   const level = world.room.scene ?? 0;
   const timed = level > 0 && level <= SCENE_ROOMS.length && (app.settings.clock || world.run.phase === PHASE.done);
-  app.hud.times = timed ? [timeText(app.clock.lap(level), true), app.clock.total ? timeText(app.clock.total) : ''] : null;
+  const all = app.clock.total ? timeText(app.clock.total) : '';
+  app.hud.times = timed ? { level: timeText(app.clock.lap(level), true), all, best: '', ahead: false } : null;
   app.controls.touch.point(world.room.school ? pointsAt(world) : 0);
   if (world.room.school && me && schoolOut(world)) return passed(app, app.session!, me.kind);
   if (me) app.controls.touch.meter(me.gas, app.tune.gas.supportCost, app.tune.gas.boostCost, me.special);

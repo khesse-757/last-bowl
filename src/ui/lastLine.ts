@@ -3,6 +3,7 @@ import { isRobot } from '../sim/bowls';
 import { lastCall } from '../sim/scenes/blue/last';
 import { BOWL } from '../sim/scenes/blue/plan';
 import type { World } from '../sim/world';
+import { wordBox, type Desk } from './desk';
 import { drawText, textWidth } from './text';
 
 /** What each person at this screen has to press for the last one. The keyboard and the glass belong to the first, everybody else has a gamepad. */
@@ -38,10 +39,12 @@ function cap(g: CanvasRenderingContext2D, key: string, x: number, y: number, sca
 }
 
 /** The words, the name of the button under them, and the real key of everybody: large for one, over his own head for each of many. */
-export function lastLine(g: CanvasRenderingContext2D, w: World, guide: Guide, cx: number, cy: number): void {
+export function lastLine(desk: Desk, g: CanvasRenderingContext2D, w: World, guide: Guide, cx: number, cy: number): void {
   if (!lastCall(w)) return;
   const middle = Math.round(BOWL.x - cx);
   const top = Math.round(WORDS - cy);
+  const box = wordBox('ALL TOGETHER NOW', middle, top, 2);
+  desk.put('last', { ...box, h: box.h + 18 });
   drawText(g, 'ALL TOGETHER NOW', middle, top, '#ffd34d', 2, 'center');
   // whoever has pressed waits for his friends, and sees how many are still holding it in
   const people = w.heroes.flatMap((h, i) => (h.on && !isRobot(w, i) ? [i] : []));

@@ -53,7 +53,30 @@ export function resize(app: App): void {
   app.view.camera.snap(app.session?.world ?? app.table ?? app.title, app.view.view.width, app.view.raise);
 }
 
+/** Where the page puts its own buttons over the picture, in world pixels. They move when the page does, and come and go in a game. */
+function takes(app: App): void {
+  const { x, y, scale, resolution } = app.view.view;
+  const pads = app.controls.touch.root.classList.contains('on') ? [...app.controls.touch.root.querySelectorAll<HTMLElement>('.pad')] : [];
+  const all = [app.pauseButton, app.skipButton, app.caller, ...pads].filter((o): o is HTMLElement => !!o && !o.hidden);
+  const look = `${app.root.dataset.look} ${scale} ${all.map((o) => o.className + o.textContent + o.style.cssText).join()}`;
+  if (look === app.takes) return;
+  app.takes = look;
+  const world = (css: number, bar: number) => (css * resolution - bar) / scale;
+  app.hud.taken = all.map((o) => {
+    // one of them stands in the middle by a transform, and nobody asks a turned page for its rectangles
+    const left = o === app.caller ? o.offsetLeft - o.offsetWidth / 2 : o.offsetLeft;
+    const box = { x: Math.floor(world(left, x)), y: Math.floor(world(o.offsetTop, y)) };
+    return {
+      id: o.className,
+      ...box,
+      w: Math.ceil((o.offsetWidth * resolution) / scale),
+      h: Math.ceil((o.offsetHeight * resolution) / scale),
+    };
+  });
+}
+
 export function draw(app: App): void {
+  if (app.session) takes(app);
   if (app.session) app.session.draw();
   else app.view.draw(app.table ?? app.title);
 }

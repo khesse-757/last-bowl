@@ -570,3 +570,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-02, Gate 3.6, owner: the title says what each food word means, for example "Side dishes: beat a score".
 - 2027-01-02, Gate 3.6: `app.ts` is a folder, `src/game/app/`, one file for each job. `App` holds what there is, and the files next to it are functions that get it. The scripts in `tools/` reach them through `tools.ts` there, only behind `?debug`.
 - 2027-01-02, Gate 3.6: `npm run check` runs lint, types, tests and both scans side by side.
+- 2027-01-02, Gate 3.6: one queue for big words and one for small lines. More important news cuts in, and what was cut off comes back if most of it was left. What waited over three seconds is dropped.
+- 2027-01-02, Gate 3.6: while a life is won or lost, the clock, the job and the boss bar step aside, and the bowl says it in the middle.
+- 2027-01-02, Gate 3.6: labels in the world (numbers, toppings, HELP!) look for a free spot near their hero. The dice of COACH that find none are left out.

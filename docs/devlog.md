@@ -896,3 +896,12 @@ The script that plays somebody new is in the repo as well: `tools/firstplay.mjs`
 ## Gate 3.6: One more try
 
 The brief is `prompts/gate-3.6.md`. Three arcade games you want to play again, a screen where nothing covers anything, and an ending that says what it means.
+
+### One desk (2027-01-02)
+
+Every piece of the HUD used to know where the others were, roughly. Now each one asks a desk for a place, the important ones first, and nobody gets a place that is taken.
+A test has robots play every level, every machine, the school and the practice rooms with one, two and four heroes. After every step it draws four sizes of screen and compares the real
+rectangle of every line of words with every other one. The same measurement on the old version found **832 different collisions in 203,532 steps**. Some I had seen and never noticed:
+"The Champ" was written on top of "GET CLOSE AND KNOCK HIM DIZZY", the fish cakes on top of the clock, the player numbers on each other, and the number of a topping on the name of the next friend.
+
+`app.ts` was 1,104 lines. A small script took it apart through the syntax tree, so nobody had to retype anything, and the same browser checks passed before and after.

@@ -1,14 +1,23 @@
 import { STEP } from '../sim/scenes/finale';
 import { gunsOf } from '../sim/scenes/blue/guns';
 import { clampsOf, isOpen } from '../sim/scenes/blue/inside';
+import type { Desk } from './desk';
 import type { World } from '../sim/world';
 
 /** Four guns, then four strings. They break, and that is all there is to know about how it is doing. */
-export function moonParts(g: CanvasRenderingContext2D, w: World, top: number, mid = Math.round(g.canvas.width / 2), column = false): void {
+export function moonParts(
+  desk: Desk,
+  g: CanvasRenderingContext2D,
+  w: World,
+  top: number,
+  mid = Math.round(desk.width / 2),
+  column = false,
+): void {
   const { part, tick } = w.run;
   const guns = part === STEP.siege;
   if (!guns && part !== STEP.inside && part !== STEP.deeper) return;
   const all = guns ? gunsOf(w) : clampsOf(w);
+  desk.put('parts', column ? { x: mid - 1, y: top - 4, w: 20, h: 76 } : { x: mid - 47, y: top - 4, w: 92, h: 20 });
   for (let n = 0; n < 4; n++) {
     const f = all.find((o) => o.tag === (guns ? n + 1 : n));
     const x = column ? mid : mid - 46 + n * 24;
