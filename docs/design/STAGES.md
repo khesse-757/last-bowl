@@ -17,11 +17,8 @@ arrives. Four to six seconds, the Skip button skips it after the first time (fig
 **Three chapters:** Dinner Time (1 to 3), The Getaway (4 to 7), The Big Cheese (8). A chapter ends with a results screen: the crew poses, the
 numbers roll up for each hero, and everybody gets one silly award that is never an insult. From there: Next, Play again, or **Sock Storm**.
 
-**Sock Storm** is sixty seconds of socks with something to lose. Health is real: alone, going down ends it, the score stands and the big bonus is gone.
-With friends you can be picked up, and it ends when everybody is down. Being hit breaks the combo, and the combo multiplies everything. Every fifteen
-seconds a gong, a new light and something new: plain socks, then red glowing ones that wind up and dive, then Bean Cans, then everything at once. A
-golden sock runs through where it is most dangerous. Living to the end pays double and brings one huge explosion of laundry. It never costs a life in
-the story. It is a machine in Arcade as well.
+**Sock Storm** is sixty seconds of laundry with something to lose, see GAMEPLAY.md, Arcade. It never costs a life in the story. Every fifteen seconds a gong, a new light and
+something new: plain socks, red glowing ones that wind up and dive, Bean Cans, then everything.
 
 **Every scene ends on purpose:** the last hit in slow motion, a sting, a beat of quiet, a pose. Then the crew leaves through a door you can see,
 and the next scene opens with its name in big letters.
@@ -31,13 +28,13 @@ and the next scene opens with its name in big letters.
 | 1 | The booth | Dinner goes very wrong | A smell. They check. It is not them. The Stink bursts in with a face, the toppings are swept away, JARL flips the table, and 40 seconds of real fighting follow. Then the crew runs straight into the kitchen |
 | 2 | The kitchen | Catch dinner in the kitchen | Enemies from the vent, the freezer, the hatch and the sink. Plates can be hit back. Ends with the Dishwasher |
 | 3 | The fire escape | Climb or stink | Two minutes of climbing in three moods: a sprint, long leaps, a blocked landing. The Stink costs a bowl on touch. Ends with the Crop Duster |
-| 4 | The rooftops | Ring the four dinner bells | Four huge golden bells on a high road and a low road, counted on screen. When all four ring, a neon sign falls and becomes the bridge. Then Big Coo. With three or more, somebody holds a plate for the last bell |
+| 4 | The rooftops | Ring the four dinner bells | Four huge golden bells on a high road and a low road, counted on screen. Each bell is dull until the gang beside it is beaten. The fourth wakes one short rush, then a neon sign falls and becomes the bridge. Then Big Coo. With three or more, somebody holds a plate for the last bell |
 | 5 | The noodle truck | Fight on a moving convoy | Two and a half minutes on a truck, a flatbed and a bus, through the night city, a tunnel and over a bridge. JUMP and DUCK. Ends with the Road Hog |
 | 6 | The machines | Break the three machines | The Pump, the Lung and the Runner, each guarded its own way. The smoke thins as they die. Then the Champ |
-| 7 | The stoop | Everybody breathe | No enemies. A food cart, a place to sit, the ember, one line that says why it matters |
+| 7 | The stoop | Everybody breathe | No enemies. A food cart and a step that glows. Sitting down is a bowl in three sips: health, gas, half a Special, and a life when everybody sits |
 | 8 | The Big Cheese | One creature, five shapes | It becomes, it splits, it melts, it is over, Blue Moon |
 
-After any chapter, **Clear the Air:** sixty seconds without fists, flying on gas. See GAMEPLAY.md, Arcade.
+After any chapter, **Clear the Air:** sixty seconds of flying on your own gas. See GAMEPLAY.md, Arcade.
 
 **The Dishwasher** has eaten too much. It fires plates high and low and sprays a floor of hot foam. Plates or a pot in its mouth make it choke. Then it
 hangs open, panting, and can be finished. Shots from afar only tickle it while the door is shut. Nobody is safe in one place for more than three seconds:

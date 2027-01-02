@@ -892,3 +892,7 @@ the place of the story. Clear the Air between two levels ate the Special. And on
 real keys and a pretend gamepad. Its first version looked at the wrong name in the storage and said "ok" to everything about saves, which is a good reason to see a check fail once.
 
 The script that plays somebody new is in the repo as well: `tools/firstplay.mjs`, six lessons with every hero on keys, touch and a gamepad.
+
+## Gate 3.6: One more try
+
+The brief is `prompts/gate-3.6.md`. Three arcade games you want to play again, a screen where nothing covers anything, and an ending that says what it means.

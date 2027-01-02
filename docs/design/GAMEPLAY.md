@@ -256,7 +256,7 @@ The title is a board like the one in a ramen shop: four big ones and two small o
 | **Play Together** | To share | Host gives a code, a link and a QR code. Join takes the code, and every secret word in the same box |
 
 Small: **Meet Everybody** and **Settings**. Every screen is at most two taps from playing, works with a finger, keys and a gamepad, and has one clear
-way back. Menus are laid out for upright and sideways phones, tablets and desktops, never shrunk to fit. The sizes are in `prompts/gate-3.5.md`.
+way back. On a phone menus are sideways, see below. They are also laid out for upright and sideways phones, tablets and desktops, never shrunk to fit. The sizes are in `prompts/gate-3.5.md`.
 The title never scrolls. What you tap is at least 44 pixels high, and no word is smaller than 12.
 `?scenes` opens any scene directly, with any crew, and asks how fun it was afterwards. Only there.
 
@@ -303,17 +303,39 @@ A corner of the shop with arcade machines. Each has a little moving picture, one
 size stay on the device. Another machine is one more entry in a list.
 
 - **Late Night**: the street and its waves, below. The first three waves are a warm up.
-- **Rooftop Rush**: ninety seconds that only count down. Jump and boost from roof to roof and run into the lanterns before they drift away. Shooting only
-  makes them swing. Roofs give way when somebody stays on them. Every lantern in a chain pays more. Three falls and it is over, one more for every friend.
-- **Sock Storm**: the dangerous one, see STAGES.md.
-- **Clear the Air**: you fly on your own fart. Hold Jump and gas carries you and bursts what it touches. Gas is earned: standing is good for a hop, every stinker fills the gauge, and a full gauge is endless gas for five seconds. Smash lets everything
-  out at once, and the fuller you are the further it goes. Big stinkers split in two, and those in two again. Your nose in the stink costs the chain and
-  some gas. Clean air brings a larger group and a few seconds, fewer every time.
+Rooftop Rush, Clear the Air and Sock Storm share one set of rules:
+
+- **Exactly one minute**, and **the same minute every time** for each crew size. The clock never gets anything back.
+- After it: how many of how many, the longest chain, and a strip of the minute with a mark for every miss. Then **Again**, big, and you play in under a second.
+- **Four house scores** on every board: the Cook (bronze), the Champ (silver), Big Coo (gold), the Stink (perfect). The next one you have not beaten shows while you play.
+  Beating the Stink puts a trophy in the window of the shop on the title.
+- Somebody new gets 30 to 50 percent, a good player 80. Perfect takes practice and is possible with every hero.
+
+**Rooftop Rush: get them all.** The picture runs to the right, a little faster every twenty seconds. One hundred lanterns in patterns show the way. Touching pops them
+and gives a little gas. Falling costs two seconds and every lantern you flew past. Missing one breaks the chain. A faint ghost of your best run comes along. At the end
+waits a golden lantern, if you missed fewer than ten.
+
+**Clear the Air: fly well.** Hold Jump to fly, the stick steers, let go and you sink. Smash, or any other button, dashes and bursts stink. Six skies of ten seconds, a hundred
+stinkers, always the same. A burst gives a little gas and the next note. A whole sky without touching the floor counts double. Touching stink without a dash breaks the chain and makes you cough.
+
+**Sock Storm: cash in.** Hits fill a laundry basket over your head. A hit spills it, Support cashes it in after half a second. A move you did not use in your last two hits raises the
+multiplier, up to x10. Socks in the air count double. At x5 and x10 a golden sock comes: catch it, and nothing spills for six seconds. A cash in during the last second counts triple. Health and going down are real.
 
 ### Time
 
 Every level has a time, and a story played from the first level has a total, also when it goes on another evening. Only playing counts: no pictures, pauses or
-ways between levels. Trying again counts. Both are on the results, with the best for each size of crew. Settings can show them all the time, off at first.
+ways between levels. Trying again counts. The clock is small at the top in the middle and on from the start: this level large, the whole story small under it. A level from Level Select
+shows only its own time and your best. It is gold while you are ahead of your best. The best time of the whole story stands on Play.
+
+### The top of the screen
+
+One desk (`src/ui/desk.ts`) gives every text its place and lets one big text speak at a time, the most important one first. Nothing covers anything, every word fits its box with at
+least 6 pixels on each side, and a test measures it.
+
+### Phones are sideways
+
+After the first tap the game is sideways and stays sideways, menus as well. Where the phone does not turn by itself, we turn the picture and the touches. Settings has
+**Menus: Sideways / Turn with the phone**.
 
 ### Late Night
 

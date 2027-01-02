@@ -554,3 +554,17 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5: `app.ts` and some others are longer than 200 lines. Taking `app.ts` apart is a job for its own, at the start of the next gate.
 - 2027-01-02, Gate 3.5: approved by the owner, PR 17 merges as 0.8.0.
 - 2027-01-02, Gate 3.5, owner: plain words go next to the food words on the title, the home song stays as it is, Support gets no lesson, and `app.ts` is split at the start of the next gate. All of it belongs to the next brief.
+- 2027-01-02, Gate 3.6, owner: `prompts/gate-3.6.md` is the brief and wins over anything older. A refine round. Late Night, the lessons, the ramen menu, the songs and the levels stay as they are, apart from the small changes written there.
+- 2027-01-02, Gate 3.6, owner: every arcade game lasts exactly one minute and is the same minute every time. This replaces the ninety seconds of Rooftop Rush and the clock of Clear the Air that got time back.
+- 2027-01-02, Gate 3.6, owner: each machine has four house scores to beat, the Cook, the Champ, Big Coo and the Stink, and a trophy in the shop window for beating the Stink.
+- 2027-01-02, Gate 3.6, owner: Rooftop Rush is a run to the right with one hundred lanterns in patterns, and a ghost of your best. Falling costs two seconds and ends nothing. This replaces three falls.
+- 2027-01-02, Gate 3.6, owner: Clear the Air is flying with two controls, hold Jump to fly and dash to burst. Six skies of ten seconds, a hundred stinkers. This replaces splitting stinkers and earned gas.
+- 2027-01-02, Gate 3.6, owner: Sock Storm is a bet. Hits fill a basket, different moves raise its multiplier, Support cashes it in, being hit spills it. Golden socks are earned.
+- 2027-01-02, Gate 3.6, owner: nothing on the screen covers anything else. One desk for the top, one big text at a time, and a test that measures it.
+- 2027-01-02, Gate 3.6, owner: after the first tap a phone is sideways and stays sideways, menus as well. A setting brings back menus that turn. This replaces "menus work upright, only playing asks for a turned phone".
+- 2027-01-02, Gate 3.6, owner: on the rooftops a bell only rings once the gang next to it is beaten, and one short rush comes before the sign falls. The level itself stays.
+- 2027-01-02, Gate 3.6, owner: the clock is on by default. This replaces "off at first".
+- 2027-01-02, Gate 3.6, owner: sitting down on the stoop heals, fills gas and half of the Special, and everybody sitting gives the crew one life.
+- 2027-01-02, Gate 3.6, owner: Spicy is the default and easy to see. The last stand gets more life around it if it feels empty, never harder.
+- 2027-01-02, Gate 3.6, owner: the ending says one drop is left, one drop is enough, and something bigger smells dinner. It ends with the last run. This replaces "TO BE CONTINUED" and the walk home.
+- 2027-01-02, Gate 3.6, owner: the title says what each food word means, for example "Side dishes: beat a score".
