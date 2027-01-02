@@ -914,3 +914,15 @@ Lists scroll fine on a turned page. Sliders do not: Chromium sets a slider's kno
 
 The first tap is a small sign that hangs where the board will be. To get it to the same height on every screen the real board is there already, only invisible, and the sign lies on top of it.
 When it is pressed the board rolls down out of it.
+
+### The owner plays on a phone (2027-01-02)
+
+Three notes at once. The board on the title stood in front of JARL on a real phone, the Play page was five rows with five different widths, and orange meant "chosen", "start" and "the first button" all at once.
+Now one color means one thing and every row ends where the row above ends. The title board went from 44 to 31 percent of a phone screen.
+
+The third note was about training: three of JARL's moves were in it, and he has seven of his own. The list had been written by hand. Now a test takes his page in Meet Everybody and asks where the rest is.
+
+### Rooftop Rush is a run now (2027-01-02)
+
+One minute to the right, a hundred lanterns. Before anybody drew a roof, a small program looked for a way through: it tries ten things every five steps, keeps the best two dozen worlds and goes on from there.
+With the first layout nobody could finish, the last roof came eight seconds too late. Since then it gets all hundred and the golden one with all four heroes, and the presses it found are a test.

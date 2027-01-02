@@ -576,3 +576,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-02, Gate 3.6: a phone whose page turns itself remembers which way it was last held, so it is never upside down for somebody who holds it with the top on the right.
 - 2027-01-02, Gate 3.6: the menu setting only shows on devices with a touch screen. Before the first tap the page follows the phone, because nobody has chosen anything yet.
 - 2027-01-02, Gate 3.6: the sign says CLICK TO START and PRESS A TO START, so it reads like one sentence on every device.
+- 2027-01-02, Gate 3.6, owner: on phones the title menu was too big and covered the crew, menus like Play were not tidy, and the orange highlight was confusing. Offer the options in a clean and simple way.
+- 2027-01-02, Gate 3.6, owner: hero training has to cover every unique ability of each hero. This replaces "the lessons stay as they are" for that one list.
+- 2027-01-02, Gate 3.6: no orange in menus. A cream frame means chosen, a gold button means go, and the four buttons of the title all look the same. Rows share four columns.
+- 2027-01-02, Gate 3.6: hero moves leaves out what everybody can do, what happens by itself, and high and low versions of the same hit or shot.

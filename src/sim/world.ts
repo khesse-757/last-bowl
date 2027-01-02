@@ -97,6 +97,10 @@ export class World {
       b: 0,
       c: 0,
       d: 0,
+      g0: 0,
+      g1: 0,
+      g2: 0,
+      g3: 0,
     };
     this.run.bowls = fullBowls(this);
     startRoom(this);

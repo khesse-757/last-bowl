@@ -38,7 +38,7 @@ export function togetherScreen(ways: TogetherWays, people: number, word = '', ne
       'row',
       '',
       choice('People at this screen', [[1, 'Just me here'], [2, 'Two of us here']] as const, people, ways.people), // prettier-ignore
-      button('Test my connection', ways.test),
+      button('Test connection', ways.test),
     ),
   ];
   return pageScreen({ title: 'Play Together', back: ways.back, body, name: 'together' });

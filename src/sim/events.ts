@@ -265,6 +265,11 @@ export const EVENTS = [
   'goldsock',
   /** Rooftop Rush: one popped, seconds won and lost. */
   'lanternpop',
+  /** One went by, a whole pattern is done, somebody hangs on a sign, somebody is dropped back in. */
+  'lanternmiss',
+  'pattern',
+  'swing',
+  'dropped',
   /** Clear the Air: a stinker burst, everything at once, and a tank. */
   'stinkpop',
   'airblast',

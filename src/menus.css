@@ -289,13 +289,6 @@
     inset 0 3px 0 #a35a2c,
     inset 0 -4px 0 #45200f;
 }
-.title .plank.main {
-  background: var(--ember);
-  color: var(--ink);
-  box-shadow:
-    inset 0 3px 0 #ffc145,
-    inset 0 -4px 0 #c2471c;
-}
 .plank .icon {
   position: static;
   flex: none;
@@ -316,9 +309,6 @@
   line-height: 1.1;
   color: var(--gold);
 }
-.plank.main small {
-  color: #5a1a0c;
-}
 .extras {
   flex: none;
   display: flex;
@@ -334,63 +324,58 @@
   font-size: 0.9em;
   white-space: nowrap;
 }
-/* a phone on its side */
+/* a phone on its side: a slim list on the left, the small ones on top in the sky, and nothing in front of anybody */
+.low .title {
+  --side: max(204px, calc(var(--w) * 0.31));
+}
 .low .title h1 {
-  font-size: min(calc(var(--side) * 0.15), calc(var(--h) * 0.13));
+  font-size: min(calc(var(--side) * 0.165), calc(var(--h) * 0.13));
 }
 .low .title h1 small {
   margin-top: 0.25em;
 }
 .low .board {
   gap: 8px;
-  margin-top: 13px;
-  padding: 7px;
+  width: var(--side);
+  margin: 13px 0 0;
+  padding: 6px;
 }
 .low .title .plank {
-  min-height: 45px;
-  padding-block: 2px;
+  min-height: clamp(44px, calc(var(--h) * 0.14), 56px);
+  gap: 8px;
+  padding: 2px 8px;
+}
+.low .plank b {
+  font-size: min(20px, calc(var(--side) * 0.079));
+}
+.low .plank small {
+  font-size: 12px;
+}
+/* the joke needs a larger sign */
+.low .plank small span:first-child:not(:last-child) {
+  display: none;
+}
+.low .plank small span:last-child::first-letter {
+  text-transform: uppercase;
+}
+.low .plank small span:last-child {
+  display: block;
 }
 .low .title .extras {
-  margin-top: 12px;
+  position: absolute;
+  top: max(8px, var(--in-top));
+  right: calc(max(12px, var(--in-right)) + 3.6em);
+  width: auto;
+  margin: 0;
 }
 .low .title .extras button {
   min-height: 44px;
 }
-/* and a small one: two columns, so everybody stays in the picture */
-.short .title {
-  --side: calc(var(--w) * 0.5);
+.short .title .extras button {
+  padding-inline: 9px;
+  font-size: 14px;
 }
-.short .board {
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  width: var(--side);
-  margin-left: 0;
-  padding: 8px;
-}
-.short .title .plank {
-  min-height: 84px;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  text-align: center;
-  padding: 6px 2px 8px;
-}
-.tiny .title {
-  --side: calc(var(--w) * 0.52);
-}
-.tiny .title .plank {
-  min-height: 78px;
-  padding: 2px 2px 4px;
-  gap: 2px;
-}
-.short .plank b {
-  font-size: min(18px, calc(var(--w) * 0.0252));
-}
-.short .plank small span {
-  display: block;
-  line-height: 13px;
-}
-.tiny .plank .icon {
+.short .plank .icon {
   width: 24px;
   height: 24px;
 }
@@ -661,30 +646,29 @@
 }
 
 /* ---- the four of them */
+/* everything on a page that starts something stands on the same four columns */
+.start-page {
+  --row: min(100%, 46em);
+}
 .crew-pick {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  width: min(100%, 46em);
+  width: var(--row, min(100%, 46em));
 }
 .slim .crew-pick {
   grid-template-columns: 1fr 1fr;
   gap: 14px 12px;
 }
 .pick-card {
-  --hero: #ff7a2f;
   display: grid;
   align-content: start;
-  gap: 8px;
-}
-.pick-card.hero-1 {
-  --hero: #ff3b4e;
-}
-.pick-card.hero-2 {
-  --hero: #a066ff;
-}
-.pick-card.hero-3 {
-  --hero: #3bd671;
+  background: var(--plum);
+  box-shadow:
+    0 -4px 0 var(--line),
+    0 4px 0 var(--ink),
+    -4px 0 0 var(--line),
+    4px 0 0 var(--ink);
 }
 .pick-card b {
   font-weight: 400;
@@ -695,7 +679,8 @@
   align-content: start;
   padding: 6px 4px 8px;
   color: var(--cream);
-  background: var(--plum);
+  background: none;
+  box-shadow: none;
 }
 .pick-card canvas {
   position: static;
@@ -706,16 +691,13 @@
 .pick-card.off canvas {
   opacity: 0.5;
 }
-.menu .pick-card.you .pick {
-  background: #4a2f74;
+.pick-card.you {
+  background: #553a86;
   box-shadow:
-    0 -4px 0 var(--hero),
-    0 4px 0 var(--hero),
-    -4px 0 0 var(--hero),
-    4px 0 0 var(--hero);
-}
-.pick-card.you .pick b {
-  color: var(--gold);
+    0 -4px 0 var(--cream),
+    0 4px 0 var(--cream),
+    -4px 0 0 var(--cream),
+    4px 0 0 var(--cream);
 }
 .pick-card small {
   color: var(--gold);
@@ -724,14 +706,17 @@
   display: none;
 }
 .menu .pick-card .who {
+  margin-top: 8px;
   padding-inline: 4px;
   font-size: 0.85em;
-}
-.pick-card .who:disabled {
-  opacity: 1;
-  color: var(--gold);
-  background: none;
+  color: #d9ccf2;
+  background: rgba(18, 10, 32, 0.45);
   box-shadow: none;
+}
+.menu .pick-card .who:disabled {
+  opacity: 1;
+  color: var(--cream);
+  background: none;
   cursor: default;
 }
 .pick-card .who.lost {
@@ -774,21 +759,77 @@
 }
 
 .spice {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  justify-content: center;
-  gap: 8px 14px;
+  gap: 12px;
+  width: var(--row, min(100%, 46em));
 }
 .spice b {
   font-weight: 400;
-  color: #c9b8e8;
+  color: #d9ccf2;
 }
 .menu .row {
   gap: 12px;
 }
-.slim .spice .row button {
-  padding-inline: 10px;
+.menu .spice .row {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.menu .spice .row button {
+  padding-inline: 4px;
+}
+.slim .spice {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.menu .spice .row:only-child,
+.slim .spice .row {
+  grid-column: 1 / -1;
+}
+/* four columns on a small phone are narrow */
+.short .spice,
+.short .start-page .foot-row > :not(.main),
+.short .doors > button,
+.short .together .page-body > .row button {
+  font-size: min(15px, calc(var(--w) * 0.0255));
+}
+.short .spice button {
+  font-size: 15px;
+  white-space: nowrap;
+}
+/* the ways in: small ones first, and the big one takes what is left */
+.start-page .page-foot {
+  padding-inline: 8px;
+}
+.start-page .foot-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: var(--row);
+  margin: 0 auto;
+}
+.start-page .foot-row > * {
+  padding-inline: 4px;
+}
+.start-page .foot-row > .main {
+  order: 9;
+  grid-column-end: -1;
+  grid-column-start: span var(--wide, 3);
+}
+.start-page .foot-row > .main:only-child {
+  grid-column: 1 / -1;
+}
+.start-page .foot-row:has(> :nth-child(3)) > .main {
+  --wide: 2;
+}
+.upright .start-page .foot-row {
+  grid-template-columns: 1fr;
+}
+.upright .start-page .foot-row > .main {
+  order: 0;
+  grid-column: 1;
 }
 
 /* ---- level select */
@@ -813,11 +854,16 @@
   padding: 0.4em 0.3em;
 }
 .menu .levels .here {
-  background: var(--ember);
-  color: var(--ink);
+  background: #553a86;
+  box-shadow:
+    0 -4px 0 var(--cream),
+    0 4px 0 var(--cream),
+    -4px 0 0 var(--cream),
+    4px 0 0 var(--cream);
 }
-.levels .here small {
-  color: #5a1a0c;
+/* on a phone the name is enough */
+.low .levels > button > small {
+  display: none;
 }
 
 /* ---- settings */
@@ -1516,6 +1562,21 @@
 }
 
 /* ---- play together */
+.together .page-body > .row {
+  width: min(100%, 46em);
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+}
+.together .page-body > .row > .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.together .page-body > .row button {
+  padding-inline: 4px;
+}
+.slim .together .page-body > .row {
+  grid-template-columns: 1fr;
+}
 .two-ways {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1525,6 +1586,19 @@
 }
 .slim .two-ways {
   grid-template-columns: 1fr;
+}
+.two-ways > div > .main {
+  width: 100%;
+}
+.two-ways > div > .row {
+  flex-wrap: nowrap;
+}
+.two-ways .row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.menu .two-ways button.main {
+  padding-inline: 0.6em;
 }
 .two-ways p {
   margin: 10px 0 0;
@@ -1619,36 +1693,20 @@
 }
 
 /* ---- the noodle school: one big door, and small ones beside it */
-.school-foot {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-}
-.school-foot > .main {
-  flex: 1 0 auto;
-  max-width: max(420px, 22em);
+.school-foot,
+.doors {
+  display: grid;
+  gap: 12px;
+  width: var(--row);
+  margin: 0 auto;
 }
 .doors {
-  display: flex;
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
 }
 .doors > button {
-  flex: 0 0 auto;
   min-width: 0;
-  padding-inline: 0.8em;
-  white-space: nowrap;
-}
-.low .school-foot {
-  gap: 8px;
-}
-.low .doors {
-  gap: 8px;
+  padding-inline: 4px;
 }
 .passed {
   display: flex;
@@ -1923,8 +1981,6 @@
   border-color: var(--hero, #ffd34d);
 }
 .upright .doors {
-  display: grid;
-  flex-basis: 100%;
   grid-template-columns: 1fr 1fr;
 }
 .drill .about > * {
@@ -1932,13 +1988,6 @@
 }
 .big .guests {
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-}
-.tiny .doors {
-  flex-wrap: nowrap;
-}
-.tiny .doors > button {
-  padding-inline: 9px;
-  font-size: 14px;
 }
 .tiny .school-foot > .main {
   min-height: 44px;
@@ -2075,13 +2124,6 @@
 }
 
 /* a small phone in a browser with its bars: names and buttons share the width fairly */
-.short .title .extras {
-  width: var(--side);
-}
-.short .title .extras button {
-  padding-inline: 0.5em;
-  font-size: min(0.9em, calc(var(--w) * 0.0265));
-}
 .short .results .row {
   gap: 10px;
 }

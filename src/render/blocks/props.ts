@@ -1,4 +1,4 @@
-import { ROOF } from '../../sim/scenes/rush';
+import { RUSH } from '../../sim/scenes/rooms';
 import { FOE, MODE, ZONE, type Foe } from '../../sim/state';
 import type { World } from '../../sim/world';
 import type { Flat } from './flat';
@@ -31,7 +31,7 @@ export function props(to: Flat, w: World): void {
   for (const p of w.room.platforms) if (!p.look) to.block(p.x, p.y, p.w, 7, 0x5a4378, 0xc9a0dc);
   for (const z of w.zones) {
     const x = z.x - z.w / 2;
-    if (z.kind === ZONE.plat && w.room.scene !== 3 && w.room.scene !== 2 && z.owner !== 9 && z.owner !== 8 && z.owner !== ROOF)
+    if (z.kind === ZONE.plat && w.room.scene !== 3 && w.room.scene !== 2 && z.owner !== 9 && z.owner !== 8 && w.room.scene !== RUSH)
       if (w.room.scene !== 8 || z.owner !== 1) to.block(x, z.y, z.w, 8, 0xd98a2f, 0xffe08a);
     if (z.kind === ZONE.solid && z.owner === 2) fridge(to, z.x, z.y, z.w, z.h);
     if (z.kind === ZONE.spring && z.owner !== 0 && w.room.scene !== 3) {

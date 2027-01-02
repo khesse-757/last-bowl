@@ -1,6 +1,7 @@
 import type { Room } from '../rooms';
 import { ESCAPE_PLATFORMS, ROOF } from './escapeMap';
 import painted from '../rooftop.json';
+import { ROOFS as ROOFTOPS } from './rushCourse';
 
 /** The first scene's number in ROOMS. */
 export const FIRST_SCENE = 3;
@@ -77,11 +78,11 @@ export const SCHOOL_ROOM: Room = {
   platforms: [{ ...step(318, 184, 104), look: 'wood' }],
 }; // prettier-ignore
 
-/** The machine on the roof: lanterns against the clock. The ground is no place to be. */
+/** The machine on the roofs: one minute to the right, and a hundred lanterns. */
 export const RUSH = 12;
 export const RUSH_ROOM: Room = {
-  name: 'scene', scene: RUSH, place: 'skyline', title: 'Rooftop Rush', words: 'Pop the lanterns. Do not fall', width: 960, fog: 0, practice: false, start: 200, freeLives: true,
-  platforms: [],
+  name: 'scene', scene: RUSH, place: 'skyline', title: 'Rooftop Rush', words: 'Get every lantern', width: 7560, fog: 0, practice: false, start: 190, freeLives: true, safe: true,
+  platforms: ROOFTOPS,
 }; // prettier-ignore
 
 /** Three chapters, and the scenes in them. After the last scene of each there is a results screen. */

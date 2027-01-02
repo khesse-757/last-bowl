@@ -5,6 +5,8 @@ import { gravityOf } from './jump';
 import { leash } from './leash';
 import { steer } from './scenes/bikers';
 import { deckOf, left, right } from './scenes/convoy';
+import { RUSH } from './scenes/rooms';
+import { swing } from './scenes/swing';
 import { shoot } from './shots';
 import { helped } from './special';
 import { statsOf } from './stats';
@@ -84,6 +86,7 @@ const riders = (w: World, id: number): number => w.heroes.filter((h) => h.on && 
 /** In the car you may shoot, and nothing knocks you out of it. Jump gets you out early, otherwise he drops you off. */
 export function stepRide(w: World, i: number, bits: number): void {
   const h = w.heroes[i] as Hero;
+  if (w.room.scene === RUSH) return swing(w, i);
   const car = w.zones.find((z) => z.id === h.ride);
   if (car?.kind === ZONE.plat) {
     steer(w, i, bits, car);

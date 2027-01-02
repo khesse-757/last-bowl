@@ -1,6 +1,7 @@
 import { CHAIN, medalOf, timesOf as airTimes, wild } from '../sim/scenes/fresh';
 import { FRESH, RUSH, STORM } from '../sim/scenes/rooms';
-import { CHAIN_LIVES, fallsOf, OVER } from '../sim/scenes/rush';
+import { MINUTE } from '../sim/scenes/minute';
+import { scoreOf } from '../sim/scenes/rush';
 import { COMBO_LIVES, GONGS, stageOf, STORM as WENT, STORM_TIME, timesOf } from '../sim/scenes/storm';
 import type { World } from '../sim/world';
 import type { Top } from './hudTop';
@@ -27,13 +28,13 @@ interface Shows {
 const points = (n: number): string => n.toLocaleString('en-US');
 
 function showsOf(w: World): Shows | null {
-  const { a, b, c, d, mark, part, partT, spawnT, wave } = w.run;
+  const { a, b, c, d, part, partT, spawnT, wave } = w.run;
   if (w.room.scene === RUSH) {
-    const left = Math.ceil(b / 60);
+    const left = Math.ceil(Math.max(0, MINUTE - partT) / 60);
     return {
-      clock: part === OVER.fell ? 'YOU FELL!' : part ? 'TIME!' : String(left), late: left <= 10 || !!part, score: points(d),
-      chain: part || a < 2 ? '' : `CHAIN x${a}`, lives: spawnT / CHAIN_LIVES, heat: Math.floor(a / 3),
-      words: part ? `LONGEST CHAIN ${c}` : partT < 200 && !a ? 'JUMP INTO THE LANTERNS!' : mark ? `FALLS LEFT: ${fallsOf(w) - mark}` : '', color: '#fff6d8',
+      clock: part ? 'TIME!' : String(left), late: left <= 10 || !!part, score: `${Math.min(100, scoreOf(w))} of 100`,
+      chain: part || a < 2 ? '' : `CHAIN ${a}`, lives: 1, heat: Math.floor(a / 10),
+      words: part ? `LONGEST CHAIN ${c}` : partT < 160 ? 'GET EVERY LANTERN' : '', color: '#fff6d8',
     }; // prettier-ignore
   }
   if (w.room.scene === FRESH) {

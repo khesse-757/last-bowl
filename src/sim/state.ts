@@ -364,6 +364,11 @@ export interface Run {
   b: number;
   c: number;
   d: number;
+  /** The arcade: one bit for each of up to 128 things to get, see `scenes/minute.ts`. */
+  g0: number;
+  g1: number;
+  g2: number;
+  g3: number;
 }
 
 export type { EventType, SimEvent } from './events';

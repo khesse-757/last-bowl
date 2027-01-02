@@ -1,6 +1,6 @@
 import { MEDALS as FRESH_MEDALS } from '../sim/scenes/fresh';
 import { FRESH, RUSH, STORM } from '../sim/scenes/rooms';
-import { RUSH_MEDALS } from '../sim/scenes/rush';
+import { scoreOf } from '../sim/scenes/rush';
 import { STORM as WENT } from '../sim/scenes/storm';
 import type { World } from '../sim/world';
 import { laundry, roofs, sky4, street, type Backdrop } from '../ui/arcadeScreens';
@@ -37,8 +37,8 @@ export const MACHINES: readonly Machine[] = [
     after: () => '',
   },
   {
-    id: 'rush', title: 'Rooftop Rush', words: 'Pop lanterns, never fall', scene: RUSH,
-    score: (w) => w.run.d, says: points, medals: RUSH_MEDALS,
+    id: 'rush', title: 'Rooftop Rush', words: 'Get every lantern', scene: RUSH,
+    score: scoreOf, says: (n) => `${Math.min(n, 100)} of 100`, medals: [50, 75, 90],
     picture: { layers: [{ sheet: 'spider', clips: ['crouch', 'jump', 'jump', 'land'], x: -46, hop: 30, vx: 1.5 }] }, behind: roofs,
     after: (w) => `Longest chain: ${w.run.c}`,
   },

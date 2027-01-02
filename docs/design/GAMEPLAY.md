@@ -99,8 +99,10 @@ Nothing pops up, asks or starts by itself. A new player either chooses Training 
   6. Friends: one goes down, you pick him up, you eat together
 - At the end a diploma with your hero on it, CERTIFIED FART BOY. It hangs in the school from then on. Then one big button, Dinner is ready, to level 1. Next
   to it Continue, if there is a story to go on with, and the Play menu.
-- **Your hero**: half a minute for the two or three things only he can do, with a belt when you have it. JARL: Sky Hammer, a wall, Belly Laugh. SPIDER: the
-  Punt, the same ball twice, the car. INK: a full charge, Living Ink, Open Road. COACH: cards in flight, a camp that heals.
+- **Hero moves**: every move that only he has, one after the other, with its name on the board and a belt at the end. It takes about a minute and a half.
+  JARL: Hammer Combo, Quick Reload, Hammer Vault, Sky Hammer, Brick Wall, Belly Laugh, Thunderclap. SPIDER: Volley Combo, Flick Jump, Wall Kick, Keep It
+  Up, the Punt, Meteor Punt, Spider Run, Kickstart. INK: Dance Combo, Full Charge, Petal Dash, Living Ink, Full Send, Open Road. COACH: Gadget Combo,
+  Double Jump, Card Flight, Card Rain, Dive Punch, Cozy Camp, Silent But Deadly. A test compares the list with his page in Meet Everybody.
 - **Drills**: a short round for each enemy and its answer, in five words. Three small ones or one big one, against the clock, and a hit costs two seconds.
   Everybody who finishes has bronze, silver and gold are faster. Try it in Meet the Stink leads here. Nobody can lose.
 - **Free practice**: the Back Room. One button, Call somebody, opens the enemies as a neat grid. The list of moves shows three at a time. Nothing covers
@@ -251,12 +253,14 @@ The title is a board like the one in a ramen shop: four big ones and two small o
 | Big button | Under it | What it is |
 | --- | --- | --- |
 | **Play** | Main course | The story, Last Call. It goes on where you were. Level Select lives in here |
-| **Training** | Starters | Learn to play, your hero, drills, free practice, How to Play |
+| **Training** | Starters | Learn to play, hero moves, drills, free practice, How to Play |
 | **Arcade** | Side dishes | Short games for a high score |
 | **Play Together** | To share | Host gives a code, a link and a QR code. Join takes the code, and every secret word in the same box |
 
 Small: **Meet Everybody** and **Settings**. Every screen is at most two taps from playing, works with a finger, keys and a gamepad, and has one clear
 way back. On a phone menus are sideways, see below. They are also laid out for upright and sideways phones, tablets and desktops, never shrunk to fit. The sizes are in `prompts/gate-3.5.md`.
+On a phone on its side the board is a slim list on the left with only the plain line, and the two small ones are in the sky, so nobody in the picture is covered.
+Every page that starts something stands on four columns. What is chosen has a cream frame, and the one button that starts it is gold. No other highlights.
 The title never scrolls. What you tap is at least 44 pixels high, and no word is smaller than 12.
 `?scenes` opens any scene directly, with any crew, and asks how fun it was afterwards. Only there.
 

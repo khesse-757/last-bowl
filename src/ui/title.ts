@@ -20,8 +20,8 @@ export const BOARD: readonly (readonly [way: keyof TitleWays, word: string, cour
 
 /** The board of the shop: four ways to eat and two small ones. Everything else belongs to the crew. */
 export function titleScreen(ways: TitleWays, speaker: HTMLElement, from = 0): HTMLElement {
-  const planks = BOARD.map(([way, word, course, picture], i) => {
-    const b = button('', ways[way], i ? 'plank' : 'plank main');
+  const planks = BOARD.map(([way, word, course, picture]) => {
+    const b = button('', ways[way], 'plank');
     b.append(
       icon(picture),
       el('span', '', '', el('b', '', word), el('small', '', '', ...course.split(/(?<=: )/).map((t) => el('span', '', t)))),
