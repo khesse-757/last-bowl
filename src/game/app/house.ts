@@ -24,7 +24,7 @@ export function house(app: App): House {
       app.session = app.table = app.machine = null;
       app.telling = false;
       app.hud.clear();
-      holdSideways(false);
+      holdSideways(settings.sideways);
       await view.enter('menu');
       lay(app);
     },
@@ -34,6 +34,10 @@ export function house(app: App): House {
     changed: (key) => {
       applySettings(app);
       saveSettings(settings);
+      if (key === 'sideways') {
+        holdSideways(settings.sideways || !!app.session);
+        lay(app);
+      }
       if (key === 'farts') app.synth.fart(choices.seats[0]?.hero ?? 0);
       if (key === 'effects') app.synth.tone({ from: 440, seconds: 0.1 });
       if (key === 'music') app.music.sample();

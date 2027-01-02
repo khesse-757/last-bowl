@@ -905,3 +905,12 @@ rectangle of every line of words with every other one. The same measurement on t
 "The Champ" was written on top of "GET CLOSE AND KNOCK HIM DIZZY", the fish cakes on top of the clock, the player numbers on each other, and the number of a topping on the name of the next friend.
 
 `app.ts` was 1,104 lines. A small script took it apart through the syntax tree, so nobody had to retype anything, and the same browser checks passed before and after.
+
+### Always sideways (2027-01-02)
+
+After the first tap everything lies on its side, menus included. Where a phone can be locked it is. Everywhere else the page turns itself by a quarter and the touches turn with it.
+Lists scroll fine on a turned page. Sliders do not: Chromium sets a slider's knob by the wrong axis, so nothing moved at all under a thumb. They have their own small drag now.
+`tools/phone.mjs` looks at every frame from the first tap to the results in Chromium and WebKit, started upright and started sideways, tilts the phone in between, and fails if the picture turns once.
+
+The first tap is a small sign that hangs where the board will be. To get it to the same height on every screen the real board is there already, only invisible, and the sign lies on top of it.
+When it is pressed the board rolls down out of it.

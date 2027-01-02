@@ -62,7 +62,8 @@ export class Front {
 
   constructor(private readonly house: House) {}
 
-  async title(): Promise<void> {
+  /** `from`: how high the sign of the first screen was. The board rolls out of it. */
+  async title(from = 0): Promise<void> {
     const { house } = this;
     this.inArcade = false;
     this.home = () => void this.title();
@@ -75,7 +76,7 @@ export class Front {
       meet: () => this.crew(() => void this.title(), true),
       settings: () => this.settings(() => void this.title()),
     };
-    house.show(titleScreen(ways, house.speaker()));
+    house.show(titleScreen(ways, house.speaker(), from));
   }
 
   private spice(): HTMLElement {

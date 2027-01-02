@@ -1,5 +1,6 @@
 // How the game lies on the page: size, turn, and where the thumbs are.
 import { canTouch, glass } from '../../input/glass';
+import { LAMP } from '../../ui/start';
 import { fitPage, safeArea } from '../page';
 import type { App } from './app';
 
@@ -21,10 +22,12 @@ export function reshape(app: App): void {
   resize(app);
 }
 
-/** Only a game asks for a turned phone. Every menu is made for both ways. */
+/** After the first tap everything lies on its side and stays that way, unless somebody wants menus that turn with the phone. */
+export const sideways = (app: App): boolean => !!app.session || (app.begun && app.settings.sideways);
+
 export function fit(app: App): boolean {
   app.root.classList.toggle('playing', !!app.session || !!app.table);
-  return fitPage(app.root, app.probe, !!app.session);
+  return fitPage(app.root, app.probe, sideways(app));
 }
 
 export function lay(app: App): void {
@@ -51,6 +54,11 @@ export function resize(app: App): void {
   app.hud.inset = { left: world(inset.left, x), right: world(inset.right, x), top: world(inset.top, y) };
   placeTouch(app);
   app.view.camera.snap(app.session?.world ?? app.table ?? app.title, app.view.view.width, app.view.raise);
+  // where the lantern of the shop hangs on the page
+  const page = (at: number, bar: number) => `${Math.round((at * scale + bar) / resolution)}px`;
+  app.root.style.setProperty('--lamp-x', page(LAMP.x - app.view.camera.x, x));
+  app.root.style.setProperty('--lamp-y', page(LAMP.y, y));
+  app.root.style.setProperty('--lamp', `${scale / resolution}px`);
 }
 
 /** Where the page puts its own buttons over the picture, in world pixels. They move when the page does, and come and go in a game. */

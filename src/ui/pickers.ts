@@ -1,4 +1,5 @@
 import type { Settings } from '../game/settings';
+import { canTouch, glass, onGlass } from '../input/glass';
 import { LAYOUTS } from '../input/layouts';
 import type { Sheet } from '../render/sheet';
 import { button, choice, el } from './dom';
@@ -45,10 +46,31 @@ export function startPage(p: StartParts): HTMLElement {
   return pageScreen({ title: p.title, back: p.back, body, foot: el('div', 'foot-row', '', ...ways), name: 'start-page' });
 }
 
+/** Browsers do not understand a thumb on a slider once the page is turned, so there it follows the finger by our own hands. */
+function slides(input: HTMLInputElement): void {
+  const follow = (e: PointerEvent) => {
+    const r = input.getBoundingClientRect();
+    const [a, b] = [onGlass({ clientX: r.left, clientY: r.top }), onGlass({ clientX: r.right, clientY: r.bottom })];
+    // the knob stops half of itself before both ends
+    const [from, to] = [Math.min(a.x, b.x) + 8, Math.max(a.x, b.x) - 8];
+    const share = Math.min(1, Math.max(0, (onGlass(e).x - from) / (to - from)));
+    input.value = String(Number(input.min) + share * (Number(input.max) - Number(input.min)));
+    input.dispatchEvent(new Event('input'));
+  };
+  input.addEventListener('pointerdown', (e) => {
+    if (!glass.turned) return;
+    e.preventDefault();
+    input.setPointerCapture(e.pointerId);
+    follow(e);
+  });
+  input.addEventListener('pointermove', (e) => glass.turned && input.hasPointerCapture(e.pointerId) && follow(e));
+}
+
 function slider(label: string, value: number, [min, max, step]: readonly [number, number, number], set: (v: number) => void): HTMLElement {
   const input = el('input');
   Object.assign(input, { type: 'range', min: String(min), max: String(max), step: String(step), value: String(value) });
   input.addEventListener('input', () => set(Number(input.value)));
+  slides(input);
   return el('label', 'field', '', el('span', '', label), input);
 }
 
@@ -83,6 +105,7 @@ export function settingsScreen(s: Settings, changed: (key: keyof Settings) => vo
       slider('Button size', s.buttonSize, [0.8, 1.25, 0.05], (v) => set('buttonSize', v)),
       pick('Keyboard', 'keys', LAYOUTS.map((l, i) => [i, l.name] as const))),
     group('Picture',
+      ...(canTouch() ? [pick('Menus', 'sideways', [[true, 'Sideways'], [false, 'Turn with the phone']])] : []),
       pick('Show the time', 'clock', [[true, 'On'], [false, 'Off']]),
       slider('Screen shake', s.shake, [0, 1.5, 0.1], (v) => set('shake', v)),
       pick('Flashes', 'reduceFlash', [[false, 'Full'], [true, 'Less']])),

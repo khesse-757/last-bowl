@@ -98,6 +98,8 @@ export class App {
   skipSince = 0;
   line: HTMLElement | null = null;
   lineT = 0;
+  /** Somebody has tapped the first screen. */
+  begun = false;
   /** What the page's buttons looked like when somebody last measured them. */
   takes = '';
 
@@ -174,7 +176,7 @@ export class App {
       else if (e.key === '0') clearOut(w);
     });
     // any tap on a menu fills the screen again after another app took it away
-    root.addEventListener('click', () => this.screen && fillScreen(!!this.session), { capture: true });
+    root.addEventListener('click', () => this.screen && fillScreen(!!this.session || this.settings.sideways), { capture: true });
     // size first: the controls are placed around the picture
     lay(this);
     applySettings(this);
@@ -204,13 +206,14 @@ export class App {
   meet: { w: World; scene: number; go: () => void } | null = null;
 
   showStart(): void {
-    const go = () => {
+    const go = (high: number) => {
+      this.begun = true;
       const code = readCode(location.hash.slice(1));
       if (code.kind === 'room') return void together(this, code.room);
-      void (this.link.has('crowd') ? play(this, true) : this.link.has('scenes') ? this.front.levels() : this.front.title());
+      void (this.link.has('crowd') ? play(this, true) : this.link.has('scenes') ? this.front.levels() : this.front.title(high));
     };
     lay(this);
-    this.show(startScreen(canTouch() ? 'Tap to start' : 'Click or press a key', go));
+    this.show(startScreen(this.controls.guide, go));
   }
 
   /** The pictures that are up, for when everybody has voted them away. */

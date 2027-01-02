@@ -573,3 +573,6 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-02, Gate 3.6: one queue for big words and one for small lines. More important news cuts in, and what was cut off comes back if most of it was left. What waited over three seconds is dropped.
 - 2027-01-02, Gate 3.6: while a life is won or lost, the clock, the job and the boss bar step aside, and the bowl says it in the middle.
 - 2027-01-02, Gate 3.6: labels in the world (numbers, toppings, HELP!) look for a free spot near their hero. The dice of COACH that find none are left out.
+- 2027-01-02, Gate 3.6: a phone whose page turns itself remembers which way it was last held, so it is never upside down for somebody who holds it with the top on the right.
+- 2027-01-02, Gate 3.6: the menu setting only shows on devices with a touch screen. Before the first tap the page follows the phone, because nobody has chosen anything yet.
+- 2027-01-02, Gate 3.6: the sign says CLICK TO START and PRESS A TO START, so it reads like one sentence on every device.

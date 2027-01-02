@@ -21,6 +21,8 @@ export interface Settings {
   aimHelp: boolean;
   /** The time of this level and of the whole story, all the time. */
   clock: boolean;
+  /** Phones: the menus lie on their side like the game. If not, they turn with the phone. */
+  sideways: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -36,7 +38,8 @@ export const DEFAULTS: Settings = {
   keys: 0,
   spice: 1,
   aimHelp: true,
-  clock: false,
+  clock: true,
+  sideways: true,
 };
 const KEY = 'lastbowl.save.v1';
 

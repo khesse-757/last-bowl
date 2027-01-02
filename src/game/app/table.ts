@@ -68,7 +68,7 @@ export function stage(app: App): Stage {
       app.session = null;
       app.table = world;
       app.hud.clear();
-      holdSideways(false);
+      holdSideways(app.settings.sideways);
       await app.view.enter(ROOMS[FIRST_SCENE]?.place ?? 'kitchen', 1);
       lay(app);
     },
