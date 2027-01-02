@@ -20,12 +20,12 @@ export function pauseScreen(
       'div',
       'row',
       '',
-      button('Resume', resume, 'main'),
+      button('Resume', resume, 'main resume'),
       ...(call ? [button('Call somebody', call)] : []),
       button('How to Play', how),
       button('Meet the Crew', crew),
       button('Settings', settings),
-      button('Leave', leave),
+      button('Leave', leave, 'leave'),
     ),
   );
   const hint = el('p');

@@ -58,7 +58,7 @@ export function freshFront(to: Flat, w: World): void {
   for (const h of w.heroes) {
     if (!h.on) continue;
     const [x, y] = [h.x - 19, h.y - 62];
-    const free = wild(h);
+    const free = wild(w, h);
     const share = h.gas / 100;
     const low = !free && share < 0.25;
     const color = free ? (w.run.tick % 8 < 4 ? 0x5be3d8 : 0xffffff) : low ? (w.run.tick % 12 < 6 ? 0xff5f6b : 0xffd34d) : 0x8affb0;

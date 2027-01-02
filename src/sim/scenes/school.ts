@@ -48,6 +48,8 @@ function guest(w: World, me: Hero, kind: number): boolean {
   w.emit('rustle', n.x, n.y - 10);
   return false;
 }
+/** Nobody gets through this in one go. */
+const TOUGH = 999;
 /** His shots are slow in here, so there is time to see them come. */
 function slowShots(w: World): void {
   for (const m of w.missiles) m.vx = Math.sign(m.vx) * Math.min(Math.abs(m.vx), SLOW_SHOT);
@@ -116,10 +118,11 @@ export const TASKS: readonly Task[] = [
   {
     id: 'duck', lesson: 3, hands: HANDS,
     step: (w, me) => {
-      guest(w, me, FOE.bug);
+      // he can take anything until somebody ducks, and if he is gone all the same there is another one
+      if (guest(w, me, FOE.bug)) w.run.c = 0;
       slowShots(w);
       const f = first(w, FOE.bug);
-      if (f) f.hp = f.max;
+      if (f) f.hp = f.max = TOUGH;
       return me.crouch > 0 && w.missiles.some((m) => Math.abs(m.x - me.x) < 12);
     },
   },
@@ -129,6 +132,7 @@ export const TASKS: readonly Task[] = [
       // he is out of shots. One thing at a time
       const f = first(w, FOE.bug);
       if (f) f.rest = 60;
+      if (f && f.max === TOUGH) f.hp = f.max = w.tune.bug.health;
       return guest(w, me, FOE.bug);
     },
   },

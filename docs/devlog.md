@@ -881,3 +881,14 @@ itself. All of it is fixed, and only four words changed for that.
 
 From the first tap through six lessons, dinner and the theft to "Clear the shop", nothing skipped: 88 to 95 seconds with each hero, by real touches and keys. That is a script that
 knows the answers. A person will need longer, and there are two and a half minutes left for that.
+
+### The review, and a lesson nobody could finish
+
+The reviewer hit the Stink Bug in the lesson that says "Duck under the shots". The bug died, nobody else came, and the lesson never ended. Every test had passed, because my pupil
+does what the board says. A real beginner hits things. The bug takes anything now until somebody ducks, and the test has a pupil who does not listen.
+
+Most of the rest was about the new way to steer menus. Hold right while the last bowl breaks, and the frame walked from Try again to Leave, so Jump threw you out. Level Select moved
+the place of the story. Clear the Air between two levels ate the Special. And online, somebody with only a gamepad could not leave the pause card. `tools/steer.mjs` plays all of it again with
+real keys and a pretend gamepad. Its first version looked at the wrong name in the storage and said "ok" to everything about saves, which is a good reason to see a check fail once.
+
+The script that plays somebody new is in the repo as well: `tools/firstplay.mjs`, six lessons with every hero on keys, touch and a gamepad.

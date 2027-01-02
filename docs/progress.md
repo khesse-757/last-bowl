@@ -94,6 +94,8 @@ Known and left alone:
 
 - Vibes: `src/audio/vibes.ts` is the list, `score.ts` says what plays where in each. A new vibe is one more entry and its songs
 - Menus: `src/game/front.ts` is the way through them, `src/ui/page.ts` their bones, `src/game/page.ts` sets `low`, `tiny`, `upright` and `big`, `src/menus.css` uses them. `src/ui/steer.ts` moves with keys and a gamepad
+- `node tools/steer.mjs` checks the menus with keys and a gamepad: held sticks, Escape, B, Pause, Level Select, and two people online
+- `node tools/firstplay.mjs <touch|keys|pad> <hero> <width> <height> [dinner]` plays somebody new from the first tap through all six lessons
 - `node tools/menus.mjs <out> [browsers] [sizes] [menus]` taps through every menu at twelve sizes, measures it and takes a picture
 - The classroom is one scene: `scenes/school.ts` runs it, `courses.ts` has the hero lessons and the drills, `ui/lessonBoard.ts` has every line. `run.mark` is where a course began
 - The arcade: `src/game/machines.ts` is the list. A new machine is one entry, with its picture in `src/ui/arcadeScreens.ts`. Scores in `scores.ts`, drill times in `drills.ts`

@@ -197,7 +197,10 @@ export class App {
       this.probe,
     );
     this.front = new Front(this.house());
-    this.steer = new Steer(root);
+    this.steer = new Steer(root, {
+      deaf: () => !!this.screen && !!this.confirm && this.confirmBy === BTN.skip,
+      owned: () => !!this.session && !this.evening,
+    });
     this.debug = wantsDebug ? debugPanel(this.tune, { tools: debugTools(() => this.session?.world) }) : null;
     if (this.debug) {
       root.append(this.debug.root);
@@ -295,6 +298,7 @@ export class App {
       },
       enough: () => this.music.enough(),
       story: (scene, part) => void this.playScene(scene, part, !this.link.has('scenes')),
+      level: (scene, part) => void this.playScene(scene, part),
       machine: (m) => void this.playMachine(m),
       practice: () => void this.practice(),
       learn: () => void this.learn(),
@@ -404,7 +408,8 @@ export class App {
     await this.playRoom(FIRST_SCENE + n - 1);
     this.telling = telling;
     this.clock.begin(n, telling, part > 0);
-    if (telling) saveStoryAt(n);
+    // dinner from the start: where he was stays his until the first level is done
+    if (telling && n > 1) saveStoryAt(n);
     if (part && this.session) {
       startScene(this.session.world, part);
       this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
@@ -669,7 +674,7 @@ export class App {
     return this.steer.aims || !!this.screen?.querySelector('button:focus-visible');
   }
 
-  private togglePause(): void {
+  private togglePause(fresh = true): void {
     if (this.evening) return this.session && !this.screen ? this.evening.pause(true) : undefined;
     if (!this.session) return;
     // closing the pictures would be a skip, and only Skip skips
@@ -677,8 +682,11 @@ export class App {
     const { run } = this.session.world;
     // the card after a scene has its own way on. Closing it would leave everybody standing there
     if (this.screen && !this.paused && (run.phase === PHASE.over || (run.phase === PHASE.done && !!this.screen))) return;
+    // a page has its own way back, to Pause or to school. Any other card waits for an answer
+    if (this.screen && !this.paused) return this.screen.querySelector<HTMLElement>('button.back')?.click();
     if (this.screen) return this.show(null);
-    const again = () => (this.show(null), this.togglePause());
+    if (fresh) this.steer.forget('Paused');
+    const again = () => (this.show(null), this.togglePause(false));
     this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.front.how(again), () => this.front.crew(again), () => this.front.settings(again), () => this.leave(), this.speaker(), this.session?.world.room.practice ? () => this.callSomebody() : undefined)); // prettier-ignore
     this.paused = true;
   }
@@ -797,7 +805,8 @@ export class App {
     const pressed = held && !this.skipHeld;
     this.skipHeld = held;
     // a story only listens to Skip
-    if (this.screen && !(this.confirm && this.confirmBy === BTN.skip)) this.steer.pads(readPads().reduce((all, p) => all | p.bits, 0));
+    if ((this.screen || this.veil) && !(this.confirm && this.confirmBy === BTN.skip))
+      this.steer.pads(readPads().reduce((all, p) => all | p.bits, 0));
     if (this.evening) return this.stepTogether(this.evening, people, held, pressed);
     if (!this.session) {
       this.life.step(this.title);
@@ -902,6 +911,7 @@ export class App {
         this.veil?.remove();
         this.veil = screen;
         if (screen) this.root.append(screen);
+        if (screen) this.steer.arrive(true);
       },
       title: () => {
         this.evening = null;
@@ -995,6 +1005,9 @@ export class App {
     while (!stale() && !net.guest?.last) await new Promise((go) => setTimeout(go, 30));
     if (stale()) return;
     net.guest?.wait();
+    // his own clock, next to the one of the host. Whoever comes late has no total
+    if (!old) this.clock.begin(at?.scene ?? 1, false, (net.guest?.last?.tick ?? 0) > 600);
+    else if ((at?.scene ?? 99) <= SCENE_ROOMS.length) this.clock.enter(at?.scene ?? 1);
     if (!old) return this.begin(new Session(0, room, { heroes: [], robots: [] }, this.tune, this.view, this.hud, this.synth, this.music, 1, true, net)); // prettier-ignore
     old.follow(net);
     this.hud.clear();

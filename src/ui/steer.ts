@@ -7,6 +7,8 @@ const KEYS: Readonly<Record<string, Way>> = { ArrowUp: 'up', ArrowDown: 'down', 
 const BITS: readonly (readonly [number, Way])[] = [[BTN.up, 'up'], [BTN.down | BTN.emote, 'down'], [BTN.left, 'left'], [BTN.right, 'right']]; // prettier-ignore
 /** Steps until a held stick moves again: the first time, and after that. */
 const AGAIN = { first: 22, next: 8 } as const;
+/** Milliseconds in which a thumb from the fight cannot move to another button. */
+const EARLY = 700;
 
 export interface Box {
   x: number;
@@ -48,7 +50,22 @@ export class Steer {
   /** What somebody pressed last on each screen, so coming back finds it again. */
   private readonly last = new Map<string, string>();
 
-  constructor(private readonly root: HTMLElement) {
+  /** What was held when this screen came up. It does nothing until it is let go. */
+  private stale = 0;
+  private arrived = true;
+  private keyHeld = true;
+  /** A screen that comes up in the middle of a fight: for a moment nothing moves, and it remembers nothing. */
+  private calm = false;
+  private since = 0;
+  private taken = false;
+
+  constructor(
+    private readonly root: HTMLElement,
+    /** `deaf`: pictures that only listen to Skip. `owned`: the game itself answers Escape. */
+    private readonly ask: { deaf: () => boolean; owned: () => boolean } = { deaf: () => false, owned: () => false },
+  ) {
+    // asked before anybody answers: one Escape must not go back twice
+    addEventListener('keydown', () => (this.taken = this.ask.owned()), { capture: true });
     addEventListener('keydown', (e) => this.key(e));
     addEventListener('pointerdown', () => this.use(false), { capture: true });
     root.addEventListener(
@@ -56,7 +73,7 @@ export class Steer {
       (e) => {
         const b = (e.target as Element).closest?.('button');
         const layer = this.layer();
-        if (b && layer && !b.classList.contains('back')) this.last.set(nameOf(layer), b.textContent ?? '');
+        if (b && layer && !this.calm && !b.matches('.back, .leave, .resume')) this.last.set(nameOf(layer), b.textContent ?? '');
       },
       { capture: true },
     );
@@ -86,8 +103,13 @@ export class Steer {
 
   /** A new screen is up. Whoever does not use a finger is on something at once, unless a fight button would press it. */
   arrive(calm: boolean): void {
+    Object.assign(this, { calm, arrived: true, keyHeld: true, since: performance.now() });
     if (!this.on || calm || this.here()) return;
     this.start();
+  }
+  /** The next time this page opens it starts on its first button. */
+  forget(title: string): void {
+    for (const name of this.last.keys()) if (name.endsWith(` ${title}`)) this.last.delete(name);
   }
   private start(): void {
     const all = this.all();
@@ -123,29 +145,44 @@ export class Steer {
     if (to) this.go(to);
   }
 
+  private get early(): boolean {
+    return this.calm && performance.now() - this.since < EARLY;
+  }
+
   private back(): void {
-    const all = this.layer()?.querySelectorAll<HTMLElement>('button.back') ?? [];
-    all[0]?.click();
+    this.layer()?.querySelector<HTMLElement>('button.back, button.resume')?.click();
+  }
+
+  /** A on a button presses it. On a list it takes the next one. */
+  private press(b: HTMLElement): void {
+    if (!(b instanceof HTMLSelectElement)) return b.click();
+    b.selectedIndex = (b.selectedIndex + 1) % b.options.length;
+    b.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   private key(e: KeyboardEvent): void {
-    if (!this.layer() || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!this.layer() || e.ctrlKey || e.metaKey || e.altKey || this.ask.deaf()) return;
+    if (!e.repeat) this.keyHeld = false;
     const at = e.target as HTMLElement;
     const typing = at instanceof HTMLSelectElement || (at instanceof HTMLInputElement && at.type !== 'range');
     const way = KEYS[e.key];
     if (way && !(typing && way !== 'up' && way !== 'down')) {
       e.preventDefault();
-      return this.move(way);
+      return this.keyHeld || this.early ? undefined : this.move(way);
     }
+    if (e.key === 'Enter' && this.keyHeld) return e.preventDefault();
     if (e.key === 'Tab' || e.key === 'Enter') this.use(true);
-    if (e.key === 'Escape') this.back();
+    if (e.key === 'Escape' && !this.taken) this.back();
   }
 
   /** Once a step: what all gamepads hold together. */
-  pads(bits: number): void {
+  pads(held: number): void {
+    this.stale = this.arrived ? held : this.stale & held;
+    this.arrived = false;
+    const bits = held & ~this.stale;
     const fresh = bits & ~this.was;
     this.was = bits;
-    if (!this.layer()) return;
+    if (!this.layer() || this.early) return;
     const way = BITS.find(([b]) => bits & b);
     if (!way) this.wait = 0;
     else if (fresh & way[0] || --this.wait <= 0) {
@@ -154,7 +191,7 @@ export class Steer {
     }
     if (fresh & BTN.jump) {
       const here = this.here();
-      if (this.on && here) here.click();
+      if (this.on && here) this.press(here);
       else if (this.layer()?.querySelector('.anywhere')) this.layer()?.querySelector<HTMLElement>('.anywhere')?.click();
       if (!this.on) this.use(true);
     }
@@ -162,7 +199,7 @@ export class Steer {
   }
 }
 
-const nameOf = (layer: HTMLElement): string => layer.getAttribute('aria-label') ?? layer.className;
+const nameOf = (layer: HTMLElement): string => `${layer.className} ${layer.querySelector('h1, h2')?.textContent ?? ''}`;
 function boxOf(b: HTMLElement): Box {
   const r = b.getBoundingClientRect();
   // on a phone that lies on its side the page is turned

@@ -40,6 +40,8 @@ export interface House {
   changed: (key: keyof Settings) => void;
   enough: () => void;
   story: (scene: number, part?: number) => void;
+  /** One level out of the list. It does not move the story. */
+  level: (scene: number, part?: number) => void;
   machine: (m: Machine) => void;
   practice: () => void;
   learn: () => void;
@@ -102,7 +104,7 @@ export class Front {
     const { house } = this;
     await house.clear();
     this.home = () => void this.levels();
-    house.show(sceneSelect(storyAt(), house.story, () => void this.play(), house.rates ? copyButton() : undefined));
+    house.show(sceneSelect(storyAt(), house.level, () => void this.play(), house.rates ? copyButton() : undefined));
   }
 
   async arcade(): Promise<void> {
@@ -169,15 +171,10 @@ export class Front {
   }
 
   /** Pages full of pictures wait until all of them are here, and say so. */
-  private whole(then: () => void): boolean {
+  private whole(then: () => void, back = () => this.home()): boolean {
     const { house } = this;
     if (house.whole()) return true;
-    const wait = wordScreen(
-      'One moment',
-      'The rest of the boys are still in the kitchen.',
-      [{ text: 'Back', go: () => this.home() }],
-      true,
-    );
+    const wait = wordScreen('One moment', 'The rest of the boys are still in the kitchen.', [{ text: 'Back', go: back }], true);
     house.show(wait);
     void house.ready().then(() => wait.isConnected && then());
     return false;
@@ -185,7 +182,7 @@ export class Front {
 
   /** `both`: with the Stink on the other tab. In the middle of a run it is only the crew. */
   crew(back: () => void, both = false): void {
-    if (!this.whole(() => this.crew(back, both))) return;
+    if (!this.whole(() => this.crew(back, both), back)) return;
     const { house } = this;
     const now = house.playing();
     const tryIt = (hero: number) => {
@@ -219,7 +216,7 @@ export class Front {
   }
 
   how(back: () => void): void {
-    if (!this.whole(() => this.how(back))) return;
+    if (!this.whole(() => this.how(back), back)) return;
     this.house.show(howToScreen(this.house.sheets, this.house.guide, back));
   }
 

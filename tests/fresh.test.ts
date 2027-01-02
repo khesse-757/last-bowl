@@ -117,15 +117,27 @@ describe('Clear the Air', () => {
     w.gas.emit(me.x + 60, me.y - 20, 0, 0, 0, 1, 0);
     w.gas.puffs.at(-1)!.age = 10;
     expect(press(w, 0, 2)).toContain('turbo');
-    expect(wild(me)).toBe(true);
+    expect(wild(w, me)).toBe(true);
     w.foes = [only(w, 1, 30, 70)];
     press(w, BTN.jump, TURBO - 20);
-    expect(wild(me)).toBe(true);
+    expect(wild(w, me)).toBe(true);
     expect(me.grounded).toBe(0);
     me.x = 400;
     press(w, 0, 30);
-    expect(wild(me)).toBe(false);
+    expect(wild(w, me)).toBe(false);
     expect(me.gas).toBeLessThan(45);
+  });
+
+  it('everybody gets his Special back after the round', () => {
+    const w = room([0, 1, 2, 3]);
+    const had = [90, 0, 37, 100];
+    w.heroes.forEach((h, i) => (h.special = had[i]!));
+    enterRoom(w, FIRST_SCENE + FRESH - 1);
+    expect(w.heroes.map((h) => h.special)).toEqual([0, 0, 0, 0]);
+    w.run.b = 2;
+    while (w.run.phase !== PHASE.done) press(w, BTN.special, 1);
+    enterRoom(w, FIRST_SCENE + 3);
+    expect(w.heroes.map((h) => h.special)).toEqual(had);
   });
 
   it('clean air brings a larger group and some time', () => {

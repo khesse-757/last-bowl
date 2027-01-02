@@ -100,7 +100,7 @@ export class BigShow {
     }
     // one thing at a time: first flying, then the big one
     const mine = w.heroes[w.me];
-    const free = !!mine && wild(mine);
+    const free = !!mine && wild(w, mine);
     const words = free
       ? 'ENDLESS GAS!'
       : partT < 240

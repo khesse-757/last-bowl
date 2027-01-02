@@ -109,3 +109,22 @@ it('says at most five words, and the real button fits for keys, touch and a game
       }
   }
 });
+
+it.each([0, 1, 2, 3])('hero %i may hit the bug instead of ducking, and the lesson still goes on once he ducks', (kind) => {
+  for (const bit of [BTN.smash, BTN.shoot, BTN.shoot | BTN.special]) {
+    const w = school(kind);
+    startScene(
+      w,
+      TASKS.findIndex((t) => t.id === 'duck'),
+    );
+    const me = w.heroes[0] as Hero;
+    // long presses as well, so the strong hits are in it
+    for (let n = 0; n < 1500; n++) {
+      const foe = w.foes.find((f) => f.kind === FOE.bug);
+      const go = foe && Math.abs(foe.x - me.x) > 34 ? (foe.x > me.x ? BTN.right : BTN.left) : 0;
+      press(w, go || (n % 70 < 50 ? bit : 0));
+    }
+    for (let n = 0; n < 3600 && !schoolOut(w) && taskOf(w)?.id !== 'bar'; n++) press(w, pupil(w));
+    expect(taskOf(w)?.id, `button ${bit}`).toBe('bar');
+  }
+});

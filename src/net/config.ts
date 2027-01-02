@@ -8,7 +8,7 @@ export const RELAY = '';
 export const ICE: readonly RTCIceServer[] = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
 
 /** Two different versions never play together. Goes up with every change to what is sent. */
-export const WIRE = 1;
+export const WIRE = 2;
 declare const __BUILD__: string;
 export const VERSION = `${WIRE}.${typeof __BUILD__ === 'string' ? __BUILD__ : 'dev'}`;
 

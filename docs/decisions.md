@@ -548,3 +548,7 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5: the waiting room follows the menu rules too. On an upright phone it stands in rows, because Ready was outside of the screen.
 - 2027-01-01, Gate 3.5: on a low screen the page of a machine does not repeat its line, so the spice level fits without scrolling.
 - 2027-01-01, Gate 3.5: on glass the lessons say "Stick down" and "Tap your face", and the third lesson says that gas fills by itself. A fresh reader did not get it before.
+- 2027-01-01, Gate 3.5: dinner from the start, or "From the start" in Play, keeps the saved place until the first level is done. Level Select shows a total only for somebody who begins at level 1, and never saves it.
+- 2027-01-01, Gate 3.5: when a screen comes up in a fight, what was held does nothing until it is let go, and for 0.7 seconds no direction moves to another button. Pause always opens on Resume, B closes it, and Escape goes back one page.
+- 2027-01-01, Gate 3.5: after Clear the Air everybody has the Special he came with. On a gamepad, A on a list takes the next one.
+- 2027-01-01, Gate 3.5: `app.ts` and some others are longer than 200 lines. Taking `app.ts` apart is a job for its own, at the start of the next gate.

@@ -35,20 +35,26 @@ export const BLAST = { from: 25, near: 46, far: 104 } as const;
 export const CEILING = 118;
 
 /** Flying for free right now. */
-export const wild = (h: Hero): boolean => h.special > 0;
+export const wild = (w: World, h: Hero): boolean => !w.run.part && h.special > 0;
+/** His Special waits in `mark` until the round is over, seven bits for each of them. */
+const PACK = 128;
 export const timesOf = (chain: number): number => Math.min(10, 1 + Math.floor(chain / 3));
 
 /** `a` the chain, `b` steps left, `c` the longest chain, `d` the score, `spawnT` how long the chain waits, `wave` which group this is. */
 export const fresh: Scene = {
   start(w) {
     Object.assign(w.run, { b: FRESH_TIME, spawnT: 0, wave: 0 });
+    w.run.mark = w.heroes.reduce((all, h, i) => all + (h.on ? Math.floor(h.special) * PACK ** i : 0), 0);
     for (const h of w.heroes) if (h.on) Object.assign(h, { gas: 60, special: 0 });
     group(w);
   },
   step(w) {
     const { run } = w;
     if (run.part) {
-      if (run.partT > AFTER) finish(w);
+      if (run.partT <= AFTER) return;
+      // on into the next level with what he came with
+      w.heroes.forEach((h, i) => h.on && (h.special = Math.floor(run.mark / PACK ** i) % PACK));
+      finish(w);
       return;
     }
     if (run.spawnT > 0 && --run.spawnT === 0) run.a = 0;
@@ -92,7 +98,7 @@ export function nearest(w: World, h: Hero): Foe | undefined {
 
 /** Hold Jump in the air and the gas carries him. It comes out on the other side of where he is going. */
 function flies(w: World, h: Hero, i: number): void {
-  const turbo = wild(h);
+  const turbo = wild(w, h);
   // no tricks in the air in here, only this one
   h.airUsed |= AIR.free | AIR.boost;
   if (turbo) {
@@ -122,10 +128,10 @@ function flies(w: World, h: Hero, i: number): void {
 
 /** Everything at once. The fuller he is, the further it goes. */
 function blast(w: World, h: Hero, i: number): void {
-  const share = wild(h) ? 0.8 : h.gas / 100;
+  const share = wild(w, h) ? 0.8 : h.gas / 100;
   const reach = BLAST.near + (BLAST.far - BLAST.near) * share;
   // it is gone before the first one bursts, so what they give is his to keep
-  if (!wild(h)) h.gas = 0;
+  if (!wild(w, h)) h.gas = 0;
   h.vy = Math.min(h.vy, -3.6);
   h.grounded = 0;
   for (let n = 0; n < 16; n++) {
@@ -150,7 +156,7 @@ function meets(w: World, f: Foe): void {
   }
   const h = w.heroes[i];
   // whoever has endless gas goes right through
-  if (h && wild(h)) return burst(w, f, i);
+  if (h && wild(w, h)) return burst(w, f, i);
   if (!h || h.safe || f.t < 24) return;
   // right into the nose: no damage, but the chain is gone and so is some of the gas
   Object.assign(h, { safe: 70, coughT: 60, gas: Math.max(0, h.gas - 30), vx: Math.sign(h.x - f.x || 1) * 2.6, vy: -2.4, grounded: 0 });
@@ -162,7 +168,7 @@ function meets(w: World, f: Foe): void {
 
 /** Enough of them, and nothing holds him down for a while. */
 function fills(w: World, h: Hero, i: number, size: number): void {
-  if (wild(h)) return;
+  if (wild(w, h)) return;
   h.gas += FILLS[size] ?? 9;
   if (h.gas < 100) return;
   Object.assign(h, { gas: 100, special: 99 });
