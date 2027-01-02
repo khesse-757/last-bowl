@@ -552,3 +552,5 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01, Gate 3.5: when a screen comes up in a fight, what was held does nothing until it is let go, and for 0.7 seconds no direction moves to another button. Pause always opens on Resume, B closes it, and Escape goes back one page.
 - 2027-01-01, Gate 3.5: after Clear the Air everybody has the Special he came with. On a gamepad, A on a list takes the next one.
 - 2027-01-01, Gate 3.5: `app.ts` and some others are longer than 200 lines. Taking `app.ts` apart is a job for its own, at the start of the next gate.
+- 2027-01-02, Gate 3.5: approved by the owner, PR 17 merges as 0.8.0.
+- 2027-01-02, Gate 3.5, owner: plain words go next to the food words on the title, the home song stays as it is, Support gets no lesson, and `app.ts` is split at the start of the next gate. All of it belongs to the next brief.

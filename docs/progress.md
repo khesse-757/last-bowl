@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Gate 3.5, the front door, is on `gate-3.5/front-door` (PR 17) and waits for the owner. The brief is `prompts/gate-3.5.md`. Version 0.7.x is live.
+**Now:** Gate 3.5, the front door, is approved and goes live as 0.8.0 (PR 17). Next is Gate 3.6, one more try, on `gate-3.6/one-more-try`. It waits for its brief.
 
 ## Roadmap
 
@@ -14,7 +14,7 @@
 | 2.8 The bow       | The recipe, the eyes, the last stand, no cuts, SPIDER's Punt                                                 | Approved |
 | 2.9 Music         | Six songs from the owner in the right places, sound settings, the jukebox                                    | Approved |
 | 3 Online          | Room codes and four devices                                                                                  | Approved |
-| 3.5 Front door    | Vibes, a menu for every screen, the noodle school, an arcade, drills, level times                            | To play  |
+| 3.5 Front door    | Vibes, a menu for every screen, the noodle school, an arcade, drills, level times                            | Approved |
 | 4 Spring, then 5  | The four season stages, built with the same rough first method                                               |          |
 | 4.5 Arcade        | Gas Giants and Extra Noodles                                                                                 |          |
 | 6 Release         | Finale, Late Night, polish                                                                                   |          |
