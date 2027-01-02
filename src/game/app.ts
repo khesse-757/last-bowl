@@ -1,10 +1,9 @@
-import { medalOf } from '../sim/scenes/fresh';
 import { loopOf } from '../audio/loops';
 import { Music } from '../audio/music';
-import { comesNext, firstOf, HOME, scoreOf, isTold } from '../audio/score';
+import { comesNext, firstOf, HOME, ROOFS, scoreOf, isTold } from '../audio/score';
 import { Synth } from '../audio/synth';
 import { Controls } from '../input/controls';
-import { onPads } from '../input/gamepad';
+import { onPads, readPads } from '../input/gamepad';
 import { canTouch, glass } from '../input/glass';
 import { keyText } from '../input/layouts';
 import { GameView } from '../render/gameView';
@@ -19,29 +18,51 @@ import type { World } from '../sim/world';
 import { debugPanel, savedTuning } from '../ui/debugPanel';
 import { button, el } from '../ui/dom';
 import { Hud } from '../ui/hud';
-import { pauseScreen, roomScreen, settingsScreen, spiceRow, titleScreen } from '../ui/menus';
+import { pauseScreen } from '../ui/menus';
+import { poster } from '../ui/poster';
+import { Steer } from '../ui/steer';
 import { relabel } from '../ui/keycaps';
 import { startScreen } from '../ui/start';
-import { firstChoices, seated, type Choices } from '../ui/choices';
-import { showcaseScreen } from '../ui/showcase';
+import { firstChoices, seated, type Choices, type Seat } from '../ui/choices';
 import { crowdSeats, fillCrowd, keepCrowd } from './crowd';
-import { ENDING, knowsWay, learnWay, loadSettings, loadWaves, saveSettings, saveWave, type Settings } from './settings';
-import { fillScreen } from './fullscreen';
+import {
+  diplomas,
+  saveBelt,
+  saveDiploma,
+  storyAt,
+  ENDING,
+  knowsWay,
+  learnWay,
+  loadSettings,
+  loadWaves,
+  saveSettings,
+  saveStoryAt,
+  saveWave,
+  type Settings,
+} from './settings';
+import { Front, type House } from './front';
+import { MACHINES, machineOf, type Machine } from './machines';
+import { bestDrill, drillMedal, saveDrill, secondsText } from './drills';
+import { FOE_NAMES } from '../ui/foes';
+import { drillPart, DRILL_AT, heroPart, HERO_AT } from '../sim/scenes/courses';
+import { Clock, clocksOf, saveTimes, timeText } from './clock';
+import { levelName } from '../ui/sceneSelect';
+import { scored, type Results } from './scored';
+import { saveScore } from './scores';
+import { fillScreen, holdSideways } from './fullscreen';
 import { runLoop } from './loop';
 import { debugTools, fitPage, guardPage, onSecondFinger, safeArea, safeAreaProbe, titleWorld } from './page';
-import { PARTNER_KEYS, trainingRow } from '../ui/training';
+import { callScreen, PARTNER_KEYS } from '../ui/training';
 import { PAYOFF, storyScreen } from '../ui/story';
 import { payoffCue, storyCue } from '../audio/stings';
 import { canSkipDinner, toFight } from '../sim/scenes/booth';
-import { howToScreen } from '../ui/howTo';
-import { stinkScreen } from '../ui/stink';
 import { facing, metAs } from '../ui/bossPages';
 import type { StinkPage } from '../ui/stinkPages';
 import { connectionScreen } from '../ui/connection';
 import { overScreen } from '../ui/over';
 import { ratingScreen } from '../ui/rating';
-import { sceneSelect } from '../ui/sceneSelect';
 import { speakerButton } from '../ui/speaker';
+import { vibeCard } from '../ui/vibePicker';
 import { atLastBowl, canSkip as canSkipChange, KNOWS } from '../sim/scenes/finale';
 import { lastCall } from '../sim/scenes/blue/last';
 import { enterRoom, startScene } from '../sim/scenes';
@@ -49,7 +70,10 @@ import { OUTRO, outroOver } from '../sim/scenes/outro';
 import { resultsScreen, type ResultParts } from '../ui/results';
 import { Tally } from './tally';
 import { bestFor, crewOf } from './waves';
-import { CHAPTERS, FIRST_SCENE, FRESH, SCENE_ROOMS, STORM } from '../sim/scenes/rooms';
+import { schoolOut, taskOf } from '../sim/scenes/school';
+import { pointsAt } from '../ui/lessonBoard';
+import { beltScreen, diplomaScreen } from '../ui/diploma';
+import { CHAPTERS, FIRST_SCENE, FRESH, SCENE_ROOMS, SCHOOL, STORM } from '../sim/scenes/rooms';
 import { Session, type NetGame } from './session';
 import type { Evening } from './evening';
 import type { Stage } from './eveningParts';
@@ -64,8 +88,6 @@ const TOUCH_RAISE = 46;
 const BOOTH_RAISE = { tall: 62, low: 92 } as const;
 /** A bit more on very short screens, where the Special button would sit on the lane. */
 const SHORT_RAISE = 82;
-
-const MEDAL_WORDS = ['', 'Bronze! ', 'Silver! ', 'Gold! '] as const;
 
 /** One rule for every scene without a fight: Skip is there, and nothing else skips. */
 const canSkip = (w: World): boolean =>
@@ -94,8 +116,6 @@ export class App {
   private table: World | null = null;
   private readonly life = new TitleLife();
   private screen: HTMLElement | null = null;
-  /** The first tap has happened. Until then an upright phone shows an upright poster. */
-  private started = false;
   /** While the game over screen is up: how to go on, how long it has been there, and what was held. */
   private again: (() => void) | null = null;
   private waited = 0;
@@ -107,8 +127,14 @@ export class App {
   private toldBest = false;
   /** The record from before this run. Less than nothing until the first wave. */
   private toBeat = -1;
-  /** This game came from Level Select, so leaving it goes back there. */
-  private picked = false;
+  /** Every menu, and the one to come back to after a game. */
+  private readonly front: Front;
+  private readonly steer: Steer;
+  /** This game moves the story along. Machines, practice and a boss from his page do not. */
+  private telling = false;
+  /** The machine this game runs on. */
+  private machine: Machine | null = null;
+  private readonly clock = new Clock();
   /** The screen that is up is the pause screen. */
   private paused = false;
   /** The results are up, and the song of the shop plays. */
@@ -117,7 +143,8 @@ export class App {
   private confirm: (() => void) | null = null;
   /** The buttons that confirm. A story only listens to Skip. */
   private confirmBy = 0;
-  private training: ReturnType<typeof trainingRow> | null = null;
+  /** In the Back Room: who should come. */
+  private caller: HTMLElement | null = null;
   /** True while the next scene loads. */
   private moving = false;
   private was = 0;
@@ -160,7 +187,20 @@ export class App {
     onSecondFinger(this.pauseButton, () => this.togglePause());
     this.skipButton.hidden = true;
     onSecondFinger(this.skipButton, () => (this.skips = true));
-    root.replaceChildren(view.canvas, this.hud.canvas, this.controls.touch.root, this.pauseButton, this.skipButton, this.probe);
+    root.replaceChildren(
+      view.canvas,
+      poster(view.sheets),
+      this.hud.canvas,
+      this.controls.touch.root,
+      this.pauseButton,
+      this.skipButton,
+      this.probe,
+    );
+    this.front = new Front(this.house());
+    this.steer = new Steer(root, {
+      deaf: () => !!this.screen && !!this.confirm && this.confirmBy === BTN.skip,
+      owned: () => !!this.session && !this.evening,
+    });
     this.debug = wantsDebug ? debugPanel(this.tune, { tools: debugTools(() => this.session?.world) }) : null;
     if (this.debug) {
       root.append(this.debug.root);
@@ -182,17 +222,15 @@ export class App {
     });
     addEventListener('keydown', (e) => {
       const w = this.session?.world;
-      if (!this.training || !w || e.repeat) return;
+      if (!this.caller || !w || e.repeat) return;
       const kind = PARTNERS[PARTNER_KEYS.indexOf(e.key as never)];
       if (kind !== undefined) toggle(w, kind);
       else if (e.key === '0') clearOut(w);
-      this.training.refresh();
     });
     // any tap on a menu fills the screen again after another app took it away
-    root.addEventListener('click', () => this.screen && fillScreen(), { capture: true });
+    root.addEventListener('click', () => this.screen && fillScreen(!!this.session), { capture: true });
     // size first: the controls are placed around the picture
-    fitPage(root, this.probe, false);
-    this.resize();
+    this.lay();
     this.applySettings();
   }
 
@@ -209,9 +247,11 @@ export class App {
     this.controls.touch.root.classList.toggle('on', !!this.session && canTouch());
     this.pauseButton.hidden = !playing;
     this.skipButton.hidden = true;
-    this.training?.root.remove();
-    this.training = playing && this.session?.world.room.practice ? trainingRow(this.view.sheets, () => this.session?.world) : null;
-    if (this.training) this.root.append(this.training.root);
+    this.caller?.remove();
+    this.caller = playing && this.session?.world.room.practice ? button('Call somebody', () => this.callSomebody(), 'caller') : null;
+    if (this.caller) this.root.append(this.caller);
+    // in the middle of a fight a button must not lie under the thumb
+    this.steer.arrive(!!this.again || !!this.confirm);
   }
 
   /** The boss somebody came for from his page: losing starts with him again. */
@@ -219,48 +259,157 @@ export class App {
 
   private showStart(): void {
     const go = () => {
-      this.started = true;
-      this.reshape();
       const code = readCode(location.hash.slice(1));
       if (code.kind === 'room') return void this.together(code.room);
-      void (this.link.has('crowd') ? this.play(true) : this.link.has('scenes') ? this.showScenes() : this.showTitle());
+      void (this.link.has('crowd') ? this.play(true) : this.link.has('scenes') ? this.front.levels() : this.front.title());
     };
-    this.resize();
-    this.show(startScreen(this.view.sheets, canTouch() ? 'Tap to start' : 'Click or press a key', go));
+    this.lay();
+    this.show(startScreen(canTouch() ? 'Tap to start' : 'Click or press a key', go));
   }
 
-  private async showTitle(): Promise<void> {
-    this.session = this.table = null;
-    this.hud.clear();
-    await this.view.enter('menu');
-    this.resize();
-    this.show(titleScreen({ play: () => this.showSeats(), together: () => void this.together(), night: () => this.showRooms(), how: () => this.showHow(() => void this.showTitle()), crew: () => this.showCrew(() => void this.showTitle()), stink: () => this.showStink(), levels: () => void this.showScenes(), settings: () => this.showSettings(() => void this.showTitle()) }, loadWaves(), this.speaker())); // prettier-ignore
+  /** What the menus may do with the app. */
+  private house(): House {
+    const { view, settings, choices, tune, controls } = this;
+    return {
+      sheets: view.sheets,
+      guide: controls.guide,
+      tune,
+      settings,
+      choices,
+      rates: this.link.has('scenes'),
+      show: (screen) => this.show(screen),
+      clear: async () => {
+        this.session = this.table = this.machine = null;
+        this.telling = false;
+        this.hud.clear();
+        holdSideways(false);
+        await view.enter('menu');
+        this.lay();
+      },
+      whole: () => view.whole,
+      ready: () => view.ready(),
+      speaker: () => this.speaker(),
+      changed: (key) => {
+        this.applySettings();
+        saveSettings(settings);
+        if (key === 'farts') this.synth.fart(choices.seats[0]?.hero ?? 0);
+        if (key === 'effects') this.synth.tone({ from: 440, seconds: 0.1 });
+        if (key === 'music') this.music.sample();
+      },
+      enough: () => this.music.enough(),
+      story: (scene, part) => void this.playScene(scene, part, !this.link.has('scenes')),
+      level: (scene, part) => void this.playScene(scene, part),
+      machine: (m) => void this.playMachine(m),
+      practice: () => void this.practice(),
+      learn: () => void this.learn(),
+      tricks: () => void this.learn(heroPart(this.choices.seats[0]!.hero)),
+      drill: (kind) => void this.learn(drillPart(kind)),
+      face: (page) => void this.face(page),
+      together: () => void this.together(),
+      playing: () => {
+        const w = this.session?.world;
+        return w ? { hero: w.heroes[w.me]?.kind ?? 0, practice: w.room.practice } : null;
+      },
+    };
   }
 
-  private spice(): HTMLElement {
-    return spiceRow(this.settings.spice, (v) => {
-      this.settings.spice = v;
-      saveSettings(this.settings);
-    });
+  /** Who comes to the Back Room. The game waits until that is settled. */
+  private callSomebody(): void {
+    const w = this.session?.world;
+    if (!w?.room.practice) return;
+    this.show(callScreen(this.view.sheets, w, () => this.show(null)));
+    this.paused = true;
   }
 
-  /** Last Call: who is playing, then straight to dinner. */
-  private showSeats(): void {
-    this.picked = false;
-    this.show(roomScreen(this.choices, this.view.sheets, () => void this.playScene(1), () => void this.showTitle(), this.spice(), false)); // prettier-ignore
+  /** You alone in the Back Room. */
+  private async practice(): Promise<void> {
+    await this.playRoom(0, [this.choices.seats[0]!]);
   }
 
-  private async showScenes(): Promise<void> {
-    if (this.session) await this.showTitle();
-    this.picked = true;
-    this.show(sceneSelect(this.choices, this.view.sheets, (n, part) => void this.playScene(n, part), () => void this.showTitle(), this.spice(), this.link.has('scenes'))); // prettier-ignore
+  /** Six lessons, and dinner after them. Or from `part` on: what only he can do, or a drill. */
+  private async learn(part = 0): Promise<void> {
+    this.view.diplomas = diplomas();
+    await this.playRoom(FIRST_SCENE + SCHOOL - 1, [this.choices.seats[0]!]);
+    if (part && this.session) startScene(this.session.world, part);
+  }
+  /** A course is over. Which one it was says where it began. */
+  private passed(s: Session, hero: number): void {
+    const { mark, c } = s.world.run;
+    if (mark >= DRILL_AT) return this.drilled(s, mark - DRILL_AT, c);
+    const back = () => void this.front.training();
+    if (mark >= HERO_AT) {
+      saveBelt(hero);
+      storyCue(this.synth, 4, 2);
+      return this.show(
+        beltScreen(this.view.sheets, hero, { drills: () => void this.front.drills(), menu: () => void this.front.play(), back }),
+      );
+    }
+    saveDiploma(hero);
+    storyCue(this.synth, 4, 2);
+    const at = storyAt();
+    const ways = {
+      dinner: () => void this.playScene(1, 0, true),
+      goOn: at > 1 ? { text: `Continue: ${levelName(at)}`, go: () => void this.playScene(at, 0, true) } : undefined,
+      menu: () => void this.front.play(),
+      back,
+    };
+    this.show(diplomaScreen(this.view.sheets, hero, ways));
   }
 
-  /** Starts Last Call at a scene, or somewhere in the middle of it. */
-  private async playScene(n: number, part = 0): Promise<void> {
-    this.choices.room = FIRST_SCENE + n - 1;
-    await this.play();
-    this.choices.room = 2;
+  /** One round is over: how fast, what it earned, and straight into the next one. */
+  private drilled(s: Session, n: number, steps: number): void {
+    const kind = PARTNERS[n] ?? PARTNERS[0];
+    const fresh = saveDrill(kind, steps);
+    const after = PARTNERS[(n + 1) % PARTNERS.length] ?? kind;
+    const words = {
+      title: FOE_NAMES[kind] ?? '',
+      small: `Best: ${secondsText(bestDrill(kind))}`,
+      big: secondsText(steps),
+      medal: drillMedal(kind, steps),
+      crew: s.members,
+    };
+    this.results(
+      words,
+      [
+        { text: 'Again', go: () => void this.learn(drillPart(kind)) },
+        { text: 'Next one', go: () => void this.learn(drillPart(after)) },
+        { text: 'All drills', go: () => void this.front.drills() },
+      ],
+      [],
+      fresh,
+    );
+  }
+
+  private async playMachine(m: Machine): Promise<void> {
+    if (m.scene) await this.playScene(m.scene);
+    else await this.playRoom(m.room ?? 2);
+    this.machine = m;
+  }
+
+  /** From his page, straight to him. */
+  private async face({ kind, scene, part }: StinkPage): Promise<void> {
+    if (!scene) return this.learn(drillPart(kind));
+    await this.playScene(scene);
+    const w = this.session?.world;
+    if (!w) return;
+    const go = () => {
+      startScene(w, part);
+      // the Road Hog takes his time on the way to the truck. Not today
+      if (kind === FOE.hog) w.run.partT = HOG_AT - 90;
+    };
+    this.clock.begin(scene, false, true);
+    // Blue Moon keeps its own checkpoints
+    if (scene < SCENE_ROOMS.length) this.meet = { w, scene, go };
+    go();
+  }
+
+  /** Starts a scene, or somewhere in the middle of it. `telling`: it is the story, and the story goes on from here. */
+  private async playScene(n: number, part = 0, telling = false): Promise<void> {
+    await this.playRoom(FIRST_SCENE + n - 1);
+    this.telling = telling;
+    this.clock.begin(n, telling, part > 0);
+    // dinner from the start: where he was stays his until the first level is done
+    if (telling && n > 1) saveStoryAt(n);
     if (part && this.session) {
       startScene(this.session.world, part);
       this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
@@ -297,6 +446,7 @@ export class App {
   /** Dinner, at last, and somebody across the water. */
   private showPayoff(s: Session, then: () => void): void {
     learnWay(ENDING);
+    if (this.telling) saveStoryAt(0);
     const story = storyScreen(
       (shot, beat) => {
         this.music.duck(0.6, 1.2);
@@ -330,7 +480,8 @@ export class App {
     const s = this.session;
     const scene = s?.world.room.scene;
     if (!s || !scene || this.moving || this.screen) return;
-    if (scene === STORM || scene === FRESH) return this.showResults(s, this.after, scene);
+    if (machineOf(scene)) return this.showResults(s, this.after, scene);
+    this.clock.keep(this.telling);
     const chapter = CHAPTERS.find((c) => c.to === scene);
     const results = () => this.showResults(s, scene + 1);
     const on = () =>
@@ -351,7 +502,7 @@ export class App {
 
   private leave(): void {
     if (this.evening) return this.evening.home();
-    void (this.link.has('scenes') || this.picked ? this.showScenes() : this.showTitle());
+    this.front.home();
   }
 
   /** The same crew, with everything it has, in the next room. */
@@ -364,8 +515,10 @@ export class App {
     await this.view.enter(room?.place ?? 'street', room?.scene).finally(() => (this.moving = false));
     if (this.session !== s) return;
     this.hud.clear();
-    if (scene === STORM || scene === FRESH || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
+    if (machineOf(scene) || CHAPTERS.some((c) => c.from === scene)) s.tally = new Tally();
     enterRoom(s.world, at);
+    if (scene <= SCENE_ROOMS.length) this.clock.enter(scene);
+    if (this.telling && scene <= SCENE_ROOMS.length) saveStoryAt(scene);
     this.evening?.went(s.world);
     this.seenIt(s, scene);
     this.hurry = false;
@@ -394,22 +547,27 @@ export class App {
     const n = CHAPTERS.findIndex((c) => c.to === next - 1);
     const chapter = CHAPTERS[n];
     const last = next > SCENE_ROOMS.length;
-    const again = () => void (bonus ? this.goTo(s, bonus) : this.playScene(chapter?.from ?? 1));
+    const again = () => void (bonus ? this.goTo(s, bonus) : this.playScene(chapter?.from ?? 1, 0, this.telling));
     const w = s.world;
     const words = {
-      title: bonus === STORM ? 'Sock Storm' : bonus ? 'Clear the Air' : (chapter?.name ?? ''),
-      small:
-        bonus === STORM
-          ? 'That was all the laundry.'
-          : bonus
-            ? 'The street says thanks.'
-            : last
-              ? 'The end. For now.'
-              : `Chapter ${n + 1} of ${CHAPTERS.length}`,
-      big: bonus === STORM ? `${w.run.c} hits in a row` : bonus ? (MEDAL_WORDS[medalOf(w.run.c)] ?? '') + `${w.run.c} in a row` : undefined,
+      title: bonus ? '' : (chapter?.name ?? ''),
+      small: last ? 'The end. For now.' : `Chapter ${n + 1} of ${CHAPTERS.length}`,
       crew: s.members,
+      ...(bonus ? scored(machineOf(bonus)!, w) : { times: this.clock.times(chapter?.from ?? 1, chapter?.to ?? 8, s.members.length) }),
     };
     this.evening?.show('results', words);
+    const { machine } = this;
+    if (bonus && machine)
+      return this.results(words, [
+        { text: 'Again', go: () => void this.playMachine(machine) },
+        { text: 'Other machines', go: () => void this.front.arcade() },
+      ]);
+    // ordered at the booth and not after a chapter
+    if (bonus && this.evening && !next)
+      return this.results(words, [
+        { text: 'Again', go: again },
+        { text: 'To the booth', go: () => this.evening?.home() },
+      ]);
     this.results(words, [
       { text: last ? 'Done' : 'Next', go: () => void (last ? this.leave() : this.goTo(s, next)) },
       ...(this.evening ? [{ text: 'To the booth', go: () => this.evening?.home() }] : [{ text: 'Play again', go: again }]),
@@ -422,13 +580,15 @@ export class App {
     ]);
   }
   /** The same numbers and the same awards on every device. Only the host has ways on. */
-  private results(
-    words: Pick<ResultParts, 'title' | 'small' | 'big' | 'crew'>,
-    ways: ResultParts['ways'],
-    aside: ResultParts['ways'] = [],
-  ): void {
+  private results(words: Results, ways: ResultParts['ways'], aside: ResultParts['ways'] = [], faster = false): void {
+    // every device keeps its own list
+    const fresh = faster || (!!words.machine && saveScore(words.machine, words.score ?? 0, words.crew.map((c) => c.kind))); // prettier-ignore
+    const records = words.times ? saveTimes(words.times) : [];
+    if (fresh || records.length) storyCue(this.synth, 4, 2);
     const { root, press } = resultsScreen({
       ...words,
+      fresh,
+      clocks: words.times ? clocksOf(words.times, records) : undefined,
       sheets: this.view.sheets,
       tick: () => this.synth.tone({ wave: 'triangle', from: 660, to: 880, seconds: 0.06, gain: 0.2 }),
       ways,
@@ -470,86 +630,17 @@ export class App {
     );
   }
 
-  private showRooms(): void {
-    this.picked = false;
-    this.show(roomScreen(this.choices, this.view.sheets, () => void this.play(), () => void this.showTitle(), this.spice(), true, loadWaves())); // prettier-ignore
-  }
-
-  /** Pages full of pictures wait until all of them are here, and say so. */
-  private whole(then: () => void): void {
-    if (this.view.whole) return then();
-    const wait = wordScreen('One moment', 'The rest of the boys are still in the kitchen.', [], true);
-    this.show(wait);
-    void this.view.ready().then(() => this.screen === wait && then());
-  }
-
-  private showCrew(back: () => void): void {
-    if (!this.view.whole) return this.whole(() => this.showCrew(back));
-    const tryIt = (hero: number) => {
-      Object.assign(this.choices, firstChoices(hero));
-      void this.play();
-    };
-    const hero = this.session?.world.heroes[0]?.kind ?? this.choices.seats[0]?.hero ?? HERO.jarl;
-    this.show(
-      showcaseScreen({
-        sheets: this.view.sheets,
-        tune: this.tune,
-        guide: this.controls.guide,
-        hero,
-        tryIt,
-        back,
-        midRun: !!this.session && !this.session.world.room.practice,
-      }),
-    );
-  }
-
-  /** Everybody who wants your dinner. Try it opens the Back Room with that one already on his way. */
-  private showStink(first = 0): void {
-    if (!this.view.whole) return this.whole(() => this.showStink(first));
-    const back = () => void this.showTitle();
-    const tryIt = async ({ kind, scene, part }: StinkPage) => {
-      if (scene) {
-        await this.playScene(scene);
-        const w = this.session?.world;
-        if (!w) return;
-        const go = () => {
-          startScene(w, part);
-          // the Road Hog takes his time on the way to the truck. Not today
-          if (kind === FOE.hog) w.run.partT = HOG_AT - 90;
-        };
-        // Blue Moon keeps its own checkpoints
-        if (scene < SCENE_ROOMS.length) this.meet = { w, scene, go };
-        return go();
-      }
-      this.choices.room = 0;
-      await this.play();
-      if (this.session) toggle(this.session.world, kind);
-      this.training?.refresh();
-    };
-    this.show(stinkScreen({ sheets: this.view.sheets, tryIt: (page) => void tryIt(page), back, first }));
-  }
-
-  private showHow(back: () => void): void {
-    if (!this.view.whole) return this.whole(() => this.showHow(back));
-    this.show(howToScreen(this.view.sheets, this.controls.guide, back));
-  }
-
-  private showSettings(back: () => void): void {
-    const changed = (key: keyof Settings) => {
-      this.applySettings();
-      saveSettings(this.settings);
-      if (key === 'farts') this.synth.fart(this.choices.seats[0]?.hero ?? 0);
-      if (key === 'effects') this.synth.tone({ from: 440, seconds: 0.1 });
-      if (key === 'music' || key === 'original') this.music.sample();
-    };
-    this.show(settingsScreen(this.settings, changed, back));
-  }
-
   /** `crowd` skips every menu and goes straight into the fullest street there is. */
   private async play(crowd = false): Promise<void> {
     if (crowd) crowdSeats(this.choices);
-    const { room, seats } = this.choices;
+    await this.playRoom(this.choices.room, undefined, crowd);
+  }
+
+  private async playRoom(room: number, seats: readonly Seat[] = this.choices.seats, crowd = false): Promise<void> {
+    this.machine = null;
+    this.telling = false;
     await this.view.enter(ROOMS[room]?.place ?? ROOMS[room]?.name ?? 'street', ROOMS[room]?.scene);
+    holdSideways(true);
     const seed = Math.floor(performance.now() * 1000) >>> 0;
     this.hud.clear();
     this.session = new Session(
@@ -564,10 +655,11 @@ export class App {
       this.settings.spice,
       this.settings.aimHelp,
     );
+    this.session.clock = this.clock;
     this.toldBest = this.hurry = false;
     this.toBeat = -1;
     this.controls.deal(this.session.people.length);
-    this.resize();
+    this.lay();
     this.view.camera.snap(this.session.world, this.view.view.width, this.view.raise);
     this.seenIt(this.session, ROOMS[room]?.scene ?? 0);
     if (ROOMS[room]?.scene) this.session.opened();
@@ -579,10 +671,10 @@ export class App {
 
   /** Somebody walked to a button with the keyboard. Space then belongs to that button and is not a jump. */
   private onButton(): boolean {
-    return !!this.screen?.querySelector('button:focus-visible');
+    return this.steer.aims || !!this.screen?.querySelector('button:focus-visible');
   }
 
-  private togglePause(): void {
+  private togglePause(fresh = true): void {
     if (this.evening) return this.session && !this.screen ? this.evening.pause(true) : undefined;
     if (!this.session) return;
     // closing the pictures would be a skip, and only Skip skips
@@ -590,9 +682,12 @@ export class App {
     const { run } = this.session.world;
     // the card after a scene has its own way on. Closing it would leave everybody standing there
     if (this.screen && !this.paused && (run.phase === PHASE.over || (run.phase === PHASE.done && !!this.screen))) return;
+    // a page has its own way back, to Pause or to school. Any other card waits for an answer
+    if (this.screen && !this.paused) return this.screen.querySelector<HTMLElement>('button.back')?.click();
     if (this.screen) return this.show(null);
-    const again = () => (this.show(null), this.togglePause());
-    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.showHow(again), () => this.showCrew(again), () => this.showSettings(again), () => this.leave(), this.speaker())); // prettier-ignore
+    if (fresh) this.steer.forget('Paused');
+    const again = () => (this.show(null), this.togglePause(false));
+    this.show(pauseScreen(this.controls.guide, () => this.padNews(), () => this.show(null), () => this.front.how(again), () => this.front.crew(again), () => this.front.settings(again), () => this.leave(), this.speaker(), this.session?.world.room.practice ? () => this.callSomebody() : undefined)); // prettier-ignore
     this.paused = true;
   }
 
@@ -610,7 +705,7 @@ export class App {
     this.synth.volumes(effects, farts);
     this.synth.mute(!sound);
     this.music.loud = music;
-    this.music.original = this.settings.original;
+    this.music.vibe = this.settings.vibe;
     this.controls.layout = keys;
     this.session?.aimHelp(this.settings.aimHelp);
     this.placeTouch();
@@ -625,6 +720,17 @@ export class App {
         this.applySettings();
         saveSettings(this.settings);
       },
+      (done) =>
+        vibeCard(
+          this.settings.vibe,
+          (vibe) => {
+            // whoever picks music wants to hear it
+            Object.assign(this.settings, { vibe, sound: true });
+            this.applySettings();
+            saveSettings(this.settings);
+          },
+          () => (this.music.enough(), done()),
+        ),
     );
   }
 
@@ -636,12 +742,12 @@ export class App {
     const story = !!this.confirm && this.confirmBy === BTN.skip;
     const between = !!this.view.travels && !this.view.halfway;
     this.music.hush(!!w && !this.atHome && (story || between || isTold(w)));
-    if (!w) return this.music.play(HOME);
+    if (!w) return this.music.play(this.front.inArcade ? ROOFS : HOME);
     if (this.atHome) return this.music.play(HOME, this.after <= SCENE_ROOMS.length ? firstOf(this.after) : null);
     // on the way to the next scene the new song starts halfway
     if (between) return;
     const cue = scoreOf(w);
-    this.music.play(cue, comesNext(w, cue.song), loopOf(w));
+    this.music.play(cue, comesNext(w, cue.place), loopOf(w));
   }
 
   private placeTouch(): void {
@@ -650,9 +756,18 @@ export class App {
 
   /** The page changed: a toolbar slid away, or the phone was turned. Play goes on. */
   private reshape(): void {
-    if (!fitPage(this.root, this.probe, this.started)) return;
+    if (!this.fit()) return;
     // a thumb that was down is now somewhere else
     this.controls.touch.clear();
+    this.resize();
+  }
+  /** Only a game asks for a turned phone. Every menu is made for both ways. */
+  private fit(): boolean {
+    this.root.classList.toggle('playing', !!this.session || !!this.table);
+    return fitPage(this.root, this.probe, !!this.session);
+  }
+  private lay(): void {
+    this.fit();
     this.resize();
   }
 
@@ -667,12 +782,7 @@ export class App {
           ? glass.height < 460
             ? BOOTH_RAISE.low
             : BOOTH_RAISE.tall
-          : // on the title the crew stands just above the bottom row of buttons
-            glass.height < 340
-            ? 24
-            : glass.height < 460
-              ? 10
-              : 0;
+          : 0;
     this.hud.resize();
     const { x, y, scale, resolution } = this.view.view;
     const inset = safeArea(this.probe);
@@ -694,6 +804,9 @@ export class App {
     const held = people.some((bits) => bits & BTN.skip);
     const pressed = held && !this.skipHeld;
     this.skipHeld = held;
+    // a story only listens to Skip
+    if ((this.screen || this.veil) && !(this.confirm && this.confirmBy === BTN.skip))
+      this.steer.pads(readPads().reduce((all, p) => all | p.bits, 0));
     if (this.evening) return this.stepTogether(this.evening, people, held, pressed);
     if (!this.session) {
       this.life.step(this.title);
@@ -733,8 +846,23 @@ export class App {
     const last = atLastBowl(world);
     // his part is done, now it is up to his friends
     const letGo = last && !!((world.run.b >> world.me) & 1);
-    this.controls.touch.works(world.room.scene === FRESH ? BTN.jump : last ? (world.run.a || letGo ? 0 : BTN.special) : ~0);
+    this.controls.touch.works(
+      world.room.school
+        ? (taskOf(world)?.hands ?? 0)
+        : world.room.scene === FRESH
+          ? BTN.jump | BTN.smash
+          : last
+            ? world.run.a || letGo
+              ? 0
+              : BTN.special
+            : ~0,
+    );
     this.controls.touch.call(lastCall(world) && !letGo);
+    const level = world.room.scene ?? 0;
+    const timed = level > 0 && level <= SCENE_ROOMS.length && (this.settings.clock || world.run.phase === PHASE.done);
+    this.hud.times = timed ? [timeText(this.clock.lap(level), true), this.clock.total ? timeText(this.clock.total) : ''] : null;
+    this.controls.touch.point(world.room.school ? pointsAt(world) : 0);
+    if (world.room.school && me && schoolOut(world)) return this.passed(this.session!, me.kind);
     if (me) this.controls.touch.meter(me.gas, this.tune.gas.supportCost, this.tune.gas.boostCost, me.special);
     if (!host) return;
     if (world.run.phase === PHASE.done) {
@@ -783,32 +911,36 @@ export class App {
         this.veil?.remove();
         this.veil = screen;
         if (screen) this.root.append(screen);
+        if (screen) this.steer.arrive(true);
       },
       title: () => {
         this.evening = null;
         this.line?.remove();
         this.line = null;
-        void this.showTitle();
+        void this.front.title();
       },
       secret: (what) => {
         this.evening = null;
-        if (what.kind === 'survival') void this.showRooms();
-        else void this.showScenes();
+        if (what.kind === 'survival') this.front.machine(MACHINES[0]!);
+        else void this.front.levels();
       },
       booth: async (world) => {
         this.session = null;
         this.table = world;
         this.hud.clear();
+        holdSideways(false);
         await this.view.enter(ROOMS[FIRST_SCENE]?.place ?? 'kitchen', 1);
-        this.resize();
+        this.lay();
       },
       play: async (net, room, part, crew, made) => {
+        this.after = 0;
         const at = ROOMS[room];
         const seed = Math.floor(performance.now() * 1000) >>> 0;
         const s = new Session(seed, room, crew, this.tune, this.view, this.hud, this.synth, this.music, crew.spice, this.settings.aimHelp, { ...net, world: crew.from }); // prettier-ignore
         // the game of a host who is gone goes on right where it was, unless the last bowl was gone already
         if (crew.from && s.world.run.phase === PHASE.over) tryAgain(s.world);
         else if (part) startScene(s.world, part);
+        this.clock.begin(at?.scene ?? 1, false, part > 0 || !!crew.from);
         made(s.world);
         await this.view.enter(at?.place ?? at?.name ?? 'street', at?.scene);
         // he left while it was loading
@@ -837,7 +969,7 @@ export class App {
       },
       note: (text) => this.session && this.hud.say('', text, 2.4, '#8affb0', true),
       sound: (what, hero) => (what === 'farts' ? this.synth.fart(hero) : this.sits(hero)),
-      settings: (back) => this.showSettings(back),
+      settings: (back) => this.front.settings(back),
       test: (back) => this.show(connectionScreen(() => import('../net/checkup').then(({ checkup }) => checkup()), back)),
       hero: () => this.choices.seats[0]?.hero ?? HERO.jarl,
     };
@@ -852,11 +984,13 @@ export class App {
     this.table = null;
     this.hud.clear();
     this.session = s;
+    s.clock = this.clock;
     this.toldBest = this.hurry = false;
     this.toBeat = -1;
     this.controls.deal(s.people.length);
+    holdSideways(true);
     this.show(null);
-    this.resize();
+    this.lay();
     if (s.world.room.scene) s.opened();
   }
 
@@ -871,6 +1005,9 @@ export class App {
     while (!stale() && !net.guest?.last) await new Promise((go) => setTimeout(go, 30));
     if (stale()) return;
     net.guest?.wait();
+    // his own clock, next to the one of the host. Whoever comes late has no total
+    if (!old) this.clock.begin(at?.scene ?? 1, false, (net.guest?.last?.tick ?? 0) > 600);
+    else if ((at?.scene ?? 99) <= SCENE_ROOMS.length) this.clock.enter(at?.scene ?? 1);
     if (!old) return this.begin(new Session(0, room, { heroes: [], robots: [] }, this.tune, this.view, this.hud, this.synth, this.music, 1, true, net)); // prettier-ignore
     old.follow(net);
     this.hud.clear();
@@ -884,7 +1021,7 @@ export class App {
     const s = this.session;
     if (!s) return;
     if (show.what === 'over') return this.overTogether(false);
-    if (show.what === 'results') return this.results(show.data as ResultParts, [], [{ text: 'Leave', go: () => this.evening?.leave() }]);
+    if (show.what === 'results') return this.results(show.data as Results, [], [{ text: 'Leave', go: () => this.evening?.leave() }]);
     if (show.what === 'story') this.showStory(s);
     else this.showPayoff(s, () => undefined);
   }

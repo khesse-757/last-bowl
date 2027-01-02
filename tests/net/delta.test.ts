@@ -6,10 +6,13 @@ import { frameOf, load, type Frame } from '../../src/net/frame';
 import type { Inputs } from '../../src/sim/input';
 import { startScene } from '../../src/sim/scenes';
 import { world } from '../helpers';
+import { FIRST_SCENE, FRESH, RUSH, STORM } from '../../src/sim/scenes/rooms';
 
 /** The places that used to need the most bytes, and all of Blue Moon. */
+
 const PLACES: [string, number, number][] = [
   ['street', 2, 0], ['shop', 4, 0], ['climb', 5, 0], ['roofs', 6, 0], ['truck', 7, 0], ['machines', 8, 0],
+  ['sock storm', FIRST_SCENE + STORM - 1, 0], ['clear the air', FIRST_SCENE + FRESH - 1, 0], ['rooftop rush', FIRST_SCENE + RUSH - 1, 0],
   ['siege', 10, 8], ['ascent', 10, 10], ['inside', 10, 14], ['stand', 10, 16],
 ]; // prettier-ignore
 

@@ -820,3 +820,75 @@ while you read the menu, and the build packs pictures as lossless WebP (8.6 to 4
 A guest who dropped out was a robot after 2.5 seconds. A host who dropped out was a sign that said "Waiting for the host", until somebody found a button.
 Now the next friend in line takes over alone. The rule for who is next comes from the seats, so nobody has to ask anybody. Killing browsers in the
 middle of a fight: about 10 seconds until it goes on, 16 when the next in line died as well, and the fight is where it was.
+
+## Gate 3.5: The front door
+
+### Square waves have elbows (2027-01-01)
+
+The owner made six arcade songs. They measure as loud as the old ones, about -12 LUFS, and still sounded like they were standing in front of the fight.
+Between 1 and 5 kHz, where hits and warnings live, they carry 2.5 to 5 dB more. `node tools/loud.mjs` lets four robots fight and counts how often the
+music is louder there than a hit that is playing. Lo-fi: 16 to 36 percent. Arcade at first: up to 42, and 100 in one short boss fight. Each song is
+turned down by its own number in `src/audio/vibes.ts`, and now it is 20 to 31. The songs themselves are untouched.
+
+The score used to name songs. Now it names places (home, street, roofs, truck, boss, climb, moon) and a vibe says which song that is. On the title every vibe has the
+same song, so choosing one there plays ten seconds of its street. Otherwise nobody would hear that anything happened.
+
+### A clean measurement of the wrong thing (2027-01-01)
+
+`node tools/menus.mjs` opens every menu at twelve sizes in Chromium, Firefox and WebKit, measures buttons, gaps, words and edges, and takes a picture of each. It said Firefox
+was perfect. The pictures said otherwise: half a page was missing. The game asks for a full screen on the first tap, Firefox really gave it one, and every
+"phone" was as large as the monitor. Now the tool refuses full screen and says so when the page is not the size it asked for. Firefox then had two real faults.
+
+Two more that only showed up when somebody pressed a key or looked at all four heroes: one Enter on the first screen also pressed Play behind it, and
+SPIDER had eight small cards on a large screen where everybody else had six, because every hero was measured by his own texts.
+
+### Nobody learns two things at once (2027-01-01)
+
+Learn to play is seventeen small steps in six lessons, as one more scene of the sim. A test plays them with every hero, and a script plays them in a browser with real keys and real
+touches: 60 to 70 seconds from the first tap to the first picture of the story, if you never hesitate.
+The script got stuck where a person would. "Duck, then smash" against the Stink Bug sounded like one thing and was two: whoever stood up between two shots flew 200 pixels back, three times in a row,
+into the corner. Now you duck, and then he is out of shots. The punching bag also moved, because from the shelf next to it you could swing above it forever.
+
+### Something to lose (2027-01-01)
+
+Sock Storm now has health, gongs, red socks that dive, cans and a golden sock that runs to where it is worst. The first version was a walk for JARL (88 percent of solo robots lived) and a wall for SPIDER (3 percent).
+The heroes may not change, so the storm has one number per hero for how hard it hits him, found by halving the range six times with 40 games each: 1.72, 0.57, 1.26 and 0.96.
+Green light over a pink sky is grey. Blue, violet and orange stay colors.
+
+### Standing still is not a game (2027-01-01)
+
+Rooftop Rush gave seconds for every lantern, so it never felt like a race, and COACH could stand on one roof and throw cards at them. The owner saw both at once. Now the clock only counts
+down, a lantern wants a body, roofs fall from under whoever stays, and the third fall ends it. Hanging on the edge was the next hiding place, for a few minutes.
+
+Clear the Air was the other way round: the only fun was in the air, and the gas ran out after a second. Now gas is what you fly on, for about two seconds.
+In the first version standing filled it up again at once, and the owner saw that it never really ran out. Now every burst stinker fills the gauge, and a full one is five seconds of endless gas.
+Stinkers split like rocks in an old space game, so a good blast makes more trouble before it makes less. My own script with two thumbs got 29,300 with INK and 42,400 with SPIDER.
+
+The arcade cards put words next to a picture in a card that was too narrow for both, and the words ran into the next card. My sweep did not see it, because it measures buttons and not words.
+
+### The last look: what a stranger and a ruler found
+
+The sweep now also puts up what only comes after playing: diploma, belt, results, a score, Call somebody, pause. And a second script opened the waiting room with a friend in it, at
+all twelve sizes. That one paid off at once: **on an upright phone the Ready button was outside of the screen**. Nobody had looked, because the room belongs to the online gate. It
+stands in rows now. Results and pause were tiny on a large desk, and they grow like the menus.
+
+Five models that had never seen the game got only the title. All five tapped Training to learn, Play Together for a friend and Arcade for a score. All five also said the food words
+are charming and explain nothing. They are the owner's, so they stay, and it is a question for him.
+
+One more model read the school from seventeen pictures. It got the lessons, and it stumbled over things I no longer saw: in the first picture there was no hero, because he blinks
+when he arrives. The pink cloud was called stink and is perfume. The Stink Bug stood right on top of the cook. "Down" is no button on a phone. Nobody said that gas comes back by
+itself. All of it is fixed, and only four words changed for that.
+
+From the first tap through six lessons, dinner and the theft to "Clear the shop", nothing skipped: 88 to 95 seconds with each hero, by real touches and keys. That is a script that
+knows the answers. A person will need longer, and there are two and a half minutes left for that.
+
+### The review, and a lesson nobody could finish
+
+The reviewer hit the Stink Bug in the lesson that says "Duck under the shots". The bug died, nobody else came, and the lesson never ended. Every test had passed, because my pupil
+does what the board says. A real beginner hits things. The bug takes anything now until somebody ducks, and the test has a pupil who does not listen.
+
+Most of the rest was about the new way to steer menus. Hold right while the last bowl breaks, and the frame walked from Try again to Leave, so Jump threw you out. Level Select moved
+the place of the story. Clear the Air between two levels ate the Special. And online, somebody with only a gamepad could not leave the pause card. `tools/steer.mjs` plays all of it again with
+real keys and a pretend gamepad. Its first version looked at the wrong name in the storage and said "ok" to everything about saves, which is a good reason to see a check fail once.
+
+The script that plays somebody new is in the repo as well: `tools/firstplay.mjs`, six lessons with every hero on keys, touch and a gamepad.

@@ -1,12 +1,15 @@
-import { FRESH_TIME, MEDALS, medalOf } from '../sim/scenes/fresh';
-import { FRESH, STORM } from '../sim/scenes/rooms';
-import { COMBO_LIVES, STORM_TIME } from '../sim/scenes/storm';
+import { CHAIN, medalOf, timesOf as airTimes, wild } from '../sim/scenes/fresh';
+import { CHAIN_LIVES, fallsOf, OVER } from '../sim/scenes/rush';
+import { FRESH, RUSH, STORM } from '../sim/scenes/rooms';
+import { COMBO_LIVES, GONGS, stageOf, STORM as WENT, STORM_TIME, timesOf } from '../sim/scenes/storm';
 import type { SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
 import { drawText, textWidth } from './text';
 
 const BEST = 150;
 const NAME = 96;
+/** What every gong brings. */
+const NEWS = ['', 'RED ONES DIVE!', 'KICK THE CANS!', 'MORE LAUNDRY!', 'EVERYTHING!'] as const;
 const HEAT = ['#fff6d8', '#ffd34d', '#ff9a4a', '#ff5f6b', '#ff6fd0'] as const;
 
 /** The two loudest things the screen can say: a record, and the counter of a Sock Storm. */
@@ -39,6 +42,7 @@ export class BigShow {
   draw(g: CanvasRenderingContext2D, w: World): void {
     const mid = g.canvas.width / 2;
     if (w.room.scene === STORM) this.storm(g, w, mid);
+    if (w.room.scene === RUSH) this.rush(g, w, mid);
     if (w.room.scene === FRESH) this.fresh(g, w, mid);
     if (this.best.t) this.star(g, w, mid);
     if (this.name) this.moon(g, mid);
@@ -81,61 +85,122 @@ export class BigShow {
     return top;
   }
 
-  /** The chain, and what the next medal costs. */
+  /** The same clock as on the roof, and what the next medal costs. */
   private fresh(g: CanvasRenderingContext2D, w: World, mid: number): void {
-    const { a, c, part, partT, tick } = w.run;
-    const top = this.clock(g, w, mid, partT / FRESH_TIME);
+    const { a, b, c, d, part, partT, spawnT, tick, wave } = w.run;
+    const top = w.crew > 2 ? 40 : 6;
+    const left = Math.ceil(b / 60);
+    drawText(g, part ? 'TIME!' : String(left), mid, top, part || (left <= 10 && tick % 20 < 10) ? '#ff5f6b' : '#ffd34d', 3, 'center');
+    drawText(g, d.toLocaleString('en-US'), mid, top + 28, '#fff6d8', 2, 'center');
     if (part) {
-      const won = medalOf(c);
+      const won = medalOf(d);
       if (partT < 40) return;
-      drawText(
-        g,
-        ['NO MEDAL. STILL SMELLS BETTER', 'BRONZE', 'SILVER', 'GOLD'][won] ?? '',
-        mid,
-        top + 14,
-        '#ffd34d',
-        won ? 4 : 2,
-        'center',
-      );
-      return drawText(g, `LONGEST CHAIN ${c}`, mid, top + (won ? 50 : 36), '#ffffff', 2, 'center');
+      drawText(g, ['STILL SMELLS BETTER', 'BRONZE', 'SILVER', 'GOLD'][won] ?? '', mid, top + 50, '#ffd34d', won ? 4 : 2, 'center');
+      return drawText(g, `LONGEST CHAIN ${c}`, mid, top + (won ? 86 : 72), '#ffffff', 2, 'center');
     }
-    // up here, because thumbs and buttons cover the street on a phone
-    if (partT < 600 && a < 2) {
-      const words = 'JUMP, JUMP AGAIN, FART. DO NOT LAND!';
+    // one thing at a time: first flying, then the big one
+    const mine = w.heroes[w.me];
+    const free = !!mine && wild(w, mine);
+    const words = free
+      ? 'ENDLESS GAS!'
+      : partT < 240
+        ? 'HOLD JUMP AND FLY'
+        : wave < 3 && partT < 560
+          ? 'SMASH: BIG BLAST'
+          : wave < 3 && partT < 800
+            ? 'POP THEM TO FILL UP'
+            : '';
+    if (words) {
+      const wide = textWidth(words, 2) + 16;
       g.fillStyle = 'rgba(18, 10, 32, 0.72)';
-      g.fillRect(mid - textWidth(words, 1) / 2 - 6, top + 26, textWidth(words, 1) + 12, 15);
-      drawText(g, words, mid, top + 29, tick % 30 < 15 ? '#8affb0' : '#ffffff', 1, 'center');
+      g.fillRect(Math.round(mid - wide / 2), top + 62, wide, 24);
+      drawText(g, words, mid, top + 66, tick % 20 < 10 ? '#8affb0' : '#ffffff', 2, 'center');
     }
-    const goal = MEDALS[medalOf(c)];
-    if (goal) drawText(g, `NEXT MEDAL ${goal}`, mid, top + 12, '#c9b8e8', 1, 'center');
-    if (a > 1) drawText(g, String(a), mid, top + 24, HEAT[Math.min(HEAT.length - 1, medalOf(a) + 1)] ?? HEAT[0], 5, 'center');
+    if (a < 2) return;
+    const color = HEAT[Math.min(HEAT.length - 1, airTimes(a) >> 1)] ?? HEAT[0];
+    drawText(g, `CHAIN ${a}  x${airTimes(a)}`, mid, top + 46, color, 1, 'center');
+    const share = Math.round(70 * (spawnT / CHAIN));
+    g.fillStyle = color;
+    g.fillRect(Math.round(mid - share / 2), top + 57, share, 2);
+  }
+
+  /** The clock is the boss here, so it is the largest thing. */
+  private rush(g: CanvasRenderingContext2D, w: World, mid: number): void {
+    const { a, b, c, d, mark, part, partT, spawnT, tick } = w.run;
+    const top = w.crew > 2 ? 40 : 6;
+    const left = Math.ceil(b / 60);
+    const late = left <= 10 && tick % 20 < 10;
+    drawText(
+      g,
+      part === OVER.fell ? 'YOU FELL!' : part ? 'TIME!' : String(left),
+      mid,
+      top,
+      late || part ? '#ff5f6b' : '#ffd34d',
+      3,
+      'center',
+    );
+    drawText(g, d.toLocaleString('en-US'), mid, top + 28, '#fff6d8', 2, 'center');
+    // one square for every fall that is left
+    const falls = fallsOf(w);
+    for (let n = 0; n < falls; n++) {
+      const x = Math.round(mid - falls * 6 + n * 12);
+      g.fillStyle = '#120a20';
+      g.fillRect(x, top + 46, 10, 7);
+      g.fillStyle = n < falls - mark ? '#8affb0' : '#5a3a58';
+      g.fillRect(x + 1, top + 47, 8, 5);
+    }
+    if (part) return drawText(g, `LONGEST CHAIN ${c}`, mid, top + 62, '#ffffff', 2, 'center');
+    if (partT < 200 && !a) {
+      const words = 'JUMP INTO THE LANTERNS!';
+      const wide = textWidth(words, 2) + 16;
+      g.fillStyle = 'rgba(18, 10, 32, 0.72)';
+      g.fillRect(Math.round(mid - wide / 2), top + 56, wide, 24);
+      drawText(g, words, mid, top + 60, tick % 20 < 10 ? '#ffd34d' : '#ffffff', 2, 'center');
+    }
+    if (a < 2) return;
+    const color = HEAT[Math.min(HEAT.length - 1, Math.floor(a / 3))] ?? HEAT[0];
+    drawText(g, `CHAIN x${a}`, mid, top + 58, color, 2, 'center');
+    const share = Math.round(70 * (spawnT / CHAIN_LIVES));
+    g.fillStyle = color;
+    g.fillRect(Math.round(mid - share / 2), top + 77, share, 2);
   }
 
   private storm(g: CanvasRenderingContext2D, w: World, mid: number): void {
-    const { a, b, c, part, partT, tick } = w.run;
+    const { a, b, c, d, part, partT, tick } = w.run;
     const top = this.clock(g, w, mid, partT / STORM_TIME);
-    // a dark strip on the street, where nobody is looking up
-    if (!part && partT < 420) {
-      const words = 'HIT EVERYTHING! YOU CANNOT LOSE';
+    drawText(g, d.toLocaleString('en-US'), mid, top + 11, '#ffd34d', 2, 'center');
+    if (part) return this.stormEnd(g, mid, top, part, c, partT);
+    const stage = stageOf(w);
+    const since = stage ? partT - (GONGS[stage - 1] ?? 0) : partT;
+    if (since < 130) {
+      const words = stage ? (NEWS[stage] ?? '') : 'HIT THEM. DO NOT GET HIT';
+      const big = stage ? 3 : 2;
+      const y = Math.round(top + 84 - Math.max(0, 8 - since) * 4);
+      const wide = textWidth(words, big) + 20;
       g.fillStyle = 'rgba(18, 10, 32, 0.72)';
-      g.fillRect(mid - textWidth(words, 1) / 2 - 6, g.canvas.height - 26, textWidth(words, 1) + 12, 15);
-      drawText(g, words, mid, g.canvas.height - 23, tick % 30 < 15 ? '#ffd34d' : '#ffffff', 1, 'center');
+      g.fillRect(Math.round(mid - wide / 2), y - 4, wide, big * 9 + 10);
+      drawText(g, words, mid, y + 1, tick % 20 < 10 ? '#ffd34d' : '#ffffff', big, 'center');
     }
-    const n = part ? c : a;
-    if (n < 2) return;
-    const size = Math.min(8, 4 + Math.floor(n / 25)) + (this.pop > 3 ? 1 : 0);
-    const color = HEAT[Math.min(HEAT.length - 1, Math.floor(n / 20))] ?? HEAT[0];
-    const wild = this.pop ? Math.min(5, 1 + n / 25) : 0;
+    if (a < 2) return;
+    const times = timesOf(a);
+    const color = HEAT[Math.min(HEAT.length - 1, Math.floor(times / 2))] ?? HEAT[0];
+    const wild = this.pop ? Math.min(4, 1 + a / 30) : 0;
     const x = mid + Math.round(Math.sin(tick * 2.3) * wild);
-    const y = top + 16 + Math.round(Math.cos(tick * 1.7) * wild);
-    if (part && tick % 10 < 2) return;
-    drawText(g, String(n), x, y, color, size, 'center');
-    const words = part ? 'BIGGEST COMBO' : 'COMBO';
-    drawText(g, words, mid, y + size * 8 + 5, '#ffffff', 2, 'center');
+    const y = top + 30 + Math.round(Math.cos(tick * 1.7) * wild);
+    const size = Math.min(5, 3 + Math.floor(a / 30)) + (this.pop > 3 ? 1 : 0);
+    drawText(g, String(a), x, y, color, size, 'center');
+    const words = times > 1 ? `COMBO x${times}` : 'COMBO';
+    drawText(g, words, mid, y + size * 8 + 2, '#ffffff', 1, 'center');
     // how long it still lives
-    if (part) return;
-    const share = Math.round(textWidth(words, 2) * (b / COMBO_LIVES));
+    const share = Math.round(60 * (b / COMBO_LIVES));
     g.fillStyle = color;
-    g.fillRect(Math.round(mid - share / 2), y + size * 8 + 24, share, 3);
+    g.fillRect(Math.round(mid - share / 2), y + size * 8 + 13, share, 2);
+  }
+
+  private stormEnd(g: CanvasRenderingContext2D, mid: number, top: number, part: number, best: number, t: number): void {
+    const won = part === WENT.won;
+    if (t < 10) return;
+    drawText(g, won ? 'DOUBLE!' : 'WASHED OUT', mid, top + 34, won ? '#ffd34d' : '#ff9a4a', 5, 'center');
+    drawText(g, `BIGGEST COMBO ${best}`, mid, top + 80, '#ffffff', 2, 'center');
   }
 }

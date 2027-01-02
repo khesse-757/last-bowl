@@ -24,6 +24,9 @@ interface Word {
 export function wordFor(e: SimEvent): readonly [text: string, color: string, scale: number] | null {
   if (e.type === 'food') return [e.n > 1 ? '+MORE HEALTH' : '+HEALTH', '#8affb0', 2];
   if (e.type === 'whiff') return ['MISS', '#ffffff', 2];
+  if (e.type === 'timewon') return [`+${(e.n / 60).toFixed(1)}`, '#8affb0', 2];
+  if (e.type === 'turbo') return ['ENDLESS GAS!', '#5be3d8', 2];
+  if (e.type === 'tumble') return ['OOPS!', '#ff5f6b', 3];
   if (e.type === 'full') return ['FULL', '#c9b8e8', 1];
   if (e.type === 'topping') return [...(TOPPINGS[e.n] ?? TOPPINGS[0]), 2];
   return null;

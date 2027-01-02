@@ -56,6 +56,12 @@ export function fitPage(root: HTMLElement, probe: HTMLElement, mayTurn: boolean)
   root.style.setProperty('--w', `${w}px`);
   root.style.setProperty('--h', `${h}px`);
   root.classList.toggle('upright', h > w);
+  root.classList.toggle('slim', h > w && w < 600);
+  // too tall for the picture of the game: the poster stands behind the menus
+  root.classList.toggle('posted', w / h < 1.6);
+  // how large the menus are: a tablet lies a bit further away, a desk even more
+  const unit = w >= 1100 && h >= 640 ? Math.min(2, Math.max(1, Math.min(w / 1280, h / 720))) : Math.min(w, h) >= 700 ? 1.25 : 1;
+  root.style.setProperty('--u', String(Math.round(unit * 20) / 20));
   root.classList.toggle('low', h < 460);
   root.classList.toggle('short', h < 380);
   root.classList.toggle('tiny', h < 330);

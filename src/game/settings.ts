@@ -1,3 +1,4 @@
+import { DEFAULT_VIBE, isVibe, type VibeId } from '../audio/vibes';
 import { readWaves, record, type Waves } from './waves';
 
 export interface Settings {
@@ -7,8 +8,8 @@ export interface Settings {
   reduceFlash: boolean;
   /** The switch above all three sliders. */
   sound: boolean;
-  /** The first little loops of the game instead of the songs. */
-  original: boolean;
+  /** Which music, see audio/vibes.ts. */
+  vibe: VibeId;
   music: number;
   effects: number;
   farts: number;
@@ -18,6 +19,8 @@ export interface Settings {
   spice: number;
   /** Shots bend to the nearest one in front of you. */
   aimHelp: boolean;
+  /** The time of this level and of the whole story, all the time. */
+  clock: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -26,13 +29,14 @@ export const DEFAULTS: Settings = {
   shake: 1,
   reduceFlash: false,
   sound: true,
-  original: false,
+  vibe: DEFAULT_VIBE,
   music: 0.6,
   effects: 0.8,
   farts: 1,
   keys: 0,
   spice: 1,
   aimHelp: true,
+  clock: false,
 };
 const KEY = 'lastbowl.save.v1';
 
@@ -45,6 +49,20 @@ interface Save {
   knowsBoost?: boolean;
   /** One bit for every scene somebody has walked to. */
   ways?: number;
+  /** The scene the story is in, 0 before the first and after the last. */
+  at?: number;
+  /** The story that is being played: steps per level. */
+  run?: unknown;
+  /** Best times by crew size. */
+  times?: Record<string, unknown>;
+  /** Best scores by machine. */
+  scores?: Record<string, unknown>;
+  /** Diplomas, one bit for each hero. */
+  school?: number;
+  /** Belts, one bit for each hero. */
+  belts?: number;
+  /** Best times in the drills, in steps. */
+  drills?: Record<string, unknown>;
 }
 
 /** Private windows and full disks can refuse storage, so every touch of it is guarded. */
@@ -71,11 +89,32 @@ export const ENDING = 20;
 export const knowsWay = (scene: number): boolean => !!((loadSave().ways ?? 0) & (1 << scene));
 export const learnWay = (scene: number): void => (knowsWay(scene) ? undefined : store({ ways: (loadSave().ways ?? 0) | (1 << scene) }));
 
+/** Where the story goes on, 0 for the beginning. Older saves only know where somebody has been. */
+export function storyAt(): number {
+  const { at, ways = 0 } = loadSave();
+  if (typeof at === 'number') return at >= 1 && at <= 8 ? Math.floor(at) : 0;
+  if (ways & (1 << ENDING)) return 0;
+  return [8, 7, 6, 5, 4, 3, 2].find((n) => ways & (1 << n)) ?? 0;
+}
+export const storeRun = (run: number[] | undefined): void => store({ run });
+export const storeTimes = (crew: number, list: number[]): void => store({ times: { ...loadSave().times, [crew]: list } });
+export const storeScores = (id: string, list: Waves): void => store({ scores: { ...loadSave().scores, [id]: list } });
+/** Who passed the noodle school, one bit for each hero. */
+export const diplomas = (): number => loadSave().school ?? 0;
+export const saveDiploma = (hero: number): void => store({ school: diplomas() | (1 << hero) });
+/** Who can do what only he can do. */
+export const belts = (): number => loadSave().belts ?? 0;
+export const saveBelt = (hero: number): void => store({ belts: belts() | (1 << hero) });
+export const storeDrills = (kind: number, steps: number): void => store({ drills: { ...loadSave().drills, [kind]: steps } });
+export const saveStoryAt = (at: number): void => (loadSave().at === at ? undefined : store({ at }));
+
 export function loadSettings(): Settings {
   const out = { ...DEFAULTS };
-  const saved = loadSave().settings ?? {};
+  const saved: Partial<Settings> & { original?: unknown } = loadSave().settings ?? {};
   for (const key of Object.keys(out) as (keyof Settings)[])
     if (typeof saved[key] === typeof out[key]) Object.assign(out, { [key]: saved[key] });
+  // before there were vibes there was one switch. Who had the first loops keeps them
+  if (!isVibe(saved.vibe)) out.vibe = saved.original === true ? 'original' : DEFAULT_VIBE;
   return out;
 }
 

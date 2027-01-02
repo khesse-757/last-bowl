@@ -2,7 +2,7 @@
 
 A journey to the right, and up, and down, made of short scenes that each do one new thing. A side view: run, blast stinky
 things, brawl whatever gets close, spend gas at the right moment. A stage is about eight scenes and takes five to eight minutes,
-boss included. The old street of waves is only Late Night now.
+boss included. The old street of waves is only Late Night now, one of the machines in Arcade.
 
 ## Rules for every scene
 
@@ -85,18 +85,29 @@ too strong, tune the wall or the enemies, never his health. `tests/balance.test.
 
 ## Learning the game
 
-- **How to Play**, from the title and the pause menu: one page of moving pictures with a few words each.
-- **Meet the Stink**, from the title: a page for every enemy and boss. What he looks like, what to watch for, what beats him, who is great at it, and
-  Try it, which opens the Back Room with him.
+Nothing pops up, asks or starts by itself. A new player either chooses Training or hops right into the story, and the story is the same for everybody.
 
-## Learning the moves
+**Training is noodle school.** The cook teaches it in the Back Room, with a ladle.
 
-- **Meet the Crew**, from the title and the pause menu: a page per hero with the role ratings and a looping card for every
-  move, with its button, one sentence and its cost. Whole cards only, a page at a time: arrows, dots, a swipe or arrow keys. Try it opens the Back Room as that hero.
-- **The Back Room** names every move as you do it and has a short checklist. Pick one or more enemies and they keep coming, from both sides, one, two or
-  three at a time, until you switch them off.
-- The first gas boost anywhere gets its name on screen, once.
-- Every hero has a full page. The Special and the links have cards too.
+- **Learn to play**: six lessons, three minutes in all. A lesson is one picture, at most five words, the real button of the device and a glowing place to
+  do it. It goes on the moment you have done it. Nobody can lose.
+  1. Feet: walk, jump on a shelf, your hero's own air move
+  2. Hands: smash a bag three times, shoot a lantern
+  3. Gas: watch it fill, boost up, clear a cloud
+  4. Danger: red means move, gold stars mean hit it now. One sock, then one Stink Bug, slowly
+  5. Special: the bar fills, the button lights up, everything flies
+  6. Friends: one goes down, you pick him up, you eat together
+- At the end a diploma with your hero on it, CERTIFIED FART BOY. It hangs in the school from then on. Then one big button, Dinner is ready, to level 1. Next
+  to it Continue, if there is a story to go on with, and the Play menu.
+- **Your hero**: half a minute for the two or three things only he can do, with a belt when you have it. JARL: Sky Hammer, a wall, Belly Laugh. SPIDER: the
+  Punt, the same ball twice, the car. INK: a full charge, Living Ink, Open Road. COACH: cards in flight, a camp that heals.
+- **Drills**: a short round for each enemy and its answer, in five words. Three small ones or one big one, against the clock, and a hit costs two seconds.
+  Everybody who finishes has bronze, silver and gold are faster. Try it in Meet the Stink leads here. Nobody can lose.
+- **Free practice**: the Back Room. One button, Call somebody, opens the enemies as a neat grid. The list of moves shows three at a time. Nothing covers
+  the health bars. It names every move as you do it.
+
+**How to Play** is one page of moving pictures. It lives in Training and in Pause. **Meet Everybody** has two tabs: the crew, a page per hero with a looping
+card for every move, and the Stink, a page for every enemy and boss. The first gas boost anywhere gets its name on screen, once.
 
 ## Crouching
 
@@ -235,11 +246,24 @@ Each hero has a favorite bowl that heals them double. Any food heals anyone.
 
 ## Modes and menu
 
-1. **Play**: Last Call, the first stage. Later: pick any cleared stage.
-2. **Late Night**: survival. The old street of waves for now, marked early.
-   `?scenes` opens any scene directly, with any crew, and asks how fun it was afterwards. Only there. In the real game scenes flow into each other.
-3. **Play Together**: Host gives a code, a link and a QR code. Join takes the code, and every secret word in the same box.
-4. **Settings**
+The title is a board like the one in a ramen shop: four big ones and two small ones. The big word is always plain, the course is the joke under it.
+
+| Big button | Under it | What it is |
+| --- | --- | --- |
+| **Play** | Main course | The story, Last Call. It goes on where you were. Level Select lives in here |
+| **Training** | Starters | Learn to play, your hero, drills, free practice, How to Play |
+| **Arcade** | Side dishes | Short games for a high score |
+| **Play Together** | To share | Host gives a code, a link and a QR code. Join takes the code, and every secret word in the same box |
+
+Small: **Meet Everybody** and **Settings**. Every screen is at most two taps from playing, works with a finger, keys and a gamepad, and has one clear
+way back. Menus are laid out for upright and sideways phones, tablets and desktops, never shrunk to fit. The sizes are in `prompts/gate-3.5.md`.
+The title never scrolls. What you tap is at least 44 pixels high, and no word is smaller than 12.
+`?scenes` opens any scene directly, with any crew, and asks how fun it was afterwards. Only there.
+
+### Music is a vibe
+
+Settings, and the speaker button held down. **Arcade** is the default, then **Lo-fi** (the six songs of Gate 2.9), **Original** (the first loops) and
+**Just the game** (only the sounds). A new vibe is one more entry in `src/audio/vibes.ts`. Choosing one plays it at once, on the beat.
 
 ### Play Together
 
@@ -272,6 +296,24 @@ so they can live in the public code.
 | LASTBOWL | Unlocks every stage |
 
 Entering a stage word also unlocks that stage on that device for good. The host's unlocks apply to the whole room.
+
+### Arcade
+
+A corner of the shop with arcade machines. Each has a little moving picture, one line, your best score and a medal. Scores for each hero and each crew
+size stay on the device. Another machine is one more entry in a list.
+
+- **Late Night**: the street and its waves, below. The first three waves are a warm up.
+- **Rooftop Rush**: ninety seconds that only count down. Jump and boost from roof to roof and run into the lanterns before they drift away. Shooting only
+  makes them swing. Roofs give way when somebody stays on them. Every lantern in a chain pays more. Three falls and it is over, one more for every friend.
+- **Sock Storm**: the dangerous one, see STAGES.md.
+- **Clear the Air**: you fly on your own fart. Hold Jump and gas carries you and bursts what it touches. Gas is earned: standing is good for a hop, every stinker fills the gauge, and a full gauge is endless gas for five seconds. Smash lets everything
+  out at once, and the fuller you are the further it goes. Big stinkers split in two, and those in two again. Your nose in the stink costs the chain and
+  some gas. Clean air brings a larger group and a few seconds, fewer every time.
+
+### Time
+
+Every level has a time, and a story played from the first level has a total, also when it goes on another evening. Only playing counts: no pictures, pauses or
+ways between levels. Trying again counts. Both are on the results, with the best for each size of crew. Settings can show them all the time, off at first.
 
 ### Late Night
 

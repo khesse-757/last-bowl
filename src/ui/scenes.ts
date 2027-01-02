@@ -138,9 +138,11 @@ export function drawScene(
   time: number,
   x: number,
   y: number,
+  /** Something is painted behind it already. */
+  over = false,
 ): void {
   g.imageSmoothingEnabled = false;
-  g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+  if (!over) g.clearRect(0, 0, g.canvas.width, g.canvas.height);
   for (const p of piecesOf(sheets, s, time)) {
     const sheet = sheets[p.sheet];
     const texture = sheet?.color[p.frame];

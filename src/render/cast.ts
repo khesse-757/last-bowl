@@ -1,7 +1,10 @@
 import { Answers } from './answers';
 import { onRoad } from '../sim/openRoad';
 import { saddleOf } from './road';
-import { FRESH } from '../sim/scenes/rooms';
+import { sockRim, sockTint } from './stormSet';
+import { theTeacher } from './schoolSet';
+import { rushSet } from './rushSet';
+import { FRESH, RUSH, SCHOOL } from '../sim/scenes/rooms';
 import { freshSet } from './freshSet';
 import { boards, street } from './furniture';
 import { boothSet, boothStink, gear, kitchenSet } from './scenery';
@@ -119,6 +122,8 @@ export class Cast {
       turn(0);
     }
     if (w.room.scene === FRESH) freshSet(w, put, clip);
+    if (w.room.scene === RUSH) rushSet(w, put, clip);
+    if (w.room.scene === SCHOOL) theTeacher(w, put, clip);
     // on the climb it is in front, inside the big face
     if (!this.empty && (w.room.scene !== 3 || w.run.part > 2)) villain(w, put, clip);
     boards(w, put, clip);
@@ -281,8 +286,8 @@ export class Cast {
       // a white disc of that size hurts to look at, so the moon only blushes
       flash: f.flash > 0 && !this.reduceFlash && !boss,
       silver: boss && f.kind !== FOE.moon && !this.reduceFlash ? this.silver(f, w.run.tick) : 0,
-      tint: f.kind === FOE.moon && f.flash > 0 ? 0xffb0c0 : calmAt(w, f.x, f.y) < 1 ? SLOW_TINT : undefined,
-      rim: rimOf(f, w.run.tick),
+      tint: f.kind === FOE.moon && f.flash > 0 ? 0xffb0c0 : calmAt(w, f.x, f.y) < 1 ? SLOW_TINT : sockTint(w, f.kind, f.tag),
+      rim: sockRim(w, f.kind, f.tag, w.run.tick) ?? rimOf(f, w.run.tick),
     });
     if (f.burn > 0) for (const s of [-1, 1]) put('marks', frameAt(clip('marks', 'flame'), f.t + s * 9), f.x + s * 6, f.y - 2);
     const top = f.y - (this.sheets[name]?.info.footY ?? 30);

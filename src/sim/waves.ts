@@ -32,10 +32,19 @@ export const ROUND = WAVES.length;
 export const waveOf = (wave: number): Wave => WAVES[(wave - 1) % ROUND] as Wave;
 export const loopOf = (wave: number): number => Math.floor((wave - 1) / ROUND);
 
+/** The first three are a warm up: fewer of them, slower, and a boss who is not at his best. Only once. */
+const WARM = [
+  { count: 0.55, speed: 0.8, boss: 1 },
+  { count: 0.65, speed: 0.88, boss: 1 },
+  { count: 0.75, speed: 0.94, boss: 0.65 },
+] as const;
+const COLD = { count: 1, speed: 1, boss: 1 } as const;
+export const warmUp = (wave: number): { count: number; speed: number; boss: number } => WARM[wave - 1] ?? COLD;
+
 /** Everybody who comes in this wave, in order. A boss goes first. */
 export function waveList(wave: number, crew: number): number[] {
   const { who, count, boss } = waveOf(wave);
-  const n = Math.round(count * (1 + (crew - 1) * 0.4)) + loopOf(wave) * 4;
+  const n = Math.round(count * warmUp(wave).count * (1 + (crew - 1) * 0.4)) + loopOf(wave) * 4;
   const rest = Array.from({ length: n }, (_, i) => who[i % who.length] as number);
   return boss === undefined ? rest : [boss, ...rest];
 }

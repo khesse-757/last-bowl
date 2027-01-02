@@ -122,6 +122,8 @@ describe('waves', () => {
 
   it('everybody comes out of a door that rattled first, and never more than there is room for', () => {
     const w = world(STREET, [HERO.jarl]);
+    // the first three are a warm up, with fewer of them
+    w.run.wave = 4;
     const rattled = new Set<string>();
     let most = 0;
     for (let n = 0; n < 60 * 30; n++) {

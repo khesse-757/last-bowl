@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { POSTER } from '../src/ui/start';
+import { POSTER } from '../src/ui/poster';
 
 const names = ['jarl', 'spider', 'ink', 'coach'] as const;
 

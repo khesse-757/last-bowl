@@ -1,0 +1,44 @@
+{
+  "bit-street": {
+    "files": ["bit-street"],
+    "bpm": 122,
+    "bars": 24,
+    "loopStart": 1.0,
+    "loopEnd": 48.21311
+  },
+  "bit-roofs": {
+    "files": ["bit-roofs"],
+    "bpm": 134,
+    "bars": 24,
+    "loopStart": 1.0,
+    "loopEnd": 43.98508
+  },
+  "bit-truck": {
+    "files": ["bit-truck"],
+    "bpm": 166,
+    "bars": 32,
+    "loopStart": 1.0,
+    "loopEnd": 47.26506
+  },
+  "bit-boss": {
+    "files": ["bit-boss"],
+    "bpm": 142,
+    "bars": 24,
+    "loopStart": 1.0,
+    "loopEnd": 41.56338
+  },
+  "bit-climb": {
+    "files": ["bit-climb-1", "bit-climb-2"],
+    "bpm": 150,
+    "bars": 24,
+    "loopStart": 1.0,
+    "loopEnd": 39.4
+  },
+  "bit-moon": {
+    "files": ["bit-moon-1", "bit-moon-2", "bit-moon-3", "bit-moon-4"],
+    "bpm": 138,
+    "bars": 24,
+    "loopStart": 1.0,
+    "loopEnd": 42.73914
+  }
+}

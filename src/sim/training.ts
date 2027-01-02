@@ -1,25 +1,11 @@
 import { isBoss } from './combat';
 import { flier, spawnFoe } from './enemies';
+import { PARTNERS } from './partners';
 import { FLOOR } from './rooms';
 import { FOE, type Foe } from './state';
 import type { World } from './world';
 
-/** Who can be asked for in the training room, in the order the game brings them. */
-export const PARTNERS = [
-  FOE.sock,
-  FOE.cologne,
-  FOE.bug,
-  FOE.raccoon,
-  FOE.rat,
-  FOE.duster,
-  FOE.can,
-  FOE.flies,
-  FOE.washer,
-  FOE.crop,
-  FOE.cheese,
-  FOE.porta,
-  FOE.dog,
-] as const;
+export { PARTNERS };
 /** One, two or three at a time. */
 export const AT_ONCE = [1, 2, 3] as const;
 /** Steps between somebody going down and the next one coming in. */

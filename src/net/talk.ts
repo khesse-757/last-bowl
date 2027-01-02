@@ -130,12 +130,17 @@ const isMember = (v: unknown): boolean => {
   const c = v as { kind: unknown; robot: unknown; line: Any };
   return !!c && int(c.kind, 0, 3) && flag(c.robot) && !!c.line && typeof c.line === 'object' && COUNTS.every((k) => Number.isFinite(c.line[k])); // prettier-ignore
 };
+const isTimes = (v: unknown): boolean => {
+  const t = v as Any;
+  const lap = (l: unknown) => Array.isArray(l) && l.length === 2 && int(l[0], 1, 8) && int(l[1], 0, 1e8);
+  return !!t && typeof t === 'object' && Array.isArray(t.laps) && t.laps.length < 9 && t.laps.every(lap) && int(t.total, 0, 1e9) && typeof t.whole === 'boolean' && int(t.crew, 1, 4);
+}; // prettier-ignore
 const isResults = (v: unknown): boolean => {
   const r = v as Any;
   const words = (t: unknown) => text(t, 200);
-  return !!r && typeof r === 'object' && words(r.title) && words(r.small) && (r.big === undefined || words(r.big)) && Array.isArray(r.crew) && r.crew.length > 0 && r.crew.length < 5 && r.crew.every(isMember); // prettier-ignore
+  return !!r && typeof r === 'object' && words(r.title) && words(r.small) && (r.big === undefined || words(r.big)) && (r.medal === undefined || int(r.medal, 0, 3)) && (r.machine === undefined || (words(r.machine) && int(r.score, 0, 1e9))) && (r.times === undefined || isTimes(r.times)) && Array.isArray(r.crew) && r.crew.length > 0 && r.crew.length < 5 && r.crew.every(isMember); // prettier-ignore
 };
-const isShow = (v: unknown): boolean => {
+export const isShow = (v: unknown): boolean => {
   if (v === null) return true;
   const s = v as Show;
   if (!s || typeof s !== 'object' || !int(s.n, 0, 1e6)) return false;

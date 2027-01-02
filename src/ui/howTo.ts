@@ -1,9 +1,10 @@
 import type { Guide } from '../input/layouts';
 import type { Sheet } from '../render/sheet';
-import { button, el } from './dom';
+import { el } from './dom';
 import { DemoShow, runShows, type Show } from './demo';
 import { HOW } from './howPages';
 import { keycaps } from './keycaps';
+import { pageScreen } from './page';
 import { drawText } from './text';
 
 /** The least a picture has to show, in pixels of the game. */
@@ -71,30 +72,23 @@ export function howToScreen(sheets: Readonly<Record<string, Sheet>>, guide: Guid
     grid.append(el('figure', '', '', c, el('figcaption', '', tile.words)));
     return c;
   });
-  const root = el(
-    'section',
-    'screen shade how',
-    '',
-    el(
-      'header',
-      '',
-      '',
-      button('Back', back),
-      el('h2', '', 'How to Play'),
-      keycaps(guide, '{jump} jump {smash} smash {shoot} shoot {support} help'),
-    ),
-    grid,
-  );
-  root.setAttribute('aria-label', 'How to Play');
-  // whole pixels on every screen, as large as two rows of eight fit, next to a notch as well
+  const root = pageScreen({
+    title: 'How to Play',
+    back,
+    body: [grid],
+    side: keycaps(guide, '{jump} jump {smash} smash {shoot} shoot {support} help'),
+    name: 'how',
+  });
+  // whole pixels on every screen: three in a row upright, two rows of eight on a wide one, and a list that scrolls on a small one
   const fit = () => {
     if (!root.isConnected) return;
     const dots = Math.max(1, Math.round(devicePixelRatio));
-    const head = (root.firstElementChild as HTMLElement).offsetHeight;
-    const pad = getComputedStyle(root);
-    const sides = parseFloat(pad.paddingLeft) + parseFloat(pad.paddingRight);
-    const wide = Math.min(210, Math.floor((root.clientWidth - sides - 7 * 8) / 8));
-    const high = Math.min(Math.round(wide * 0.86), Math.floor((root.clientHeight - head - 40) / 2 - 26));
+    const list = grid.parentElement as HTMLElement;
+    const room = list.clientWidth - 16;
+    const cols = list.clientWidth < 600 && list.clientHeight > 400 ? 3 : room < 720 ? 5 : room < 800 || list.clientHeight > 700 ? 5 : 8;
+    const wide = Math.min(cols === 8 ? 210 : 300, Math.floor((room - (cols - 1) * 8) / cols));
+    const high = Math.round(wide * 0.8);
+    grid.style.gridTemplateColumns = `repeat(${cols}, ${wide}px)`;
     const zoom = Math.max(1, Math.floor(Math.min(wide / LEAST.w, high / LEAST.h) * dots) / dots);
     shows = pictures.map((c, i) => {
       Object.assign(c, { width: Math.floor(wide / zoom), height: Math.floor(high / zoom) });
@@ -104,14 +98,7 @@ export function howToScreen(sheets: Readonly<Record<string, Sheet>>, guide: Guid
     });
   };
   requestAnimationFrame(fit);
-  addEventListener('resize', function again() {
-    if (!root.isConnected) return removeEventListener('resize', again);
-    fit();
-  });
-  addEventListener('keydown', function key(e) {
-    if (!root.isConnected) return removeEventListener('keydown', key);
-    if (e.code === 'Escape' || e.code === 'Backspace') back();
-  });
+  new ResizeObserver(fit).observe(root);
   runShows(root, () => shows);
   return root;
 }

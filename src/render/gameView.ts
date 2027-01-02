@@ -33,6 +33,11 @@ import { Passage } from './passage';
 import { Pipeline } from './pipeline';
 import { AutoQuality } from './quality';
 import { ScreenShow } from './screenShow';
+import { stormBack } from './stormSet';
+import { schoolBack, schoolFront } from './schoolSet';
+import { rushBack, rushFront } from './rushSet';
+import { freshBack, freshFront } from './freshSet';
+import { FRESH, RUSH, SCHOOL } from '../sim/scenes/rooms';
 import { Sheet, Stage } from './sheet';
 import { bowlLight } from './villain';
 import { fitView, WORLD, type View } from './view';
@@ -59,6 +64,8 @@ export class GameView {
   shakeScale = 1;
   /** World pixels the lane is raised by, for thumbs. */
   raise = 0;
+  /** Who passed the noodle school, one bit each. They hang on its wall. */
+  diplomas = 0;
   /** `?wide`: one whole step smaller. */
   wide = false;
   /** How far the stink reaches across the picture, from the left. */
@@ -268,6 +275,10 @@ export class GameView {
         finaleSky(w, (...b) => this.under.box(...b), x - more, lift - more, width + more * 2);
         shaftDeep(this.under, w, x, width, lift);
       }
+      if (w.room.scene === FRESH) freshBack(this.under, w);
+      if (w.room.scene === RUSH) rushBack(this.under, w);
+      if (w.room.out) stormBack(this.under, w, x, lift, width, this.cast.reduceFlash);
+      if (w.room.scene === SCHOOL) schoolBack(this.under, w, this.diplomas);
       if (w.room.scene === 6) blockGloom(w, (...b) => this.under.box(...b), lift);
       lampPosts(this.under, w);
       if (isBlue(w) && (w.run.part === STEP.surface || (w.run.part === STEP.fall && lift < UP + 300))) topSky(this.under, w, x, width);
@@ -288,6 +299,9 @@ export class GameView {
     if (travels) this.passage.draw(w, this.sheets, this.cast.nameOf, this.view.width, lift);
     this.over.begin(x, lift);
     this.dim(w);
+    if (w.room.scene === RUSH) rushFront(this.over, w, x, width);
+    if (w.room.scene === FRESH) freshFront(this.over, w);
+    if (w.room.scene === SCHOOL) schoolFront(this.over, w);
     this.thunder.draw(this.over, w);
     if (!travels) this.cast.answers.marks(this.over, w);
     if (!travels) aimMarks(this.over, w);

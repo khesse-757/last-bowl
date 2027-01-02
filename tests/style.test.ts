@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
-const css = readFileSync('src/style.css', 'utf8');
+const css = readFileSync('src/style.css', 'utf8') + readFileSync('src/menus.css', 'utf8');
 
 it('no two animations share a name, or the second one moves what belongs to the first', () => {
   const names = [...css.matchAll(/@keyframes (\S+)/g)].map((m) => m[1]);

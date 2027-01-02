@@ -23,7 +23,12 @@ export class Tally {
 
   step(w: World): void {
     for (const i of [0, 1, 2, 3]) if (++this.since[i]! > COMBO_GAP) this.chain[i] = 0;
-    for (const e of w.events) if (e.who >= 0) this.on(e);
+    for (const e of w.events) {
+      if (e.who < 0) continue;
+      // there a sock on the leg costs the combo as well
+      if (w.room.out && e.type === 'cling') this.chain[e.who] = 0;
+      this.on(e);
+    }
   }
 
   private on(e: SimEvent): void {
@@ -31,7 +36,7 @@ export class Tally {
     if (!line) return;
     if (e.type === 'dealt') line.damage += e.n;
     else if (e.type === 'kill' && counts({ kind: e.n })) line.beaten++;
-    else if (e.type === 'bowl' && e.n < 0) line.lives++;
+    else if ((e.type === 'bowl' && e.n < 0) || e.type === 'tumble') line.lives++;
     else if (e.type === 'helped') line.helped++;
     else if (e.type === 'boost' || e.type === 'toot' || e.type === 'smell') line.farts++;
     else if (e.type === 'hurt') this.chain[e.who] = 0;

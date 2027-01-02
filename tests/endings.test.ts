@@ -5,12 +5,10 @@ import { bestFor, readWaves, record } from '../src/game/waves';
 import { hitFoe } from '../src/sim/combat';
 import { spawnFoe } from '../src/sim/enemies';
 import type { Inputs } from '../src/sim/input';
-import { ROOMS } from '../src/sim/rooms';
 import { farOf } from '../src/sim/scenes';
 import { finish } from '../src/sim/scenes/kit';
 import { doorOf, leaveAt, outroOver } from '../src/sim/scenes/outro';
-import { CHAPTERS, FIRST_SCENE, SCENE_ROOMS, STORM } from '../src/sim/scenes/rooms';
-import { STORM_TIME } from '../src/sim/scenes/storm';
+import { CHAPTERS, FIRST_SCENE, SCENE_ROOMS } from '../src/sim/scenes/rooms';
 import { ACT, FOE, PHASE, ZONE } from '../src/sim/state';
 import { pressed, REST, rolled, ROLLED } from '../src/ui/results';
 import { hold, world } from './helpers';
@@ -153,37 +151,6 @@ describe('the results', () => {
   it('the numbers start at nothing and end on the truth', () => {
     expect(rolled(1234.4, 0, 0)).toBe(0);
     for (let row = 0; row < 6; row++) expect(rolled(1234.4, row, ROLLED)).toBe(1234);
-  });
-});
-
-describe('a Sock Storm', () => {
-  it('lasts 45 seconds, pays for every hit, hurts nobody, and ends in one explosion', () => {
-    const w = world(
-      ROOMS.findIndex((r) => r.scene === STORM),
-      [0, 3],
-    );
-    const bots = [0, 1].map((i) => new Bot(i, 3 + i));
-    const full = w.heroes.map((h) => h.hp);
-    const had = w.run.bowls;
-    let hits = 0;
-    let bang = 0;
-    let most = 0;
-    while (w.run.phase !== PHASE.done && w.run.tick < STORM_TIME + 400) {
-      // a hit in the very last step still pays
-      const storms = !w.run.part;
-      w.step([bots[0]!.think(w), bots[1]!.think(w), 0, 0]);
-      if (storms) hits += w.events.filter((e) => e.type === 'hit' && e.who >= 0).length;
-      if (w.events.some((e) => e.type === 'laundry')) bang = w.run.tick;
-      expect(w.heroes.map((h) => h.hp)).toEqual(full);
-      most = Math.max(most, w.foes.length);
-    }
-    expect(Math.abs(bang - STORM_TIME)).toBeLessThan(5);
-    expect(hits).toBeGreaterThan(60);
-    expect(w.run.d).toBe(hits);
-    // forty slices are a life, up to nine lives
-    expect(Math.min(9, had + Math.floor(hits / 40))).toBe(w.run.bowls);
-    expect(w.run.c).toBeGreaterThan(9);
-    expect(most).toBeLessThan(40);
   });
 });
 

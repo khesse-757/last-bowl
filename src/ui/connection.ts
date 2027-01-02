@@ -33,6 +33,13 @@ export function connectionScreen(test: () => Promise<Verdict>, back: () => void)
       });
   };
   run();
-  const panel = el('div', 'panel word', '', el('h2', '', 'Test my connection'), list, el('div', 'row', '', again, button('Back', back)));
+  const panel = el(
+    'div',
+    'panel word',
+    '',
+    el('h2', '', 'Test my connection'),
+    list,
+    el('div', 'row', '', again, button('Back', back, 'back')),
+  );
   return el('section', 'screen shade', '', panel);
 }

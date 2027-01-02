@@ -1,4 +1,5 @@
 import { button, choice, el } from './dom';
+import { pageScreen } from './page';
 
 export interface TogetherWays {
   host: () => void;
@@ -23,11 +24,7 @@ export function togetherScreen(ways: TogetherWays, people: number, word = '', ne
       if (type === 'keydown' && e.key === 'Enter') go();
     });
   const say = el('p', 'news', news);
-  const panel = el(
-    'div',
-    'panel together',
-    '',
-    el('div', 'rooms-top', '', button('Back', ways.back), el('h2', '', 'Play Together'), el('span')),
+  const body = [
     el(
       'div',
       'two-ways',
@@ -43,8 +40,8 @@ export function togetherScreen(ways: TogetherWays, people: number, word = '', ne
       choice('People at this screen', [[1, 'Just me here'], [2, 'Two of us here']] as const, people, ways.people), // prettier-ignore
       button('Test my connection', ways.test),
     ),
-  );
-  return el('section', 'screen shade', '', panel);
+  ];
+  return pageScreen({ title: 'Play Together', back: ways.back, body, name: 'together' });
 }
 
 /** A short word with at most a few ways on, over whatever is there. */

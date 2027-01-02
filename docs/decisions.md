@@ -512,3 +512,45 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-01: after a host is gone the game goes on right where it was, not from the last checkpoint. Measured in every scene: robots finish from a guest's copy as well as from the host's own world.
 - 2027-01-01: a host who locks his phone gives the table away after six seconds in a game. He gets his hero back, but somebody else stays the host.
 - 2027-01-01: on the title the three big buttons stand in the middle under the name, and the best wave has a line of its own inside Late Night.
+- 2027-01-01, Gate 3.5, owner: `prompts/gate-3.5.md` is the brief and wins over anything older. The levels, heroes, enemies and bosses stay as they are.
+- 2027-01-01, Gate 3.5, owner: keep it simple. A new player chooses Training or hops right into the story. No pop-ups, questions, introductions, slow motion or suggested difficulty, and nothing starts by itself.
+- 2027-01-01, Gate 3.5, owner: the title has four big buttons, Play, Training, Arcade and Play Together, and two small ones, Meet Everybody and Settings. This replaces the eight buttons, and Level Select moves into Play.
+- 2027-01-01, Gate 3.5, owner: every menu is laid out for upright and sideways phones, tablets and desktops. Menus work upright, only playing asks for a turned phone. This replaces "an upright phone draws the whole game sideways" for menus.
+- 2027-01-01, Gate 3.5, owner: in Sock Storm you can lose. This replaces "Nobody can go down". Sixty seconds, 45 before.
+- 2027-01-01, Gate 3.5, owner: music is a vibe with room for more. Arcade is new and the default, made by the owner, and nobody changes the songs. Who had Original keeps it, everybody else gets Arcade. This replaces "New is the default" from Gate 2.9.
+- 2027-01-01, Gate 3.5: a vibe chosen on the title or in a silence plays ten seconds of its street song, because every vibe has the same song there. Closing the list ends it.
+- 2027-01-01, Gate 3.5: Arcade plays at 0.56 to 0.72 of the loudness of Lo-fi, each song by its own number. It measures the same and covers more.
+- 2027-01-01, Gate 3.5: in Lo-fi the rooftops and Clear the Air keep stink-street, as they had it.
+- 2027-01-01, Gate 3.5: choosing a vibe switches the sound on, if it was off.
+- 2027-01-01, Gate 3.5, owner: SPIDER has the same layout in Meet the Crew as everyone else.
+- 2027-01-01, Gate 3.5: that layout is measured once with the cards of all four heroes, so the grid, the pictures, the height of a card and the buttons are the same for everybody and on every page.
+- 2027-01-01, Gate 3.5: Play says "Continue: 5. The noodle truck" as soon as the story has gone past its first level. Level Select, machines and Try it do not move that place. An older save continues at the furthest level it knows, or at the start if it has seen the end.
+- 2027-01-01, Gate 3.5: leaving a game goes back to the menu it was started from, not to the title.
+- 2027-01-01, Gate 3.5: every menu moves with arrows and Enter or the stick and A. Escape and B go back. The frame only shows for those who use it.
+- 2027-01-01, Gate 3.5: the noodle school is a scene of its own in the Back Room. A button only works once it was taught, so nobody trips over one he does not know.
+- 2027-01-01, Gate 3.5: the Stink Bug is two steps, duck and then smash. His shots are slow in school, and after the duck he has none left.
+- 2027-01-01, Gate 3.5, owner: "Dinner is ready" always starts at level 1, with Continue and the Play menu next to it.
+- 2027-01-01, Gate 3.5: in Sock Storm things hit each hero by his own number (`storm.hurts`), because robots with SPIDER never got to the end and with JARL almost always. The heroes themselves are as they were. Solo robots on Spicy now make it about half of the time with everybody.
+- 2027-01-01, Gate 3.5: the first fifteen seconds of a Sock Storm hit about half as hard, so a newcomer gets to see the first gong.
+- 2027-01-01, Gate 3.5: there are four gongs: red ones at 15, cans at 30, more at 45 and everything for the last ten seconds.
+- 2027-01-01, Gate 3.5, owner: the results show a time for each level and a total, so there is something to race. Best times are kept by crew size.
+- 2027-01-01, Gate 3.5: retries count, pictures and pauses do not. Level Select gives times but no total, and a level begun in the middle gives none. The running clock is a switch in Settings, off at first.
+- 2027-01-01, Gate 3.5, owner: Clear the Air needs something of its own. It is now flying on your own gas, with stinkers that split. This replaces crates, and boost to boost chains.
+- 2027-01-01, Gate 3.5, owner: in Rooftop Rush the time only counts down, falling is real, and nobody can stand still and throw things. This replaces seconds for lanterns and five seconds for a fall in the brief.
+- 2027-01-01, Gate 3.5: so there are three falls, one more for each friend, only bodies and fists pop lanterns, and roofs give way after two and a half seconds at first and about one at the end.
+- 2027-01-01, Gate 3.5, owner: the pictures on the machines looked wrong. They are cabinets now, with a painted scene each.
+- 2027-01-01, Gate 3.5: the first three waves of Late Night are 55, 65 and 75 percent as large and a little slower, and the first boss has two thirds of his health. Bests stay comparable, because nobody lost there.
+- 2027-01-01, Gate 3.5, owner: gas in Clear the Air has to be earned, and then you move freely until it runs out. Bursting fills the gauge, full is endless for five seconds, and the floating tank is gone.
+- 2027-01-01, Gate 3.5: hero lessons and drills are more lists for the same classroom, so the board, the glowing buttons and "nobody can lose" are the same everywhere.
+- 2027-01-01, Gate 3.5: Try it for one of the big four still goes to his own level. Everybody else has a drill.
+- 2027-01-01, Gate 3.5: Call somebody is a page and the game waits behind it. So it works with a finger, keys and a gamepad, and nothing lies over the health bars. The pause menu of the Back Room has it too. The number keys still work.
+- 2027-01-01, Gate 3.5: the list of moves shows the next three you have not done, and how many there are.
+- 2027-01-01, Gate 3.5: the waiting room follows the menu rules too. On an upright phone it stands in rows, because Ready was outside of the screen.
+- 2027-01-01, Gate 3.5: on a low screen the page of a machine does not repeat its line, so the spice level fits without scrolling.
+- 2027-01-01, Gate 3.5: on glass the lessons say "Stick down" and "Tap your face", and the third lesson says that gas fills by itself. A fresh reader did not get it before.
+- 2027-01-01, Gate 3.5: dinner from the start, or "From the start" in Play, keeps the saved place until the first level is done. Level Select shows a total only for somebody who begins at level 1, and never saves it.
+- 2027-01-01, Gate 3.5: when a screen comes up in a fight, what was held does nothing until it is let go, and for 0.7 seconds no direction moves to another button. Pause always opens on Resume, B closes it, and Escape goes back one page.
+- 2027-01-01, Gate 3.5: after Clear the Air everybody has the Special he came with. On a gamepad, A on a list takes the next one.
+- 2027-01-01, Gate 3.5: `app.ts` and some others are longer than 200 lines. Taking `app.ts` apart is a job for its own, at the start of the next gate.
+- 2027-01-02, Gate 3.5: approved by the owner, PR 17 merges as 0.8.0.
+- 2027-01-02, Gate 3.5, owner: plain words go next to the food words on the title, the home song stays as it is, Support gets no lesson, and `app.ts` is split at the start of the next gate. All of it belongs to the next brief.

@@ -1,0 +1,1883 @@
+/* The menus of Gate 3.5. Each is laid out for the shape of the screen: `upright`, `low` (a sideways phone), `tiny`, `big`. See fitPage. */
+
+/* ---- vibes */
+.vibes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 4px;
+}
+.upright .vibes {
+  grid-template-columns: 1fr;
+}
+.vibes button {
+  margin: 0;
+  text-align: left;
+}
+.vibes small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 16px;
+  opacity: 0.85;
+}
+.vibe-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  padding: max(10px, var(--in-top)) max(16px, var(--in-right)) max(12px, var(--in-bottom)) max(16px, var(--in-left));
+  background: rgba(10, 5, 22, 0.72);
+}
+.vibe-card {
+  width: min(620px, 100%);
+}
+.vibe-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.vibe-top h2 {
+  margin: 0;
+}
+.vibe-top .main {
+  font-size: 18px;
+  line-height: 20px;
+  padding: 12px 26px;
+}
+
+/* ---- what every menu has: the way back, the title, a middle that may scroll, and what starts it */
+.menu {
+  --px: calc(4px * var(--u, 1));
+  align-items: stretch;
+  gap: 0;
+  font-size: calc(18px * var(--u, 1));
+  background: rgba(10, 5, 22, 0.86);
+}
+.menu button {
+  margin: 0;
+  padding: 0.55em 0.8em;
+  min-height: max(46px, 2.5em);
+  font-size: 1em;
+  line-height: 1.1;
+}
+.menu button.main {
+  padding: 0.5em 1.2em;
+  font-size: 1.3em;
+}
+.page-top {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 10px;
+}
+.page-top .back {
+  justify-self: start;
+}
+.page-top h2 {
+  margin: 0;
+  font-weight: 400;
+  font-size: 1.5em;
+  line-height: 1;
+  color: var(--gold);
+  text-shadow: 0 0.12em 0 var(--ink);
+}
+.scrolls {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.page-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  /* room for the edges of the buttons, and for the frame of the keyboard */
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* in the middle as long as it fits, from the top when it does not */
+  justify-content: safe center;
+  gap: 0.9em;
+}
+.page-body > * {
+  flex: none;
+}
+.page-body::-webkit-scrollbar {
+  display: none;
+}
+.more {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  display: none;
+  padding: 2px 16px 4px;
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 1em;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--gold);
+  pointer-events: none;
+}
+.below > .more {
+  display: block;
+}
+.below > :first-child {
+  -webkit-mask: linear-gradient(#000 calc(100% - 46px), transparent);
+  mask: linear-gradient(#000 calc(100% - 46px), transparent);
+}
+.page-foot {
+  flex: none;
+  padding: 8px 4px 4px;
+}
+.foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+.upright .foot-row {
+  flex-direction: column;
+  align-items: stretch;
+  width: min(100%, 22em);
+  margin: 0 auto;
+}
+.menu .lead {
+  margin: 0;
+  text-align: center;
+  color: #c9b8e8;
+}
+.menu .news {
+  margin: 0;
+  text-align: center;
+  color: var(--gold);
+}
+.menu .news:empty {
+  display: none;
+}
+.menu small {
+  display: block;
+  font-size: max(12px, 0.72em);
+  line-height: 1.15;
+}
+
+/* ---- the shop behind the menus, where the picture of the game does not fit */
+.poster {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  image-rendering: pixelated;
+  --mid: 50%;
+  /* the shop stands at 600 of 960 */
+  --shop: calc(var(--w) * 0.5 - var(--h) * 2.2222);
+  background:
+    url('./assets/scene/menu-lane.png') var(--shop) 100% / auto 100%,
+    url('./assets/scene/fall-cottages.png') calc(var(--w) / 2 - var(--h) * 1.85) 100% / auto 100%,
+    url('./assets/scene/fall-grove.png') 30% 100% / auto 100%,
+    url('./assets/scene/fall-hills.png') 30% 100% / auto 100%,
+    url('./assets/scene/fall-sky.png') 62% 100% / auto 100%;
+}
+.posted:not(.playing) .poster {
+  display: block;
+}
+.poster canvas {
+  bottom: 3%;
+  left: 50%;
+  width: min(100%, calc(var(--h) * 0.6));
+  transform: translateX(-50%);
+}
+.posted:not(.upright) .poster {
+  --shop: calc(var(--w) * 0.72 - var(--h) * 2.2222);
+}
+.posted:not(.upright) .poster canvas {
+  left: 72%;
+  bottom: 6%;
+  width: calc(var(--w) * 0.52);
+}
+
+/* ---- the board: four ways to eat */
+.title {
+  --side: calc(var(--w) * 0.44);
+  align-items: flex-start;
+  font-size: calc(18px * var(--u, 1));
+}
+.title h1 {
+  flex: none;
+  width: var(--side);
+  margin: 0;
+  font-weight: 400;
+  font-size: min(calc(var(--side) * 0.165), calc(var(--h) * 0.17));
+  white-space: nowrap;
+  line-height: 0.95;
+  text-align: center;
+  color: var(--ember);
+  text-shadow:
+    0 0.06em 0 #8f1c24,
+    0 0.12em 0 var(--ink),
+    0.05em 0.12em 0 var(--ink),
+    -0.05em 0.05em 0 var(--ink);
+}
+.title h1 small {
+  display: block;
+  margin-top: 0.35em;
+  font-size: 0.38em;
+  color: var(--gold);
+  text-shadow: 0 0.14em 0 var(--ink);
+}
+.title .speaker {
+  position: absolute;
+  top: max(8px, var(--in-top));
+  right: max(12px, var(--in-right));
+  margin: 0;
+  min-width: 2.7em;
+  min-height: 2.5em;
+}
+.title .speaker canvas {
+  width: 2em;
+  height: 1.333em;
+}
+.board {
+  --wood: #6b3620;
+  position: relative;
+  flex: none;
+  display: grid;
+  gap: 0.5em;
+  width: min(var(--side), 22em);
+  margin: 1.1em auto 0 calc((var(--side) - min(var(--side), 22em)) / 2);
+  padding: 0.5em;
+  background: #2c140c;
+  box-shadow:
+    0 0 0 4px #a35a2c,
+    0 4px 0 4px #120a20;
+}
+/* two ropes, from the name of the game */
+.board::before,
+.board::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 4px);
+  width: 4px;
+  height: 0.85em;
+  background: #d8862a;
+  box-shadow: 2px 0 0 #8a4a16;
+}
+.board::before {
+  left: 12%;
+}
+.board::after {
+  right: 12%;
+}
+.title .plank {
+  margin: 0;
+  min-height: 48px;
+  padding: 0.3em 0.7em;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  text-align: left;
+  color: var(--cream);
+  font-size: 1em;
+  background: var(--wood);
+  box-shadow:
+    inset 0 3px 0 #a35a2c,
+    inset 0 -4px 0 #45200f;
+}
+.title .plank.main {
+  background: var(--ember);
+  color: var(--ink);
+  box-shadow:
+    inset 0 3px 0 #ffc145,
+    inset 0 -4px 0 #c2471c;
+}
+.plank .icon {
+  position: static;
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  image-rendering: pixelated;
+}
+.plank b {
+  display: block;
+  font-weight: 400;
+  font-size: 1.25em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.plank small {
+  display: block;
+  font-size: max(12px, 0.75em);
+  line-height: 1.1;
+  color: var(--gold);
+}
+.plank.main small {
+  color: #5a1a0c;
+}
+.extras {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  width: var(--side);
+  margin-top: 1.3em;
+}
+.title .extras button {
+  margin: 0;
+  min-height: 46px;
+  padding: 0.3em 0.8em;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+/* a phone on its side */
+.low .title h1 {
+  font-size: min(calc(var(--side) * 0.15), calc(var(--h) * 0.13));
+}
+.low .title h1 small {
+  margin-top: 0.25em;
+}
+.low .board {
+  gap: 8px;
+  margin-top: 13px;
+  padding: 7px;
+}
+.low .title .plank {
+  min-height: 45px;
+  padding-block: 2px;
+}
+.low .title .extras {
+  margin-top: 12px;
+}
+.low .title .extras button {
+  min-height: 44px;
+}
+/* and a small one: two columns, so everybody stays in the picture */
+.short .title {
+  --side: calc(var(--w) * 0.5);
+}
+.short .board {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: var(--side);
+  margin-left: 0;
+  padding: 8px;
+}
+.short .title .plank {
+  min-height: 84px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  padding: 6px 2px 8px;
+}
+.tiny .title .plank {
+  min-height: 72px;
+}
+.short .plank b {
+  font-size: 18px;
+}
+/* this name has to fit next to its neighbour */
+.tiny .plank b {
+  font-size: 15px;
+}
+.tiny .plank .icon {
+  width: 24px;
+  height: 24px;
+}
+/* an upright one: one tall column under the name */
+.upright .title {
+  --side: calc(var(--w) - 32px);
+  align-items: center;
+}
+.upright .title h1 {
+  width: auto;
+  white-space: normal;
+  font-size: min(calc(var(--w) * 0.19), calc(var(--h) * 0.1));
+}
+.upright .title h1 span {
+  display: block;
+}
+.upright .title h1 small {
+  margin-top: 0.3em;
+  font-size: 0.34em;
+}
+.upright .board {
+  width: min(calc(var(--w) - 48px), 19em);
+  margin: 1.1em auto 0;
+}
+.upright .plank {
+  min-height: clamp(50px, calc(var(--h) * 0.082), 84px);
+}
+.upright .extras {
+  width: min(calc(var(--w) - 40px), 19em);
+}
+.upright .title .extras button {
+  flex: 1 1 auto;
+}
+
+/* ---- the first screen */
+.start .anywhere {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0 0 max(26px, calc(var(--in-bottom) + 14px));
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  font-size: 27px;
+  line-height: 27px;
+  color: var(--cream);
+  text-shadow:
+    0 3px 0 var(--ink),
+    3px 0 0 var(--ink),
+    -3px 0 0 var(--ink),
+    0 -3px 0 var(--ink);
+  animation: invite 2.8s ease-in-out infinite alternate;
+}
+/* the words sit under the name, and the whole screen is the button */
+#app:not(.upright) .start .anywhere {
+  padding-right: 56%;
+  padding-bottom: 34%;
+  align-items: flex-end;
+}
+.start .anywhere:focus,
+.start .anywhere:focus-visible {
+  outline: none;
+}
+/* upright they lie on the dark roof, above the sign */
+.upright .start .anywhere {
+  align-items: flex-start;
+  padding: calc(var(--h) * 0.36) 0 0;
+}
+/* it stands still and breathes slowly, like the light in the window */
+@keyframes invite {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---- the four of them */
+.crew-pick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 46em);
+}
+.slim .crew-pick {
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 12px;
+}
+.pick-card {
+  --hero: #ff7a2f;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.pick-card.hero-1 {
+  --hero: #ff3b4e;
+}
+.pick-card.hero-2 {
+  --hero: #a066ff;
+}
+.pick-card.hero-3 {
+  --hero: #3bd671;
+}
+.pick-card b {
+  font-weight: 400;
+}
+.menu .pick-card .pick {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: 6px 4px 8px;
+  color: var(--cream);
+  background: var(--plum);
+}
+.pick-card canvas {
+  position: static;
+  display: block;
+  width: min(100%, 126px * var(--u, 1));
+  height: auto;
+}
+.pick-card.off canvas {
+  opacity: 0.5;
+}
+.menu .pick-card.you .pick {
+  background: #4a2f74;
+  box-shadow:
+    0 -4px 0 var(--hero),
+    0 4px 0 var(--hero),
+    -4px 0 0 var(--hero),
+    4px 0 0 var(--hero);
+}
+.pick-card.you .pick b {
+  color: var(--gold);
+}
+.pick-card small {
+  color: var(--gold);
+}
+.pick-card small:empty {
+  display: none;
+}
+.menu .pick-card .who {
+  padding-inline: 4px;
+  font-size: 0.85em;
+}
+.pick-card .who:disabled {
+  opacity: 1;
+  color: var(--gold);
+  background: none;
+  box-shadow: none;
+  cursor: default;
+}
+.pick-card .who.lost {
+  color: #ff8a92;
+}
+/* next to each other on a low screen: he is as tall as his buttons */
+.low .pick-card canvas {
+  width: 92px;
+}
+.short .pick-card canvas {
+  width: 84px;
+}
+.tiny .pick-card canvas {
+  width: 70px;
+}
+.tiny .page-top {
+  padding-bottom: 4px;
+}
+.tiny .page-foot {
+  padding-top: 4px;
+}
+.tiny .menu button.main {
+  font-size: 1.1em;
+}
+.tiny .field {
+  grid-template-columns: 4.6em 1fr;
+}
+.tiny .menu .field .row {
+  gap: 10px;
+}
+.slim .page-top {
+  grid-template-columns: auto 1fr;
+}
+.slim .page-top h2 {
+  font-size: 1.3em;
+  text-align: center;
+}
+.short .start-page .page-body {
+  gap: 8px;
+}
+
+.spice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+}
+.spice b {
+  font-weight: 400;
+  color: #c9b8e8;
+}
+.menu .row {
+  gap: 12px;
+}
+.slim .spice .row button {
+  padding-inline: 10px;
+}
+
+/* ---- level select */
+.levels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, 56em);
+}
+.upright .levels {
+  grid-template-columns: 1fr 1fr;
+}
+.short .levels {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.levels small {
+  margin-top: 3px;
+  color: #c9b8e8;
+}
+.menu .levels button {
+  min-height: 3.4em;
+  padding: 0.4em 0.3em;
+}
+.menu .levels .here {
+  background: var(--ember);
+  color: var(--ink);
+}
+.levels .here small {
+  color: #5a1a0c;
+}
+
+/* ---- settings */
+.settings-page .page-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 27em));
+  justify-content: center;
+  align-content: start;
+  gap: 8px 32px;
+}
+.upright .settings-page .page-body {
+  grid-template-columns: minmax(0, 30em);
+}
+.settings-page .group {
+  margin: 0;
+}
+.group h3 {
+  margin: 0 0 6px;
+  font-weight: 400;
+  font-size: 1.1em;
+  color: var(--gold);
+}
+.settings-page .vibes {
+  gap: 12px;
+  grid-template-columns: 1fr;
+}
+.field {
+  display: grid;
+  grid-template-columns: 6.6em 1fr;
+  gap: 12px;
+  align-items: center;
+  min-height: max(56px, 3.3em);
+}
+.menu .field .row {
+  justify-content: flex-start;
+}
+.menu .field .row button {
+  padding-inline: 0.7em;
+}
+
+/* ---- training and the machines */
+/* a cabinet: its screen on top, what it is called below. Side by side where there is room */
+.machines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+  gap: 12px;
+  width: min(100%, 52em);
+}
+.machines > .machine {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 8px 10px;
+  text-align: center;
+}
+.machine canvas {
+  position: static;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 136 / 88;
+  border: 3px solid #120a20;
+  background: #241640;
+  image-rendering: pixelated;
+}
+.machine .about {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  min-width: 0;
+}
+.machine b {
+  font-weight: 400;
+  font-size: 1.15em;
+}
+.machine small {
+  font-size: 14px;
+  line-height: 1.15;
+  color: #c9b8e8;
+}
+.machine .record {
+  margin-top: auto;
+}
+/* upright phones: one under the other, the screen beside the words */
+.upright .machines {
+  grid-template-columns: 1fr;
+}
+.upright .machines > .machine {
+  flex-direction: row;
+  gap: 14px;
+  text-align: left;
+}
+.upright .machine canvas {
+  width: 142px;
+}
+.upright .machine .about {
+  align-items: flex-start;
+  justify-content: center;
+}
+.upright .machine .about > * {
+  text-align: left;
+}
+.upright .machine .record {
+  margin-top: 0;
+}
+.tiny .machines {
+  gap: 8px;
+}
+.tiny .machine b {
+  font-size: 15px;
+}
+.tiny .machine small,
+.tiny .machine .record {
+  font-size: 12px;
+}
+/* a tablet on its end has room for two by two */
+@media (min-width: 700px) {
+  .upright .machines {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .upright .machines > .machine {
+    flex-direction: column;
+  }
+  .upright .machine canvas {
+    width: 100%;
+  }
+  .upright .machine .about {
+    align-items: center;
+  }
+}
+.record {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  color: var(--gold, #ffd34d);
+}
+.medal {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 3px solid #120a20;
+  border-radius: 50%;
+  background: #4a3a68;
+}
+.medal-1 {
+  background: #d98a4a;
+}
+.medal-2 {
+  background: #dce6f2;
+}
+.medal-3 {
+  background: #ffd34d;
+  box-shadow: 0 0 0 2px #fff6d8;
+}
+.big .machine small,
+.big .record {
+  font-size: 20px;
+}
+.big .machines {
+  gap: 20px;
+  width: min(100%, 62em);
+}
+.results header .medal {
+  align-self: center;
+  width: 26px;
+  height: 26px;
+}
+.results .new-best {
+  font-weight: 400;
+  font-size: 30px;
+  color: var(--gold, #ffd34d);
+  animation: best 0.5s steps(2) infinite alternate;
+}
+.results header {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.results header > * {
+  white-space: nowrap;
+}
+.clocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  justify-content: center;
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: #c9b8e8;
+}
+.clocks li {
+  display: flex;
+  gap: 7px;
+  align-items: baseline;
+}
+.clocks b {
+  font-weight: 400;
+  color: #fff;
+}
+.clocks i {
+  font-style: normal;
+  color: #8affb0;
+}
+.clocks .main,
+.clocks .main b {
+  color: var(--gold, #ffd34d);
+}
+.clocks .main b {
+  font-size: 20px;
+}
+.short .clocks {
+  gap: 0 14px;
+  font-size: 12px;
+}
+.short .clocks .main b {
+  font-size: 15px;
+}
+.big .results .clocks {
+  zoom: calc(var(--u, 1) * 1.25);
+}
+@keyframes best {
+  to {
+    color: #fff;
+  }
+}
+
+/* ---- meet everybody */
+.crew canvas {
+  position: static;
+  display: block;
+}
+.meet-tabs,
+.crew-tabs {
+  display: flex;
+  gap: 10px;
+}
+.crew {
+  background: #140c24;
+  gap: 8px;
+}
+.crew > .page-top {
+  padding-bottom: 4px;
+}
+.crew > .crew-tabs {
+  justify-content: center;
+  padding: 4px;
+}
+.crew-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 13em minmax(0, 1fr);
+  gap: 14px;
+}
+.about {
+  text-align: center;
+}
+.about canvas {
+  width: 168px;
+  height: 118px;
+  object-fit: cover;
+  object-position: bottom;
+  margin: 0 auto;
+  background: radial-gradient(ellipse 50% 12% at 50% 94%, var(--hero) 0 60%, transparent 62%);
+}
+.about h2 {
+  margin: 2px 0;
+  font-weight: 400;
+  font-size: 1em;
+  color: var(--hero);
+}
+.about p {
+  margin: 2px 0 5px;
+  font-size: max(12px, 0.75em);
+  line-height: 1.3;
+}
+.menu .about .main {
+  margin: 8px 4px;
+  font-size: 1em;
+}
+.roles {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 1px 12px;
+  margin: 0 0 5px;
+  font-size: max(12px, 0.75em);
+  text-align: left;
+}
+.roles dd {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  margin: 0;
+}
+.roles i {
+  width: 14px;
+  height: 9px;
+  background: #3a2860;
+}
+.roles i.on {
+  background: var(--hero);
+}
+.pager {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.moves {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.pages {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 4px;
+}
+.pages button {
+  min-width: 64px;
+}
+.pages button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.dots {
+  display: flex;
+  gap: 8px;
+}
+.dots i {
+  width: 10px;
+  height: 10px;
+  background: #4a3570;
+}
+.dots i.on {
+  background: var(--gold);
+}
+.slim .dots i,
+.low .dots i {
+  display: none;
+}
+.slim .dots::after,
+.low .dots::after {
+  content: attr(data-at);
+  min-width: 42px;
+  text-align: center;
+}
+.move {
+  padding-bottom: 8px;
+  background: #1f1436;
+  border: 3px solid #3a2860;
+}
+.move[hidden] {
+  display: none;
+}
+.shot {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+.move .shot canvas {
+  flex: none;
+  width: calc(144px * var(--s, 1));
+  height: calc(78px * var(--s, 1));
+}
+.move h3 {
+  margin: 4px 8px 0;
+  font-weight: 400;
+  font-size: 1em;
+  color: var(--gold);
+}
+.move p {
+  margin: 6px 8px 0;
+  font-size: max(12px, 0.75em);
+  line-height: 1.3;
+}
+.cost {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: max(12px, 0.75em);
+  color: #c9b8e8;
+}
+.cost.paid {
+  color: #ff9a4a;
+}
+.upright .crew-body {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+/* upright: he stands next to his words */
+.upright .crew .about {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0 14px;
+  text-align: left;
+}
+.upright .crew .about canvas {
+  grid-row: 1 / 4;
+}
+.upright .crew .about .main {
+  grid-column: 2;
+  justify-self: start;
+  margin: 4px;
+}
+.slim .about canvas {
+  width: 126px;
+  height: 93px;
+}
+.upright .about .roles {
+  justify-content: start;
+}
+/* a phone on its side: everything in one line on top, the arrows under the hero */
+.slim .meet-top {
+  grid-template-columns: auto 1fr;
+}
+.meet-top > span {
+  display: none;
+}
+#app:not(.slim):not(.low) .meet-top > span {
+  display: block;
+}
+.slim .meet-tabs {
+  justify-content: flex-end;
+}
+.low .crew > .page-top {
+  padding-right: 290px;
+  grid-template-columns: auto 1fr;
+}
+.low .crew:not(.stink) > .page-top > span {
+  display: none;
+}
+.low .crew:not(.stink) > .crew-tabs {
+  position: absolute;
+  top: calc(max(6px, var(--in-top)) + 2px);
+  right: max(14px, var(--in-right));
+  gap: 8px;
+}
+.low .meet-tabs {
+  gap: 8px;
+}
+.low .crew > .page-top button,
+.low .crew > .crew-tabs button {
+  padding-inline: 8px;
+  font-size: 14px;
+}
+.low .crew-body {
+  grid-template-columns: 176px minmax(0, 1fr);
+}
+.low .about p {
+  display: none;
+}
+.low .about canvas {
+  width: 126px;
+  height: 93px;
+}
+.short .about canvas {
+  width: 84px;
+  height: 62px;
+}
+.low .crew:not(.stink) .pages {
+  position: absolute;
+  bottom: max(6px, var(--in-bottom));
+  left: max(14px, var(--in-left));
+  width: 176px;
+  gap: 8px;
+}
+.low .pages button {
+  min-width: 52px;
+}
+
+/* ---- the Stink */
+.stink {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
+  gap: 8px 14px;
+}
+.stink > .page-top {
+  grid-column: 1 / -1;
+}
+.stink .crew-tabs {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  align-content: start;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px;
+}
+.stink .crew-tabs::-webkit-scrollbar {
+  display: none;
+}
+.menu .face {
+  padding: 2px;
+  width: calc(46px * var(--u, 1));
+  height: calc(46px * var(--u, 1));
+  display: grid;
+  place-items: center;
+}
+.face canvas {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.unmet canvas {
+  filter: brightness(0);
+  opacity: 0.55;
+}
+.stink .crew-body {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.stink .about {
+  --hero: var(--gold);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-rows: auto 1fr;
+  gap: 0 14px;
+  align-items: center;
+  text-align: left;
+}
+.stink .about canvas {
+  grid-row: 1 / 3;
+  width: auto;
+  height: auto;
+  max-width: 11em;
+  max-height: 8em;
+  background: none;
+  image-rendering: pixelated;
+}
+.stink .about h2 {
+  font-size: 1.3em;
+  align-self: end;
+}
+.stink .about p {
+  display: block;
+  align-self: start;
+}
+.menu.stink .about .main {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+  min-width: 0;
+  min-height: 0;
+}
+.answers .move {
+  text-align: center;
+  overflow: hidden;
+}
+.answers .move canvas {
+  display: block;
+  margin: 6px auto 0;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.answers .watch {
+  border-color: #c2203a;
+}
+.answers .watch h3 {
+  color: #ff7a82;
+}
+.answers .beat {
+  border-color: #c8952c;
+}
+.answers .great b {
+  margin-left: 7px;
+  font-weight: 400;
+}
+.hero-0 {
+  color: #ff9a4a;
+}
+.hero-1 {
+  color: #ff6b78;
+}
+.hero-2 {
+  color: #b48aff;
+}
+.hero-3 {
+  color: #6fe8a0;
+}
+.low .stink .about canvas {
+  max-height: 64px;
+  max-width: 120px;
+}
+.low .stink .about h2 {
+  font-size: 16px;
+}
+.low .answers .move h3 {
+  margin-top: 1px;
+}
+.low .answers .move p {
+  margin: 3px 4px 0;
+  line-height: 1.15;
+}
+.low .answers .move canvas {
+  margin-top: 2px;
+  height: calc(var(--h) - 236px);
+}
+.short .stink .crew-tabs {
+  grid-template-columns: repeat(2, auto);
+}
+/* upright: all faces in rows on top, then him, then the two pictures under each other */
+.upright .stink {
+  grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+}
+.upright .stink .crew-tabs {
+  grid-template-columns: repeat(auto-fill, calc(46px * var(--u, 1)));
+  overflow: visible;
+}
+.upright .stink .about {
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto;
+}
+.upright .menu.stink .about .main {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: start;
+}
+.upright .stink .about canvas {
+  grid-row: 1 / 4;
+  max-width: 7em;
+}
+.upright .stink .crew-body {
+  overflow-y: auto;
+  touch-action: pan-y;
+  display: block;
+}
+.upright .answers {
+  margin-top: 8px;
+}
+
+/* ---- how to play */
+.how {
+  gap: 8px;
+  background: rgba(10, 5, 22, 0.94);
+}
+.how-grid {
+  display: grid;
+  gap: 10px 8px;
+  justify-content: center;
+}
+.how figure {
+  margin: 0;
+  text-align: center;
+}
+.how canvas {
+  position: static;
+  display: block;
+}
+.how figcaption {
+  margin-top: 4px;
+  font-size: max(12px, 0.75em);
+  line-height: 1.1;
+  color: var(--cream);
+}
+.how .keys {
+  margin: 0;
+  justify-self: end;
+  font-size: max(12px, 0.75em);
+  text-align: right;
+}
+.slim .how .keys {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+
+/* ---- play together */
+.two-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 28px;
+  width: min(100%, 46em);
+  text-align: center;
+}
+.slim .two-ways {
+  grid-template-columns: 1fr;
+}
+.two-ways p {
+  margin: 10px 0 0;
+  font-size: 0.85em;
+  line-height: 1.3;
+}
+
+/* the two pictures are the point of a page about somebody */
+#app:not(.low) .answers .move canvas {
+  width: 100%;
+  max-width: calc(416px * var(--u, 1));
+}
+#app:not(.slim):not(.low) .stink .about canvas {
+  width: 14em;
+  max-width: none;
+  max-height: none;
+}
+#app:not(.low) .stink .crew-body {
+  align-content: start;
+}
+.slim .stink .crew-tabs {
+  gap: 8px;
+}
+.low .stink .crew-tabs {
+  gap: 10px;
+}
+/* the smallest phone: no room for his numbers, they are on every larger one */
+.tiny .about .roles {
+  display: none;
+}
+.tiny .answers .move canvas {
+  height: calc(var(--h) - 252px);
+}
+
+/* the button that starts stays close to what was chosen */
+#app:not(.low) .start-page .scrolls {
+  flex: 0 1 auto;
+}
+#app:not(.low) .start-page > .page-top,
+#app:not(.low) .start-page > .page-foot {
+  margin-bottom: auto;
+}
+.slim .pick-card canvas {
+  width: min(100%, calc(var(--h) * 0.14));
+}
+
+/* all cards of all heroes, only to measure them */
+.pager > .ruler {
+  flex: none;
+  height: 0;
+  margin-bottom: -6px;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pager .cost {
+  padding: 0 4px;
+  background: rgba(31, 20, 54, 0.85);
+}
+/* some of them have a longer line: nothing below it may move */
+.upright .crew:not(.stink) .about p {
+  min-height: 2.6em;
+}
+.slim .crew:not(.stink) .about p {
+  min-height: 3.9em;
+}
+.about h2 {
+  white-space: nowrap;
+}
+.low .stink > .crew-body > .answers .move p {
+  line-height: 1.1;
+}
+.low .stink .answers .move canvas {
+  height: calc(var(--h) - 242px);
+}
+.tiny .stink .answers .move canvas {
+  height: calc(var(--h) - 258px);
+}
+
+.tiny .moves .move {
+  padding-bottom: 3px;
+}
+.tiny .moves .move p {
+  margin-top: 3px;
+  line-height: 1.12;
+}
+.tiny .moves .move h3 {
+  margin-top: 1px;
+  line-height: 1;
+}
+
+/* ---- the noodle school: one big door, and small ones beside it */
+.school-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.school-foot > .main {
+  flex: 1 1 220px;
+  max-width: 420px;
+}
+.doors {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.doors > button {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-inline: 0.8em;
+  white-space: nowrap;
+}
+.low .school-foot {
+  gap: 8px;
+}
+.low .doors {
+  gap: 8px;
+}
+.passed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(18, 10, 32, 0.72);
+}
+.diploma {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 14px 30px 12px;
+  border: 6px double #8a5a3c;
+  background: #fff6d8;
+  box-shadow: 0 6px 0 #120a20;
+  color: #2c140c;
+  text-align: center;
+  animation: hang 0.5s steps(7);
+}
+.diploma {
+  flex: none;
+}
+.diploma canvas {
+  position: static;
+  width: 168px;
+  height: 124px;
+  image-rendering: pixelated;
+}
+.diploma small {
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.diploma b {
+  font-size: 26px;
+  line-height: 1.1;
+  color: #c22d3f;
+  text-transform: uppercase;
+}
+.diploma span {
+  font-size: 18px;
+}
+.big .diploma canvas {
+  width: 252px;
+  height: 186px;
+}
+.big .diploma b {
+  font-size: 40px;
+}
+@keyframes hang {
+  from {
+    transform: translateY(-60vh);
+  }
+  80% {
+    transform: translateY(8px);
+  }
+}
+
+/* ---- low screens: the diploma beside its buttons, the results in as few lines as possible */
+.low .passed {
+  flex-direction: row;
+  gap: 22px;
+}
+.low .passed .foot-row {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 9px;
+  width: auto;
+}
+.low .passed .foot-row button {
+  min-height: 46px;
+  padding-block: 6px;
+}
+.short .diploma {
+  padding: 10px 16px 8px;
+}
+.short .diploma b {
+  font-size: 20px;
+}
+.low .results {
+  gap: 3px;
+  padding-block: 4px 6px;
+}
+.low .results header p,
+.low .clocks {
+  font-size: 13px;
+}
+.low .clocks {
+  gap: 0 14px;
+}
+.low .clocks .main b {
+  font-size: 15px;
+}
+.low .results h2,
+.low .results .huge,
+.low .results .new-best {
+  font-size: 22px;
+  line-height: 24px;
+}
+.low .result {
+  padding: 2px 8px 4px;
+}
+.low .result canvas {
+  width: 62px;
+  height: 44px;
+}
+.low .result h3 {
+  margin: 0;
+  font-size: 16px;
+  line-height: 16px;
+}
+.low .result li {
+  font-size: 13px;
+  line-height: 14px;
+}
+.low .prize {
+  margin-top: 2px;
+}
+.low .prize strong {
+  font-size: 15px;
+  line-height: 15px;
+}
+.low .results .row {
+  flex-wrap: nowrap;
+  margin-top: 4px;
+}
+.low .results .row button {
+  min-height: 44px;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+.tiny .result canvas {
+  width: 46px;
+  height: 33px;
+}
+.tiny .result li {
+  font-size: 12px;
+  line-height: 13px;
+}
+.tiny .results header p {
+  font-size: 12px;
+}
+.tiny .prize strong {
+  font-size: 13px;
+  line-height: 13px;
+}
+.upright .result-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  justify-items: center;
+}
+.upright .result {
+  width: 100%;
+}
+.tiny .results .row {
+  gap: 8px;
+}
+.tiny .results .row button {
+  padding-inline: 8px;
+  font-size: 15px;
+}
+.tiny .results header h2 {
+  font-size: 19px;
+  line-height: 20px;
+}
+
+.result li[hidden] {
+  display: none;
+}
+
+/* ---- drills, and who comes to the Back Room */
+.drills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+  width: min(100%, 62em);
+}
+.drills > .drill {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  min-height: 62px;
+  padding: 6px 10px;
+  text-align: left;
+}
+.drill canvas,
+.guest canvas {
+  position: static;
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+.drill .about {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.drill .about b {
+  font-weight: 400;
+}
+.drill .about small {
+  font-size: 13px;
+  line-height: 1.1;
+  color: #c9b8e8;
+}
+.drill .record {
+  flex-direction: column;
+  gap: 2px;
+  min-width: 42px;
+  font-size: 12px;
+}
+.guests {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 9px;
+  width: min(100%, 50em);
+}
+.guests > .guest {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 66px;
+  padding: 4px;
+}
+.guest small {
+  font-size: 12px;
+  line-height: 1;
+}
+.guest[aria-pressed='true'] small {
+  color: inherit;
+}
+.call-foot {
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+.call-foot .counts {
+  display: flex;
+  gap: 8px;
+}
+.call-foot .counts button {
+  min-width: 48px;
+}
+.big .drill canvas,
+.big .guest canvas {
+  width: 80px;
+  height: 80px;
+}
+.big .drill .about small,
+.big .drill .record,
+.big .guest small {
+  font-size: 17px;
+}
+.big .drills {
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+}
+.diploma.belt {
+  border-color: var(--hero, #ffd34d);
+}
+.upright .doors {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: 1fr 1fr;
+}
+.drill .about > * {
+  text-align: left;
+}
+.big .guests {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+.tiny .doors {
+  flex-wrap: nowrap;
+}
+.tiny .doors > button {
+  padding-inline: 9px;
+  font-size: 14px;
+}
+.tiny .school-foot > .main {
+  min-height: 44px;
+  padding-block: 4px;
+}
+.tiny .results .row .main {
+  padding-inline: 14px;
+  font-size: 21px;
+}
+
+/* ---- what hangs over the game grows with the screen as well */
+.big .shade > .panel {
+  zoom: var(--u, 1);
+}
+.big .diploma {
+  zoom: calc(0.35 + 0.65 * var(--u, 1));
+}
+.big .code-box {
+  width: calc(150px * var(--u, 1));
+  font-size: calc(27px * var(--u, 1));
+}
+.school-foot > .main {
+  white-space: nowrap;
+}
+/* the smallest phone: everything of a page that fits is worth more than air */
+.low .field {
+  margin: 0;
+}
+.tiny .menu .pick-card .pick {
+  padding: 2px 4px 4px;
+}
+.tiny .pick-card canvas {
+  width: 62px;
+}
+.tiny .two-ways {
+  gap: 8px 14px;
+}
+.tiny .two-ways .row {
+  flex-wrap: nowrap;
+}
+.tiny .two-ways .code-box {
+  width: 116px;
+  font-size: 22px;
+}
+.tiny .two-ways p {
+  font-size: 13px;
+}
+/* the cabinet has just said it */
+.low .start-page .lead,
+.low .start-page .news:empty {
+  display: none;
+}
+.speaker {
+  padding-inline: 4px;
+}
+/* two rows, and nothing to scroll */
+.short .guests {
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+}
+
+/* ---- the table: as large as the other menus, and on an upright phone in rows */
+#app:not(.low) .lobby-top > button,
+#app:not(.low) .tonight,
+#app:not(.low) .lobby-panel {
+  zoom: var(--u, 1);
+}
+.code-card button {
+  margin-top: 2px;
+}
+.low .code-card small {
+  display: none;
+}
+.lobby-top > button {
+  white-space: nowrap;
+}
+.slim .lobby-top {
+  grid-template-columns: auto 1fr;
+}
+.slim .tonight {
+  grid-column: 2;
+  justify-self: end;
+}
+.slim .code-card small {
+  display: none;
+}
+.slim .chips {
+  grid-template-columns: 1fr 1fr;
+}
+.slim .chip {
+  padding-block: 5px 4px;
+}
+.slim .lobby-go {
+  flex-wrap: wrap;
+  gap: 14px 12px;
+  padding: 10px 10px 12px;
+}
+.slim .lobby-go .mine {
+  order: -1;
+  flex: 1 0 100%;
+}
+.slim .lobby-go .main {
+  flex: 1;
+}
+.slim .heroes button {
+  flex: 1 1 44px;
+}
+.slim .heroes canvas {
+  margin: auto;
+}
+.slim .qr {
+  width: 84px;
+  height: 84px;
+}
+.slim .room-code {
+  font-size: 32px;
+  line-height: 36px;
+}
+.slim .heroes .emote {
+  flex: 1 0 auto;
+  padding-inline: 8px;
+}
+#app.upright:not(.low) .lobby-panel {
+  zoom: 1;
+}
+.tiny .results {
+  gap: 4px;
+  padding-block: 2px;
+}
+.tiny .result {
+  padding-block: 2px;
+}
+.tiny .result canvas {
+  margin-block: -3px;
+}

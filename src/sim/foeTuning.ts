@@ -1,5 +1,23 @@
 /** The numbers of everyone who wants to stop the crew. Same units as `tuning.ts`. */
 export const foeTuning = () => ({
+  // by stage: before the first gong, after each of the four
+  storm: {
+    most: [8, 9, 10, 11, 13] as readonly number[],
+    every: [13, 12, 11, 10, 7] as readonly number[],
+    /** A red one: steps it aims, until it dives, in the air, and dizzy after that. */
+    aims: 48,
+    winds: 70,
+    falls: 20,
+    dizzy: 90,
+    dive: 15,
+    /** How hard everything in here hits JARL, SPIDER, INK and COACH. They fight so differently that one number is a walk for one and hopeless for another. */
+    hurts: [1.72, 0.57, 1.26, 0.96] as readonly number[],
+    /** And how much of that by stage: the first fifteen seconds are for finding your feet. */
+    ease: [0.55, 0.9, 1, 1, 1] as readonly number[],
+    /** What a golden sock is worth, and how long it stays. */
+    gold: 300,
+    goldStays: 480,
+  },
   sock: {
     health: 24,
     warnMs: 450,

@@ -31,7 +31,7 @@ export class Camera {
   /** Centers the crew, but your own hero never gets closer than a third of the screen to an edge. People who share a screen all stay on it. */
   private limit(x: number, w: World, width: number): number {
     // the menu has its buttons on the left
-    if (w.room.place === 'menu') return middle(w) - width * 0.71;
+    if (w.room.place === 'menu') return middle(w) - width * (width < 520 ? 0.755 : 0.71);
     const mine = w.heroes.filter((h, i) => h.on && (w.screen >> i) % 2).map((h) => h.x);
     const [left, right] = [Math.min(...mine), Math.max(...mine)];
     // a pair that stands far apart gets less room at the edges

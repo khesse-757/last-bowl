@@ -1,6 +1,7 @@
 import { playEvents } from '../audio/sounds';
 import type { Synth } from '../audio/synth';
 import type { Music } from '../audio/music';
+import type { Clock } from './clock';
 import { NOTHING, Tally, type Line } from './tally';
 import { Bot } from '../bot/bot';
 import type { GameView } from '../render/gameView';
@@ -41,6 +42,8 @@ export class Session {
   private slow = 0;
   /** Everything the results screen wants to know. A chapter starts a new one. */
   tally = new Tally();
+  /** Who counts the time, if anybody does. */
+  clock: Clock | null = null;
 
   constructor(
     seed: number,
@@ -113,6 +116,7 @@ export class Session {
       w.step(inputs);
     }
     this.tally.step(w);
+    this.clock?.step(w);
     for (const e of w.events) {
       if (e.type === 'lasthit') this.slow = SLOW;
       this.view.on(e, w);

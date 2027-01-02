@@ -12,7 +12,7 @@ import { steps } from './tuning';
 import { limitOf } from './scenes/kit';
 import { stepPartners } from './training';
 import { DOOR, DOORS, pickDoor } from './street';
-import { loopOf, waveList, waveOf } from './waves';
+import { loopOf, warmUp, waveList, waveOf } from './waves';
 import type { World } from './world';
 
 /** Steps between a door rattling and somebody coming out of it. */
@@ -144,12 +144,14 @@ function fight(w: World): void {
 function comeOut(w: World, kind: number, loop: number): void {
   const { room, run } = w;
   const big = kind === FOE.cheese;
+  const warm = warmUp(run.wave);
   const d = DOORS[run.b] ?? DOORS[0]!;
   const far = middle(w) > room.width / 2 ? 30 : room.width - 30;
   const f = spawnFoe(w, kind, big ? far : d.x, big ? FLOOR : d.y);
   const { healthPerLoop, speedPerLoop, healthPerFriend, bossPerFriend } = w.tune.waves;
-  f.max = f.hp = f.max * (1 + loop * healthPerLoop) * (1 + (w.crew - 1) * (isBoss(f) ? bossPerFriend : healthPerFriend));
-  f.speed = 1 + loop * speedPerLoop;
+  f.max = f.hp =
+    f.max * (1 + loop * healthPerLoop) * (1 + (w.crew - 1) * (isBoss(f) ? bossPerFriend : healthPerFriend)) * (isBoss(f) ? warm.boss : 1);
+  f.speed = (1 + loop * speedPerLoop) * warm.speed;
   if (big) return;
   Object.assign(f, { face: d.dir, vx: d.dir * 1.6, vy: d.kind === DOOR.manhole || d.kind === DOOR.bin ? -5 : -2.4, grounded: 0 });
   w.emit('door', d.x, d.y, -1, kind, d.dir);

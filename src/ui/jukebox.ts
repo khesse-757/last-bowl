@@ -1,28 +1,37 @@
 import { beatOf } from '../audio/beat';
 import { LOOPS } from '../audio/loops';
 import { Music } from '../audio/music';
-import { PLACES, type Cue, type SongName } from '../audio/score';
-import { SONG_NAMES, SONGS } from '../audio/songs';
+import { PLACES, type Cue } from '../audio/score';
+import { SONGS, type SongName } from '../audio/songs';
 import { Synth } from '../audio/synth';
+import { songOf, songsOf, VIBES, type Place, type Vibe, type VibeId } from '../audio/vibes';
 import { button, el } from './dom';
 
-/** `?jukebox`: every song and every layer, played the way the game plays them, and where they belong. */
+const QUIET: Cue = { place: null, layers: [], leave: 'beat' };
+
+/** `?jukebox`: every vibe side by side, every song and every layer, played the way the game plays them, and where they belong. */
 export function jukebox(root: HTMLElement): void {
   const synth = new Synth();
   const music = new Music(synth);
-  let cue: Cue = { song: null, layers: [], leave: 'beat' };
+  let cue = QUIET;
+  let loop = 1;
   const mute = new Map<SongName, boolean[]>();
   const layersOf = (name: SongName): number[] => SONGS[name].files.map((_, i) => (mute.get(name)?.[i] ? 0 : 1));
+  const refresh: (() => void)[] = [];
 
   for (const type of ['touchend', 'click', 'keydown'] as const) addEventListener(type, () => synth.unlock(), { capture: true });
   document.addEventListener('visibilitychange', () => (document.hidden ? synth.sleep() : synth.wake()));
 
-  const refresh: (() => void)[] = [];
-  const cards = SONG_NAMES.map((name) => {
+  const songCard = (vibe: Vibe, name: SongName): HTMLElement => {
     const song = SONGS[name];
+    const used = PLACES.filter(([, place]) => songOf(vibe, place) === name);
+    const place = used[0]?.[1] as Place;
+    const mine = () => music.vibe === vibe.id && songOf(vibe, cue.place) === name;
     const play = button('Play', () => {
-      music.original = false;
-      cue = cue.song === name ? { song: null, layers: [], leave: 'beat' } : { song: name, layers: layersOf(name) };
+      const stop = mine();
+      cue = stop ? QUIET : { place, layers: layersOf(name) };
+      music.vibe = vibe.id as VibeId;
+      music.enough();
     });
     const where = el('span', 'juke-where');
     const layers = song.files.map((_, i) => {
@@ -30,15 +39,15 @@ export function jukebox(root: HTMLElement): void {
         const off = mute.get(name) ?? song.files.map(() => false);
         off[i] = !off[i];
         mute.set(name, off);
-        if (cue.song === name) cue = { song: name, layers: layersOf(name) };
+        if (mine()) cue = { place, layers: layersOf(name) };
       });
       b.disabled = song.files.length < 2;
       return b;
     });
     refresh.push(() => {
       const { player } = music.inside;
-      const on = player?.song === name;
-      play.textContent = on ? 'Stop' : cue.song === name ? 'Soon' : 'Play';
+      const on = mine() && player?.song === name;
+      play.textContent = on ? 'Stop' : mine() ? 'Soon' : 'Play';
       play.setAttribute('aria-pressed', String(on));
       layers.forEach((b, i) => b.setAttribute('aria-pressed', String(!mute.get(name)?.[i])));
       const beat = on ? Math.floor((player?.place ?? 0) / beatOf(song) + 1e-3) : 0;
@@ -46,18 +55,29 @@ export function jukebox(root: HTMLElement): void {
         ? `Bar ${Math.floor(beat / 4) + 1} of ${song.bars}, beat ${(beat % 4) + 1}`
         : `${song.bpm} beats a minute, ${song.bars} bars`;
     });
-    const places = PLACES.filter((p) => p[1] === name).map(([place, , how]) => el('li', '', how ? `${place} (${how})` : place));
+    const places = used.map(([text, , how]) => el('li', '', how ? `${text} (${how})` : text));
     return el('section', 'juke-card', '', el('h3', '', name), where, el('div', 'row', '', play, ...layers), el('ul', '', '', ...places));
-  });
-  let loop = 0;
-  const loops = LOOPS.map((name, i) => {
-    const b = button(name, () => {
-      loop = loop === i + 1 && music.original ? 0 : i + 1;
-      music.original = loop > 0;
-      cue = { song: loop ? 'noodle-night' : null, layers: [1], leave: 'beat' };
+  };
+
+  const loopCard = (vibe: Vibe): HTMLElement => {
+    const all = LOOPS.map((name, i) => {
+      const b = button(name, () => {
+        const stop = music.inside.loop === i + 1;
+        loop = i + 1;
+        cue = stop ? QUIET : { place: 'street', layers: [1] };
+        music.vibe = vibe.id as VibeId;
+        music.enough();
+      });
+      refresh.push(() => b.setAttribute('aria-pressed', String(music.inside.loop === i + 1)));
+      return b;
     });
-    refresh.push(() => b.setAttribute('aria-pressed', String(music.inside.loop === i + 1)));
-    return b;
+    return el('section', 'juke-card', '', el('div', 'row', '', ...all));
+  };
+
+  const columns = VIBES.map((vibe: Vibe) => {
+    const cards = songsOf(vibe).map((name) => songCard(vibe, name));
+    if (vibe.songs === 'loops') cards.push(loopCard(vibe));
+    return el('section', 'juke-vibe', '', el('h2', '', vibe.name), el('p', '', vibe.words), ...cards);
   });
   const quiet = PLACES.filter((p) => !p[1]).map(([place, , how]) => el('li', '', `${place} (${how})`));
 
@@ -69,32 +89,20 @@ export function jukebox(root: HTMLElement): void {
   const page = el('div', 'juke');
   page.append(
     el('h2', '', 'Jukebox'),
-    el(
-      'p',
-      '',
-      'Press Play on another song and it changes on the next beat, the way it does in the game. Layers can be switched while they play.',
-    ),
+    el('p', '', 'Press Play on another song and it changes on the next beat, the way it does in the game.'),
     el(
       'div',
       'row',
       '',
       // the last bar before the seam, so nobody has to wait a minute for it
       button('Hear the loop', () => music.inside.player?.skipTo(1)),
-      button('Stop dead', () => (cue = { song: null, layers: [], leave: 'dead' })),
-      button('Tape stop', () => (cue = { song: null, layers: [], leave: 'sag' })),
+      button('Stop dead', () => (cue = { ...QUIET, leave: 'dead' })),
+      button('Tape stop', () => (cue = { ...QUIET, leave: 'sag' })),
       button('Duck', () => music.duck(0.35, 1.2)),
       volume,
     ),
-    ...cards,
-    el(
-      'section',
-      'juke-card',
-      '',
-      el('h3', '', 'Original'),
-      el('span', 'juke-where', 'Settings, Music, Original'),
-      el('div', 'row', '', ...loops),
-    ),
-    el('section', 'juke-card', '', el('h3', '', 'No song'), el('ul', '', '', ...quiet)),
+    el('div', 'juke-vibes', '', ...columns),
+    el('section', 'juke-card', '', el('h3', '', 'No music in any vibe'), el('ul', '', '', ...quiet)),
   );
   root.replaceChildren(page);
   Object.assign(window, { juke: { synth, music } });

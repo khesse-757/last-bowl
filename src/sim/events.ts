@@ -259,6 +259,21 @@ export const EVENTS = [
   /** A boss has had enough of all of you: he braces, and then everybody flies. */
   'brace',
   'getsout',
+  /** One thing in the noodle school was done. */
+  'lesson',
+  /** Sock Storm: a golden one comes, somebody got it, a combo broke, everybody is out. */
+  'goldsock',
+  /** Rooftop Rush: one popped, seconds won and lost. */
+  'lanternpop',
+  /** Clear the Air: a stinker burst, everything at once, and a tank. */
+  'stinkpop',
+  'airblast',
+  'turbo',
+  'timewon',
+  'tumble',
+  'golden',
+  'broke',
+  'stormout',
 ] as const;
 /** Its place in the list is its number on the wire, so two versions never talk to each other. */
 export type EventType = (typeof EVENTS)[number];

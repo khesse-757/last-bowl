@@ -3,6 +3,7 @@ import { button, el } from './dom';
 import { DemoShow, runShows, type Demo } from './demo';
 import { FOE_NAMES, FOE_PICTURES } from './foes';
 import { HERO_NAMES } from './playerCard';
+import { scrolls } from './page';
 import { drawScene, type Scene } from './scenes';
 import { BOSSES, hasMet } from './bossPages';
 import { STINK, type StinkPage } from './stinkPages';
@@ -16,7 +17,8 @@ const HABITS = ['idle', 'idle', 'walk', 'walk', 'warn', 'act', 'idle', 'warn0', 
 export interface StinkParts {
   sheets: Readonly<Record<string, Sheet>>;
   tryIt: (page: StinkPage) => void;
-  back: () => void;
+  /** The way back, and the other tab. */
+  top: HTMLElement;
   first?: number;
 }
 
@@ -24,8 +26,8 @@ export interface StinkParts {
 /** Everybody, and the four you have to meet first. */
 export const PAGES: readonly StinkPage[] = [...STINK, ...BOSSES];
 
-export function stinkScreen({ sheets, tryIt, back, first = 0 }: StinkParts): HTMLElement {
-  const root = el('section', 'screen crew stink');
+export function stinkScreen({ sheets, tryIt, top, first = 0 }: StinkParts): HTMLElement {
+  const root = el('section', 'screen menu crew stink');
   root.setAttribute('aria-label', 'Meet the Stink');
   let shows: DemoShow[] = [];
   let me: { g: CanvasRenderingContext2D; scene: Scene; foot: number } | null = null;
@@ -82,7 +84,7 @@ export function stinkScreen({ sheets, tryIt, back, first = 0 }: StinkParts): HTM
   for (const p of PAGES) {
     const met = known.includes(p);
     const b = button('', () => met && open(p), met ? 'face' : 'face unmet');
-    b.dataset.kind = String(p.kind);
+    Object.assign(b.dataset, { kind: String(p.kind), look: '' });
     b.setAttribute('aria-label', met ? (FOE_NAMES[p.kind] ?? '') : 'Somebody you have not met yet');
     b.toggleAttribute('disabled', !met);
     const c = el('canvas');
@@ -91,14 +93,8 @@ export function stinkScreen({ sheets, tryIt, back, first = 0 }: StinkParts): HTM
     b.append(c);
     tabs.append(b);
   }
-  tabs.append(button('Back', back, 'back'));
-  root.append(tabs, body);
+  root.append(top, scrolls(tabs), body);
   open(page);
-  addEventListener('keydown', function press(e) {
-    if (!root.isConnected) return removeEventListener('keydown', press);
-    const by = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0;
-    if (by) open(known[(known.indexOf(page) + by + known.length) % known.length] as StinkPage);
-  });
   let time = 0;
   runShows(root, () => {
     time += 1;

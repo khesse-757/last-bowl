@@ -1,9 +1,10 @@
 import type { SimEvent } from '../sim/state';
 import { Loops } from './loops';
-import { Player } from './player';
-import type { Cue, SongName } from './score';
-import { Shelf } from './songs';
+import { Player, type Want } from './player';
+import type { Cue } from './score';
+import { Shelf, type SongName } from './songs';
 import type { Synth } from './synth';
+import { DEFAULT_VIBE, songOf, vibeOf, type Place, type Vibe, type VibeId } from './vibes';
 
 /** How loud the songs are next to everything else, with the slider all the way up. */
 const MIX = 0.6;
@@ -44,7 +45,12 @@ const DIPS: Partial<Record<SimEvent['type'], readonly [left: number, seconds: nu
   bowl: [0.5, 0.9],
 };
 
-const NOTHING: Cue = { song: null, layers: [], leave: 'beat' };
+const NOTHING: Want = { song: null, layers: [], leave: 'beat' };
+/** How long somebody hears a vibe he just chose, if this moment would not tell him. */
+const TASTE = 10;
+/** What a vibe is like, in one place. */
+const TYPICAL: Place = 'street';
+const TYPICAL_LOOP = 2;
 
 /** The band: gets told what should play and what just happened, and keeps out of the way of both. */
 export class Music {
@@ -59,14 +65,16 @@ export class Music {
   private stage!: GainNode;
   private hushed = false;
   private loops!: Loops;
-  /** The first music of the game instead of the songs. */
-  original = false;
+  private now: Vibe = vibeOf(DEFAULT_VIBE);
+  /** What the game asked for last. */
+  private cue: Cue = { place: null, layers: [] };
+  /** Until when a vibe shows what it is like. */
+  private tasting = 0;
   private level = 0.6;
   private isLow = false;
   private dips: { left: number; until: number }[] = [];
   /** While somebody moves the slider he hears what he is doing, even in a pause. */
   private sampled = 0;
-  private snippet: AudioBufferSourceNode | null = null;
   private before: SongName | null = null;
 
   constructor(private readonly synth: Synth) {
@@ -96,30 +104,57 @@ export class Music {
     return this.player;
   }
 
+  get vibe(): VibeId {
+    return this.now.id as VibeId;
+  }
+  set vibe(id: VibeId) {
+    if (id === this.now.id) return;
+    this.now = vibeOf(id);
+    this.before = null;
+    this.tasting = 0;
+    if (!this.context) return;
+    // what plays right now changes by itself. In a silence, and on the main screen where every vibe has the song he loves, he gets a taste
+    const quiet = !this.cue.place || (this.cue.place === 'home' && this.now.songs !== 'loops');
+    if (this.now.songs && quiet) this.tasting = this.context.currentTime + TASTE;
+    this.lift(this.now.songs ? (this.tasting ? TASTE : 4) : 0);
+    this.player?.hurry();
+  }
+  /** Settings are closed: the music of this moment again. */
+  enough(): void {
+    this.tasting = 0;
+    if (this.sampled) this.lift(0);
+  }
+
   /** Once a step, also while the game waits. `next` is fetched while there is time for it. */
-  play(cue: Cue, next: SongName | null = null, old = { loop: 1, layers: 8 }): void {
+  play(asked: Cue, next: Place | null = null, old = { loop: 1, layers: 8 }): void {
+    this.cue = asked;
     const player = this.band();
-    if (!player || !this.synth.running) return;
+    if (!player || !this.synth.running || !this.context) return;
+    const time = this.context.currentTime;
+    if (this.sampled && time > this.sampled) this.lift(0);
+    if (this.tasting && time > this.tasting) this.tasting = 0;
+    const taste = this.tasting > 0;
+    const cue: Cue = taste ? { place: TYPICAL, layers: [1] } : asked;
+    const song = songOf(this.now, cue.place);
     const was = player.song;
-    player.want(this.original ? NOTHING : cue);
+    player.want(this.now.songs === 'loops' || !song ? { ...NOTHING, leave: cue.leave ?? 'beat' } : { layers: cue.layers, soft: cue.soft, leave: cue.leave, song, loud: this.now.loud?.[cue.place as Place] ?? 1 }); // prettier-ignore
     if (player.song !== was) this.before = was;
-    if (this.sampled && this.context && this.context.currentTime > this.sampled) {
-      this.sampled = 0;
-      this.settle();
-    }
-    if (this.original) {
+    if (this.now.songs === 'loops') {
       this.shelf?.keep([]);
-      if (cue.song || this.sampled) this.loops.play(old.loop, old.layers);
+      if (taste) this.loops.play(TYPICAL_LOOP);
+      else if (cue.place || this.sampled) this.loops.play(old.loop, old.layers);
       else this.loops.stop();
       return;
     }
     this.loops.stop();
+    if (!this.now.songs) return this.shelf?.keep([]);
     // after game over the same place starts again, with the song it had
     if (cue.leave === 'sag') return;
     // first what is wanted now, then what comes after it, and nothing else
-    if (cue.song && player.song !== cue.song) return;
-    if (next) void this.shelf?.fetch(next);
-    this.shelf?.keep([player.song, cue.song, next, this.before]);
+    if (song && player.song !== song) return;
+    const soon = songOf(this.now, taste ? asked.place : next);
+    if (soon) void this.shelf?.fetch(soon);
+    this.shelf?.keep([player.song, song, soon, this.before]);
   }
 
   /** What just happened in the game. */
@@ -167,22 +202,15 @@ export class Music {
   /** A moment of music at its real loudness, for whoever moves the slider. */
   sample(): void {
     if (!this.context || !this.shelf) return;
-    const { currentTime } = this.context;
-    this.sampled = currentTime + 1.4;
+    this.lift(1.4);
+    // nothing plays in this moment of the story, so a bit of what this vibe is like
+    if (this.now.songs && !this.cue.place) this.tasting = Math.max(this.tasting, this.context.currentTime + 1.4);
+  }
+
+  /** At its real loudness for this long, whatever the pause or a cutscene says. */
+  private lift(seconds: number): void {
+    this.sampled = seconds && this.context ? this.context.currentTime + seconds : 0;
     this.settle();
-    if (this.original || this.player?.song || this.snippet) return;
-    // nothing plays in this moment of the story, so a few beats of the song everybody knows
-    const [buffer] = this.shelf.get('noodle-night') ?? this.shelf.get('stink-street') ?? [];
-    if (!buffer) return void this.shelf.fetch('noodle-night');
-    const s = this.context.createBufferSource();
-    s.buffer = buffer;
-    const g = this.context.createGain();
-    g.gain.setValueAtTime(1, currentTime + 1.1);
-    g.gain.linearRampToValueAtTime(0, currentTime + 1.4);
-    s.connect(g).connect(this.pause);
-    s.onended = () => (this.snippet = null);
-    s.start(currentTime, 1, 1.4);
-    this.snippet = s;
   }
 
   private settle(): void {

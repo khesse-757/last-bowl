@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import heroes from '../src/assets/heroes/book.json';
 import things from '../src/assets/things/book.json';
 import { FIRST } from '../src/render/sheet';
-import { POSTER } from '../src/ui/start';
+import { POSTER } from '../src/ui/poster';
 
 describe('the first screen', () => {
   const books: Record<string, unknown> = { ...heroes, ...things };

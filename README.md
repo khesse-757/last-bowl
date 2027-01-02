@@ -19,9 +19,9 @@ Opens at `http://localhost:5190`. To test on a phone on the same Wi-Fi, use `npm
 ## Music
 
 The songs are finished files in `src/assets/music/`. Nobody needs Python to run, build or test the game. Only to make music again,
-with `python3 tools/music/beats.py <out dir>`, install `numpy` and `scipy`, and `ffmpeg` to pack the result.
+with `python3 tools/music/beats.py <out dir>` (Lo-fi) or `python3 tools/music/arcade.py <out dir>` (Arcade), install `numpy` and `scipy`, and `ffmpeg` to pack the result.
 
-`?jukebox` opens a page that plays every song and layer.
+`?jukebox` opens a page that plays every song and layer, all vibes side by side. Which song plays where is in `src/audio/score.ts`.
 
 ## Stack
 

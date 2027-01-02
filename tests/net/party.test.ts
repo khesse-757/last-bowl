@@ -2,10 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { ROUGH, CALM } from '../../src/net/line';
 import { Rng } from '../../src/sim/rng';
 import { Party } from './party';
+import { FIRST_SCENE, FRESH, RUSH, STORM } from '../../src/sim/scenes/rooms';
 
 /** `tools/party.mjs` plays five minutes in every place. These are short, and they run before every commit. */
+
 const PLACES: [string, number, number][] = [
-  ['street', 2, 0], ['climb', 5, 0], ['truck', 7, 0], ['machines', 8, 0], ['siege', 10, 8], ['ascent', 10, 10], ['inside', 10, 14], ['stand', 10, 16],
+  ['street', 2, 0], ['climb', 5, 0], ['truck', 7, 0], ['machines', 8, 0],
+  ['sock storm', FIRST_SCENE + STORM - 1, 0], ['clear the air', FIRST_SCENE + FRESH - 1, 0], ['rooftop rush', FIRST_SCENE + RUSH - 1, 0],
+  ['siege', 10, 8], ['ascent', 10, 10], ['inside', 10, 14], ['stand', 10, 16],
 ]; // prettier-ignore
 
 it.each(PLACES)('%s with four, 150 ms late, 5 percent lost: everybody sees what the host sees', (_, room, part) => {

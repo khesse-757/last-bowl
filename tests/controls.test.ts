@@ -67,7 +67,7 @@ describe('keyboard', () => {
       }
     });
     expect(keyText({ device: 'keys', layout: 1 }, '{down} + {smash}')).toBe('S + J');
-    expect(keyText({ device: 'touch', layout: 1 }, '{down} + {smash}')).toBe('Down + Smash');
+    expect(keyText({ device: 'touch', layout: 1 }, '{down} + {smash}')).toBe('Stick down + Smash');
   });
 });
 
