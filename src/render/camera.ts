@@ -5,6 +5,9 @@ import { FLOOR } from '../sim/rooms';
 import { middle } from '../sim/director';
 import { finaleFocus } from './finaleLights';
 import { roofFocus } from './roofSet';
+import { MINUTE } from '../sim/scenes/minute';
+import { RUSH } from '../sim/scenes/rooms';
+import { edgeAt, SEEN } from '../sim/scenes/rushCourse';
 import { taleOf } from '../sim/scenes/tales';
 import { MIDDLE, RING, theChamp } from '../sim/scenes/champ';
 import type { World } from '../sim/world';
@@ -23,6 +26,7 @@ export class Camera {
   private told = { t: 0, y: 0 };
 
   snap(w: World, width: number, lift: number): void {
+    if (w.room.scene === RUSH) return this.runs(w, width, lift);
     this.x = this.limit(middle(w) - width / 2, w, width);
     this.lift = this.height(w, lift);
     this.ahead = this.shakeX = this.shakeY = 0;
@@ -70,6 +74,8 @@ export class Camera {
 
   /** `raise` is how far the lane sits above the bottom edge, to leave room for thumbs. */
   follow(w: World, width: number, raise: number): void {
+    // nobody steers this one, it runs away from everybody at its own pace
+    if (w.room.scene === RUSH) return this.runs(w, width, raise);
     const crew = w.heroes.filter((h) => h.on);
     const lead = crew.reduce((n, h) => n + h.face * Math.min(1, Math.abs(h.vx)), 0) / Math.max(1, crew.length);
     this.ahead += (lead * 46 - this.ahead) * 0.03;
@@ -97,6 +103,13 @@ export class Camera {
     this.lift += ((tall ? this.height(w, raise) : looks) - this.lift) * speed;
     this.shakeX = Math.abs(this.shakeX) < 0.5 ? 0 : -this.shakeX * 0.74;
     this.shakeY = Math.abs(this.shakeY) < 0.5 ? 0 : -this.shakeY * 0.74;
+  }
+
+  /** Rooftop Rush: what the sim calls the picture, in the middle of the one on this screen. */
+  private runs(w: World, width: number, raise: number): void {
+    this.x = edgeAt(w.run.part ? MINUTE : w.run.partT) - (width - SEEN) / 2;
+    this.lift = raise;
+    this.shakeX = this.shakeY = 0;
   }
 
   shake(power: number, dir: number): void {

@@ -1,5 +1,6 @@
 import { ACT } from '../sim/state';
 import type { World } from '../sim/world';
+import type { Desk } from './desk';
 import { COLORS, FACE, type Painter } from './painter';
 import { drawText } from './text';
 
@@ -27,18 +28,18 @@ export function atEdge(
 }
 
 /** Online everybody has a picture of his own. Friends outside of it look in from the edge, and turn red when they need help. */
-export function farFriends(p: Painter, w: World, cx: number, cy: number, width: number, height: number, top: number): void {
+export function farFriends(desk: Desk, p: Painter, w: World, cx: number, cy: number, width: number, height: number, top: number): void {
   if (!w.mine) return;
   const { g } = p;
-  const used: number[] = [];
   w.heroes.forEach((h, i) => {
     if (!h.on || (w.mine >> i) & 1) return;
     const at = atEdge(h.x - cx, h.y - cy, width, height, top);
     if (!at) return;
-    // two at the same edge stand below each other
-    while (used.some((u) => Math.abs(u - (at.y + at.dx * 1000)) < BOX.h + 3)) at.y += BOX.h + 4;
-    used.push(at.y + at.dx * 1000);
     const help = h.act === ACT.down;
+    // two at the same edge stand below each other, and the arrow and the word belong to the face
+    const spot = desk.near('friend', { x: at.x - 8, y: at.y - 8, w: BOX.w + 16, h: BOX.h + (help ? 24 : 16) }, 130);
+    if (!spot) return;
+    [at.x, at.y] = [spot.x + 8, spot.y + 8];
     const color = help ? (w.run.tick % 30 < 15 ? '#ff3b4e' : '#ffffff') : (COLORS[h.kind] ?? '#fff');
     g.fillStyle = '#120a20';
     g.fillRect(at.x - 1, at.y - 1, BOX.w + 2, BOX.h + 2);
@@ -55,6 +56,6 @@ export function farFriends(p: Painter, w: World, cx: number, cy: number, width: 
       g.fillStyle = color;
       g.fillRect(ax, ay, aw, ah);
     }
-    if (help) drawText(g, 'HELP!', at.x + BOX.w / 2, at.y + BOX.h + (at.dy > 0 ? -34 : 4), color, 1, 'center');
+    if (help) drawText(g, 'HELP!', at.x + BOX.w / 2, at.y + BOX.h + 5, color, 1, 'center');
   });
 }

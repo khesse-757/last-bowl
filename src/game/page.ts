@@ -37,6 +37,7 @@ export function guardPage(
   });
 }
 
+let otherWay = false;
 /** Lays the game over the part of the page that can be seen, not the part under a toolbar. True if anything changed. */
 export function fitPage(root: HTMLElement, probe: HTMLElement, mayTurn: boolean): boolean {
   const seen = visualViewport;
@@ -45,16 +46,23 @@ export function fitPage(root: HTMLElement, probe: HTMLElement, mayTurn: boolean)
   const height = Math.floor(seen ? seen.height * zoom : innerHeight);
   if (!width || !height) return false;
   const held = matchMedia('(pointer: coarse)').matches || (canTouch() && width <= 640);
-  Object.assign(glass, layGlass(width, height, mayTurn && held));
-  const { width: w, height: h, turned } = glass;
+  // the picture stays the way he last held it, whatever the phone thinks is up now
+  if (width > height) otherWay = screen.orientation?.type === 'landscape-secondary';
+  Object.assign(glass, layGlass(width, height, mayTurn && held, otherWay));
+  const { width: w, height: h, turned, other } = glass;
   const e = safeArea(probe);
-  const look = [w, h, turned, e.top, e.right, e.bottom, e.left, devicePixelRatio].join();
+  const look = [w, h, turned, other, e.top, e.right, e.bottom, e.left, devicePixelRatio].join();
   if (root.dataset.look === look) return false;
   root.dataset.look = look;
-  Object.assign(root.style, { width: `${w}px`, height: `${h}px`, transform: turned ? `translateX(${width}px) rotate(90deg)` : '' });
+  Object.assign(root.style, {
+    width: `${w}px`,
+    height: `${h}px`,
+    transform: !turned ? '' : other ? `translateY(${height}px) rotate(-90deg)` : `translateX(${width}px) rotate(90deg)`,
+  });
   for (const [name, px] of Object.entries(e)) root.style.setProperty(`--in-${name}`, `${px}px`);
   root.style.setProperty('--w', `${w}px`);
   root.style.setProperty('--h', `${h}px`);
+  root.classList.toggle('turned', turned);
   root.classList.toggle('upright', h > w);
   root.classList.toggle('slim', h > w && w < 600);
   // too tall for the picture of the game: the poster stands behind the menus
@@ -64,7 +72,7 @@ export function fitPage(root: HTMLElement, probe: HTMLElement, mayTurn: boolean)
   root.style.setProperty('--u', String(Math.round(unit * 20) / 20));
   root.classList.toggle('low', h < 460);
   root.classList.toggle('short', h < 380);
-  root.classList.toggle('tiny', h < 330);
+  root.classList.toggle('tiny', h < 345);
   root.classList.toggle('big', w >= 1100 && h >= 640);
   return true;
 }
@@ -93,7 +101,7 @@ export function safeArea(probe: HTMLElement): Edges {
   const s = getComputedStyle(probe);
   const px = (v: string) => parseFloat(v) || 0;
   const page = { top: px(s.paddingTop), right: px(s.paddingRight), bottom: px(s.paddingBottom), left: px(s.paddingLeft) };
-  return glass.turned ? turnEdges(page) : page;
+  return glass.turned ? turnEdges(page, glass.other) : page;
 }
 
 /** The crew in front of the shop, behind the title. */

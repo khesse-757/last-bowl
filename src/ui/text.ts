@@ -10,6 +10,9 @@ export function textWidth(text: string, scale = 1): number {
   return Math.max(0, w - 1) * scale;
 }
 
+/** For tests: hears about every line of words that is really drawn, and where. */
+export const ears: { hear: ((text: string, x: number, y: number, w: number, h: number, alpha: number) => void) | null } = { hear: null };
+
 /** Draws pixel text on the world's grid, with a dark edge so it reads on anything. */
 export function drawText(
   g: CanvasRenderingContext2D,
@@ -31,6 +34,7 @@ export function drawText(
   }
   const left = align === 'left' ? x : align === 'center' ? x - w / 2 : x - w;
   g.drawImage(made, Math.round(left) - 1, Math.round(y) - 1);
+  ears.hear?.(text, Math.round(left), Math.round(y), w, 8 * scale, g.globalAlpha);
 }
 
 function render(text: string, color: string, scale: number, w: number, edge: boolean): HTMLCanvasElement {

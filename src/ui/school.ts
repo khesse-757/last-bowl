@@ -18,7 +18,7 @@ export function trainingScreen(crew: HTMLElement, ways: SchoolWays): HTMLElement
     'div',
     'doors',
     '',
-    button('Your hero', ways.hero),
+    button('Hero moves', ways.hero),
     button('Drills', ways.drills),
     button('Free practice', ways.free),
     button('How to Play', ways.how),

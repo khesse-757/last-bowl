@@ -6,13 +6,14 @@ import { chromium, firefox, webkit } from 'playwright';
 
 const [out = 'menus', engines = 'chromium', only = '', which = ''] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-export const SIZES = [[568, 320], [667, 375], [844, 390], [932, 430], [375, 667], [390, 844], [430, 932], [1024, 768], [768, 1024], [1366, 768], [1920, 1080], [2560, 1440]]; // prettier-ignore
+/** The sizes of Gate 3.5, and what the bars of a browser leave of a phone. */
+export const SIZES = [[548, 375], [664, 390], [750, 342], [568, 320], [667, 375], [844, 390], [932, 430], [375, 667], [390, 844], [430, 932], [1024, 768], [768, 1024], [1366, 768], [1920, 1080], [2560, 1440]]; // prettier-ignore
 const tap = (name) => async (page) =>
   page
     .getByRole('button', { name, exact: typeof name === 'string' })
     .first()
-    .click({ timeout: 5000 });
-const back = async (page) => page.locator('.screen .back').first().click({ timeout: 5000 });
+    .click({ timeout: 15000 });
+const back = async (page) => page.locator('.screen .back').first().click({ timeout: 15000 });
 const here = (what) => async (page) => page.locator(what).first().waitFor({ timeout: 20000 });
 /** Each starts at the title and ends there. */
 const MENUS = {
@@ -68,10 +69,13 @@ const measure = (page) =>
     const root = document.querySelector('#app');
     const screen = [...document.querySelectorAll('.screen')].at(-1);
     const [w, h] = [root.clientWidth, root.clientHeight];
+    // a turned page: everything as somebody sees it who holds the phone sideways
+    const turned = root.classList.contains('turned');
+    const flip = (r) => (turned ? { left: r.top, right: r.bottom, top: h - r.right, bottom: h - r.left, width: r.height, height: r.width } : r);
     const seen = (e) => {
-      const r = e.getBoundingClientRect();
+      const r = flip(e.getBoundingClientRect());
       const list = e.closest('.page-body, .crew-tabs, .crew-body');
-      const l = list && e !== list ? list.getBoundingClientRect() : { top: 0, bottom: h, left: 0, right: w };
+      const l = list && e !== list ? flip(list.getBoundingClientRect()) : { top: 0, bottom: h, left: 0, right: w };
       return { r, on: r.width > 0 && r.top >= l.top - 2 && r.bottom <= l.bottom + 2, half: r.width > 0 && r.bottom > l.top && r.top < l.bottom };
     };
     const name = (e) => (e.getAttribute('aria-label') || e.textContent || e.className).trim().slice(0, 30);
@@ -96,15 +100,49 @@ const measure = (page) =>
       if (!t.data.trim() || !e.getClientRects().length) continue;
       const px = parseFloat(getComputedStyle(e).fontSize);
       if (px < 12) bad.push(`words ${px}: ${t.data.slice(0, 20)}`);
-      const r = e.getBoundingClientRect();
+      const r = flip(e.getBoundingClientRect());
       if (r.right > w + 2 || r.left < -2) bad.push(`words outside: ${t.data.slice(0, 20)}`);
       // and words stay on the card they belong to
       const card = e.closest('button, .result, .diploma');
       if (card && card !== e) {
-        const k = card.getBoundingClientRect();
+        const k = flip(card.getBoundingClientRect());
         if (r.right > k.right + 1 || r.left < k.left - 1 || r.bottom > k.bottom + 1 || r.top < k.top - 1) bad.push(`words off their card: ${t.data.slice(0, 20)}`);
       }
     }
+    // every word keeps six pixels to the sides of the box it is in, and no two lines of words touch
+    const boxed = (e) => {
+      for (let o = e; o && o !== screen; o = o.parentElement) {
+        const c = getComputedStyle(o);
+        const filled = (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.backgroundImage !== 'none';
+        if (c.display !== 'inline' && (filled || parseFloat(c.borderLeftWidth) > 0) && !/gradient/.test(c.backgroundImage)) return o;
+      }
+      return null;
+    };
+    const lines = [];
+    const nodes = document.createTreeWalker(screen, 4);
+    for (let t = nodes.nextNode(); t; t = nodes.nextNode()) {
+      const e = t.parentElement;
+      if (!t.data.trim() || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden' || getComputedStyle(e).opacity === '0') continue;
+      if (e.closest('.more')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(t);
+      const inList = e.closest('.page-body, .crew-body, .crew-tabs');
+      const { top, bottom } = inList ? flip(inList.getBoundingClientRect()) : { top: 0, bottom: 1e5 };
+      for (const r of [...range.getClientRects()].map(flip)) if (r.width > 1 && r.bottom <= bottom + 1 && r.top >= top - 1) lines.push({ e, r, text: t.data.trim().slice(0, 24) });
+      const box = boxed(e);
+      if (!box) continue;
+      const k = flip(box.getBoundingClientRect());
+      const pad = e.closest('kbd') || box.tagName === 'KBD' ? 1.5 : 5.5;
+      for (const r of [...range.getClientRects()].map(flip)) if (r.width > 1 && (r.left < k.left + pad || r.right > k.right - pad)) bad.push(`words at the edge ${Math.round(Math.min(r.left - k.left, k.right - r.right))}: ${t.data.trim().slice(0, 24)} in ${box.className || box.tagName}`);
+    }
+    lines.forEach((a, i) =>
+      lines.slice(i + 1).forEach((b) => {
+        // letters do not fill the whole height of their line
+        const dx = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+        const dy = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+        if (dx > 1 && dy > Math.min(a.r.height, b.r.height) * 0.3) bad.push(`words on words: ${a.text} / ${b.text}`);
+      }),
+    );
     if (screen.scrollHeight > screen.clientHeight + 1) bad.push(`the screen itself is ${screen.scrollHeight - screen.clientHeight} too tall`);
     for (const list of screen.querySelectorAll('.page-body, .crew-body, .crew-tabs, .answers'))
       if (list.scrollHeight > list.clientHeight + 2 && !list.closest('.below') && getComputedStyle(list).overflowY !== 'visible') bad.push(`hidden ${list.scrollHeight - list.clientHeight}: ${list.className}`);
@@ -126,11 +164,14 @@ for (const engine of engines.split(',')) {
       for (const way of ['requestFullscreen', 'webkitRequestFullscreen', 'webkitRequestFullScreen', 'mozRequestFullScreen']) delete globalThis.Element.prototype[way];
     });
     page.on('pageerror', (e) => console.log(`${engine} ${width}x${height} page: ${e.message}`));
+    // the upright ones are for who wants menus that turn with the phone
+    await page.addInitScript(() => globalThis.localStorage.setItem('lastbowl.save.v1', JSON.stringify({ settings: { sideways: false } })));
     await page.goto('http://localhost:5190/?debug');
     await page.addStyleTag({ content: '.debug, .tune, [class*=debug] { display: none !important }' });
     await page.locator('.anywhere').click({ timeout: 30000 });
     await page.locator('.plank').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(900);
     for (const [menu, steps] of wanted) {
       try {
         for (const step of steps) await step(page);

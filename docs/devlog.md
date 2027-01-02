@@ -892,3 +892,37 @@ the place of the story. Clear the Air between two levels ate the Special. And on
 real keys and a pretend gamepad. Its first version looked at the wrong name in the storage and said "ok" to everything about saves, which is a good reason to see a check fail once.
 
 The script that plays somebody new is in the repo as well: `tools/firstplay.mjs`, six lessons with every hero on keys, touch and a gamepad.
+
+## Gate 3.6: One more try
+
+The brief is `prompts/gate-3.6.md`. Three arcade games you want to play again, a screen where nothing covers anything, and an ending that says what it means.
+
+### One desk (2027-01-02)
+
+Every piece of the HUD used to know where the others were, roughly. Now each one asks a desk for a place, the important ones first, and nobody gets a place that is taken.
+A test has robots play every level, every machine, the school and the practice rooms with one, two and four heroes. After every step it draws four sizes of screen and compares the real
+rectangle of every line of words with every other one. The same measurement on the old version found **832 different collisions in 203,532 steps**. Some I had seen and never noticed:
+"The Champ" was written on top of "GET CLOSE AND KNOCK HIM DIZZY", the fish cakes on top of the clock, the player numbers on each other, and the number of a topping on the name of the next friend.
+
+`app.ts` was 1,104 lines. A small script took it apart through the syntax tree, so nobody had to retype anything, and the same browser checks passed before and after.
+
+### Always sideways (2027-01-02)
+
+After the first tap everything lies on its side, menus included. Where a phone can be locked it is. Everywhere else the page turns itself by a quarter and the touches turn with it.
+Lists scroll fine on a turned page. Sliders do not: Chromium sets a slider's knob by the wrong axis, so nothing moved at all under a thumb. They have their own small drag now.
+`tools/phone.mjs` looks at every frame from the first tap to the results in Chromium and WebKit, started upright and started sideways, tilts the phone in between, and fails if the picture turns once.
+
+The first tap is a small sign that hangs where the board will be. To get it to the same height on every screen the real board is there already, only invisible, and the sign lies on top of it.
+When it is pressed the board rolls down out of it.
+
+### The owner plays on a phone (2027-01-02)
+
+Three notes at once. The board on the title stood in front of JARL on a real phone, the Play page was five rows with five different widths, and orange meant "chosen", "start" and "the first button" all at once.
+Now one color means one thing and every row ends where the row above ends. The title board went from 44 to 31 percent of a phone screen.
+
+The third note was about training: three of JARL's moves were in it, and he has seven of his own. The list had been written by hand. Now a test takes his page in Meet Everybody and asks where the rest is.
+
+### Rooftop Rush is a run now (2027-01-02)
+
+One minute to the right, a hundred lanterns. Before anybody drew a roof, a small program looked for a way through: it tries ten things every five steps, keeps the best two dozen worlds and goes on from there.
+With the first layout nobody could finish, the last roof came eight seconds too late. Since then it gets all hundred and the golden one with all four heroes, and the presses it found are a test.

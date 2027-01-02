@@ -4,6 +4,7 @@ import { keyText, type Guide } from '../input/layouts';
 import { HERO, type SimEvent } from '../sim/state';
 import type { World } from '../sim/world';
 import { checklist, moveName } from './names';
+import type { Desk } from './desk';
 import { drawText, textWidth } from './text';
 
 /** Names every move in the Back Room and ticks it off a short list. Elsewhere it only introduces the gas boost, once. */
@@ -54,14 +55,15 @@ export class Teacher {
     if (this.t > 0) this.t--;
   }
 
-  draw(g: CanvasRenderingContext2D, w: World, camX: number, camY: number, right: number): void {
+  draw(desk: Desk, g: CanvasRenderingContext2D, w: World, camX: number, camY: number, right: number): void {
     const me = w.heroes[w.me];
     if (!me || w.room.name !== 'kitchen') return;
     if (this.t > 0) {
       const half = textWidth(this.name, 2) / 2 + 4;
       const x = Math.max(half, Math.min(g.canvas.width - half, me.x - camX));
       const high = me.kind === HERO.jarl ? 84 : 76;
-      drawText(g, this.name, x, Math.max(62, me.y - camY - high - Math.max(0, this.t - 64)), '#ffd34d', 2, 'center');
+      const at = desk.words('move', this.name, x, Math.max(62, me.y - camY - high - Math.max(0, this.t - 64)), 2);
+      if (at) drawText(g, this.name, at.x, at.y, '#ffd34d', 2, 'center');
     }
     // somebody is here to fight, so the list steps aside
     if (w.run.c) return;
@@ -71,20 +73,21 @@ export class Teacher {
     const all = checklist(me.kind);
     const list = all.filter((m) => !this.done.has(m.name) || (this.t > 0 && m.name === this.name)).slice(0, 3);
     if (!list.length) return;
-    const wide = Math.max(...list.map((m) => textWidth(m.name) + textWidth(keyText(this.guide, m.keys)))) + 30;
+    const wide = Math.max(...list.map((m) => textWidth(m.name) + textWidth(keyText(this.guide, m.keys)))) + 36;
     const left = right - wide;
-    const top = 42;
+    const top = 48;
+    if (!desk.ask('list', { x: left, y: top - 4, w: wide, h: list.length * 13 + 17 })) return;
     g.fillStyle = 'rgba(18,10,32,0.62)';
     g.fillRect(left, top - 4, wide, list.length * 13 + 17);
-    drawText(g, 'Try these', left + 6, top, '#ffd34d');
-    drawText(g, `${all.filter((m) => this.done.has(m.name)).length} of ${all.length}`, right - 5, top, '#c9b8e8', 1, 'right');
+    drawText(g, 'Try these', left + 8, top, '#ffd34d');
+    drawText(g, `${all.filter((m) => this.done.has(m.name)).length} of ${all.length}`, right - 8, top, '#c9b8e8', 1, 'right');
     list.forEach((m, i) => {
       const y = top + 13 + i * 13;
       const done = this.done.has(m.name);
       g.fillStyle = done ? '#8affb0' : '#6a4a8a';
-      g.fillRect(left + 6, y + 1, 5, 5);
-      drawText(g, m.name, left + 15, y, done ? '#8affb0' : '#fff6d8');
-      if (!done) drawText(g, keyText(this.guide, m.keys), right - 5, y, '#c9b8e8', 1, 'right');
+      g.fillRect(left + 8, y + 1, 5, 5);
+      drawText(g, m.name, left + 17, y, done ? '#8affb0' : '#fff6d8');
+      if (!done) drawText(g, keyText(this.guide, m.keys), right - 8, y, '#c9b8e8', 1, 'right');
     });
   }
 }

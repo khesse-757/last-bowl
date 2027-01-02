@@ -87,8 +87,8 @@ They all come back in the finale.
 It rains fondue. The sky clears. The bowl comes down slowly, into eight hands. Beside it, on the wet street, sits something small, green and tired,
 with the same eyes. It looks at the bowl, and gets ready to be yelled at.
 
-Nobody says anything. The cook pours the last spoon of old broth into the pot, and the ember catches. The window glows. Inside: the booth, the bowl in
-the middle, four pairs of chopsticks.
+1. The bowl, nearly empty. The ember, nearly out. **"One drop left."**
+2. The drop falls into the old pot. Nothing. Nothing. Then a tiny light. **"One drop is enough."** The window glows, the street lights up: **"Whew. Just in time."**
 
 The little Stink holds out its stolen notes, ashamed. The cook turns over an old greasy card, the secret recipe. It has three lines: **"1. Never let it go cold. 2. Share the last
 bowl. 3. Open a window."** COACH pulls up **a fifth chair**.
@@ -97,10 +97,10 @@ All of the regulars squeeze in. **"Noodle Boyz for life."** The little Stink tak
 
 Somebody takes a picture of everybody at the table, green guest included. It goes into the **empty frame** that has hung on the wall since the first scene.
 
-Then the tease: the little one points its chopsticks out of the window. Across the water, in the old fort, the lighthouse turns on. Something much
-bigger smells dinner, and it has the broth, the katsu, the egg and the chili paste. **TO BE CONTINUED.**
+Then the lighthouse goes on across the water. Spoons stop in the air. **"Something bigger smells dinner."** They look at each other. They grin.
 
-Then a short page of thanks: the four of them walking home along the old street. **"For the boyz."** Handles only.
+**The last run:** jackets on, out of the door, and the four of them run down the old street toward the light, each in his own way, the little Stink hopping behind.
+**"The adventure continues."** Dark. **"For the boyz."** Then thanks for playing and the time of the whole story.
 
 The ending further down belongs to a later gate, and to that bigger, older Stink. Nothing in the game may hint at it before then.
 

@@ -16,7 +16,7 @@ function lockSideways(): void {
   }
 }
 
-/** A game holds the phone sideways. The menus let go of it, because they work both ways. */
+/** Holds the phone sideways. Only menus that turn with the phone let go of it. */
 export function holdSideways(on: boolean): void {
   if (!canTouch()) return;
   if (on) return void (isFull() && lockSideways());
@@ -28,7 +28,7 @@ export function holdSideways(on: boolean): void {
 }
 
 /**
- * Fills a phone's screen, and holds it sideways for a game. Only works inside a tap. Browsers may refuse either one, and an
+ * Fills a phone's screen, and holds it sideways. Only works inside a tap. Browsers may refuse either one, and an
  * iPhone has neither, so nothing here may ever stop the game.
  */
 export function fillScreen(sideways = false): void {

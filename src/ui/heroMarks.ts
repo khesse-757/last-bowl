@@ -2,9 +2,10 @@ import { fullTank } from '../sim/flight';
 import { ACT, HERO, type Hero } from '../sim/state';
 import { steps } from '../sim/tuning';
 import type { World } from '../sim/world';
+import type { Desk } from './desk';
 
 /** The little things a hero has to know about himself: bricks in the barrel, flight in the tank, when to strike the ball. */
-export function heroMarks(g: CanvasRenderingContext2D, w: World, h: Hero, x: number, y: number): void {
+export function heroMarks(desk: Desk, g: CanvasRenderingContext2D, w: World, h: Hero, x: number, y: number): void {
   const dot = (dx: number, dy: number, size: number, color: string) => {
     g.fillStyle = color;
     g.fillRect(Math.round(x + dx), Math.round(y + dy), size, size);
@@ -19,6 +20,8 @@ export function heroMarks(g: CanvasRenderingContext2D, w: World, h: Hero, x: num
   }
   if (h.kind === HERO.jarl && h.ammo < w.tune.bricks.shells) {
     const top = h.godT ? -86 : -66;
+    const wide = w.tune.bricks.shells * 11 + 2;
+    if (!desk.ask('marks', { x: Math.round(x - 11), y: Math.round(y + top), w: wide, h: 7 })) return;
     for (let i = 0; i < w.tune.bricks.shells; i++) {
       g.fillStyle = '#120a20';
       g.fillRect(Math.round(x - 11 + i * 11), Math.round(y + top), 10, 7);

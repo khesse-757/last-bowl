@@ -4,6 +4,7 @@ import { cheers, LADLE, taskOf } from '../sim/scenes/school';
 import { courseTask, drillTime, OF_DRILL, OF_HERO, roundOf } from '../sim/scenes/courses';
 import { FOE, HERO } from '../sim/state';
 import type { World } from '../sim/world';
+import type { Desk } from './desk';
 import { drawText, textWidth } from './text';
 
 interface Says {
@@ -37,19 +38,31 @@ export const SAYS: Readonly<Record<string, Says>> = {
   special: { words: 'Full? Let it out!', keys: ['special'] },
   help: { words: 'Stand by your friend', keys: ['move'] },
   eat: { words: 'Sit down and eat', keys: ['emote'] },
+  // three swings, and the Special: everybody has his own
+  three: { words: 'All three hits', keys: ['smash', 'smash', 'smash'], count: 3 },
+  big: { words: 'Let it all out', keys: ['special'] },
   // only JARL
+  bricks: { words: 'Two shots, then smash', keys: ['shoot', 'shoot', 'smash'], count: 2 },
+  vault: { words: 'Jump again: up', keys: ['jump', 'jump'] },
   sky: { words: 'In the air: drop!', keys: ['jump', 'smash'] },
   wall: { words: 'Hold it: a wall', keys: ['down'], hold: true },
   laugh: { words: 'Too many? Laugh!', keys: ['support'] },
   // only SPIDER
+  flick: { words: 'Jump off your ball', keys: ['jump', 'jump'] },
+  kick: { words: 'Jump off the wall', keys: ['jump', 'jump'] },
+  meteor: { words: 'Hold both, let go', keys: ['up', 'shoot'], hold: true },
   punt: { words: 'Hold, then let go', keys: ['shoot'], hold: true },
   again: { words: 'Kick it, kick it again', keys: ['shoot', 'shoot'] },
   car: { words: 'Call the car', keys: ['support'] },
   // only INK
+  beat: { words: 'Smash to the beat', keys: ['smash', 'smash', 'smash'], count: 3 },
+  dash: { words: 'Dash any way', keys: ['jump', 'jump'] },
   charge: { words: 'Hold, then let go', keys: ['shoot'], hold: true },
   ink: { words: 'Wake up the ink', keys: ['support'] },
   road: { words: 'In the air: ride!', keys: ['jump', 'special'] },
   // only COACH
+  hop: { words: 'Tap twice, jump twice', keys: ['jump', 'jump'] },
+  dive: { words: 'In the air: dive!', keys: ['jump', 'smash'] },
   cards: { words: 'Fly and throw cards', keys: ['jump', 'shoot'], count: 3 },
   camp: { words: 'Your camp heals. Stay', keys: ['support'] },
 };
@@ -86,7 +99,15 @@ export const pointsAt = (w: World): number => (cheers(w) ? 0 : (saysOf(w)?.keys.
 const CAP = 20;
 
 /** The cook's board: one line, the real button, and six bowls for the six lessons. */
-export function lessonBoard(g: CanvasRenderingContext2D, w: World, guide: Guide, left: number, right: number, top: number): void {
+export function lessonBoard(
+  desk: Desk,
+  g: CanvasRenderingContext2D,
+  w: World,
+  guide: Guide,
+  left: number,
+  right: number,
+  top: number,
+): void {
   const says = saysOf(w);
   const task = taskOf(w);
   if (!says || !task) return;
@@ -96,33 +117,38 @@ export function lessonBoard(g: CanvasRenderingContext2D, w: World, guide: Guide,
   const caps = names.map((n) => Math.max(CAP, textWidth(n, 2) + 12));
   const row = caps.reduce((n, c) => n + c + 6, -6);
   const wide = Math.max(textWidth(says.words, 2), row, 150) + 20;
-  const high = says.keys.length ? 66 : 40;
+  // his own moves have a name
+  const title = task.name ? 11 : 0;
+  const high = (says.keys.length ? 66 : 40) + title;
   const mid = Math.round(Math.max(left + wide / 2, Math.min(right - wide / 2, (left + right) / 2)));
   const x = Math.round(mid - wide / 2);
+  desk.put('board', { x: x - 2, y: top - 2, w: wide + 4, h: high + 4 });
   g.fillStyle = '#120a20';
   g.fillRect(x - 2, top - 2, wide + 4, high + 4);
   g.fillStyle = done ? '#2f9a5c' : '#6b3620';
   g.fillRect(x, top, wide, high);
   g.fillStyle = done ? '#1f6a40' : '#2c140c';
   g.fillRect(x + 3, top + 3, wide - 6, high - 6);
-  drawText(g, done ? 'Yes!' : says.words, mid, top + 7, done ? '#8affb0' : '#fff6d8', 2, 'center');
+  if (task.name) drawText(g, task.name, mid, top + 6, done ? '#8affb0' : '#ffd34d', 1, 'center');
+  drawText(g, done ? 'Yes!' : says.words, mid, top + 7 + title, done ? '#8affb0' : '#fff6d8', 2, 'center');
   if (says.keys.length) {
     let at = mid - row / 2;
     // one after the other, in the rhythm they want to be pressed
     const beat = Math.floor((t % (says.keys.length * 16 + 26)) / 16);
     names.forEach((name, n) => {
       const pressed = says.hold ? t % 90 > 20 : beat === n && t % 16 < 9;
-      cap(g, name, at, top + 27 + (pressed ? 2 : 0), caps[n] ?? CAP, pressed, guide.device !== 'keys');
+      cap(g, name, at, top + title + 27 + (pressed ? 2 : 0), caps[n] ?? CAP, pressed, guide.device !== 'keys');
       at += (caps[n] ?? CAP) + 6;
     });
   }
   if (says.count && !done)
-    for (let n = 0; n < says.count; n++) pip(g, x + wide - 10 - (says.count - n) * 9, top + 34, w.run.a > n ? '#8affb0' : '#6a4a3a');
+    for (let n = 0; n < says.count; n++)
+      pip(g, x + wide - 10 - (says.count - n) * 9, top + title + 34, w.run.a > n ? '#8affb0' : '#6a4a3a');
   // a drill has a clock, everything else has one bowl for each part of it
   if (task.lesson === OF_DRILL)
     return drawText(g, `${((done ? w.run.c : drillTime(w)) / 60).toFixed(1)}`, mid, top + high - 11, '#ffd34d', 1, 'center');
   const mine = task.lesson === OF_HERO;
-  const many = mine ? [0, 1, 2].filter((n) => courseTask(w.run.mark + n)).length : 6;
+  const many = mine ? Array.from({ length: 10 }, (_, n) => n).filter((n) => courseTask(w.run.mark + n)?.lesson === OF_HERO).length : 6;
   const here = mine ? w.run.part - w.run.mark : task.lesson;
   for (let n = 0; n < many; n++)
     pip(g, mid - many * 4.5 + n * 9, top + high - 10, n < here ? '#8affb0' : n === here ? '#ffd34d' : '#6a4a3a');

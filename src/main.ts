@@ -9,7 +9,7 @@ function say(text: string): void {
 
 async function start(app: HTMLElement): Promise<void> {
   if (new URLSearchParams(location.search).has('jukebox')) return (await import('./ui/jukebox')).jukebox(app);
-  const [{ App }, { NoWebGL2 }] = await Promise.all([import('./game/app'), import('./render/gameView')]);
+  const [{ App }, { NoWebGL2 }] = await Promise.all([import('./game/app/app'), import('./render/gameView')]);
   await App.start(app).catch((error: unknown) => {
     const missing = error instanceof NoWebGL2 || !document.createElement('canvas').getContext('webgl2');
     if (!missing) throw error;

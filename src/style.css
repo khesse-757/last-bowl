@@ -96,26 +96,27 @@ input:focus-visible,
   outline: 3px solid var(--gold);
   outline-offset: 5px;
 }
+/* what is chosen has a cream frame, everywhere */
 button[aria-pressed='true'] {
-  background: var(--gold);
-  color: var(--ink);
+  background: #553a86;
   box-shadow:
-    0 -4px 0 #fff3b8,
-    0 4px 0 #a8641a,
-    -4px 0 0 #fff3b8,
-    4px 0 0 #a8641a;
+    0 -4px 0 var(--cream),
+    0 4px 0 var(--cream),
+    -4px 0 0 var(--cream),
+    4px 0 0 var(--cream);
 }
+/* and what starts something is gold. There is one of them on a page */
 button.main {
-  background: var(--ember);
+  background: var(--gold);
   color: var(--ink);
   font-size: 27px;
   line-height: 27px;
   padding: 14px 34px;
   box-shadow:
-    0 -4px 0 #ffc145,
-    0 4px 0 #8f1c24,
-    -4px 0 0 #ffc145,
-    4px 0 0 #8f1c24;
+    0 -4px 0 #fff3b8,
+    0 4px 0 #a8641a,
+    -4px 0 0 #fff3b8,
+    4px 0 0 #a8641a;
 }
 .screen {
   position: absolute;
@@ -184,7 +185,7 @@ input[type='range'] {
 .skip {
   position: absolute;
   /* between the counters above and the thumb below */
-  top: calc(var(--h) * 0.5 - 26px);
+  top: calc(var(--h) * 0.5 - 16px);
   right: max(8px, var(--in-right));
 }
 .story .skip {
@@ -541,7 +542,7 @@ small.best {
 }
 .shop-sign {
   align-self: center;
-  padding: 2px 8px 1px;
+  padding: 2px 12px 1px;
   border: 2px solid #ffb84a;
   background: #8f1c34;
   color: #ffe9a0;

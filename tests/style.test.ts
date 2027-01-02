@@ -10,7 +10,7 @@ it('no two animations share a name, or the second one moves what belongs to the 
 });
 
 it('the words on the first screen only change their light, never their place or size', () => {
-  const rule = /@keyframes invite \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+  const rule = /@keyframes glows \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
   expect(rule).toContain('opacity');
   expect(rule).not.toMatch(/transform|margin|padding|font-size|box-shadow/);
 });

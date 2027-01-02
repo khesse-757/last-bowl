@@ -1,6 +1,7 @@
 import type { SimEvent } from '../sim/state';
 import { warns } from '../sim/scenes/blue/voice';
 import type { World } from '../sim/world';
+import type { Desk } from './desk';
 import { BLUE_LINES } from './blueLines';
 import { moldy } from './job';
 import { drawText, textWidth } from './text';
@@ -47,16 +48,19 @@ export class MoonTalk {
     g.fillRect(x + 5, row + 11, 6, this.t % 10 < 5 ? 2 : 1);
   }
   /** On a phone the thumbs are left and right of it, so it speaks between them, in two lines if it has to. */
-  draw(g: CanvasRenderingContext2D, w: World, y: number, touch = false): void {
+  draw(desk: Desk, g: CanvasRenderingContext2D, w: World, y: number, touch = false): void {
     if (!this.text) return;
     // it had its say, and now there is something red on the floor
     if (this.t > 30 && (warns(w) || moldy(w, false))) return this.clear();
     const { width } = g.canvas;
     const lines = touch ? folded(this.text, strip(width).room - 14) : [this.text];
     const wide = Math.max(...lines.map((l) => textWidth(l, 1))) + 14;
-    const x = Math.round((touch ? strip(width).middle : width / 2) - wide / 2);
-    const top = y - (lines.length - 1) * LINE;
     const high = 16 + (lines.length - 1) * LINE;
+    const left0 = Math.round((touch ? strip(width).middle : width / 2) - wide / 2);
+    // its face belongs to it, and looks out a little on the left
+    const box = desk.near('moon', { x: left0 - 18, y: y - (lines.length - 1) * LINE - 5, w: wide + 19, h: high + 2 }, 30);
+    if (!box) return;
+    const [x, top] = [box.x + 18, box.y + 5];
     g.globalAlpha = 0.82;
     g.fillStyle = '#0c1240';
     g.fillRect(x, top - 4, wide, high);
