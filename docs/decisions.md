@@ -568,3 +568,5 @@ Newest first: date, choice, reason, how to undo it.
 - 2027-01-02, Gate 3.6, owner: Spicy is the default and easy to see. The last stand gets more life around it if it feels empty, never harder.
 - 2027-01-02, Gate 3.6, owner: the ending says one drop is left, one drop is enough, and something bigger smells dinner. It ends with the last run. This replaces "TO BE CONTINUED" and the walk home.
 - 2027-01-02, Gate 3.6, owner: the title says what each food word means, for example "Side dishes: beat a score".
+- 2027-01-02, Gate 3.6: `app.ts` is a folder, `src/game/app/`, one file for each job. `App` holds what there is, and the files next to it are functions that get it. The scripts in `tools/` reach them through `tools.ts` there, only behind `?debug`.
+- 2027-01-02, Gate 3.6: `npm run check` runs lint, types, tests and both scans side by side.
